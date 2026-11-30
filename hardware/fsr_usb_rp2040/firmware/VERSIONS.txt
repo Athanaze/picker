@@ -1,0 +1,22 @@
+Exact tool versions used to build fsr_usb.uf2 (build.sh downloads and checks these)
+=================================================================================
+
+Arm GNU Toolchain   14.2.rel1  (arm-none-eabi-gcc 14.2.1 20241119, "Build arm-14.52")
+  tarball           arm-gnu-toolchain-14.2.rel1-x86_64-arm-none-eabi.tar.xz
+  sha256            62a63b981fe391a9cbad7ef51b17e49aeaa3e7b0d029b36ca1e9c3b2a9b78823
+                    (matches Arm's published .sha256asc)
+  url               https://developer.arm.com/-/media/Files/downloads/gnu/14.2.rel1/binrel/
+pico-sdk            2.3.1   commit 079c6f39023649b154152db30f1d781e884879bc
+  lib/tinyusb       0.18.0  commit 86ad6e56c1700e85f1c5678607a762cfe3aa2f47 (the SDK's submodule pin)
+picotool (host)     2.3.1   commit 2041936441b48a3cc53ae3da9e805229fe8f4e18 (only used to turn the ELF into the UF2)
+cmake / ninja       4.4.4 / 1.13.2   (any cmake >= 3.13 works)
+host                Linux x86_64, host gcc 16.2.1 (only for picotool)
+build type          Release, PICO_BOARD=fsr_hand_rp2040 (firmware/boards/), no __DATE__, -ffile-prefix-map
+                    for the sources, the SDK, the toolchain and the build directory (no local paths in the ELF)
+
+Result, firmware 1.1.0 (fsr_usb.uf2 is reproducible: './build.sh --check' rebuilds it in another directory and compares)
+5bf0b53b5042ff116c715aefc5896f9620c64df0af1997b8fb5a04981edaa478  fsr_usb.uf2
+5d3ee44b2a0d11e391ce1cce4be28efe270b49d7b2943e50e4659f16ceae53f6  fsr_usb.elf
+
+Emulator smoke test (test/run_emulator_smoke.sh)
+rp2040js            v1.4.3  commit a4068f7b65aafd313a9bf41c1256252f7a0df0c6, node v26.13.1

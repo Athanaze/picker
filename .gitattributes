@@ -1,0 +1,9 @@
+# Keep vendor/JLC files byte-exact (JLC CSVs use CRLF)
+*.step -text
+*.STEP -text
+hardware/**/production/** -text
+*.hex -text
+*.bin -text
+*.elf -text
+*.uf2 -text
+hardware/licenses/** -text

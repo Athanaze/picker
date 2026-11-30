@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+venv/
+
+# Build output and tool caches (firmware binaries that ship are committed explicitly)
+build/
+.cache/
+node_modules/
+
+# KiCad local state and backups
+*-backups/
+*.kicad_prl
+fp-info-cache
+_autosave-*
+*.lck
+~*.lck
+
+# Vendor datasheets and reference designs: copyrighted, fetch them from the links in the docs
+hardware/docs/ch32x035/*.pdf
+hardware/docs/ch32x035/*.PDF
+hardware/docs/ch32x035/*.kicad_sch
+
+# EasyEDA/LCSC 3D models: no redistribution licence stated (see hardware/THIRD_PARTY.md §3); fetch locally
+hardware/fsr_usb_rp2040/hardware/lib/3dmodels/*_EasyEDA.step

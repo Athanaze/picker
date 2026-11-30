@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "fsr_usb_ch32x035")(type "KiCad")(uri "${KIPRJMOD}/lib/fsr_usb_ch32x035.pretty")(options "")(descr "Project-local footprints"))
+)

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fsr_hand"
+version = "2.0.0"
+description = "Reader and flasher for the FSR Hand Sensor boards (4 x FSR -> RP2040 or CH32X035 -> USB CDC)"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = ["pyserial>=3.4"]
+
+[project.optional-dependencies]
+plot = ["matplotlib"]
+flash = ["pyusb>=1.2"]
+test = ["pytest"]
+
+[project.scripts]
+fsr-hand = "fsr_hand.cli:main"
+
+[tool.setuptools]
+packages = ["fsr_hand"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

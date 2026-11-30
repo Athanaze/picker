@@ -1,0 +1,41 @@
+# udev rules for the FSR Hand Sensor boards (both boards, firmware and ROM bootloaders)
+#
+#   board              running firmware (CDC serial port)     ROM bootloader
+#   FSR-USB-RP2040     2e8a:000a  "FSR Hand Sensor"            2e8a:0003  RPI-RP2 drive + PICOBOOT (picotool)
+#   FSR-USB-CH32X035   1a86:fe0c  "FSR Hand Sensor"            4348:55e0 or 1a86:55e0  WCH USB ISP (fsr-hand flash)
+#
+# Install once, then re-plug the board:
+#   sudo cp 70-fsr-hand.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+# An older copy named 99-fsr-hand.rules (host 1.x) is replaced by this file: sudo rm /etc/udev/rules.d/99-fsr-hand.rules
+#
+# /dev/fsr_hand            -> the (last plugged) FSR Hand Sensor, either board
+# /dev/fsr_hand_<SERIAL>   -> one specific board (SERIAL: see `fsr-hand list`)
+# TAG+="uaccess"           -> the user logged in at the PC (systemd-logind seat) gets access. This only works
+#                             from a file that sorts before 73-seat-late.rules: keep the "70-" in the name.
+# MODE="0666"              -> also usable without a seat, e.g. over ssh on a headless robot PC, and without
+#                             being in the dialout/uucp group. Delete the MODE="0666" parts to restrict access
+#                             to the seat user.
+# ID_MM_DEVICE_IGNORE      -> stops ModemManager from sending AT commands to the port.
+#
+# Note: 55e0 is the ROM bootloader ID of every WCH chip with a USB bootloader, so these two lines also
+# open any other WCH chip in its bootloader to local users. 1a86:fe0c is WCH's CDC example ID: the
+# product string "FSR Hand Sensor" is what selects our board.
+
+# ---- running firmware: serial port -------------------------------------------------------------------
+SUBSYSTEM=="tty", ATTRS{idVendor}=="2e8a", ATTRS{idProduct}=="000a", ATTRS{product}=="FSR Hand Sensor", \
+  SYMLINK+="fsr_hand fsr_hand_$attr{serial}", TAG+="uaccess", MODE="0666", ENV{ID_MM_DEVICE_IGNORE}="1"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="fe0c", ATTRS{product}=="FSR Hand Sensor", \
+  SYMLINK+="fsr_hand fsr_hand_$attr{serial}", TAG+="uaccess", MODE="0666", ENV{ID_MM_DEVICE_IGNORE}="1"
+
+# RP2040 board at USB level: `picotool reboot -f -u` / `picotool load -f` use its reset interface without sudo
+SUBSYSTEM=="usb", ATTR{idVendor}=="2e8a", ATTR{idProduct}=="000a", ATTR{product}=="FSR Hand Sensor", \
+  TAG+="uaccess", MODE="0666"
+
+# ---- ROM bootloaders ------------------------------------------------------------------------------------
+# RP2040: RPI-RP2 drive + PICOBOOT, for picotool without sudo
+SUBSYSTEM=="usb", ATTR{idVendor}=="2e8a", ATTR{idProduct}=="0003", TAG+="uaccess", MODE="0666"
+# CH32X035: WCH ROM USB ISP, for `fsr-hand flash` (or wchisp) without sudo. Both VIDs occur in the field
+# (bootloader 2.40 enumerates as 4348:55e0, 2.60 as 1a86:55e0).
+SUBSYSTEM=="usb", ATTR{idVendor}=="4348", ATTR{idProduct}=="55e0", TAG+="uaccess", MODE="0666"
+SUBSYSTEM=="usb", ATTR{idVendor}=="1a86", ATTR{idProduct}=="55e0", TAG+="uaccess", MODE="0666"

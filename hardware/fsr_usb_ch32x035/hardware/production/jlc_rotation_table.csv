@@ -1,0 +1,12 @@
+KiCad footprint,offset_deg,note
+C_0402_1005Metric,0,same orientation as the JLC library footprint
+C_0603_1608Metric,0,same orientation as the JLC library footprint
+JST_GH_SM02B-GHS-TB_1x02_P1.25mm_Horizontal_JLC,0,same orientation as the JLC library footprint
+LED_0603_1608Metric,0,same orientation as the JLC library footprint
+R_0402_1005Metric,0,same orientation as the JLC library footprint
+R_0603_1608Metric,0,same orientation as the JLC library footprint
+SOT-23-3,180,JLC pin 1 bottom-right -> 180
+SOT-23-6,270,"JLC pins in horizontal rows, pin 1 bottom-left -> 270"
+SW_Push_1P1T_XKB_TS-1187A,0,same orientation as the JLC library footprint
+TSSOP-20_4.4x6.5mm_P0.65mm,270,"JLC pins in horizontal rows, pin 1 bottom-left -> 270"
+USB_C_Receptacle_ShouHan_TYPE-C-16PIN-2MD-073,0,same orientation as the JLC library footprint

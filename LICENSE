@@ -1,0 +1,44 @@
+MIT License
+
+Copyright (c) 2026 Athanaze / the picker project contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------------------------------------------------------------------------------
+Scope of this licence
+
+This licence covers the picker project's own work: code, firmware sources,
+host software, KiCad schematics and boards and the files generated from them,
+mechanical CAD and scripts, documentation and figures.
+
+Files that come from, or are derived from, other people's work keep their own
+licences. The inventory, with the full notices, is hardware/THIRD_PARTY.md. In
+particular:
+
+- The KiCad library files in */hardware/lib/ (symbols, footprints, 3D models)
+  are a modified copy of parts of the KiCad libraries and stay under
+  CC BY-SA 4.0. KiCad's library exception lets the designs that use them
+  (schematics, boards, gerbers and other generated files) be licensed under
+  MIT.
+- The prebuilt firmware files (*.uf2, *.elf, *.bin, *.hex) also contain
+  compiled third-party code (pico-sdk, BSD-3-Clause; TinyUSB, MIT; the
+  toolchain's C runtime libraries) whose notices are reproduced in
+  hardware/THIRD_PARTY.md.
+- Drawings and printable parts shaped from Pollen Robotics' Amazing Hand CAD
+  are derived from a CC BY 4.0 work and carry that attribution.

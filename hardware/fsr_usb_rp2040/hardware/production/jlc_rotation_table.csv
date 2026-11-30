@@ -1,0 +1,14 @@
+KiCad footprint,offset_deg,note
+C_0402_1005Metric,0,same orientation as the JLC/EasyEDA footprint
+C_0603_1608Metric,0,same orientation as the JLC/EasyEDA footprint
+C_0805_2012Metric,0,same orientation as the JLC/EasyEDA footprint
+Crystal_SMD_3225-4Pin_3.2x2.5mm,0,same orientation as the JLC/EasyEDA footprint
+LED_0603_1608Metric,0,same orientation as the JLC/EasyEDA footprint
+RP2040_QFN-56_7x7mm_RPi_EPvias,0,same orientation as the JLC/EasyEDA footprint
+R_0402_1005Metric,0,same orientation as the JLC/EasyEDA footprint
+R_0603_1608Metric,0,same orientation as the JLC/EasyEDA footprint
+SOIC-8_5.3x5.3mm_P1.27mm,270,"EasyEDA pins in horizontal rows, pin 1 bottom-left -> 270"
+SOT-23-3,180,EasyEDA pin 1 bottom-right -> 180
+SOT-23-6,270,"EasyEDA pins in horizontal rows, pin 1 bottom-left -> 270"
+SW_Push_1P1T_XKB_TS-1187A,0,same orientation as the JLC/EasyEDA footprint
+USB_C_Receptacle_ShouHan_TYPE-C-16PIN-2MD-073,0,same orientation as the JLC/EasyEDA footprint
