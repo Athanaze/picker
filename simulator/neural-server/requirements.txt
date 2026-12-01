@@ -1,0 +1,18 @@
+# PyTorch CUDA 12.4 wheels (installed via --extra-index-url https://download.pytorch.org/whl/cu124)
+torch>=2.5.0
+torchvision>=0.20.0
+
+# Geometry-locked SD 1.5 + Depth ControlNet + LCM-LoRA stack
+diffusers>=0.32.0
+transformers>=4.46.0
+accelerate>=1.1.0
+safetensors>=0.4.5
+peft>=0.13.0
+huggingface-hub>=0.26.0
+
+# FastAPI real-time server + image I/O
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pillow>=10.4.0
+numpy>=1.26.0
+pydantic>=2.9.0
