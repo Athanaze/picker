@@ -192,7 +192,7 @@ hardware/
   SHOPPING_LIST.md        remaining parts shopping list, JST GH cable spec and no-melt FSR connection guide
   THIRD_PARTY.md          third-party files in this folder, their sources and licences
   licenses/               licence texts that accompany the prebuilt firmware (see THIRD_PARTY.md)
-  apriltags/              printable A4 AprilTag calibration PDF (17 tags), previews & pole-camera PnP guide
+  apriltags/              print-once 5-page A4 AprilTag PDF (27 tags: robot + FRONT/REAR corridor end-stops), previews & PnP guide
   docs/                   decision records, evaluations, wiring guide; media/: figures, renders, animations and their scripts (docs/README.md)
   mechanical/             3D-printable mechanical CAD (modular 14x12 mm carbon-fiber camera mast kit: mechanical/camera_mast/)
   fsr_usb_ch32x035/       main board: hardware/ (KiCad 10, production files), firmware/, mechanical/, sim/ (ngspice ADC simulation & bench plan)
@@ -204,7 +204,7 @@ hardware/
 
 - [Hardware Shopping List & Sensor Connection Guide](SHOPPING_LIST.md): JLCPCB order checklist, exact JST GH 1.25 mm cable spec (with MX1.25 warning), safe zero-heat FSR400B connection methods, and mounting supplies
 - [CH32X035 `ngspice` Analog & ADC Physics Simulation](fsr_usb_ch32x035/sim/README.md): DC sweep, transient settling, charge-pump crosstalk, RC filter dynamics, runnable `.cir` netlists, and Rev-1 bench validation plan
-- [Printable A4 AprilTag Sheet & Pole-Camera Guide](apriltags/README.md) ([direct PDF](apriltags/apriltag_sheet_a4.pdf)): 17 verified `tag36h11` / `tag25h9` tags, uncut rigid `2×2` mini-board, and multi-tag PnP anti-pollution rules
+- [Printable 5-Page A4 AprilTag Pack & Calibration Guide](apriltags/README.md) ([direct PDF](apriltags/apriltag_sheet_a4.pdf)): 27 verified `tag36h11` / `tag25h9` tags (robot/bin/hand sheet + FRONT & REAR corridor `136 mm` singles and rigid `2×2` `56 mm` boards) and multi-tag PnP anti-pollution rules
 - [Mechanical CAD](mechanical/README.md) · [Modular Carbon-Fiber Camera Mast Kit](mechanical/camera_mast/README.md): 3D-printable split-pinch couplers, gusseted base, `48.4°` rigid & `0°–60°` adjustable tilt camera heads (`1/4"-20` + `27 mm` M2), fit gauge, and cable clips for `14 × 12 × 500 mm` 3K carbon tubes
 - [docs/README.md](docs/README.md): index of all hardware documents, and of every figure, render and animation with the script that makes it
 - [Parts we chose and why](docs/decisions.md): sensors, divider, microcontroller, connectors, USB, power, assembly
