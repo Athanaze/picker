@@ -2,7 +2,7 @@
 
 Ready-to-print **5-page print-once A4 pure-vector PDF** containing **27 authentic OpenCV 5 AprilTags** (`21× tag36h11` and `6× tag25h9`, zero overlapping IDs) — combining all robot/bin/hand/mast-camera tags with **both** workbench corridor end-stops (FRONT & REAR, each with a giant `136.0 mm` long-range single tag and a rigid `2×2` `56.0 mm` close-range docking board) in **one single PDF**.
 
-Sized and verified directly against the picker robot's pole-camera geometry ([`../mechanical/camera_mast/`](../mechanical/camera_mast/README.md)), live simulator optics ([`../../simulator/`](../../simulator/README.md)), and front/rear `ESP32-CAM` (`OV2640`) + USB webcam corridor tracking.
+Sized and verified directly against the picker robot's pole-camera geometry ([`../mechanical/camera_mast/`](../mechanical/camera_mast/README.md)), live simulator optics ([`../../simulator/`](../../simulator/README.md)), and the [Absima 1:10 workbench-corridor buggy + dual `ESP32-CAM` (`OV2640`) end-stop rig](../corridor_buggy/README.md).
 
 > **Download & Print Once:** [**`apriltag_sheet_a4.pdf`**](apriltag_sheet_a4.pdf) (`210.0 × 297.0 mm` exact A4 5-page pure-vector PDF, `67 KB`, **27/27** round-trip decoded at 300 DPI with OpenCV 5 `ArucoDetector`, `0` false positives, max width error `0.057 mm`, max `2×2` pitch error `0.038 mm` on Page 1 and `0.011 mm` on Pages 3 & 5).
 
@@ -92,6 +92,7 @@ Apparent tag pixel width (and pixels per cell, `px / 8`) for `tag36h11` mounted 
 - **Far range (`1.5–3.0+ m`):** The **`136.0 mm` single tag (`ID 20` / `ID 30`)** keeps `28–35 px` even at `3.0 m` on an `ESP32-CAM OV2640`, giving immediate corridor heading and wall-distance lock from the opposite end of the workbench.
 - **Close range (`0.25–2.0 m`):** As the buggy approaches the end-stop, the uncut **rigid `2×2 × 56.0 mm` board (`72.00 mm` pitch, `±36.00 mm` from `+`)** locks all 4 tags simultaneously — slashing translation RMSE ~20× vs single-tag PnP and eliminating single-tag planar flip ambiguity right where stopping accuracy matters most.
 - **OpenCV `GridBoard` / `solvePnP` parameters for Pages 3 & 5:** `markerLength = 0.056 m`, `markerSeparation = 0.016 m` (`pitch = 0.072 m`), row-major IDs `TL, TR, BL, BR` = `[21, 22, 23, 24]` (FRONT) and `[31, 32, 33, 34]` (REAR), centers relative to `+`: `TL (-0.036, +0.036)`, `TR (+0.036, +0.036)`, `BL (-0.036, -0.036)`, `BR (+0.036, -0.036) m`.
+- **Full rover & camera setup:** See [`../corridor_buggy/README.md`](../corridor_buggy/README.md) for the complete Absima "Hot Shot" 1:10 corridor architecture, dual `ESP32-CAM` (`OV2640`) MJPEG streaming & 4 critical gotchas, lateral/yaw steering trim, `150–200 ms` dead-man watchdog, safe GPIOs, crawler motor swap, and clamped physical end-chocks.
 
 ---
 

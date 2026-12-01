@@ -19,6 +19,7 @@ Lost in the repo? Jump straight to what you need:
 - **[Amazing Hand Dorsal Saddle Mount & Hand-Eye Camera Brackets (STLs / STEP)](hardware/fsr_usb_ch32x035/mechanical/README.md)** — holds the CH32X035 board + 25°/45° hand-eye camera using the hand's own screws
 - **[3K Carbon-Fiber Camera Mast Kit (STLs, STEP & Renders)](hardware/mechanical/camera_mast/README.md)** — support-free PETG split-pinch couplers, gusseted base, rigid `48.4°` & adjustable `0°–60°` tilt heads, fit gauge, and cable clips for `14 × 12 mm` tubes
 - **[Printable 5-Page A4 AprilTag Pack (PDF)](hardware/apriltags/apriltag_sheet_a4.pdf)** & **[Corridor & Pole-Camera Calibration Guide](hardware/apriltags/README.md)** — print-once 5-page PDF with 27 verified `tag36h11` / `tag25h9` tags (robot/bin/hand sheet + FRONT & REAR workbench corridor `136 mm` singles and rigid `2×2` `56 mm` boards), `100 mm` ruler check, and multi-tag PnP anti-pollution rules
+- **[Workbench Corridor Buggy & Dual `ESP32-CAM` End-Stop Guide](hardware/corridor_buggy/README.md)** — Absima "Hot Shot" 1:10 rover architecture, dual `OV2640` MJPEG setup & 4 critical gotchas, `150–200 ms` hardware-watchdog ESC PWM, `55T/80T` crawler motor swap, and physical end-chock safety
 
 ### 3. 3D Browser Harvest Simulator
 - **[Simulator Quickstart, Controls & Engine Details](simulator/README.md)** — run the Three.js + Rapier simulator locally in your browser (`npm ci && npm run dev`)
@@ -97,6 +98,7 @@ flowchart LR
 | **Amazing Hand saddle & brackets** | Parametric STL/STEP verified against Amazing Hand & SO-101 CAD. **Not printed yet.** | [`hardware/fsr_usb_ch32x035/mechanical/`](hardware/fsr_usb_ch32x035/mechanical/README.md) |
 | **3K carbon-fiber camera mast** | 8/8 support-free STLs & STEP verified watertight with `0.0 mm³` interference (`48.4°` rigid + `0°–60°` tilt heads). | [`hardware/mechanical/camera_mast/`](hardware/mechanical/camera_mast/README.md) |
 | **A4 AprilTag calibration pack** | Print-once 5-page pure-vector A4 PDF (`27/27` tags verified at 300 DPI: robot/bin/hand + FRONT & REAR corridor end-stops) + range & PnP guide. | [`hardware/apriltags/`](hardware/apriltags/README.md) |
+| **Workbench corridor buggy guide** | Absima "Hot Shot" 1:10 rover + dual `ESP32-CAM` (`OV2640`) AprilTag end-stop architecture, `150–200 ms` watchdog, GPIO & crawler-motor setup. | [`hardware/corridor_buggy/`](hardware/corridor_buggy/README.md) |
 | **RP2040 board (alternative)** | Rev 1.0 designed; firmware verified in `rp2040js` emulator. Not built. | [`hardware/fsr_usb_rp2040/`](hardware/fsr_usb_rp2040/README.md) |
 | **3D browser harvest simulator** | Ready to run locally (`Three.js` + `Rapier`), with recording proxy, MCP server, realistic sensor profile & 4 showcase clips. | [`simulator/`](simulator/README.md) |
 
@@ -150,6 +152,7 @@ Every folder in `hardware/` and `simulator/` at a glance:
 | [`hardware/`](hardware/README.md) | Hardware landing page, architecture overview, quick start, and board comparison |
 | [`hardware/SHOPPING_LIST.md`](hardware/SHOPPING_LIST.md) | Remaining parts to order, `JST GH 1.25 mm` vs `MX1.25` guide, and zero-heat FSR400B connection methods |
 | [`hardware/apriltags/`](hardware/apriltags/README.md) | Printable A4 AprilTag PDF ([`apriltag_sheet_a4.pdf`](hardware/apriltags/apriltag_sheet_a4.pdf)), previews, pole-camera POV study & multi-tag PnP guide |
+| [`hardware/corridor_buggy/`](hardware/corridor_buggy/README.md) | Absima "Hot Shot" 1:10 workbench-corridor rover guide: dual `ESP32-CAM` (`OV2640`) end-stops, `150–200 ms` watchdog, crawler motor swap & safety |
 | [`hardware/mechanical/`](hardware/mechanical/README.md) | 3D-printable structural CAD index ([`camera_mast/`](hardware/mechanical/camera_mast/README.md): modular `14 × 12 mm` 3K carbon-fiber mast STLs, STEP, FreeCAD source & renders) |
 | [`hardware/fsr_usb_ch32x035/`](hardware/fsr_usb_ch32x035/README.md) | Main 4-channel FSR-to-USB board (CH32X035F7P6): |
 | └ [`hardware/`](hardware/fsr_usb_ch32x035/hardware/) | KiCad 10 schematic/PCB, local libraries, generator scripts, and JLCPCB [`production/`](hardware/fsr_usb_ch32x035/hardware/production/) files (Gerbers, BOM, CPL, STEP) |
