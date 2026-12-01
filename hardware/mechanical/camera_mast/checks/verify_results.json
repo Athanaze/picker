@@ -1,0 +1,309 @@
+{
+  "parts": {
+    "cf_mast_coupler": {
+      "bbox_mm": [
+        29.8,
+        20.6,
+        84.0
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 22.86,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 5432,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": "0",
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 0.0,
+        "overhang_at_45deg_mm2": 301.96,
+        "horizontal_ceiling_mm2": 37.18
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "9594.96",
+        "filament used [cm3]": "23.08",
+        "filament used [g]": "29.31",
+        "estimated printing time (normal mode)": "2h 21m 42s",
+        "layers": 420,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 2019.4
+    },
+    "cf_mast_spigot": {
+      "bbox_mm": [
+        64.0,
+        11.65,
+        9.79
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 4.71,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 1392,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": "0",
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 0.0,
+        "overhang_at_45deg_mm2": 320.0,
+        "horizontal_ceiling_mm2": 0.0
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "1986.66",
+        "filament used [cm3]": "4.78",
+        "filament used [g]": "6.07",
+        "estimated printing time (normal mode)": "26m 11s",
+        "layers": 49,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 335.9
+    },
+    "cf_mast_base": {
+      "bbox_mm": [
+        62.0,
+        62.0,
+        58.0
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 44.0,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 6192,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": "0",
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 0.0,
+        "overhang_at_45deg_mm2": 62.56,
+        "horizontal_ceiling_mm2": 18.59
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "13074.24",
+        "filament used [cm3]": "31.45",
+        "filament used [g]": "39.94",
+        "estimated printing time (normal mode)": "3h 24m 38s",
+        "layers": 290,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 810.6
+    },
+    "cf_mast_camera_head": {
+      "bbox_mm": [
+        74.98,
+        38.0,
+        40.0
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 32.35,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 5032,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": "0",
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 14.12,
+        "overhang_at_45deg_mm2": 124.38,
+        "horizontal_ceiling_mm2": 18.99
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "12039.05",
+        "filament used [cm3]": "28.96",
+        "filament used [g]": "36.78",
+        "estimated printing time (normal mode)": "2h 57m 14s",
+        "layers": 200,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 2527.2
+    },
+    "cf_mast_camera_tilt_clamp": {
+      "bbox_mm": [
+        56.1,
+        23.0,
+        36.0
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 18.32,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 4704,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": "0",
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 88.11,
+        "overhang_at_45deg_mm2": 189.3,
+        "horizontal_ceiling_mm2": 65.25
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "7798.68",
+        "filament used [cm3]": "18.76",
+        "filament used [g]": "23.82",
+        "estimated printing time (normal mode)": "1h 59m 22s",
+        "layers": 180,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 2536.5
+    },
+    "cf_mast_camera_tilt_plate": {
+      "bbox_mm": [
+        55.0,
+        38.0,
+        31.3
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 13.99,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 3504,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": "0",
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 0.0,
+        "overhang_at_45deg_mm2": 84.32,
+        "horizontal_ceiling_mm2": 0.0
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "3884.48",
+        "filament used [cm3]": "9.34",
+        "filament used [g]": "11.87",
+        "estimated printing time (normal mode)": "1h 8m 16s",
+        "layers": 156,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 481.5
+    },
+    "cf_mast_fit_gauge": {
+      "bbox_mm": [
+        116.0,
+        24.0,
+        11.0
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 10.89,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 19958,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": "0",
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 0.0,
+        "overhang_at_45deg_mm2": 115.77,
+        "horizontal_ceiling_mm2": 0.0
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "3553.09",
+        "filament used [cm3]": "8.55",
+        "filament used [g]": "10.85",
+        "estimated printing time (normal mode)": "1h 5m 49s",
+        "layers": 55,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 0.0
+    },
+    "cf_mast_cable_clip": {
+      "bbox_mm": [
+        26.48,
+        18.95,
+        12.0
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 1.9,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 1796,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": "0",
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 0.0,
+        "overhang_at_45deg_mm2": 0.0,
+        "horizontal_ceiling_mm2": 0.0
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "794.15",
+        "filament used [cm3]": "1.91",
+        "filament used [g]": "2.43",
+        "estimated printing time (normal mode)": "16m 8s",
+        "layers": 60,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 0.0
+    }
+  },
+  "dimensional_checks": {
+    "coupler_lower_bore_mm": 14.195,
+    "coupler_stop_bore_mm": 11.996,
+    "coupler_upper_bore_mm": 14.195,
+    "base_socket_bore_mm": 14.197,
+    "camera_head_bore_mm": 14.195,
+    "tilt_clamp_bore_mm": 14.195,
+    "fit_gauge_bores_mm": {
+      "+0.05": 14.045,
+      "+0.15": 14.145,
+      "+0.25": 14.245,
+      "+0.35": 14.345
+    },
+    "camera_head_measured_pitch_deg": 48.42,
+    "camera_head_target_pitch_deg": 48.43
+  },
+  "interference_checks": {
+    "base_vs_cf_tube_mm3": 0.0,
+    "coupler_vs_lower_tube_mm3": 0.0,
+    "coupler_vs_upper_tube_mm3": 0.0,
+    "coupler_vs_spigot_mm3": 0.0,
+    "lower_tube_vs_spigot_mm3": 0.0,
+    "upper_tube_vs_spigot_mm3": 0.0,
+    "camera_head_vs_cf_tube_mm3": 0.0,
+    "camera_head_vs_thumbscrew_knob_mm3": 0.0,
+    "cf_tube_vs_head_thumbscrew_knob_mm3": 0.0,
+    "tilt_clamp_vs_cf_tube_mm3": 0.0
+  },
+  "tilt_sweep": [
+    {
+      "tilt_deg": 0.0,
+      "plate_vs_clamp_mm3": 0.0,
+      "plate_vs_tube_mm3": 0.0,
+      "knob_vs_clamp_mm3": 0.0,
+      "knob_vs_plate_mm3": 0.0
+    },
+    {
+      "tilt_deg": 15.0,
+      "plate_vs_clamp_mm3": 0.0,
+      "plate_vs_tube_mm3": 0.0,
+      "knob_vs_clamp_mm3": 0.0,
+      "knob_vs_plate_mm3": 0.0
+    },
+    {
+      "tilt_deg": 30.0,
+      "plate_vs_clamp_mm3": 0.0,
+      "plate_vs_tube_mm3": 0.0,
+      "knob_vs_clamp_mm3": 0.0,
+      "knob_vs_plate_mm3": 0.0
+    },
+    {
+      "tilt_deg": 48.43,
+      "plate_vs_clamp_mm3": 0.0,
+      "plate_vs_tube_mm3": 0.0,
+      "knob_vs_clamp_mm3": 0.0,
+      "knob_vs_plate_mm3": 0.0
+    },
+    {
+      "tilt_deg": 60.0,
+      "plate_vs_clamp_mm3": 0.0,
+      "plate_vs_tube_mm3": 0.0,
+      "knob_vs_clamp_mm3": 0.0,
+      "knob_vs_plate_mm3": 0.0
+    }
+  ]
+}
