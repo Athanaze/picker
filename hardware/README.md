@@ -2,7 +2,7 @@
 
 The picker robot harvests raspberries with an SO-101 arm and a Pollen [Amazing Hand](https://github.com/pollen-robotics/AmazingHand). LLM pilots drive it from camera images. This folder holds the hardware that gives the hand a **sense of touch** — a force sensor under each fingertip, a small USB board on the hand, and the `fsr_hand` Python package — along with the **3D-printable camera mast** and **printable AprilTag calibration sheet**.
 
-> **Quick links:** [Shopping List & No-Melt FSR Guide](SHOPPING_LIST.md) · [CH32X035 Board & JLCPCB Files](fsr_usb_ch32x035/README.md) · [`ngspice` ADC Simulation & Bench Plan](fsr_usb_ch32x035/sim/README.md) · [Amazing Hand Saddle (STLs)](fsr_usb_ch32x035/mechanical/README.md) · [Carbon-Fiber Camera Mast (STLs)](mechanical/camera_mast/README.md) · [Printable A4 AprilTag Sheet](apriltags/README.md) · [Corridor Buggy & `ESP32-CAM` Guide](corridor_buggy/README.md) · [`fsr-hand` Host CLI](host/README.md)
+> **Quick links:** [Shopping List & No-Melt FSR Guide](SHOPPING_LIST.md) · [CH32X035 Board & JLCPCB Files](fsr_usb_ch32x035/README.md) · [`ngspice` ADC Simulation & Bench Plan](fsr_usb_ch32x035/sim/README.md) · [Amazing Hand Saddle (STLs)](fsr_usb_ch32x035/mechanical/README.md) · [Carbon-Fiber Rover Cage (STLs)](mechanical/rover_cage/README.md) · [Carbon-Fiber Camera Mast (STLs)](mechanical/camera_mast/README.md) · [Printable A4 AprilTag Sheet](apriltags/README.md) · [Corridor Buggy & `ESP32-CAM` Guide](corridor_buggy/README.md) · [`fsr-hand` Host CLI](host/README.md)
 
 <p align="center">
   <img src="docs/media/board/board_hero.png" width="44%" alt="3D render of the CH32X035 FSR board: the microcontroller in the middle, the BOOT button, the USB-C receptacle at the rear edge, and two white side-entry JST GH connectors on each side edge.">
@@ -195,7 +195,7 @@ hardware/
   apriltags/              print-once 5-page A4 AprilTag PDF (27 tags: robot + FRONT/REAR corridor end-stops), previews & PnP guide
   corridor_buggy/         Absima 1:10 workbench-corridor rover + dual ESP32-CAM (OV2640) end-stop, watchdog & motor-swap guide
   docs/                   decision records, evaluations, wiring guide; media/: figures, renders, animations and their scripts (docs/README.md)
-  mechanical/             3D-printable mechanical CAD (modular 14x12 mm carbon-fiber camera mast kit: mechanical/camera_mast/)
+  mechanical/             3D-printable mechanical CAD (14x12 mm CF elevated rover cage: mechanical/rover_cage/; CF camera mast: mechanical/camera_mast/)
   fsr_usb_ch32x035/       main board: hardware/ (KiCad 10, production files), firmware/, mechanical/, sim/ (ngspice ADC simulation & bench plan)
   fsr_usb_rp2040/         alternative board: hardware/, firmware/ (+ emulator test)
   host/                   fsr_hand Python package and fsr-hand CLI, udev rule, tests
