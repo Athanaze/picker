@@ -3,7 +3,8 @@
 Run headless (render_mount.sh does this):
 
   blender -b --factory-startup -P render_mount.py -- --work <mesh dir> --glb <pcb.glb> \
-      --out <dir> --mode hero|exploded|turntable|camview [--samples N] [--res WxH] [--frames N]
+      --out <dir> --mode hero|closeup|front|exploded|print|turntable|camview [--samples N] [--res WxH]
+      [--frames N] [--cam <camera pose in params.CAMERAS>]
 
 <mesh dir> is the hand-frame mesh directory written by mechanical/src/build_mount.py (one hand
 version) plus the SO-101 meshes from mechanical/src/export_context.py. <pcb.glb> is the board
@@ -30,6 +31,9 @@ import params as P  # noqa: E402
 
 WORK = A["work"]
 FING = os.path.join(os.path.dirname(WORK.rstrip("/")), "fingers")
+CAM = A.get("cam", P.CAMERA)
+SFX = "" if CAM == P.CAMERA else "_" + CAM          # build_mount.py's file suffix for this camera pose
+P.use_camera(CAM)
 MODE = A.get("mode", "hero")
 RES = [int(v) for v in A.get("res", "1600x1200").split("x")]
 SAMPLES = int(A.get("samples", "96"))
@@ -145,59 +149,83 @@ def tie(p, axis_dir, r, group):
 
 # ------------------------------------------------------------------------------ scene content
 W = lambda n: os.path.join(WORK, n)          # noqa: E731
+if MODE == "print":
+    # the printable STLs as they lie on the bed (print orientation), on a 250 x 210 bed plate
+    mech = A["mech"]
+    o1 = stl(os.path.join(mech, "fsr_saddle_original.stl"), M["printed"], "print", smooth=False)
+    o1.location = Vector((-60.0, -50.0, 0.0)) * MM
+    for i_, c_ in enumerate(P.CAMERAS):
+        o2 = stl(os.path.join(mech, P.CAMERAS[c_]["file"] + ".stl"), M["printed"], "print", smooth=False)
+        o2.location = Vector((30.0, -55.0 + 52.0 * i_, 0.0)) * MM
+    bpy.ops.mesh.primitive_plane_add(size=1.0, location=(0, 0, -0.0002))
+    bed = bpy.context.active_object
+    bed.scale = (0.25, 0.21, 1.0)
+    bed.data.materials.append(mat("bed", srgb("#3a3d44"), 0.6))
+
+HAND_SCENE = MODE != "print"
 for k, m in (("Top_Shell", "rigid"), ("Hand_Plate", "rigid"), ("Wrist_Interface", "rigid"),
              ("Palm_Shell", "soft"), ("SO_ARM_Interface", "rigid")):
-    stl(W("hand_%s.stl" % k), M[m], "hand")
-finger_idx = int(A.get("finger_pose", "0"))
-for n in P.FINGERS:
-    stl(os.path.join(FING, "%s_%02d.stl" % (n, finger_idx)), M["finger"], "hand")
-for k, m in (("so101_wrist_motor", "servo"), ("so101_wrist_roll_pitch", "arm"), ("so101_lower_arm", "arm"),
-             ("so101_wrist_flex_motor", "servo"), ("so101_motor_holder_wrist", "arm")):
-    stl(W(k + ".stl"), M[m], "arm")
-stl(W("saddle.stl"), M["printed"], "saddle", smooth=False)
-stl(W("bracket.stl"), M["printed"], "bracket", smooth=False)
-for k, m in (("cam_board", "cam_pcb"), ("cam_back", "cam_pcb"), ("cam_conn", "plug"), ("cam_holder", "cam_pcb"),
-             ("cam_lens", "cam_lens")):
-    stl(W(k + ".stl"), M[m], "camera")
-stl(W("screws_shell.stl"), M["steel"], "screws_shell")
-stl(W("screws_pcb.stl"), M["steel"], "screws_pcb")
-stl(W("screws_cam.stl"), M["steel"], "screws_cam")
-stl(W("screws_module.stl"), M["steel"], "screws_module")
-stl(W("inserts.stl"), M["brass"], "inserts")
+    if HAND_SCENE:
+        stl(W("hand_%s.stl" % k), M[m], "hand")
+if HAND_SCENE:
+    finger_idx = int(A.get("finger_pose", "0"))
+    for n in P.FINGERS:
+        stl(os.path.join(FING, "%s_%02d.stl" % (n, finger_idx)), M["finger"], "hand")
+    for k, m in (("so101_wrist_motor", "servo"), ("so101_wrist_roll_pitch", "arm"), ("so101_lower_arm", "arm"),
+                 ("so101_wrist_flex_motor", "servo"), ("so101_motor_holder_wrist", "arm")):
+        stl(W(k + ".stl"), M[m], "arm")
+    stl(W("saddle.stl"), M["printed"], "saddle", smooth=False)
+    stl(W("bracket%s.stl" % SFX), M["printed"], "bracket", smooth=False)
+    for k, m in (("cam_board", "cam_pcb"), ("cam_back", "cam_pcb"), ("cam_conn", "plug"), ("cam_holder", "cam_pcb"),
+                 ("cam_lens", "cam_lens")):
+        stl(W(k + SFX + ".stl"), M[m], "camera")
+    stl(W("screws_shell.stl"), M["steel"], "screws_shell")
+    stl(W("screws_pcb.stl"), M["steel"], "screws_pcb")
+    stl(W("screws_cam.stl"), M["steel"], "screws_cam")
+    stl(W("screws_module%s.stl" % SFX), M["steel"], "screws_module")
+    stl(W("inserts.stl"), M["brass"], "inserts")
 
-# PCB from KiCad (GLB, board frame, metres)
-before = set(bpy.data.objects)
-bpy.ops.import_scene.gltf(filepath=A["glb"])
-pcb_objs = [o for o in bpy.data.objects if o not in before]
-root = bpy.data.objects.new("PCB", None)
-scene.collection.objects.link(root)
-for o in pcb_objs:
-    if o.parent is None:
-        o.parent = root
-root.location = Vector(P.PCB_ORIGIN) * MM
-GROUPS["pcb"] = [root]
+    # PCB from KiCad (GLB, board frame, metres)
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=A["glb"])
+    pcb_objs = [o for o in bpy.data.objects if o not in before]
+    root = bpy.data.objects.new("PCB", None)
+    scene.collection.objects.link(root)
+    for o in pcb_objs:
+        if o.parent is None:
+            o.parent = root
+    root.location = Vector(P.PCB_ORIGIN) * MM
+    GROUPS["pcb"] = [root]
 
-# GH plugs, USB plug, cables and ties
-routes = P.cable_routes()
-zc = P.PCB_ORIGIN[2] + P.PCB_T + P.GH_PLUG["zc"]
-for k, (side, yb) in P.GH_CENTRES_Y.items():
-    fx = P.PCB_ORIGIN[0] + P.GH_FACE_X[side]
-    sgn = -1 if side == "L" else 1
-    box((fx + sgn * 1.6, P.PCB_ORIGIN[1] + yb, zc), (6.4, 4.45, 3.0), M["plug"], "plugs")
-    curve(routes[k], 0.95, M[k], "cables_fsr", "cable " + k)
-ux = P.PCB_ORIGIN[0] + P.USB_CX
-uy = P.PCB_ORIGIN[1] + P.USB_FACE_Y
-uz = P.PCB_ORIGIN[2] + P.PCB_T + P.USB_PLUG["zc"]
-box((ux, uy - 3.2, uz), (8.3, 6.6, 2.5), M["steel"], "plugs")
-box((ux, uy - 6.5 - 9.0, uz), (11.0, 18.0, 6.5), M["usb"], "plugs")
-curve(routes["USB"], 1.9, M["cable"], "cables_other", "cable USB")
-curve(routes["CAM"], 1.7, M["cable"], "cables_other", "cable camera")
-for name, (ax, ay, aa) in P.ANCHORS.items():
-    d = (math.cos(math.radians(aa)), math.sin(math.radians(aa)), 0.0)
-    tie((ax, ay, P.SEAT_Z - P.GROOVE_D + 0.6), d, 1.0 if name != "CAM" else 1.7, "ties")
-tie((P.USB_ANCHOR["xc"], P.USB_ANCHOR["yc"], P.SEAT_Z + 1.7), (0, 1, 0), 2.0, "ties")
-for z in P.ARM["tie_z"]:
-    tie((-23.0, (P.ARM["y0"] + P.ARM["y1"]) / 2, z), (0, 0, 1), 1.0, "ties")
+    # GH plugs, USB plug, cables and ties
+    routes = P.cable_routes()
+    zc = P.PCB_ORIGIN[2] + P.PCB_T + P.GH_PLUG["zc"]
+    for k, (side, yb) in P.GH_CENTRES_Y.items():
+        fx = P.PCB_ORIGIN[0] + P.GH_FACE_X[side]
+        sgn = -1 if side == "L" else 1
+        box((fx + sgn * 1.6, P.PCB_ORIGIN[1] + yb, zc), (6.4, 4.45, 3.0), M["plug"], "plugs")
+        curve(routes[k], 0.95, M[k], "cables_fsr", "cable " + k)
+    ux = P.PCB_ORIGIN[0] + P.USB_CX
+    uy = P.PCB_ORIGIN[1] + P.USB_FACE_Y
+    uz = P.PCB_ORIGIN[2] + P.PCB_T + P.USB_PLUG["zc"]
+    box((ux, uy - 3.2, uz), (8.3, 6.6, 2.5), M["steel"], "plugs")
+    box((ux, uy - 6.5 - 9.0, uz), (11.0, 18.0, 6.5), M["usb"], "plugs")
+    curve(routes["USB"], 1.9, M["cable"], "cables_other", "cable USB")
+    curve(routes["CAM"], 1.7, M["cable"], "cables_other", "cable camera")
+    for name, (ax, ay, aa) in P.ANCHORS.items():
+        d = (math.cos(math.radians(aa)), math.sin(math.radians(aa)), 0.0)
+        if name == "F4":       # one tie round the F4 cable and the camera cable lying on it
+            tie((ax, ay, P.SEAT_Z - P.GROOVE_D + 2.2), d, 2.6, "ties")
+        else:
+            tie((ax, ay, P.SEAT_Z - P.GROOVE_D + 0.6), d, 1.0 if name != "CAM" else 1.7, "ties")
+    za = P.USB_CHANNEL["anchor_z"]
+    tie((P.USB_ANCHOR["xc"] + 1.0, P.USB_ANCHOR["yc"], za + 2.8), (0, 1, 0), 3.2, "ties")   # USB + camera cables
+    for z in P.ARM["tie_z"]:
+        tie((-23.2, (P.ARM["y0"] + P.ARM["y1"]) / 2, z), (0, 0, 1), 1.0, "ties")
+    r_c, u_c, d_c = P.cam_axes()
+    tie(P.cam_to_hand(7.0, P.tie_y(), -10.9), u_c, 1.8, "ties")          # camera cable on the bracket leg
+
+
 
 
 # ------------------------------------------------------------------------------ exploded offsets
@@ -231,7 +259,7 @@ scene.world = world
 world.use_nodes = True
 bg = world.node_tree.nodes["Background"]
 bg.inputs["Color"].default_value = (*srgb("#eef0f3"), 1.0)
-bg.inputs["Strength"].default_value = 0.9
+bg.inputs["Strength"].default_value = float(A.get("world", "0.35"))
 
 
 def area(name, loc, target, size, power, color=(1, 1, 1)):
@@ -247,37 +275,45 @@ def area(name, loc, target, size, power, color=(1, 1, 1)):
 
 
 ctr = Vector((0.02, -0.03, 0.0))
-area("key", (-0.25, -0.35, 0.45), ctr, 0.35, 120)
-area("fill", (0.35, -0.10, 0.25), ctr, 0.5, 45)
-area("rim", (0.10, 0.35, 0.30), ctr, 0.3, 70)
-area("under", (0.0, 0.0, -0.4), ctr, 0.6, 18)
+LP = float(A.get("light", "1.0"))
+area("key", (-0.30, -0.30, 0.45), ctr, 0.35, 14 * LP)
+area("fill", (0.35, -0.15, 0.25), ctr, 0.5, 6 * LP)
+area("rim", (0.10, 0.40, 0.30), ctr, 0.3, 9 * LP)
+area("under", (0.0, 0.0, -0.4), ctr, 0.6, 2 * LP)
 
 scene.render.engine = "CYCLES"
 scene.cycles.samples = SAMPLES
 scene.cycles.use_denoising = True
+scene.render.threads_mode = "FIXED"          # stay polite on a shared machine (CPU fallback)
+scene.render.threads = 4
+gpu = None
 try:
     prefs = bpy.context.preferences.addons["cycles"].preferences
-    for dev_type in ("OPTIX", "CUDA"):
+    for dev_type in ("OPTIX", "CUDA", "HIP", "ONEAPI", "METAL"):
         try:
             prefs.compute_device_type = dev_type
-            prefs.get_devices()
-            gpus = [d for d in prefs.devices if d.type == dev_type]
-            if gpus:
-                for d in prefs.devices:
-                    d.use = d.type == dev_type
-                scene.cycles.device = "GPU"
-                print("Cycles device:", dev_type, [d.name for d in gpus])
-                break
-        except Exception:      # noqa: BLE001
+        except TypeError:
             continue
-except Exception:              # noqa: BLE001
-    pass
+        prefs.get_devices()
+        devs = [d for d in prefs.devices if d.type == dev_type]
+        if devs:
+            for d in prefs.devices:
+                d.use = d.type == dev_type
+            scene.cycles.device = "GPU"
+            gpu = dev_type
+            break
+except Exception as e:         # noqa: BLE001
+    print("GPU setup failed:", e)
+print("Cycles device:", gpu or "CPU (4 threads)")
 scene.render.resolution_x, scene.render.resolution_y = RES
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
 scene.render.image_settings.color_mode = "RGB"
 scene.view_settings.view_transform = "AgX"
-scene.view_settings.look = "AgX - Medium High Contrast"
+try:
+    scene.view_settings.look = "AgX - Medium High Contrast"
+except TypeError:
+    pass
 
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
 scene.collection.objects.link(cam)
@@ -288,7 +324,7 @@ cam.data.clip_end = 5.0
 
 def look(cam_loc, target, lens=50.0, up=None):
     cam.location = Vector(cam_loc)
-    q = (Vector(target) - Vector(cam_loc)).to_track_quat("-Z", "Z" if up is None else "Y")
+    q = (Vector(target) - Vector(cam_loc)).to_track_quat("-Z", "Y")      # camera looks down -Z, Y is up
     cam.rotation_euler = q.to_euler()
     cam.data.lens = lens
 
@@ -302,18 +338,27 @@ def orbit(target, az_deg, el_deg, dist, lens):
 OUT = A["out"]
 os.makedirs(OUT, exist_ok=True)
 if MODE == "hero":
-    tgt = Vector((24.0, -40.0, 18.0)) * MM
-    orbit(tgt, 214.0, 34.0, 0.52, 60.0)
+    tgt = Vector((24.0, -30.0, 18.0)) * MM
+    orbit(tgt, float(A.get("az", "203")), float(A.get("el", "27")), float(A.get("dist", "0.41")), 55.0)
     scene.render.filepath = os.path.join(OUT, A.get("name", "mount_hero.png"))
     bpy.ops.render.render(write_still=True)
 elif MODE == "closeup":
-    tgt = Vector((24.5, -48.0, 36.0)) * MM
-    orbit(tgt, 236.0, 48.0, 0.24, 60.0)
+    tgt = Vector((24.5, -52.0, 36.0)) * MM
+    orbit(tgt, float(A.get("az", "236")), float(A.get("el", "50")), float(A.get("dist", "0.22")), 60.0)
     scene.render.filepath = os.path.join(OUT, A.get("name", "mount_closeup.png"))
+    bpy.ops.render.render(write_still=True)
+elif MODE == "front":
+    tgt = Vector((24.0, -10.0, 25.0)) * MM
+    orbit(tgt, float(A.get("az", "122")), float(A.get("el", "24")), float(A.get("dist", "0.46")), 55.0)
+    scene.render.filepath = os.path.join(OUT, A.get("name", "mount_front.png"))
+    bpy.ops.render.render(write_still=True)
+elif MODE == "print":
+    orbit(Vector((0.0, 0.0, 0.01)), 245.0, 38.0, 0.36, 50.0)
+    scene.render.filepath = os.path.join(OUT, A.get("name", "print_layout.png"))
     bpy.ops.render.render(write_still=True)
 elif MODE == "exploded":
     tgt = Vector((24.0, -40.0, 45.0)) * MM
-    orbit(tgt, 222.0, 26.0, 0.62, 60.0)
+    orbit(tgt, float(A.get("az", "-38")), float(A.get("el", "16")), float(A.get("dist", "0.50")), 55.0)
     scene.render.filepath = os.path.join(OUT, A.get("name", "mount_exploded.png"))
     bpy.ops.render.render(write_still=True)
 elif MODE == "turntable":
@@ -338,6 +383,9 @@ elif MODE == "camview":
     cam.data.angle = math.radians(float(A.get("hfov", "86")))
     for o in GROUPS.get("camera", []):
         o.hide_render = True
+    if finger_idx != 0:       # cable routes are drawn for open fingers only
+        for o in GROUPS.get("cables_fsr", []):
+            o.hide_render = True
     scene.render.filepath = os.path.join(OUT, A.get("name", "camera_view.png"))
     bpy.ops.render.render(write_still=True)
 print("render done", MODE)

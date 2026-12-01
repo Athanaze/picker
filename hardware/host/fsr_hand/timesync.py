@@ -407,6 +407,7 @@ class Timeline:
         self.restarts = 0
         self._dt_us: Optional[int] = None
         self._need_restart_flag = False
+        self._epoch_t0_host: Optional[float] = None  # t_host of the epoch's first sample, while later ones trail it
 
     def reset(self) -> None:
         """Forget history (call after reconnecting)."""
@@ -449,6 +450,17 @@ class Timeline:
         # earliest send time = end of the averaging window = centre + period/2
         half = (self._dt_us or 0) / 2
         self.clock.update((t + half) * 1e-6, t_rx)
-        return Sample(seq=seq, t_dev_us=t, values=raw.values, t_host=self.clock.to_host(t * 1e-6),
+        t_host = self.clock.to_host(t * 1e-6)
+        if restart:
+            self._epoch_t0_host = t_host
+        elif self._epoch_t0_host is not None:
+            # The epoch's first sample had no known period, so no "earliest send time" correction: its t_host can
+            # be up to half a period late, i.e. after the next samples' (several frames in one USB packet). Keep
+            # t_host in order: the samples that would come out earlier get the first one's time (same error).
+            if t_host < self._epoch_t0_host:
+                t_host = self._epoch_t0_host
+            else:
+                self._epoch_t0_host = None
+        return Sample(seq=seq, t_dev_us=t, values=raw.values, t_host=t_host,
                       t_rx=t_rx, dropped=dropped, flags=raw.flags, binary=raw.binary,
                       restart=restart, epoch=self.epoch)

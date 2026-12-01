@@ -7,7 +7,8 @@ This guide covers the only hand work in the project: connecting the four **FSR40
   <img src="media/fsr_signal_chain.svg" alt="One FSR channel: FSR on the fingertip, joint at the tail, pre-crimped 2-wire cable, 2-pin latching connector on the board, 22 kOhm and 100 nF to ground, ADC pin.">
 </picture>
 
-<!-- MEDIA:wiring (no cable has been made yet: diagrams or renders only, each captioned "render, not a photo"; add real photos of a finished joint, a routed finger and the plugged-in board once they exist) -->
+<p align="center"><img src="media/board/board_connectors.png" width="70%" alt="Render of the board seen low from the rear-right: the USB-C opening and the openings of the two right-hand side-entry JST GH connectors, where the cable plugs go in."></p>
+<p align="center"><sub>Render, not a photo: the board's side-entry GH connectors (here F3 and F4 on the right edge) take the plug end of each cable. No cable has been made yet; photos of a finished joint and a routed finger will replace the renders once they exist.</sub></p>
 
 ## What you need
 
@@ -46,12 +47,12 @@ The FSR has **no polarity**: either wire can go to either tab.
 
    | Channel | Finger | Board edge (top view) | Cut to |
    |---|---|---|---|
-   | F1 | thumb | left, rear | 250 mm |
-   | F2 | index | left, front | 200 mm |
-   | F3 | middle | right, front | 200 mm |
-   | F4 | ring | right, rear | 195 mm |
+   | F1 | thumb | left, rear | 280 mm |
+   | F2 | index | left, front | 210 mm |
+   | F3 | middle | right, front | 210 mm |
+   | F4 | ring | right, rear | 205 mm |
 
-   These are the routed lengths from the mounting spec plus the slack the joints need plus 15 mm margin. Cut a little long, and do the final trim on the robot with the finger **fully closed**.
+   These are the lengths along the printed saddle's grooves and thumb arm ([mount README](../fsr_usb_ch32x035/mechanical/README.md#fasteners-and-parts)) plus the slack the joints need plus 15 mm margin. Cut a little long, and do the final trim on the robot with the finger **fully closed**.
 3. Strip 2 mm of each wire, twist the strands, and tin them lightly.
 4. Twist the two wires around each other, about one turn per centimetre, over the whole length. A twisted pair picks up much less noise from the servo motors, and the sensor nodes are high-impedance (22 kΩ).
 5. Slide the heat-shrink on now: one thin piece per wire, and one larger piece over both.
@@ -91,7 +92,11 @@ The FSR has a tiny air vent that runs from the active area down the tail and out
 
 The board sits flat on the **back of the hand**, on a printed saddle; its connectors face sideways: **F1 thumb and F2 index on the left (thumb-side) edge, F3 middle and F4 ring on the right edge** (right hand, top view). The cables run along the **back (dorsal side) of each finger**. The numbers below come from the [mounting spec](../fsr_usb_ch32x035/mechanical/MOUNTING_SPEC.md), which also has the dimensioned [sketch](../fsr_usb_ch32x035/mechanical/mounting_sketch.svg).
 
-<!-- MEDIA:routing (render or diagram of the routed cables on the hand, captioned "render, not a photo", until a real photo exists) -->
+<p align="center">
+  <img src="media/mechanical/mount_closeup.png" width="48%" alt="Render, close-up: the four GH plugs in the board's side connectors, each cable in a groove of the printed saddle and held by a zip tie a little behind the plug; the thumb cable goes over the rear-left edge and down an arm on the side of the hand; the USB cable in its channel at the rear.">
+  <img src="media/mechanical/mount_front.png" width="48%" alt="Render from the front: the cables run from the saddle along the backs of the index, middle and ring fingers to the fingertips, and down the thumb.">
+</p>
+<p align="center"><sub>Renders, not photos: the cable routes as designed on the printed saddle (<a href="../fsr_usb_ch32x035/mechanical/README.md">mechanical README</a>). Amazing Hand CAD by Pollen Robotics, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Lay each knuckle loop flat, as described below and in the mechanical README.</sub></p>
 
 ### On the fingertip
 
@@ -113,7 +118,7 @@ The board sits flat on the **back of the hand**, on a printed saddle; its connec
 A cable on the back of a finger runs about 14 mm above the joint axes, so it gets longer when the finger closes: about **22 mm over the knuckle (MCP, 86°)** and **20 mm over the middle joint (PIP, 80°)**. Spreading the fingers adds almost nothing, because the cable crosses that axis.
 
 - Run F2, F3 and F4 from the connector sideways into the saddle's side channel, forward to the knuckle, then along the **dorsal midline** of the finger.
-- Leave a **slack loop of at least 22 mm over the knuckle and at least 20 mm over the middle joint**, between the tie points. A short PTFE or silicone sleeve that the cable can slide in is an alternative to a loop.
+- Leave a **slack loop of at least 22 mm over the knuckle and at least 20 mm over the middle joint**, between the tie points. **Lay the knuckle loop flat** on the back of the proximal phalanx, as a U about 7 mm wide: a loop left standing up rises well above the knuckles and shows at the bottom of the hand-eye camera's image ([mount README](../fsr_usb_ch32x035/mechanical/README.md#assembly), step 8). A short PTFE or silicone sleeve that the cable can slide in keeps the U in place.
 - **F1 (thumb)** goes from the left-rear connector over the thumb-side edge, down the saddle's guide arm, then to the back of the thumb (which faces the wrist), with the same tie points and loops.
 - Keep the cables on the dorsal midline: off-centre loops show up in the hand-eye camera's view and can catch on canes. Keep them away from the servo cables where you can.
 - Close every finger fully and spread it with the cables in place: nothing may pull tight, and nothing may be pinched on the palm side.

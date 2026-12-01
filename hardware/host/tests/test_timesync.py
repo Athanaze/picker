@@ -44,6 +44,24 @@ def test_timeline_detects_device_restart():
     assert not s2.restart and s2.dropped == 0 and s2.epoch == 1
 
 
+@pytest.mark.parametrize("period_us", [500, 2000, 5000])
+def test_timeline_t_host_never_runs_backwards_at_an_epoch_start(period_us):
+    # The first frame of an epoch has no known period (so no "earliest send time" correction); when the next
+    # frames arrive in the same USB packet, the second one must still not get an earlier t_host than the first.
+    tl = Timeline()
+    t0 = 7_000_000
+    for epoch_start in (0, 40):
+        out = []
+        for k in range(30):
+            rx = 200.0 + (epoch_start + k // 4 * 4 + 4) * period_us * 1e-6  # 4 frames per packet, after the last
+            raw = _raw(epoch_start * 1000 + k, (t0 if epoch_start == 0 else 300_000) + period_us * k)
+            out.append(tl.push(raw, rx))
+        assert out[0].restart
+        th = [s.t_host for s in out]
+        assert all(b >= a for a, b in zip(th, th[1:])), th[:4]
+        assert all(s.t_host <= s.t_rx for s in out)
+
+
 def _simulate(duration_s=40.0, rate=200.0, drift_ppm=45.0, offset=1.7e9, base_lat=0.0003,
               jitter=0.002, poll_s=0.001, seed=0, step_at=None, step=0.0):
     """Device frames -> (raw sample, host arrival time, true host time of the centre, elapsed s)."""

@@ -163,7 +163,7 @@ What mattered in choosing the connector family:
 |---|---|
 | **Positive latch** | The hand vibrates (servos) and moves fast; a friction-fit plug can walk out. |
 | **Small footprint** | Four connectors on a board that should be as compact as possible. |
-| **Cheap pre-crimped cables** | The user does not crimp: 2-pin cables with one housing must be easy to buy in lengths of 20–30 cm (the cut lengths are 195–250 mm). |
+| **Cheap pre-crimped cables** | The user does not crimp: 2-pin cables with one housing must be easy to buy in lengths of 20–30 cm (the cut lengths are 205–280 mm). |
 | **JLC stock and class** | JLC's Basic and Preferred libraries contain no connector at all ([evaluation §5.1](ch32x035_evaluation.md#51-bom-sketch-12-lines-25-placements-93-solder-joints-per-board)), so this is one more **Extended fee ($3.07 per order)**. One family for all four channels keeps it to one fee. |
 | **Entry direction** | Top entry (vertical) or side entry (horizontal) decides where the cables leave the board, which must suit the mount (cables toward the fingers, USB toward the arm). |
 
@@ -179,7 +179,7 @@ What mattered in choosing the connector family:
 The cables: pre-crimped GH 2-pin single-ended cables, 300 mm, cut to length per finger. Beware of cables sold as "Micro JST 1.25 mm", which are usually Molex PicoBlade and do not mate with GH. How to make and route them: [`fsr_wiring.md`](fsr_wiring.md).
 
 **Cost:** the same for every MCU option: one more Extended fee ($3.07), four connectors per board, and 16 more solder joints per board (2 signal pads and 2 mounting pads per connector). With C53151897 (minimum 5 pieces, 1 spare, $0.0424) and JLC's $0.0016 per joint, that is **+$3.50 for 2 boards** (3.07 + 9 × 0.0424 + 32 × 0.0016) and **+$4.09 for 5 boards** (3.07 + 21 × 0.0424 + 80 × 0.0016).
-<!-- FILL (assembly step): check these two figures against the board README's final BOM and JLC quote. -->
+Checked against the board README's BOM and cost table (2026-12-01): the same part, unit price and quantities. Its total for the finished design, **$26.05 / $28.82**, is $3.61 / $4.14 above the evaluation's solder-pad estimate; the connectors account for all but $0.11 / $0.05 of that ([board README, Cost](../fsr_usb_ch32x035/README.md#cost)). No JLC quote exists yet: the first order will confirm the figures.
 
 ## 6. USB-C, ESD and power
 
@@ -224,13 +224,14 @@ The step-by-step flow is drawn in the [hardware README](../README.md#4-flash-the
 The board lies flat on the **back of the hand**, on a 3D-printed "dorsal saddle" ([mounting spec](../fsr_usb_ch32x035/mechanical/MOUNTING_SPEC.md), [sketch](../fsr_usb_ch32x035/mechanical/mounting_sketch.svg)):
 
 - **Firm, with screws, no tape:** the saddle replaces the four existing top-shell screws of the Amazing Hand (longer M2.5 screws into the same rigid PLA parts, no new holes), and the board is held by 3 × M2 screws into brass heat-set inserts.
-- **Short cables that do not snag:** the back of the hand is outside the grasp zone, and the FSR cables run along the backs of the fingers, 195–250 mm each, with slack loops over the joints.
+- **Short cables that do not snag:** the back of the hand is outside the grasp zone, and the FSR cables run along the backs of the fingers, 205–280 mm each, with slack loops over the joints.
 - **USB toward the arm:** the USB-C is on the rear edge; the cable is tied to the saddle and crosses the wrist-roll joint in a service loop.
 - **BOOT reachable:** the button and the status LED are on the top side, pressed and seen from above with the board mounted.
-- **Room for a hand-eye camera:** the saddle has a front pad with two M3 inserts for a 32 × 32 mm UVC camera over the knuckles, looking 25° down past the fingertips. The board and its cables stay out of the camera's box and field of view. (The Amazing Hand replaces the SO-101 gripper, so the standard SO-101 wrist-camera mount is gone; the saddle provides the new interface.)
-- **Compact board:** 24 × 32 mm, all parts on top, at most 5 mm tall, so it adds about 4 g plus a saddle under 20 g.
+- **Room for a hand-eye camera:** the saddle has a front pad with two M3 inserts for a 32 × 32 mm UVC camera over the knuckles, on a 25° bracket (looks ahead, for the approach) or a 45° bracket (watches the fingers close). The board and its cables stay out of the camera's box and field of view. (The Amazing Hand replaces the SO-101 gripper, so the standard SO-101 wrist-camera mount is gone; the saddle provides the new interface.)
+- **Compact board:** 24 × 32 mm, all parts on top, at most 5 mm tall, so it adds about 4 g, plus about 22 g for the PETG saddle and 6 g for a camera bracket.
 
-<!-- MEDIA:mount (render of the saddle, board and camera on the hand, captioned "render, not a photo") -->
+<p align="center"><img src="media/mechanical/mount_exploded.png" width="70%" alt="Exploded render: the Amazing Hand, the printed saddle with its heat-set inserts and the four shell screws, the board with three M2 screws, the camera bracket with two M3 screws and the camera module with four M2 screws."></p>
+<p align="center"><sub>Render, not a photo (nothing is printed yet): the mount, exploded. Amazing Hand CAD by Pollen Robotics, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. More views and the printable files: <a href="../fsr_usb_ch32x035/README.md#mounting-on-the-hand">board README, Mounting on the hand</a>.</sub></p>
 
 ## Sources
 

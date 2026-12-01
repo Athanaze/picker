@@ -13,7 +13,7 @@ Sketch: [`mounting_sketch.svg`](mounting_sketch.svg) / [`mounting_sketch.png`](m
 | Item | Decision |
 |---|---|
 | Board location | **Back of the hand (dorsal)**, lying flat on a printed **dorsal saddle** that sits on the hand's top shell |
-| Saddle fixing | **The 4 existing top-shell screws S1–S4**, replaced by **M2.5 × 20** screws (the originals are 2.5 × 8). They go into the original Ø2.0 mm pilot holes in the rigid PLA wrist interface (S1, S2) and hand plate (S3, S4). There are **4 printed pegs Ø4.8 mm**, one in each of the top shell's Ø5.0 mm screw wells. Each peg bottoms out on its well floor at Z = 18.5. No tape, no glue. |
+| Saddle fixing | **The 4 existing top-shell screws S1–S4**, replaced by **M2.5 × 20** screws (the originals are 2.5 × 8; *as built: 2.5 × 22, see the note below this table*). They go into the original Ø2.0 mm pilot holes in the rigid PLA wrist interface (S1, S2) and hand plate (S3, S4). There are **4 printed pegs Ø4.8 mm**, one in each of the top shell's Ø5.0 mm screw wells. Each peg bottoms out on its well floor at Z = 18.5. No tape, no glue. |
 | Board fixing | **3 × M2 × 5 screws** (board holes H1–H3) into M2 brass heat-set inserts in the saddle. The board's flat bottom side rests fully on the saddle's flat seat at Z = 35.0. |
 | PCB | **24.0 × 32.0 mm** rectangle (26 × 34 at most), 1.6 mm thick. All parts on the top side, **≤ 5.0 mm tall**. Bottom side: no parts. |
 | FSR connectors | **JST GH 1.25 mm, 2-pin, SMD side-entry (right-angle), latching.** One part type for all 4. **F1 thumb + F2 index on the left (radial) edge, F3 middle + F4 ring on the right (ulnar) edge.** Plugs go in from outside the edge. |
@@ -21,6 +21,13 @@ Sketch: [`mounting_sketch.svg`](mounting_sketch.svg) / [`mounting_sketch.png`](m
 | BOOT / LED | Both on the top side. The BOOT button is in the rear half, pressed from above. The LED is at the rear-left corner, visible from above and from behind. |
 | Camera | Space and an interface are kept for a **32 × 32 mm UVC module** over the knuckles. It is centred on the wrist-roll plane, with the lens at **(24.5, +2, 50)** in the hand frame, pitched **25° down**. It bolts with 2 × M3 heat-set inserts C1/C2 on the saddle's front pad. Keep-outs K1 and K2 are in §3. |
 | FSR cables | Buy pre-crimped GH 2-pin single-ended cables, **300 mm**. Cut them to **F1 250, F2 200, F3 200, F4 195 mm** (connector face to solder joint). Route them dorsally, with slack loops of ≥ 22 mm over each MCP joint and ≥ 20 mm over each PIP joint. |
+
+> **As built.** This spec is the design brief; the printed parts in [`README.md`](README.md) follow it except where the README's table ["Differences from the mounting spec"](README.md#differences-from-the-mounting-spec) says otherwise. The differences that change what you buy or do:
+> - **Saddle screws: 4 × 2.5 × 22** (not M2.5 × 20), with the head seat (counterbore floor, Ø 6.2 instead of Ø 5.0) at **Z 31.2** instead of 29.0. At Z 29.0 the saddle body would hang on its front pegs through a ring less than one layer thick, because the counterbore is wider than the peg. 5.5 mm of thread, tip 1.7 mm above the end of the Ø 2.0 pilot's cylindrical part. A 20 mm screw also fits, with 3.5 mm of thread.
+> - **Board screws: 3 × M2 × 4** (not M2 × 5), into M2 inserts without the extra 1 mm relief.
+> - **Camera inserts C1 (24.5, −23), C2 (24.5, −7)** (1 mm forward), and two camera brackets: the 25° one of §3 and a 45° one (lens at (24.5, 8, 44)) that centres the fingertips at 30 % closure and keeps the backs of the fingers in view to half closure.
+> - **FSR cut lengths F1 280, F2 210, F3 210, F4 205 mm** (the real grooves and the thumb arm are longer than the routes below).
+> - **USB-C:** any overmold length up to 12.5 × 8.9 mm in section fits (the anchor zone behind the channel is lowered as well); the seat has a 0.8 mm relief under the receptacle's through-hole legs.
 
 ---
 
@@ -92,13 +99,15 @@ This is the native frame of Pollen's `R-Hand_Plate`, `R-Top_Shell`, `R-Palm_Shel
   - 4 × **M2.5 × 20** pan or cheese head, or 2.5 × 20 thermoplastic (PT / WN 1411) screws. They self-tap into the original Ø2.0 pilot holes.
   - Head seat (counterbore floor, Ø5.0 counterbore) at **Z = 29.0**. That gives **6.5 mm of thread engagement**, which must stay below the 8.0 mm pilot depth.
   - Do not use M2.5 × 22 or longer: the screw would bottom out.
+  - *As built: head seat at Z 31.2 in a Ø 6.2 counterbore, so that at least 1.7 mm of saddle material joins each peg to the body (at Z 29.0 the front pegs' "neck" was under 0.3 mm). The screw is then 2.5 × 22: 5.5 mm of thread, and a 25 mm one would bottom out. See the README.*
   - Tighten by hand to snug only: these are PLA threads.
 - **Board seat:**
   - Flat, at **Z = 35.0**, at least X 10..39 and Y −66..−30.
   - The plate is 4.9–6.6 mm thick there, over a crown at Z ≤ 30.1.
   - 3 × M2 heat-set inserts (OD 3.2, length 3.0) at the board holes, in hand coordinates: **H1 (15.5, −35.0), H2 (33.5, −35.0), H3 (33.5, −61.0)**.
   - Each insert hole continues 1.0 mm deeper (Ø2.2), because an M2 × 5 screw through the 1.6 mm board pokes 0.4 mm past a 3 mm insert.
-- **USB plug channel:** the saddle top is lowered to **Z ≤ 32.5** over X 17..32 and Y −92..−64, so a plug overmold up to 8 mm thick (centred about Z 38) clears it.
+  - *As built: M2 × 4 screws, no deeper hole; and a 0.8 mm deep relief under the USB-C receptacle's through-hole shell legs (pin-in-paste fillets on the board's bottom face).*
+- **USB plug channel:** the saddle top is lowered to **Z ≤ 32.5** over X 17..32 and Y −92..−64, so a plug overmold up to 8 mm thick (centred about Z 38) clears it. *As built: the receptacle's centre is at Z 38.25; behind the channel the anchor zone is lowered to Z 33.8 up to the rear edge, so a long overmold (up to 8.9 mm thick) passes over the tie anchor.*
 - **Zip-tie anchor:** a bridge with a slot for a ≤ 3.6 mm zip tie, at X 19.5..29.5, Y −94.5..−91.5.
 - **Cable channels:**
   - Open grooves or hooks on the saddle, about 4 mm wide.
@@ -107,7 +116,7 @@ This is the native frame of Pollen's `R-Hand_Plate`, `R-Top_Shell`, `R-Palm_Shel
   - Ring exit: from (48, −48) towards (60, −22).
 - **Camera pad:**
   - X 6.5..42.5, Y −28.0..+2.0, top at Z = 35.0.
-  - **2 × M3 heat-set inserts (OD 4.0–4.5, length 4–5 mm): C1 (24.5, −24.0), C2 (24.5, −8.0)**.
+  - **2 × M3 heat-set inserts (OD 4.0–4.5, length 4–5 mm): C1 (24.5, −24.0), C2 (24.5, −8.0)**. *As built: C1 (24.5, −23.0), C2 (24.5, −7.0).*
 - **Thumb-cable guide arm:**
   - From the saddle's left-rear edge (Y −86..−72) over the radial edge of the shell, then down the radial side wall (X ≈ −21..−23).
   - It ends at **Z = −25, Y = −82**, with a tie slot at its end and another at Z ≈ 0.
@@ -120,8 +129,8 @@ This is the native frame of Pollen's `R-Hand_Plate`, `R-Top_Shell`, `R-Palm_Shel
 
 Assembly order:
 1. Remove the 4 top-shell screws. The shell stays in place.
-2. Seat the saddle and drive in the 4 × M2.5 × 20 screws. This clamps the saddle and the shell together.
-3. Fit the PCB with 3 × M2 × 5 screws.
+2. Seat the saddle and drive in the 4 × M2.5 × 20 screws (*as built: 2.5 × 22*). This clamps the saddle and the shell together.
+3. Fit the PCB with 3 × M2 × 5 screws (*as built: M2 × 4*).
 4. Plug in the FSR cables and the USB cable. Route the cables and tie them.
 5. Fit the camera bracket, if used, with 2 × M3 × 8 screws.
 
@@ -136,6 +145,7 @@ The Amazing Hand replaces the SO-101 gripper, so **the standard SO-101 wrist-cam
 - **Target pose:**
   - Lens centre **C = (24.5, +2, 50)**, ± 6 mm. That is in the wrist-roll plane, over the knuckles, and **61.5 mm dorsal of the roll axis**.
   - Optical axis pitched **25° below +Y**; 15–35° is allowed by reprinting the bracket.
+  - *As built: this 25° bracket, plus a 45° bracket with the lens at (24.5, +8, 44) (within the ± 6 mm). At 25° the fingertips reach the bottom edge of the image at about 30 % closure; at 45° they are near its centre then, and the backs of the fingers stay in view to half closure, at the cost of a shorter view ahead. By half closure the fingertips hide under the backs of the fingers for any camera above the knuckles. A steeper pitch with the lens at (24.5, +2, 50) would put the bracket's base over the board.*
   - From there the open fingertips are 10–27° below the axis, and the berry is ahead of them.
   - When the fingers close, the camera sees the backs of the fingers wrapped round the berry. The FSRs report the contact itself.
 - **Keep-out K1 (camera + bracket):** box X 4.5..44.5, Y −28.0..+12.0, Z 35.0..70.0. No board, connector, plug, cable or saddle feature other than the pad itself.
@@ -172,6 +182,8 @@ The Amazing Hand replaces the SO-101 gripper, so **the standard SO-101 wrist-cam
 | F3 | middle | right, front | 142 mm | **200 mm** |
 | F4 | ring | right, rear | 137 mm | **195 mm** |
 
+> **As built** (printed-part design, [README](README.md#fasteners-and-parts), [fit report §9](checks/fit_report.md)): the real routes along the saddle's grooves and down the thumb arm are longer. Cut **F1 280, F2 210, F3 210, F4 205 mm**; 300 mm cables still cover all four. All other as-built differences are summarised under §0 and listed in the README.
+
 - **Flex allowance:**
   - The dorsal path grows by 14.5 × 1.50 rad = **21.8 mm** at the MCP (86°) and 14 × 1.40 rad = **19.5 mm** at the PIP (80°).
   - Abduction (±20° about the gimbal's dorsal axis) adds about 0 mm, because the cable crosses the abduction axis.
@@ -180,6 +192,7 @@ The Amazing Hand replaces the SO-101 gripper, so **the standard SO-101 wrist-cam
     - Fix the cable at the proximal phalanx (y_f ≈ 30) and the distal phalanx (y_f ≈ 70).
     - Use a 2.5 mm zip tie or 3 turns of thin waxed lacing cord round the soft shell. Cyanoacrylate glue does not hold on TPU.
     - Leave a **≥ 22 mm slack loop over the MCP** and a **≥ 20 mm loop over the PIP**, between fixings. A short PTFE or silicone sleeve that the cable slides in is an alternative to a loop.
+    - *As built: lay the MCP loop flat on the back of the proximal phalanx (a U lying on the shell), not standing up: a loop left standing rises about 18 mm and reaches into the bottom of the camera image ([fit report §7](checks/fit_report.md)).*
   - **F1 (thumb):** from the left-rear connector over the radial edge, down the guide arm to its end (Z = −25), then to the thumb's dorsal face, which faces the wrist (Y ≈ −87).
     - Fix it at the thumb's proximal and distal phalanges, with the same loops.
 - **Solder joint and FSR:**
@@ -222,6 +235,8 @@ The board-local frame is the **KiCad top view**:
 | P10 | **Status LED:** top side, suggested **(4.0, 3.5)** at the rear-left corner. It is seen from above and from behind (the arm side). Keep it out from under the plug overmold. |
 | P11 | The board stays entirely behind the camera pad: its front edge is at hand Y = −32, and K1 starts at Y = −28. **Nothing on the board may rise into K1 or K2.** |
 | P12 | No conductive part near the mounting screws: the copper keep-out of P7 keeps the M2 screws (and the brass inserts) isolated from GND. |
+
+> **As built (board revision A).** Outline, M2 holes, connector centres and USB-C position are as specified. The differences, explained in the board README's ["Known limitations and risks"](../README.md#known-limitations-and-risks) and ["Mounting interface"](../README.md#mounting-interface-for-the-printed-saddle): **P5** GH mating faces 0.525 mm *inside* the left and right edges (x 0.525 / 23.475); **P8** tooling holes in the corners, TH1 (1.3, 30.7), TH2 (22.7, 30.7), TH3 (22.7, 1.3), as JLC asks; **P9** BOOT button at (12.0, 14.8); **P10** status LED at (2.4, 1.0), power LED at (6.6, 15.4). The sketch ([`mounting_sketch.svg`](mounting_sketch.svg)) still shows the suggested tooling-hole positions.
 
 Connector candidates (JLC parts API, 2026-11-30; all Extended; the PCB designer checks footprint and pinout against the JLC library before choosing):
 

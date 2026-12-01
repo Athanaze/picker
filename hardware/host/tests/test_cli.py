@@ -30,6 +30,15 @@ def test_cli_info_and_cmd_fake(capsys):
     assert main(["--fake", "cmd", "BOGUS"]) == 2
 
 
+def test_cli_list_fake(capsys):
+    # --fake applies to every command, list included (it must not scan the real USB bus)
+    assert main(["--fake", "--fake-board", "ch32x035", "list"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("fake  serial=") and "board=ch32x035" in out
+    assert main(["--fake", "list"]) == 0
+    assert "board=rp2040" in capsys.readouterr().out
+
+
 def _feed_input(monkeypatch, answers):
     it = iter(answers)
 

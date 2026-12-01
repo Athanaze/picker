@@ -1,17 +1,69 @@
-# FSR-USB-CH32X035: fingertip-sensor USB board (CH32X035F7P6)
+# FSR-USB-CH32X035: fingertip-sensor USB board
 
-Four FSR fingertip sensors to USB for the picker robot hand: a small JLCPCB-assembled board with the WCH CH32X035F7P6 microcontroller, flashed over USB without a programmer.
+Four FSR fingertip sensors to USB for the picker robot hand. A 24 × 32 mm board with the WCH **CH32X035F7P6** microcontroller, assembled completely by JLCPCB, flashed over USB without a programmer, and screwed onto the back of the Pollen [Amazing Hand](https://github.com/pollen-robotics/AmazingHand), with room left for a hand-eye camera.
 
-<!-- Other sections (hardware, ordering, mounting) are added by their tracks; keep the FIRMWARE markers. -->
+<p align="center">
+  <img src="../docs/media/board/board_hero.png" width="48%" alt="3D render of the assembled board: the CH32X035F7P6 in the middle, the BOOT button below it, the USB-C receptacle at the rear edge, and two white side-entry JST GH connectors on each side edge.">
+  <img src="../docs/media/mechanical/mount_hero.png" width="48%" alt="Render of the board on its orange printed saddle on the back of the Amazing Hand, the four FSR cables running in grooves to the fingers, the USB cable leaving towards the SO-101 wrist, and a 32 mm camera on a bracket over the knuckles.">
+</p>
+<p align="center"><sub><b>Renders, not photos</b>: no board has been built yet. Left: KiCad raytracer. Right: Blender; Amazing Hand CAD by Pollen Robotics (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), SO-101 wrist from the SO-ARM100 URDF (Apache-2.0), generic 32 mm camera.</sub></p>
+
+| | |
+|---|---|
+| **Status** | Revision A is designed and passes every design check (ERC, DRC, netlist, CPL against JLC's footprints). The firmware passes its unit, pty and emulator tests. **Not ordered, built or printed yet.** |
+| Microcontroller | WCH CH32X035F7P6: RISC-V, TSSOP-20, internal 48 MHz RC (no crystal), 12-bit ADC, ROM USB bootloader. $0.51. |
+| Sensors | 4 × FSR400B, each on its own latching **JST GH 1.25 mm 2-pin** connector. Pre-crimped plug-in cables; the only soldering is at the sensor. |
+| Output | USB-C, CDC serial (`/dev/ttyACM*`), 4 channels at 200 Hz (1–2000 Hz), 16× oversampled, the same protocol as the RP2040 board |
+| Flashing | `fsr-hand flash` through the chip's ROM USB bootloader. BOOT button for the first flash and for recovery. Never a programmer. |
+| Assembly | JLCPCB **Economic** PCBA, top side only, 30 parts, all placed by JLC |
+| Cost per JLCPCB order | **$26.05 for 2 boards, $28.82 for 5** (JLC prices of 2026-11-30, before shipping and VAT; [details](#cost)) |
+| On the hand | 3 × M2 screws onto a printed saddle, which the hand's own 4 top-shell screws hold; the hand-eye camera bracket bolts onto the same saddle |
+
+**Contents:** [3D views](#the-board-in-3d) · [Hardware](#hardware) · [Schematic](#schematic) · [Pin map](#pin-map-the-firmware-depends-on-it) · [Connectors and cables](#fsr-connectors-and-cables) · [Mounting on the hand](#mounting-on-the-hand) · [Wiring the FSRs](#wiring-the-fsrs) · [Parts](#parts-we-chose-and-why) · [Cost](#cost) · [Ordering](#ordering-at-jlcpcb-step-by-step) · [Firmware and flashing](#firmware) · [Protocol](#protocol) · [Using it from the PC](#using-it-from-the-pc) · [Tests without hardware](#tests-without-hardware) · [Known limitations](#known-limitations-and-risks)
+
+## The board in 3D
+
+<p align="center">
+  <img src="../docs/media/board/board_turntable.gif" width="560" alt="Turntable animation of the assembled board, seen from 32 degrees above, turning once: the USB-C receptacle, the four side-entry GH connectors with their openings facing outwards, the CH32X035 and the BOOT button.">
+</p>
+<p align="center"><sub>KiCad raytracer render, not a photo. Larger and smoother: <a href="../docs/media/board/board_turntable.mp4">MP4, 1280 × 960</a>.</sub></p>
+
+**Look at it yourself, interactively:**
+
+- **The assembled board with colours, in the browser:** [open `fsr_usb_ch32x035.step` in 3dviewer.net](https://3dviewer.net/#model=https://raw.githubusercontent.com/Athanaze/picker/main/hardware/fsr_usb_ch32x035/hardware/production/fsr_usb_ch32x035.step). 3dviewer.net is a third-party open-source viewer; it loads the 2.7 MB STEP file straight from this repository.
+- **On GitHub:** [`board.stl`](../docs/media/board/board.stl) opens in GitHub's built-in 3D viewer (geometry only, 17 k triangles, millimetres, board frame of the [mounting interface](#mounting-interface-for-the-printed-saddle)). So do the printed parts in [`mechanical/`](mechanical/README.md#files).
+- **Schematic and layout, zoomable, with net highlighting:** [open the KiCad project in KiCanvas](https://kicanvas.org/?repo=https://github.com/Athanaze/picker/tree/main/hardware/fsr_usb_ch32x035/hardware), a third-party browser viewer for KiCad files. Its parser (commit `b031159`, April 2026) reads both KiCad 10 files of this board, with warnings only for settings it does not draw (pad tenting, `in_pos_files` and the like). Its rendering was not checked from here.
+
+<table>
+  <tr>
+    <th width="50%">Top</th>
+    <th width="50%">Bottom, seen from below</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="../docs/media/board/board_top.png" width="300" alt="Top view of the board: CH32X035F7P6 at the top centre, BOOT button in the middle, USB-C at the bottom (rear) edge, J2 and J1 on the left edge labelled F2 and F1, J3 and J4 on the right edge labelled F3 and F4, a + next to each connector's 3.3 V pin, three M2 holes in three corners."></td>
+    <td align="center"><img src="../docs/media/board/board_bottom.png" width="300" alt="Bottom view of the board: no parts; test pads 3V3, TX, RX, GND, DCK and DIO; the finger names F1 THUMB, F2 INDEX, F3 MIDDLE and F4 RING next to their connectors; picker FSR hand sensor rev A; github.com/Athanaze/picker."></td>
+  </tr>
+  <tr>
+    <th>Side-entry FSR connectors and the USB-C</th>
+    <th>CH32X035, BOOT button and ESD array</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="../docs/media/board/board_connectors.png" alt="Low view from the rear-right: the USB-C opening in front, and the openings of the two right-hand GH connectors facing outwards over the board edge."></td>
+    <td align="center"><img src="../docs/media/board/board_closeup.png" alt="Close-up: the TSSOP-20 CH32X035F7P6 with its pin-1 dot, the 5.1 mm BOOT button, the SOT-23-6 SRV05-4 ESD array between the button and the USB-C, and the 0402 and 0603 passives around them."></td>
+  </tr>
+  <tr>
+    <th colspan="2">Edges: rear (USB-C) above, left (F1 and F2 openings) below. The tallest parts are the GH connectors, 4.25 mm above the board.</th>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><img src="../docs/media/board/board_edges.png" width="80%" alt="Two orthographic edge views. Rear edge: the USB-C receptacle in the middle between two GH connectors seen from behind. Left edge: the openings of the two left-hand GH connectors."></td>
+  </tr>
+</table>
+
+<sub>All renders are made from the KiCad 10 project by [`docs/media/src/render_board.sh`](../docs/media/src/render_board.sh) (KiCad raytracer, board stack-up colours). JLC's green solder mask will look brighter.</sub>
 
 <!-- BEGIN HARDWARE -->
-## Hardware
 
-<p>
-<img src="hardware/renders/top.png" width="31%" alt="Top side render: CH32X035F7P6 in the middle, BOOT button below it, USB-C at the rear (bottom) edge, two white JST GH connectors on each side edge, labelled F1, F2 (left) and F3, F4 (right) with an arrow to each connector and a + at each 3.3 V pin, regulator and status LED in the rear-left corner, three M2 holes and a small tooling hole in three corners.">
-<img src="hardware/renders/3d.png" width="36%" alt="3D render of the assembled board seen from the rear-left: USB-C receptacle in front, the four side-entry GH connectors with their openings facing outwards.">
-<img src="hardware/renders/bottom.png" width="31%" alt="Bottom side render, seen from below (mirrored): no parts, test pads DIO, DCK, GND, 3V3, TX, RX, the finger names next to each connector, the board name and github.com/Athanaze/picker.">
-</p>
+## Hardware
 
 | | |
 |---|---|
@@ -26,23 +78,9 @@ Four FSR fingertip sensors to USB for the picker robot hand: a small JLCPCB-asse
 
 ### Schematic
 
-![Schematic: USB-C with CC pull-downs and SRV05-4 ESD; XC6206 3.3 V regulator with power LED; BOOT button pulling D+ high through 5.1 kOhm; CH32X035F7P6 with its 100 nF and 10 uF; four FSR channels, each a JST GH connector with 22 kOhm and 100 nF to ground; status LED on PB12; bottom test pads; holes.](hardware/renders/schematic.png)
+<a href="../docs/media/board/schematic.svg"><img src="../docs/media/board/schematic.png" alt="Schematic: USB-C with CC pull-downs and SRV05-4 ESD; XC6206 3.3 V regulator with power LED; BOOT button pulling D+ high through 5.1 kOhm; CH32X035F7P6 with its 100 nF and 10 uF; four FSR channels, each a JST GH connector with 22 kOhm and 100 nF to ground; status LED on PB12; bottom test pads; holes."></a>
 
-The same as a PDF: [`hardware/production/fsr_usb_ch32x035_schematic.pdf`](hardware/production/fsr_usb_ch32x035_schematic.pdf).
-
-### Pin map (the firmware depends on it)
-
-| Function | CH32X035F7P6 pin | On the board |
-|---|---|---|
-| FSR F1, F2, F3, F4 | PA0, PA1, PA4, PA5 (pins 6, 7, 10, 11) = ADC channels 0, 1, 4, 5 | J1 (thumb), J2 (index), J3 (middle), J4 (ring) |
-| USB D−, D+ | PC16/UDM, PC17/UDP (pins 17, 18) | J5 (USB-C), via the SRV05-4 |
-| BOOT | D+ (pin 18) pulled to 3.3 V through 5.1 kΩ (R3) while SW1 is pressed | SW1 `BOOT`, top side |
-| Status LED | PB12 (pin 1), active high, 1 kΩ (R6) | D3, red, rear-left corner |
-| Power LED | always on with 3.3 V, 1 kΩ (R5) | D2, red, left edge between the `F1` and `F2` labels |
-| PC3 (pin 4) | 10 kΩ to 3.3 V (R4) + 100 nF (C4), nothing else: it may be the RST pin | — |
-| SDI debug | PC18/DIO, PC19/DCK (pins 19, 20) | bottom pads `DIO`, `DCK`, `GND` (TP1, TP2, TP6) |
-| UART2 | PA2/TX2, PA3/RX2 (pins 8, 9) | bottom pads `TX`, `RX` (TP3, TP4); `3V3` is TP5 |
-| Spare | PA6, PA7, PB1, PC1, PC14/CC1, PC15/CC2 | not connected |
+One A4 sheet. As vector graphics: [SVG](../docs/media/board/schematic.svg) (click the picture) or [PDF](hardware/production/fsr_usb_ch32x035_schematic.pdf); interactive: [KiCanvas](https://kicanvas.org/?repo=https://github.com/Athanaze/picker/tree/main/hardware/fsr_usb_ch32x035/hardware). The schematic is generated from the design table in `hardware/scripts/generator/design.py`, like the board (see [Editing the design](#editing-the-design)).
 
 ### Circuit, and why it is built this way
 
@@ -73,6 +111,25 @@ The same as a PDF: [`hardware/production/fsr_usb_ch32x035_schematic.pdf`](hardwa
 - **Tooling holes: 3 × 1.152 mm** non-plated, mask opening 1.448 mm, no copper within 1.0 mm, **in three corners** (JLC's help page "How to add tooling holes for PCB assembly order": two or three holes "in opposite corners of the PCB and as far apart from one another as practical"; holes that do not follow this are not used and JLC drills its own): TH1 (1.3, 30.7) front-left, TH2 (22.7, 30.7) front-right, TH3 (22.7, 1.3) rear-right. TH1 and TH3 are the diagonal pair, 36.4 mm apart on a board whose diagonal is 40 mm. Each sits between an M2 hole and the board corner, inside the M2 hole's copper keep-out: 0.72 mm of laminate to both board edges and 0.73 mm to the M2 hole (JLC's minimum hole to hole is 0.45 mm). The fourth corner holds the status LED.
 - **GND:** both layers are GND pours, tied together by 22 stitching vias, the USB shell legs and the via of every GND pad. The bottom carries the longer runs that have to cross (F1, F2, F4, the status LED line, VBUS and the 3.3 V feeds) and no parts.
 
+### Pin map (the firmware depends on it)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/media/ch32x035f7p6_pinout-dark.svg">
+  <img src="../docs/media/ch32x035f7p6_pinout.svg" alt="CH32X035F7P6 TSSOP-20 pinout with the board's pin use: FSR F1 to F4 on PA0, PA1, PA4 and PA5; USB D- and D+ on pins 17 and 18, with the BOOT button feeding D+; VDD on pin 16 and GND on pin 15; status LED on PB12; a pull-up only on PC3; test pads on PA2, PA3, PC18 and PC19; and warning marks on PC1, PA3, PA7 and PC3.">
+</picture>
+
+| Function | CH32X035F7P6 pin | On the board |
+|---|---|---|
+| FSR F1, F2, F3, F4 | PA0, PA1, PA4, PA5 (pins 6, 7, 10, 11) = ADC channels 0, 1, 4, 5 | J1 (thumb), J2 (index), J3 (middle), J4 (ring) |
+| USB D−, D+ | PC16/UDM, PC17/UDP (pins 17, 18) | J5 (USB-C), via the SRV05-4 |
+| BOOT | D+ (pin 18) pulled to 3.3 V through 5.1 kΩ (R3) while SW1 is pressed | SW1 `BOOT`, top side |
+| Status LED | PB12 (pin 1), active high, 1 kΩ (R6) | D3, red, rear-left corner |
+| Power LED | always on with 3.3 V, 1 kΩ (R5) | D2, red, left edge between the `F1` and `F2` labels |
+| PC3 (pin 4) | 10 kΩ to 3.3 V (R4) + 100 nF (C4), nothing else: it may be the RST pin | — |
+| SDI debug | PC18/DIO, PC19/DCK (pins 19, 20) | bottom pads `DIO`, `DCK`, `GND` (TP1, TP2, TP6) |
+| UART2 | PA2/TX2, PA3/RX2 (pins 8, 9) | bottom pads `TX`, `RX` (TP3, TP4); `3V3` is TP5 |
+| Spare | PA6, PA7, PB1, PC1, PC14/CC1, PC15/CC2 | not connected |
+
 ### FSR connectors and cables
 
 **Which connector family** (JLC parts API, 2026-11-30; all connectors are Extended at JLC, so the four channels share one $3.07 fee only if they use one part):
@@ -99,12 +156,57 @@ Why GH: the hand vibrates (servos) and moves fast, so the plug must **latch**; G
 
 **Pinout:** the FSR has no polarity, so a cable can go either way round and the two wires go to the two tabs of the sensor in any order. On each connector **the pin nearer the board's middle is 3.3 V and the outer pin is the input**: J1 pin 1, J2 pin 2, J3 pin 1, J4 pin 2 are 3.3 V, marked with a `+` on the silkscreen. This is not the "pin 1 = 3.3 V everywhere" convention on purpose: with it, one straight trace per side feeds both connectors of that side, which the 2-layer, 24 × 32 mm layout needs. The plug's mating face is 0.525 mm inside the board edge (the connector's mounting pads reach 0.225 mm past its face and copper must stay 0.3 mm from the edge).
 
-**Which cables to buy:** **JST GH 1.25 mm, 2-pin, pre-crimped, single-ended** (a GH housing with latch on one end, free tinned wires on the other), **28 AWG (UL1007 or UL1571), 300 mm**, 5 pieces (one spare). F1 (thumb) needs 250 mm; F2–F4 need 195–200 mm ([cut lengths](mechanical/MOUNTING_SPEC.md#4-cables)).
+**Which cables to buy:** **JST GH 1.25 mm, 2-pin, pre-crimped, single-ended** (a GH housing with latch on one end, free tinned wires on the other), **28 AWG (UL1007 or UL1571), 300 mm**, 5 pieces (one spare). As routed on the printed saddle, F1 (thumb) is cut to 280 mm and F2–F4 to 205–210 mm ([cut lengths](mechanical/README.md#fasteners-and-parts)).
 
 - Search terms: "GH1.25 2P single head cable 300mm 28AWG", "JST GH 2 pin pre-crimped cable 30cm", "GH 1.25 2pin cable with housing, one end tinned".
 - **Not** "Micro JST 1.25 mm": that is usually Molex PicoBlade, which neither mates with GH nor latches. Not double-ended cables either (cut in half they are too short).
-- From LCSC (shipped with an LCSC order, not assembled by JLC): Lingqiang ZJLQ-GH1.25-2P-SN2.0-UL1571-28AWG-L200mm, **C55264997** (single-ended, 200 mm, 265 in stock, $0.065), long enough for F2–F4 only; the only 300 mm GH cable listed (C54308445) had 15 in stock on 2026-11-30.
+- From LCSC (shipped with an LCSC order, not assembled by JLC): Lingqiang ZJLQ-GH1.25-2P-SN2.0-UL1571-28AWG-L200mm, **C55264997** (single-ended, 200 mm, 265 in stock, $0.065), 5–10 mm shorter than the F2–F4 cut lengths above, which include a 15 mm margin: usable for F2–F4 with less margin, too short for F1; the only 300 mm GH cable listed (C54308445) had 15 in stock on 2026-11-30.
 - How to join the cable to the sensor's tail: [FSR wiring guide](../docs/fsr_wiring.md).
+
+### Board map
+
+The silkscreen has no room for reference designators, so here they are (generated from the board file by `scripts/make_board_map.py`). The FSR filter parts R7–R10 (22 kΩ) and C5–C8 (100 nF) are 0603 and sit right behind their connector, so they can be swapped by hand after calibration. The red `+` marks the 3.3 V pin of each FSR connector, as on the board.
+
+<img src="hardware/renders/board_map.png" width="62%" alt="Board map, top view in the board frame (mm from the rear-left corner): every part with its reference designator and value. Left edge: J1 F1 thumb (rear) with R7 22k and C5 100n next to it, J2 F2 index (front) with R8 22k and C6 100n. Right edge: J3 F3 middle (front) with R9 22k and C7 100n, J4 F4 ring (rear) with R10 22k and C8 100n. Middle: U1 CH32X035F7P6, SW1 BOOT below it, D1 ESD, J5 USB-C at the rear edge. Rear-left corner: U2 3.3 V LDO, C1, C2, D3 status LED, R6. R5 and D2 power LED on the left between J1 and J2. R4 and C4 in front of U1, C3 and R3 behind it, C9 to its right. Bottom-side test pads TP1 DIO, TP2 DCK, TP6 GND right of U1, TP3 TX, TP4 RX, TP5 3V3 at the front. M2 holes H1, H2, H3 and tooling holes TH1, TH2, TH3 in the corners.">
+
+## Mounting on the hand
+
+The board lies flat on the back of the Amazing Hand (right hand, SO-101 wrist), on a 3D-printed **saddle**. The saddle replaces nothing of Pollen's design: it drops onto the hand's top shell, four pegs locate it in the shell's four screw wells, and the hand's own four top-shell screws, swapped for 22 mm ones, clamp it into the hand's rigid frame. The board is held by three M2 screws in brass heat-set inserts. A **hand-eye camera bracket** (25° or 45°) bolts onto the saddle's front pad, in front of the board, with two M3 screws. No glue, no tape, no new holes.
+
+<p align="center">
+  <img src="../docs/media/mechanical/mount_turntable.gif" width="480" alt="Turntable animation of the Amazing Hand with the saddle, the board, the FSR cables, the USB cable and the hand-eye camera.">
+  <img src="../docs/media/mechanical/mount_exploded.png" width="45%" alt="Exploded view: hand, saddle with its heat-set inserts and four shell screws, board with three M2 screws, camera bracket with two M3 screws, camera module with four M2 screws.">
+</p>
+<p align="center"><sub>Renders, not photos (nothing is printed yet). Amazing Hand CAD by Pollen Robotics (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), SO-101 wrist from the SO-ARM100 URDF (Apache-2.0). <a href="../docs/media/mechanical/mount_turntable.mp4">Turntable MP4</a>, <a href="../docs/media/mechanical/mount_closeup.png">close-up</a>, <a href="../docs/media/mechanical/mount_front.png">front view</a>.</sub></p>
+
+How the whole arrangement meets the requirements:
+
+| Requirement | How |
+|---|---|
+| **Firm, with screws** | Saddle: 4 pegs in the shell's screw wells + the 4 shell screws (2.5 × 22 mm) into the wrist interface and hand plate. Board: 3 × M2 × 4 into heat-set inserts, flat on the seat (90 % of its outline supported; reliefs under the USB-C shell legs). Why three screws are enough with the USB-C outside their triangle: [Fastening](#mounting-interface-for-the-printed-saddle). |
+| **Short FSR cables that do not snag** | Side-entry connectors: plugs and cables stay within about 6 mm of the board. Each cable lies flush in a 1.8 mm groove and is zip-tied 10–25 mm from its plug, so a pull never reaches a latch. F2–F4 run along the saddle's edges onto the backs of the fingers; F1 goes down a U-channel arm on the thumb side, clear of the thumb's sweep. Cut lengths: thumb 280 mm, index 210, middle 210, ring 205. |
+| **USB towards the arm** | USB-C on the board's rear edge, plug in a lowered channel, cable tied at the rear anchor, service loop across the wrist-roll joint. |
+| **BOOT reachable, LED visible** | Both on the top side, reachable and visible from above with either camera bracket fitted. |
+| **Room for a hand-eye camera** | Front pad with 2 × M3 inserts for a 32 × 32 mm UVC module over the knuckles, looking along the fingers. The board, the plugs and the cables stay out of the camera's field of view; its cable is held on the saddle all the way to the USB anchor. |
+
+<p align="center">
+  <img src="../docs/media/mechanical/camera_view.png" width="90%" alt="Six simulated hand-eye camera images: top row with the 25 degree bracket, bottom row with the 45 degree bracket; fingers open, 30 percent closed and 50 percent closed.">
+</p>
+<p align="center"><sub>What the hand-eye camera would see (simulated, 86° lens): top row 25° bracket, bottom row 45° bracket; fingers open, 30 % and 50 % closed. The 25° bracket looks ahead for the approach, the 45° bracket watches the fingers close. Render of Pollen Robotics' Amazing Hand CAD (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>); generic camera.</sub></p>
+
+**Printable files** (in [`mechanical/`](mechanical/README.md#files), STL in print orientation and STEP):
+
+| Part | Files | Print |
+|---|---|---|
+| Saddle, original Amazing Hand | [`fsr_saddle_original.stl`](mechanical/fsr_saddle_original.stl) / [`.step`](mechanical/fsr_saddle_original.step) | PETG, 0.2 mm layers, 3 perimeters, 20 % gyroid, supports **off**; 22 g, about 3 h |
+| Saddle, Amazing Hand Enhanced | [`fsr_saddle_enhanced.stl`](mechanical/fsr_saddle_enhanced.stl) / [`.step`](mechanical/fsr_saddle_enhanced.step) | same |
+| Camera bracket, 25° | [`camera_bracket_32mm_25deg.stl`](mechanical/camera_bracket_32mm_25deg.stl) / [`.step`](mechanical/camera_bracket_32mm_25deg.step) | PETG or PLA, supports off; 6 g |
+| Camera bracket, 45° | [`camera_bracket_32mm_45deg.stl`](mechanical/camera_bracket_32mm_45deg.stl) / [`.step`](mechanical/camera_bracket_32mm_45deg.step) | PETG or PLA, supports on (automatic); 6 g |
+| Whole assembly, for your CAD | [`assembly/`](mechanical/assembly/) (one STEP per hand version) | – |
+
+GitHub shows each STL in its 3D viewer. **Which hand do you have?** The wrist interface is 17.2 mm deep on the original hand, 22.2 mm on the Enhanced one.
+
+**Fasteners for one hand:** 4 × 2.5 × 22 mm pan-head screws for plastic (2.5 × 20 also fits), 3 × M2 heat-set inserts + 3 × **M2 × 4** screws (M2 × 5 would bottom out), 2 × M3 inserts + 2 × M3 × 8, 4 × M2 × 6 self-tapping for the camera module, about 16 zip ties 2.5 × 100 mm and one 3.6 × 150 mm. Full list, print notes, the 11-step assembly and every fit check (computed against Pollen's and the SO-101's CAD): [mechanical README](mechanical/README.md). The binding requirements are in the [mounting spec](mechanical/MOUNTING_SPEC.md).
 
 ### Mounting interface (for the printed saddle)
 
@@ -120,11 +222,23 @@ All in mm, **board frame of the [mounting spec §5](mechanical/MOUNTING_SPEC.md#
 | LEDs | status D3 (2.4, 1.0), power D2 (6.6, 15.4) |
 | Tooling holes | TH1 (1.3, 30.7), TH2 (22.7, 30.7), TH3 (22.7, 1.3), Ø 1.152, in the corners next to H1, H2, H3 (not used by the mount; they lie under an M2 screw head or washer, which is fine) |
 | Free strip for a hold-down | left edge, x 0–1.0, y 1.8–7.2 on the top face: solder mask over copper and one tented via at (1.0, 3.6), no parts; the parts next to it (U2, C2) are 1.1 mm tall or less. See "Fastening" below. |
-| Bottom | flat: no parts; test pads Ø 1.0 at DIO (16.1, 18.6), DCK (16.1, 20.6), GND (16.1, 22.6), RX (8.3, 28.7), TX (8.3, 30.7), 3V3 (15.15, 28.6) |
+| Bottom | flat: no parts; test pads Ø 1.0 at DIO (16.1, 18.6), DCK (16.1, 20.6), GND (16.1, 22.6), RX (8.3, 28.7), TX (8.3, 30.7), 3V3 (15.15, 28.6). The USB-C shell legs (through-hole, pin-in-paste) and locating pegs at x 7.7 / 9.1 / 14.9 / 16.3, y 2.3–6.5 stand slightly proud of the bottom face; the saddle has 0.8 mm reliefs under them |
 
-**Fastening.** Three M2 screws into heat-set inserts in the saddle, the board lying flat on the saddle's seat. The USB-C lies outside the triangle H1–H2–H3, and its plug takes 0.5–2.0 kgf to insert and 0.8–2.0 kgf to remove (SHOU HAN drawing). That is still firm: a board screwed down at three points onto a flat seat cannot tip as a whole, because tipping the rear-left corner up would press the H2 side into the seat. All that is left is bending of the 1.6 mm board between the H1–H3 line and the receptacle (about 7 mm): roughly 0.03 mm at 20 N. Insertion and removal forces lie in the board plane and are carried by the three screws. The USB cable is zip-tied to the saddle 29 mm behind the board ([mounting spec §4](mechanical/MOUNTING_SPEC.md#4-cables)), so pulls on the cable do not reach the receptacle. As cheap extra insurance the saddle can add a lip over the free strip on the left edge (table above). A fourth screw was not added: the rear-left corner holds the regulator and the status LED, and a fourth M2 keep-out (Ø 5.6 mm) does not fit there without moving them.
+**Fastening.** Three M2 screws into heat-set inserts in the saddle, the board lying flat on the saddle's seat. The USB-C lies outside the triangle H1–H2–H3, and its plug takes 0.5–2.0 kgf to insert and 0.8–2.0 kgf to remove (SHOU HAN drawing). That is still firm: a board screwed down at three points onto a flat seat cannot tip as a whole, because tipping the rear-left corner up would press the H2 side into the seat. All that is left is bending of the 1.6 mm board between the H1–H3 line and the receptacle (about 7 mm): roughly 0.03 mm at 20 N. Insertion and removal forces lie in the board plane and are carried by the three screws. The USB cable is zip-tied to the saddle 29 mm behind the board ([mounting spec §4](mechanical/MOUNTING_SPEC.md#4-cables)), so pulls on the cable do not reach the receptacle. The free strip on the left edge (table above) was kept for a hold-down lip, but the printed saddle does not use one: a lip above the seat cannot be printed seat-down without supports, and the three screws hold the board on their own ([mechanical README](mechanical/README.md#how-it-mounts)). A fourth screw was not added: the rear-left corner holds the regulator and the status LED, and a fourth M2 keep-out (Ø 5.6 mm) does not fit there without moving them.
 
-### Parts we chose and why
+## Wiring the FSRs
+
+The only hand work in the project. For each finger:
+
+1. Buy **JST GH 1.25 mm 2-pin pre-crimped single-ended cables**, 28 AWG, 300 mm ([which ones](#fsr-connectors-and-cables)).
+2. Cut each cable to its length (thumb 280 mm, index and middle 210 mm, ring 205 mm).
+3. Join the free ends to the FSR400B tail: low-temperature or leaded solder (the sensor's substrate is damaged at 215 °C), heat-shrink, and keep the tail's air vent open. The FSR has no polarity.
+4. Mount the sensor on a small rigid disc on the palm-side pad of the fingertip, route the cable along the back of the finger with slack loops over the joints, and plug it into its connector until the latch clicks.
+5. Check each channel with `fsr-hand stream --units kohm`: press each fingertip in turn.
+
+Step by step, with the tail types, strain relief and tests: [FSR wiring guide](../docs/fsr_wiring.md).
+
+## Parts we chose and why
 
 Class, stock and price from JLC's parts API on 2026-11-30 (price at quantity 1).
 
@@ -148,63 +262,9 @@ Class, stock and price from JLC's parts API on 2026-11-30 (price at quantity 1).
 
 Three Extended part types (MCU, USB-C, GH connector) is the floor for this design: JLC's Basic and Preferred libraries contain no USB-bootloader MCU and no connector at all.
 
-### Board map
+## Cost
 
-The silkscreen has no room for reference designators, so here they are (generated from the board file by `scripts/make_board_map.py`). The FSR filter parts R7–R10 (22 kΩ) and C5–C8 (100 nF) are 0603 and sit right behind their connector, so they can be swapped by hand after calibration. The red `+` marks the 3.3 V pin of each FSR connector, as on the board.
-
-<img src="hardware/renders/board_map.png" width="62%" alt="Board map, top view in the board frame (mm from the rear-left corner): every part with its reference designator and value. Left edge: J1 F1 thumb (rear) with R7 22k and C5 100n next to it, J2 F2 index (front) with R8 22k and C6 100n. Right edge: J3 F3 middle (front) with R9 22k and C7 100n, J4 F4 ring (rear) with R10 22k and C8 100n. Middle: U1 CH32X035F7P6, SW1 BOOT below it, D1 ESD, J5 USB-C at the rear edge. Rear-left corner: U2 3.3 V LDO, C1, C2, D3 status LED, R6. R5 and D2 power LED on the left between J1 and J2. R4 and C4 in front of U1, C3 and R3 behind it, C9 to its right. Bottom-side test pads TP1 DIO, TP2 DCK, TP6 GND right of U1, TP3 TX, TP4 RX, TP5 3V3 at the front. M2 holes H1, H2, H3 and tooling holes TH1, TH2, TH3 in the corners.">
-
-### Checks that were run
-
-- **ERC:** 0 violations (`kicad-cli sch erc --severity-all`, report in `production/erc_report.txt`).
-- **Netlist:** the exported netlist matches the design table pin by pin (42 symbols, 104 pins, 0 mismatches; `scripts/generator/check_net.py`).
-- **DRC:** 0 violations, 0 unconnected pads, 0 footprint errors, schematic parity included, zones refilled (`kicad-cli pcb drc --schematic-parity --severity-all`, report in `production/drc_report.txt`). The rules are JLC's 2-layer limits, as on the RP2040 board: 0.127 mm track and gap (this board uses ≥ 0.2 mm tracks, ≥ 0.15 mm gaps), vias 0.5/0.3 and 0.6/0.3 mm, copper ≥ 0.3 mm from the edge, plus `fsr_usb_ch32x035.kicad_dru` (PTH hole to copper 0.28, pad hole to hole 0.45, SMD pad to pad 0.15, NPTH to copper 0.2, silkscreen text ≥ 1.0 mm / 0.15 mm, and a tooling hole may lie in an M2 hole's courtyard).
-- **CPL check:** each part's **JLC library footprint** (pad tables from JLC/EasyEDA, `scripts/generator/easyeda_pads_cache.json`) was placed at its CPL position and rotation, as JLC does, and compared with the board's pads: **all 30 parts land within 0.10 mm**, matched by pad number (by geometry for the switch, USB-C and GH connectors; the LED by function, so its polarity is checked). The rotation offsets were derived the same way, not assumed (`scripts/generator/jlc_rot.py`): **TSSOP-20 (CH32X035F7P6) +270°** (pin-by-pin, 0.009 mm), SOT-23-6 +270°, SOT-23-3 +180°, everything else 0° (`production/jlc_rotation_table.csv`).
-- **Mounting interface:** hole and connector positions read back from the board and the STEP file (table above). No copper within 2.8 mm of the M2 holes or 1.0 mm of the tooling holes (rule-area keep-outs, checked by DRC). The NPTH drill file has the tooling holes at the corner positions above; both solder-mask layers have 1.448 mm openings there; the paste layer has none. A tooling hole overlapping an M2 hole's courtyard is allowed by one DRC rule (`kicad_dru`) that applies to that pair only.
-- **No via in a pad:** every via was checked against every pad (pad rectangles from KiCad): none has its drill inside a pad or paste opening; the closest is 0.07 mm outside a pad edge (R4); only the bottom test pads TP1/TP2 have a via in the pad, on purpose (they get no paste).
-- **Reproducible:** `scripts/generator/rebuild.sh` regenerates the schematic, board and production files; two runs gave byte-identical schematic, board, gerber zip, BOM, CPL and PDF (the STEP's internal order varies).
-- **Renders** (`renders/`, including the board map) made with `scripts/make_renders.sh` and looked at.
-
-### Ordering at JLCPCB, step by step
-
-Files, all in `hardware/production/`:
-
-| File | Where it goes |
-|---|---|
-| `fsr_usb_ch32x035_jlcpcb_gerbers.zip` | "Add gerber file" (gerbers + drill, origin = rear-left corner) |
-| `bom_jlcpcb.csv` | PCBA step, "BOM file" (Comment, Designator, Footprint, LCSC Part #) |
-| `cpl_jlcpcb.csv` | PCBA step, "CPL file" (Designator, Mid X, Mid Y, Layer, Rotation; rotations already in JLC's convention) |
-
-0. **Optional, but recommended once: pre-order the MCU.** Only 748 CH32X035F7P6 were in JLC's shared stock on 2026-11-30. In JLC's parts manager ("Order parts" / "My parts library"), buy 10–25 of **C56121189** into your private library (about $4–9; JLC listed a pre-order minimum of 23 on 2026-11-30, check at checkout). They are then reserved for your orders. JLC does not say whether the $3.07 Extended fee still applies to library parts; assume it does.
-1. Log in at jlcpcb.com, "Order now", "Add gerber file", choose the zip. JLC should detect **2 layers, 24 × 32 mm**.
-2. **PCB options:** base material FR-4; 2 layers; PCB qty **5** (the minimum; 2 or 5 get assembled); delivery format single PCB; thickness **1.6 mm**; colour **green** (other colours cost more and limit Economic assembly); silkscreen white; surface finish **HASL (with lead)** (LeadFree HASL also works, for a small extra; the gerber job file says "HAL SnPb", but the order form decides); 1 oz outer copper; via covering **tented**; min via hole 0.3 mm (the default); everything else default ("Mark on PCB": JLC prints its order number in a free spot unless you pay to remove it).
-3. Switch on **PCB Assembly**:
-
-   | Option | Choose |
-   |---|---|
-   | PCBA type | **Economic** |
-   | Assembly side | **Top side** |
-   | PCBA qty | **2** or **5** |
-   | Tooling holes | **Added by Customer**. Economic assembly requires tooling holes, and the board has three in its corners as JLC asks (TH1–TH3 above); otherwise JLC adds its own wherever it chooses. No rails or fiducials needed. |
-   | Confirm parts placement | **Yes** ($0.45) on the first order: the CH32's footprint rotation is checked by script but not yet by a real order |
-   | Remark | `J5 (USB-C): please keep the solder paste on the 4 shell-leg slots (pin-in-paste) so the shell legs are soldered in reflow.` |
-
-4. Upload `bom_jlcpcb.csv` and `cpl_jlcpcb.csv`, "Process BOM & CPL". Expect **14 BOM lines and 30 parts**, all matched. **3 Extended** (C56121189 MCU, C2765186 USB-C, C53151897 GH connector); SRV05-4 shows as Preferred (no fee); the rest Basic. TP1–TP6, H1–H3 and TH1–TH3 are left out on purpose.
-5. **Placement preview**, check before confirming:
-
-   | Part | What to check |
-   |---|---|
-   | **U1** CH32X035F7P6 | pin-1 dot at the corner next to the silkscreen triangle, front-right of the chip (towards J3); the pin rows face the front and rear edges |
-   | **D1** SRV05-4 (between the USB-C and the BOOT button) | pin 1 at the silkscreen dot, front-left |
-   | **U2** regulator (rear-left) | the single pin (VIN) on the right, towards C1 |
-   | **J1–J4** GH connectors | openings facing **outwards**, over the board edge; the two small contact pads on the inner side |
-   | **J5** USB-C | opening facing the rear edge, shell legs in the four slots |
-   | **D2/D3** LEDs | cathode on the **left** (towards the left board edge) for both, at the closed side of the silkscreen bracket |
-
-   If a part shows up rotated, fix it in JLC's viewer and say so in the order notes. Do not edit the CPL by hand without re-running the check.
-6. Check the quote against the cost table below (3 Extended fees, no X-ray line), pay. Economic assembly takes 1–3 days plus fabrication and shipping. Flash the boards as described under [Firmware](#firmware).
-
-### Cost (JLCPCB fee schedule of Oct 22, 2026; part prices from JLC's API, 2026-11-30)
+JLCPCB fee schedule of Oct 22, 2026; part prices from JLC's parts API, 2026-11-30.
 
 | Item | 2 boards | 5 boards |
 |---|---:|---:|
@@ -245,31 +305,69 @@ Components line (buy quantity × unit price):
 | 10 kΩ, 5.1 kΩ, 1 kΩ (C25744, C25905, C11702) | 0.04 + 0.03 + 0.03 | same |
 | **Total** | **4.79** | **7.04** |
 
-### Editing the design
+## Ordering at JLCPCB, step by step
+
+Files, all in `hardware/production/`:
+
+| File | Where it goes |
+|---|---|
+| `fsr_usb_ch32x035_jlcpcb_gerbers.zip` | "Add gerber file" (gerbers + drill, origin = rear-left corner) |
+| `bom_jlcpcb.csv` | PCBA step, "BOM file" (Comment, Designator, Footprint, LCSC Part #) |
+| `cpl_jlcpcb.csv` | PCBA step, "CPL file" (Designator, Mid X, Mid Y, Layer, Rotation; rotations already in JLC's convention) |
+
+0. **Optional, but recommended once: pre-order the MCU.** Only 748 CH32X035F7P6 were in JLC's shared stock on 2026-11-30. In JLC's parts manager ("Order parts" / "My parts library"), buy 10–25 of **C56121189** into your private library (about $4–9; JLC listed a pre-order minimum of 23 on 2026-11-30, check at checkout). They are then reserved for your orders. JLC does not say whether the $3.07 Extended fee still applies to library parts; assume it does.
+1. Log in at jlcpcb.com, "Order now", "Add gerber file", choose the zip. JLC should detect **2 layers, 24 × 32 mm**.
+2. **PCB options:** base material FR-4; 2 layers; PCB qty **5** (the minimum; 2 or 5 get assembled); delivery format single PCB; thickness **1.6 mm**; colour **green** (other colours cost more and limit Economic assembly); silkscreen white; surface finish **HASL (with lead)** (LeadFree HASL also works, for a small extra; the gerber job file says "HAL SnPb", but the order form decides); 1 oz outer copper; via covering **tented**; min via hole 0.3 mm (the default); everything else default ("Mark on PCB": JLC prints its order number in a free spot unless you pay to remove it).
+3. Switch on **PCB Assembly**:
+
+   | Option | Choose |
+   |---|---|
+   | PCBA type | **Economic** |
+   | Assembly side | **Top side** |
+   | PCBA qty | **2** or **5** |
+   | Tooling holes | **Added by Customer**. Economic assembly requires tooling holes, and the board has three in its corners as JLC asks (TH1–TH3 above); otherwise JLC adds its own wherever it chooses. No rails or fiducials needed. |
+   | Confirm parts placement | **Yes** ($0.45) on the first order: the CH32's footprint rotation is checked by script but not yet by a real order |
+   | Remark | `J5 (USB-C): please keep the solder paste on the 4 shell-leg slots (pin-in-paste) so the shell legs are soldered in reflow.` |
+
+4. Upload `bom_jlcpcb.csv` and `cpl_jlcpcb.csv`, "Process BOM & CPL". Expect **14 BOM lines and 30 parts**, all matched. **3 Extended** (C56121189 MCU, C2765186 USB-C, C53151897 GH connector); SRV05-4 shows as Preferred (no fee); the rest Basic. TP1–TP6, H1–H3 and TH1–TH3 are left out on purpose.
+5. **Placement preview**, check before confirming:
+
+   | Part | What to check |
+   |---|---|
+   | **U1** CH32X035F7P6 | pin-1 dot at the corner next to the silkscreen triangle, front-right of the chip (towards J3); the pin rows face the front and rear edges |
+   | **D1** SRV05-4 (between the USB-C and the BOOT button) | pin 1 at the silkscreen dot, front-left |
+   | **U2** regulator (rear-left) | the single pin (VIN) on the right, towards C1 |
+   | **J1–J4** GH connectors | openings facing **outwards**, over the board edge; the two small contact pads on the inner side |
+   | **J5** USB-C | opening facing the rear edge, shell legs in the four slots |
+   | **D2/D3** LEDs | cathode on the **left** (towards the left board edge) for both, at the closed side of the silkscreen bracket |
+
+   If a part shows up rotated, fix it in JLC's viewer and say so in the order notes. Do not edit the CPL by hand without re-running the check.
+6. Check the quote against the cost table below (3 Extended fees, no X-ray line), pay. Economic assembly takes 1–3 days plus fabrication and shipping. Flash the boards as described under [Firmware](#firmware).
+
+## Design checks
+
+- **ERC:** 0 violations (`kicad-cli sch erc --severity-all`, report in `production/erc_report.txt`).
+- **Netlist:** the exported netlist matches the design table pin by pin (42 symbols, 104 pins, 0 mismatches; `scripts/generator/check_net.py`).
+- **DRC:** 0 violations, 0 unconnected pads, 0 footprint errors, schematic parity included, zones refilled (`kicad-cli pcb drc --schematic-parity --severity-all`, report in `production/drc_report.txt`). The rules are JLC's 2-layer limits, as on the RP2040 board: 0.127 mm track and gap (this board uses ≥ 0.2 mm tracks, ≥ 0.15 mm gaps), vias 0.5/0.3 and 0.6/0.3 mm, copper ≥ 0.3 mm from the edge, plus `fsr_usb_ch32x035.kicad_dru` (PTH hole to copper 0.28, pad hole to hole 0.45, SMD pad to pad 0.15, NPTH to copper 0.2, silkscreen text ≥ 1.0 mm / 0.15 mm, and a tooling hole may lie in an M2 hole's courtyard).
+- **CPL check:** each part's **JLC library footprint** (pad tables from JLC/EasyEDA, `scripts/generator/easyeda_pads_cache.json`) was placed at its CPL position and rotation, as JLC does, and compared with the board's pads: **all 30 parts land within 0.10 mm**, matched by pad number (by geometry for the switch, USB-C and GH connectors; the LED by function, so its polarity is checked). The rotation offsets were derived the same way, not assumed (`scripts/generator/jlc_rot.py`): **TSSOP-20 (CH32X035F7P6) +270°** (pin-by-pin, 0.009 mm), SOT-23-6 +270°, SOT-23-3 +180°, everything else 0° (`production/jlc_rotation_table.csv`).
+- **Mounting interface:** hole and connector positions read back from the board and the STEP file (table above). No copper within 2.8 mm of the M2 holes or 1.0 mm of the tooling holes (rule-area keep-outs, checked by DRC). The NPTH drill file has the tooling holes at the corner positions above; both solder-mask layers have 1.448 mm openings there; the paste layer has none. A tooling hole overlapping an M2 hole's courtyard is allowed by one DRC rule (`kicad_dru`) that applies to that pair only.
+- **No via in a pad:** every via was checked against every pad (pad rectangles from KiCad): none has its drill inside a pad or paste opening; the closest is 0.07 mm outside a pad edge (R4); only the bottom test pads TP1/TP2 have a via in the pad, on purpose (they get no paste).
+- **Reproducible:** `scripts/generator/rebuild.sh` regenerates the schematic, board and production files; two runs gave byte-identical schematic, board, gerber zip, BOM, CPL and PDF (the STEP's internal order varies).
+- **Renders** (`renders/`, including the board map) made with `scripts/make_renders.sh` and looked at.
+
+## Editing the design
 
 - **Open** `hardware/fsr_usb_ch32x035.kicad_pro` in KiCad 10 or newer.
 - **The design is generated** by `hardware/scripts/generator/`: `design.py` lists every part, LCSC number, net and schematic position; `layout_place.py` and `layout_route.py` hold the placement and routing in the mounting spec's board frame. `rebuild.sh` regenerates the schematic and the board from them and re-runs ERC, the netlist check, DRC, the production files and the CPL check. Use it **or** edit in KiCad, not both: a rebuild overwrites `.kicad_sch` and `.kicad_pcb`.
   - `rebuild.sh --lib` also rebuilds `lib/` from the RP2040 board's library and KiCad 10.0.8 library files (downloaded and sha256-checked by `fetch_upstream.sh`); the switch's 3D model needs FreeCAD's `freecadcmd`. Sources and licences: [`hardware/lib/3dmodels/LICENSES.md`](hardware/lib/3dmodels/LICENSES.md).
 - **After editing in KiCad**, regenerate the production files: `python3 hardware/scripts/make_production.py` (stops unless ERC and DRC are clean), then `python3 hardware/scripts/generator/cpl_check.py`.
-- **Renders:** `bash hardware/scripts/make_renders.sh`. **Cost:** `python3 hardware/scripts/jlc_cost.py 2 5`.
+- **Renders:** `bash hardware/scripts/make_renders.sh` (the quick renders and the board map in `hardware/renders/`). The README figures (3D stills, turntable, schematic SVG/PNG, `board.stl`) come from [`../docs/media/src/render_board.sh`](../docs/media/src/render_board.sh); the mount renders from [`render_mount.sh`](../docs/media/src/render_mount.sh) after the mount build; the emulator figure and the terminal recordings from [`fig_emu_grasp.py`](../docs/media/src/fig_emu_grasp.py) and [`term_demo.py`](../docs/media/src/term_demo.py) (see [`docs/README.md`](../docs/README.md#figures-renders-and-animations)).
+- **Cost:** `python3 hardware/scripts/jlc_cost.py 2 5`.
 
-### Known limitations and risks
-
-- **Revision A has not been built.** All checks above pass, but no board exists yet. The first order should buy the $0.45 placement check.
-- **MCU stock:** 748 pieces in JLC's shared pool on 2026-11-30 (a part listed in September 2026). Pre-order some (step 0). The pin-compatible fallback inside the family is none: the CH32X033F8P6 has the same package but a different pinout, the CH32X035G8U6 is a QFN-28 (new layout, X-ray fee).
-- **The GH connectors are a GH-compatible clone**, not JST. JLC's footprint matches JST's land pattern exactly, but the fit and latch with your cables are only proven once the boards arrive; plug a cable into each connector on arrival.
-- **Mating faces 0.525 mm inside the edge** instead of flush (mounting spec P5 asked for 0 to +0.5 mm overhang): the plug still goes in fully; the saddle's cable channels should allow for it.
-- **Tooling holes in three corners** instead of the positions suggested in [mounting spec P8](mechanical/MOUNTING_SPEC.md#5-pcb-constraints-binding-for-the-pcb-designer) (front centre and between the connectors): JLC ignores tooling holes that are not in opposite corners and then drills its own. The mount does not use them.
-- **Status LED position:** (2.4, 1.0) in the rear-left corner instead of the suggested (4.0, 3.5), because the regulator shares that corner. It is still outside the USB plug's overmold and visible from above and behind.
-- **Silkscreen:** the top shows `F1`–`F4` with a small arrow head pointing at each label's own connector (both labels of a side share the gap between that side's two connectors), a `+` at the 3.3 V pin of each connector, and `BOOT` beside the button. The finger names (`F1 THUMB` …) are on the bottom, next to each connector, because the top has no free space for the longer names. There are **no reference designators** on the board (no room at 1.0 mm text height): use the [board map](#board-map).
-- **USB-C shell legs depend on the pin-in-paste remark** (as on the RP2040 board). On arrival, rock the connector gently: it must not move.
-- **The 3.3 V pin of every FSR connector is the bare 3.3 V rail.** A shorted cable resets the board (see "FSR channels" above).
-- **USB pair impedance** is not controlled (about 100–110 Ω differential on a 2-layer 1.6 mm board instead of 90 Ω). Harmless at full speed over 16–18 mm.
-- **No VBUS fuse**, as on the reference designs: the PC's port limits the current.
-- **Both LEDs are red**; tell them apart by position (status in the rear-left corner, power on the left edge).
 <!-- END HARDWARE -->
 
 <!-- BEGIN FIRMWARE -->
+
 ## Firmware
 
 The firmware is in [`firmware/`](firmware/): a USB CDC serial device (`/dev/ttyACM*`, `/dev/fsr_hand` with the udev rule) that streams the four fingers at 200 Hz by default. It speaks the **same protocol as the RP2040 board**, so `fsr-hand` and the `fsr_hand` Python library work unchanged; the few differences (USB ID, clock accuracy, bootloader) are listed at the end of [`firmware/PROTOCOL.md`](firmware/PROTOCOL.md).
@@ -291,11 +389,19 @@ fsr-hand flash                                   # the prebuilt firmware from th
 fsr-hand flash firmware/fsr_usb_ch32x035.bin     # or a file of your choice (.bin or .hex)
 ```
 
-- **Board already running this firmware:** nothing to press. The tool sends `BOOT`, the board restarts in the bootloader (USB `4348:55e0` or `1a86:55e0`), and the tool erases, writes, verifies and restarts it.
-- **New board, or broken firmware:** start the command first, then **hold BOOT, plug the board in, release BOOT** about 1 s later. The bootloader gives up after a few seconds without a command, which is why the tool must already be waiting.
-- A new chip may arrive read-protected (WCH test firmware). The tool removes the protection (this erases the chip) and asks for one more re-plug with BOOT held.
-- Fallback tool: [`wchisp`](https://github.com/ch32-rs/wchisp) (`wchisp flash fsr_usb_ch32x035.bin` while the board is in the bootloader).
-- There is no RESET button: unplugging is the reset; `fsr-hand cmd REBOOT` restarts the firmware.
+| Situation | What you do | What happens |
+|---|---|---|
+| **First flash of a new board** | Start `fsr-hand flash`, then **hold BOOT, plug the board in, release BOOT** about 1 s later. | The ROM checks D+ (pulled high by BOOT) at power-up and stays in its USB bootloader (`4348:55e0` or `1a86:55e0`); the tool, already waiting, erases, writes, verifies and starts the firmware. A chip that arrives read-protected (WCH test firmware) is unprotected first, which erases it; the tool then asks for one more re-plug with BOOT held. |
+| **Update** (board running this firmware) | `fsr-hand flash`. Nothing to press. | The tool sends `BOOT`; the firmware restarts into the ROM bootloader; erase, write, verify, restart. The tool waits for `FSR Hand Sensor` to come back and prints its version. |
+| **Recovery** (any broken firmware) | Same as the first flash: hold BOOT while plugging in. | The ROM bootloader runs before any firmware and cannot be erased, so this always works. |
+| Restart | Unplug and plug in, or `fsr-hand cmd REBOOT`. | There is no RESET button: the bootloader only runs at power-up, so re-plugging is the reset. |
+
+The bootloader gives up after a few seconds without a command, which is why the tool must already be waiting when you plug the board in. Fallback tool: [`wchisp`](https://github.com/ch32-rs/wchisp) (`wchisp flash fsr_usb_ch32x035.bin` while the board is in the bootloader). Every message and what to do about it: [host README, Flashing](../host/README.md#ch32x035-board).
+
+<p align="center">
+  <img src="../docs/media/data/fsr_hand_flash.gif" width="760" alt="Terminal recording of fsr-hand --fake flash: sha256 matches, the board is asked to start its USB bootloader, bootloader found (USB 1a86:55e0), chip CH32X035F7P6 not protected, 25 KiB erased, write and verify progress from 0 to 100 percent, the board is back with firmware 2.0.0, done.">
+</p>
+<p align="center"><sub>The update path, recorded with <code>fsr-hand --fake flash</code>: the host's simulated board and ROM bootloader, not hardware (the same code path the host tests use; replayed at a readable pace). Made by <a href="../docs/media/src/term_demo.py"><code>term_demo.py</code></a>.</sub></p>
 
 ### Building
 
@@ -328,7 +434,66 @@ Pins: FSR F1..F4 = PA0, PA1, PA4, PA5 (ADC channels 0, 1, 4, 5; pins 6, 7, 10, 1
 
 TIM2 starts an ADC scan at fixed intervals from the 48 MHz clock; each scan converts every finger up to 4 times in a row (fewer cross-talk charges from the neighbouring finger), DMA collects the results, and an interrupt per half-buffer sums them into frames: 16 conversions per finger per frame at 200 Hz (12.8 kS/s), up to 2 kHz output and 200 kS/s in total. Timestamps are computed from the timer schedule, so they have no jitter.
 
-### Tests without hardware
+## Protocol
+
+The same protocol as the RP2040 board, specified in [`firmware/PROTOCOL.md`](firmware/PROTOCOL.md). In short:
+
+- **CSV by default**, one line per frame: `seq,t_us,f1,f2,f3,f4`, for example `12345,61712345,0,1834,40211,65520`. `seq` counts frames (a gap means lost frames); `t_us` is device time at the centre of the averaging window; `f1..f4` run from 0 to 65520, and `value/65520 = R_pd/(R_pd + R_FSR)`. Lines that are not data start with `# `.
+- **Binary mode** (`MODE BIN`): little-endian frames with a CRC-16, for logging at high rates.
+- **Commands** (ASCII lines): `INFO`, `STATS`, `RATE <hz>` (1–2000), `OS <n>` (oversampling 1–256), `MODE CSV|BIN`, `START`/`STOP`, `CLEAR`, `BOOT` (into the ROM bootloader), `REBOOT`, `HELP`.
+- The board only sends while a program has the port open (DTR), starting with a banner; setting **1200 baud** reboots it into the bootloader.
+- `INFO` identifies the board: `board=ch32x035f7p6`, `fw_version=2.0.0`, `usb_id=1a86:fe0c`, the chip's unique ID as serial, `clock=HSI 48 MHz internal RC, no crystal, about +-1.7 %`, `flash_kb`, the pins, the reset cause.
+
+USB identity: `1a86:fe0c` is WCH's own CDC example ID, used here as a private-use ID; the host also checks the product string `FSR Hand Sensor`. Bootloader: `4348:55e0` or `1a86:55e0`. The [differences from the RP2040 board](firmware/PROTOCOL.md#differences-from-the-rp2040-board) are the USB IDs, the clock accuracy, the bootloader and a few new `INFO` keys.
+
+## Using it from the PC
+
+The shared host package [`hardware/host`](../host/README.md) (`fsr_hand`, CLI `fsr-hand`) works with this board unchanged. Install it once in a venv, plus the udev rule:
+
+```bash
+python3 -m venv ~/.venvs/fsr
+~/.venvs/fsr/bin/pip install -e 'hardware/host[flash,plot]'     # from the repository root
+sudo cp hardware/host/70-fsr-hand.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules && sudo udevadm trigger
+```
+
+```bash
+fsr-hand list                      # boards found: port, serial, board type
+fsr-hand info                      # firmware version, board, clock, rate
+fsr-hand stream --units kohm       # live values (raw, ratio, kohm, us, or newton after calibration)
+fsr-hand plot                      # live plot of the four fingers
+fsr-hand record grasp.csv          # log to CSV, with PC timestamps
+fsr-hand calibrate --channel 1 --out cal.json   # kitchen-scale calibration, one finger at a time
+```
+
+<p align="center">
+  <img src="../docs/media/data/fsr_hand_cli.gif" width="760" alt="Terminal recording: fsr-hand info shows product FSR Hand Sensor, board ch32x035f7p6, firmware 2.0.0, USB ID 1a86:fe0c, HSI clock about plus-minus 1.7 percent; then fsr-hand stream in kilo-ohms: about ten megaohms (open) on all fingers, then the fingers touch one by one and drop to 13 to 40 kilo-ohms, fall further during the pull, jump back at the detach, and return to open at the release.">
+</p>
+<p align="center"><sub>A recorded session, not a real board: <code>fsr-hand</code> talking to the <b>real firmware</b> (<code>fsr_usb_ch32x035.elf</code>) on the virtual CH32X035 of <a href="firmware/test/emu/README.md">ch32emu</a>, whose USB serial port is bridged to <code>./ttyEMU</code>; the four FSRs follow a scripted grasp. Played at the pace of a real board (the emulator is slower). Made by <a href="../docs/media/src/term_demo.py"><code>term_demo.py</code></a>.</sub></p>
+
+From Python:
+
+```python
+from fsr_hand import FsrHand
+
+with FsrHand.open() as hand:          # finds the board by its product string "FSR Hand Sensor"
+    s = hand.read(timeout=1.0)        # next sample: s.values = (f1, f2, f3, f4), 0..65520
+    print(s.values, s.t_host)         # t_host: device time mapped to PC time (drift of the RC clock removed)
+```
+
+`cat /dev/fsr_hand` works too: plain CSV lines at 200 Hz. The library maps the board's timestamps to PC time and removes the RC clock's percent-level drift; see [Device time and PC time](../host/README.md#device-time-and-pc-time).
+
+## Tests without hardware
+
+Everything here runs without a board. The firmware's protocol core is the RP2040 firmware's, moved into chip-independent C, and is tested on the PC; the real firmware image is then run instruction by instruction on a model of the chip.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/media/data/emu_grasp-dark.svg">
+  <img src="../docs/media/data/emu_grasp.svg" alt="Two panels over 4 seconds. Top: the scripted fingertip forces; index, middle, thumb and ring touch between 0.55 and 0.8 s, squeeze to 1.2, 1.0, 0.8 and 0.5 newton, hold with a small ripple, rise during the pull to up to 1.9 newton, drop within about 15 ms at the detach at 2.7 s, and fall to zero at the release around 3.4 s. Bottom: the four channels the firmware streamed, from near 0 before contact to 24000 to 47000 counts, following the same phases; full scale 65520 is never reached.">
+</picture>
+
+<sub>A raspberry grasp through the real firmware on the virtual CH32X035: scripted forces → typical FSR 400 curve → 22 kΩ divider → emulated ADC → `fsr_usb_ch32x035.elf` → USB → the host library's parser. Simulation, not a measurement. Made by [`emu_capture.py`](../docs/media/src/emu_capture.py) and [`fig_emu_grasp.py`](../docs/media/src/fig_emu_grasp.py).</sub>
+
+### Test scripts
 
 ```bash
 cd firmware
@@ -378,7 +543,33 @@ Everything above runs without a board. To check on the first boards:
   - Test: stream at 2 kHz (`RATE 2000`). For a few minutes, in a loop, open and close the port, change the baud rate (`stty -F /dev/fsr_hand 9600`, then `115200`), and send `RATE`/`OS` changes. Also do a few 1200-baud touches, each followed by waiting for the bootloader to time out. `dmesg` must show no `cdc_acm` control-request errors (`failed to set dtr/rts`, timeouts).
   - If it does: `EXTRA_CFLAGS=-DCH32_USBFS_H2D_IN_HOLD=1 ./build.sh` builds the firmware with the workaround. The driver tests the macro with `#ifdef`, so TinyUSB needs no patch. That build passes all emulator tests (+444 bytes).
 
-### Licences
-
-The firmware sources in `firmware/` are this project's own (MIT, like the rest of the project; the register header `src/port_ch32x035/regs/ch32x035.h` is written from WCH's reference manual). The prebuilt binaries also contain TinyUSB (MIT), five newlib-nano string functions (SiFive, 2-clause BSD) and libgcc helpers (GCC Runtime Library Exception); the notices are in `hardware/THIRD_PARTY.md`.
 <!-- END FIRMWARE -->
+
+## Known limitations and risks
+
+- **Revision A has not been built.** All checks above pass, but no board exists yet. The first order should buy the $0.45 placement check.
+- **MCU stock:** 748 pieces in JLC's shared pool on 2026-11-30 (a part listed in September 2026). Pre-order some (step 0). The pin-compatible fallback inside the family is none: the CH32X033F8P6 has the same package but a different pinout, the CH32X035G8U6 is a QFN-28 (new layout, X-ray fee).
+- **The GH connectors are a GH-compatible clone**, not JST. JLC's footprint matches JST's land pattern exactly, but the fit and latch with your cables are only proven once the boards arrive; plug a cable into each connector on arrival.
+- **Mating faces 0.525 mm inside the edge** instead of flush (mounting spec P5 asked for 0 to +0.5 mm overhang): the plug still goes in fully, and the saddle was designed from the as-built STEP file, so its grooves allow for it.
+- **Tooling holes in three corners** instead of the positions suggested in [mounting spec P8](mechanical/MOUNTING_SPEC.md#5-pcb-constraints-binding-for-the-pcb-designer) (front centre and between the connectors): JLC ignores tooling holes that are not in opposite corners and then drills its own. The mount does not use them.
+- **Status LED position:** (2.4, 1.0) in the rear-left corner instead of the suggested (4.0, 3.5), because the regulator shares that corner. It is still outside the USB plug's overmold and visible from above and behind.
+- **Silkscreen:** the top shows `F1`–`F4` with a small arrow head pointing at each label's own connector (both labels of a side share the gap between that side's two connectors), a `+` at the 3.3 V pin of each connector, and `BOOT` beside the button. The finger names (`F1 THUMB` …) are on the bottom, next to each connector, because the top has no free space for the longer names. There are **no reference designators** on the board (no room at 1.0 mm text height): use the [board map](#board-map).
+- **USB-C shell legs depend on the pin-in-paste remark** (as on the RP2040 board). On arrival, rock the connector gently: it must not move.
+- **The 3.3 V pin of every FSR connector is the bare 3.3 V rail.** A shorted cable resets the board (see "FSR channels" above).
+- **USB pair impedance** is not controlled (about 100–110 Ω differential on a 2-layer 1.6 mm board instead of 90 Ω). Harmless at full speed over 16–18 mm.
+- **No VBUS fuse**, as on the reference designs: the PC's port limits the current.
+- **Both LEDs are red**; tell them apart by position (status in the rear-left corner, power on the left edge).
+- **The mount is not printed yet.** Every fit (pegs, screws, plugs, finger sweep, wrist roll, camera view) was computed against Pollen's and the SO-101's CAD ([fit report](mechanical/checks/fit_report.md)), not tried on a real hand. Peg diameter and insert holes may need a 0.1 mm tweak for your printer (`mechanical/src/params.py`).
+- **The hand-eye camera loses the fingertips past about 30 % closure.** Above the knuckles, no pitch sees them once the hand is half closed: they curl under the backs of the fingers. The 45° bracket keeps the backs of the fingers in view; from there on the FSRs report the contact ([camera](mechanical/README.md#camera)).
+
+Firmware items that only real boards can confirm are listed under [Not yet verified on hardware](#not-yet-verified-on-hardware).
+
+## Licences
+
+The board design (KiCad project, generator scripts, production files), the firmware sources, the mount and the documentation are MIT-licensed, like the rest of the picker project ([`LICENSE`](../../LICENSE)). Exceptions, with their notices in [`hardware/THIRD_PARTY.md`](../THIRD_PARTY.md):
+
+- the KiCad library files in `hardware/lib/` stay under CC BY-SA 4.0 (KiCad's exception covers designs and files generated from them, such as the gerbers, the STEP file and the renders);
+- the mount files are derived from Pollen Robotics' Amazing Hand CAD and carry its CC BY 4.0 attribution;
+- the prebuilt firmware binaries also contain third-party code: TinyUSB (MIT), five newlib-nano string functions (SiFive, 2-clause BSD) and libgcc helpers (GCC Runtime Library Exception); the notices are in `hardware/THIRD_PARTY.md`.
+
+The firmware contains no WCH code: its register header `src/port_ch32x035/regs/ch32x035.h` is written from WCH's reference manual.

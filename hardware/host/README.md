@@ -143,7 +143,7 @@ with FsrHand.open() as hand:                 # finds the board by USB ID allow-l
 | `ratio` | `values` scaled to 0..1. |
 | `seq` | Frame counter, unwrapped. |
 | `t_dev_us` | Device time of the sample in µs, unwrapped. **On the CH32X035 board its scale is off by up to ~2 %** (no crystal): use `t_host`. |
-| `t_host` | That same instant on the PC clock (`time.time()` by default). |
+| `t_host` | That same instant on the PC clock (`time.time()` by default). It is an estimate that improves as data arrive, so it is not strictly increasing: when the clock fit is revised (once a second) the next sample can come out up to about 1 ms earlier than the one before (more if the PC clock itself steps). Order samples by `seq` (or `t_dev_us`), and do not divide by a `t_host` difference of neighbouring samples. |
 | `dropped` | Frames lost just before this sample. |
 | `restart` | True for the first sample after the board rebooted or the reader reconnected. |
 
@@ -183,7 +183,7 @@ python3 -m pytest -q                           # system Python (Manjaro: sudo pa
 ~/.venvs/fsr/bin/pip install -e '.[flash,test]' && ~/.venvs/fsr/bin/python -m pytest -q    # or in the venv
 ```
 
-178 tests, all without hardware (one is skipped when pyusb is missing, one when the CH32 firmware's host build is missing):
+241 tests, all without hardware (one is skipped when pyusb is missing, one when the CH32 firmware's host build is missing):
 
 - protocol, calibration and CLI tests, plus `tests/data/rp2040js_stream.bin` and `tests/data/ch32emu_stream.bin`: real USB output of the RP2040 firmware 1.1.0 and of the CH32X035 firmware 2.0.0, captured by each board's emulator smoke test (`firmware/test/run_emulator_smoke.sh`);
 - a simulated board (`fsr_hand/fake.py`) that plays either board, including the CH32X035's drifting RC clock;

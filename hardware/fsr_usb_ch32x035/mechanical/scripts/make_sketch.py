@@ -21,7 +21,7 @@ from matplotlib.collections import PolyCollection  # noqa: E402
 from matplotlib.patches import Circle, Polygon, Rectangle  # noqa: E402
 
 MESH, OUT = sys.argv[1], sys.argv[2]
-plt.rcParams.update({"svg.fonttype": "none", "font.size": 7})
+plt.rcParams.update({"svg.fonttype": "none", "font.size": 7, "svg.hashsalt": "picker-mounting-sketch"})
 
 # ---------------------------------------------------------------- spec numbers (hand frame, mm)
 ROLL_X, ROLL_Z = 24.5, -11.5            # SO-101 wrist-roll axis (parallel to Y)
@@ -273,10 +273,14 @@ for n, r in ROUTES.items():
 fig.suptitle("CH32X035 FSR board on the Pollen Amazing Hand (right) + SO-101: mounting sketch, all dimensions mm, "
              "hand frame", fontsize=10)
 # CC BY 4.0 attribution for the hand outlines (THIRD_PARTY.md section 6)
-fig.text(0.5, 0.012, "Hand, finger and wrist-interface outlines: based on the Amazing Hand by Pollen Robotics, CC BY 4.0, "
-         "https://github.com/pollen-robotics/AmazingHand (commit 3e82410). Changes: parts posed in the hand frame, "
-         "projected to 2-D silhouettes, dimensions and annotations added.", ha="center", va="bottom", fontsize=7,
-         color="#444444")
+fig.text(0.5, 0.004, "Hand, finger and wrist-interface outlines: based on the Amazing Hand by Pollen Robotics, "
+         "https://github.com/pollen-robotics/AmazingHand (commit 3e82410), licensed CC BY 4.0, "
+         "https://creativecommons.org/licenses/by/4.0/\n"
+         "Changes: parts posed in the hand frame, projected to 2-D silhouettes, dimensions and annotations added.\n"
+         "This drawing is the mounting spec (rev 1). The printed parts differ in details (screw-head seat Z 31.2 and "
+         "2.5 x 22 screws, M2 x 4 board screws, camera inserts at Y -23 / -7, longer cable cuts, a second camera "
+         "bracket at 45 deg): see mechanical/README.md.", ha="center", va="bottom", fontsize=7,
+         color="#444444", linespacing=1.4)
 os.makedirs(OUT, exist_ok=True)
 fig.savefig(os.path.join(OUT, "mounting_sketch.svg"), metadata={"Date": None}, dpi=130)
 fig.savefig(os.path.join(OUT, "mounting_sketch.png"), dpi=110)

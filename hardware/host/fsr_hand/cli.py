@@ -101,6 +101,13 @@ def _configure(hand: FsrHand, args) -> None:
 
 
 def cmd_list(args) -> int:
+    if args.fake:
+        with _open(args) as h:
+            info = h.info()
+            board = h.board.key if h.board else "?"
+        print("fake  serial=%s  board=%s  simulated %s" % (info.get("usb_serial", "?"), board,
+                                                         info.get("product", "FSR Hand Sensor")))
+        return 0
     devs = find_devices()
     for d in devs:
         print("%s  serial=%s  board=%s  %s / %s" % (d.port, d.serial_number, d.board.key if d.board else "?",
