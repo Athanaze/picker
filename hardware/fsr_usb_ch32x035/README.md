@@ -19,7 +19,7 @@ Four FSR fingertip sensors to USB for the picker robot hand. A 24 × 32 mm board
 | Cost per JLCPCB order | **$26.05 for 2 boards, $28.82 for 5** (JLC prices of 2026-11-30, before shipping and VAT; [details](#cost)) |
 | On the hand | 3 × M2 screws onto a printed saddle, which the hand's own 4 top-shell screws hold; the hand-eye camera bracket bolts onto the same saddle |
 
-**Contents:** [3D views](#the-board-in-3d) · [Hardware](#hardware) · [Schematic](#schematic) · [Pin map](#pin-map-the-firmware-depends-on-it) · [Connectors and cables](#fsr-connectors-and-cables) · [Mounting on the hand](#mounting-on-the-hand) · [Wiring the FSRs](#wiring-the-fsrs) · [Parts](#parts-we-chose-and-why) · [Cost](#cost) · [Ordering](#ordering-at-jlcpcb-step-by-step) · [Firmware and flashing](#firmware) · [Protocol](#protocol) · [Using it from the PC](#using-it-from-the-pc) · [Tests without hardware](#tests-without-hardware) · [Known limitations](#known-limitations-and-risks)
+**Contents:** [3D views](#the-board-in-3d) · [Hardware](#hardware) · [Schematic](#schematic) · [Pin map](#pin-map-the-firmware-depends-on-it) · [Connectors and cables](#fsr-connectors-and-cables) · [Mounting on the hand](#mounting-on-the-hand) · [Wiring the FSRs](#wiring-the-fsrs) · [Parts](#parts-we-chose-and-why) · [Cost](#cost) · [Ordering](#ordering-at-jlcpcb-step-by-step) · [Firmware and flashing](#firmware) · [Protocol](#protocol) · [Using it from the PC](#using-it-from-the-pc) · [Tests without hardware](#tests-without-hardware) · [Analog & ADC `ngspice` simulation](sim/README.md) · [Known limitations](#known-limitations-and-risks)
 
 ## The board in 3D
 
@@ -534,7 +534,7 @@ Everything above runs without a board. To check on the first boards:
 - **USB enumeration** with the RC clock on the robot PC: 50+ re-plugs, also through the hub.
 - **`BOOT`** reaching the USB bootloader on this package and bootloader version; the bootloader's idle timeout; whether the watchdog survives a software reset.
 - **Streaming**: sustained 200 Hz–2 kHz (`seq` gaps, `STATS`).
-- **ADC**: noise and cross-talk with real FSRs.
+- **ADC**: noise and cross-talk with real FSRs — see the standalone [`ngspice` analog & ADC physics simulation and 4-part Rev-1 bench validation plan](sim/README.md#6-rev-1-bench-validation-test-plan-j1j4--fsr-hand-cli).
 - **Suspend/resume.**
   - Autosuspend: `echo auto | sudo tee /sys/bus/usb/devices/<board>/power/control`, close the port, and wait until `power/runtime_status` reads `suspended`. Open the port again: the banner and the data must come back without a re-plug.
   - PC sleep: the same across `systemctl suspend` with the port left open.

@@ -1,10 +1,22 @@
 # Raspberry harvest simulator
 
-Drive an SO-101 arm and a four-finger Amazing Hand through a raspberry row on a wheeled rover or a quadruped. The browser runs the Three.js scene and Rapier physics locally. The built-in demo can harvest with both platforms. External pilots can use the three onboard cameras and the recording proxy.
+Drive an SO-101 arm and a four-finger Amazing Hand through a procedural raspberry row on a wheeled rover (`LeRover-4WD`) or a quadruped (`AgriPup-Q12`). The browser runs the Three.js scene and Rapier physics locally with flexible multi-segment canes, viscoelastic berries, 3D turbulent wind gusts, and hardware-realistic sensor profiles. External LLM pilots can drive from the three onboard cameras through the recording proxy and MCP server.
 
-[![Rover gripping a raspberry in the simulated canopy](media/rover-harvest.jpg)](media/rover-harvest.mp4)
+> **Quick links:** [Physics & engine showcase](#physics--engine-showcase) · [Run locally](#run-locally) · [Cameras, proxy & sensor profiles](proxy/README.md) · [Neural renderer](neural-server/README.md) · [Back to picker root README](../README.md)
 
-[Watch the 17-second rover harvest at simulation speed (MP4)](media/rover-harvest.mp4). The built-in policy ran two pick cycles (`AutonomousDemo x2`) and binned three berries, because one grasp caught two adjacent berries together.
+## Physics & engine showcase
+
+All four showcase clips below were recorded on the engine's deterministic capture clock (**true 1.00× simulation speed**, 30 fps, WebGL 2 with AgX tone mapping, GTAO, and background depth of field). **Click any animation to open the full 960×540 30 fps MP4.**
+
+| Tactile hand play, berry slip-off & cane flex | 3D wind-field gusts & foliage rebound |
+| :---: | :---: |
+| [![Amazing Hand nudging berries, picking a ripe raspberry off its white receptacle, and flexing an arching cane](media/hand-play-and-flex.gif)](media/hand-play-and-flex.mp4)<br/><sub>Index-finger cluster poke, compliant ripe pick revealing the white conical receptacle, and unripe-berry tug bending the cane 5.4 cm before elastic rebound ([MP4, 12.3 s](media/hand-play-and-flex.mp4)).</sub> | [![Lush raspberry hedgerow swaying in rolling simulated wind gusts](media/wind-simulation.gif)](media/wind-simulation.mp4)<br/><sub>Smooth wind sweep (`0.2 → 8.0 → 0.25 m/s`): up to 29 cm coherent cane bending, fluttering leaves, and pendulum-swaying clusters ([MP4, 11.5 s](media/wind-simulation.mp4)).</sub> |
+
+| Multi-row farm field & quadruped harvest | Wheeled rover approach & harvest bin physics |
+| :---: | :---: |
+| [![Wide view of the sunlit raspberry farm with the quadruped walking down the row to harvest](media/field-and-engine.gif)](media/field-and-engine.mp4)<br/><sub>Procedural multi-row trellises, rolling countryside, sky dome, and the AgriPup-Q12 trotting down the grass aisle to bin a berry ([MP4, 9.8 s](media/field-and-engine.mp4)).</sub> | [![LeRover-4WD rolling into the row, picking berries into the rear harvest crate, and driving forward](media/rover-and-bin-harvest.gif)](media/rover-and-bin-harvest.mp4)<br/><sub>LeRover-4WD rolling in, grasping two adjacent crimson berries into the EVA-lined harvest crate (3 binned total), and rolling down the row ([MP4, 9.8 s](media/rover-and-bin-harvest.mp4)).</sub> |
+
+Also available: the earlier 17-second `AutonomousDemo x2` capture ([`rover-harvest.mp4`](media/rover-harvest.mp4)). To re-shoot all four showcase clips locally (requires Chromium + `ffmpeg`), run `node tests/record_showcase.mjs` from `simulator/`.
 
 ## Run locally
 

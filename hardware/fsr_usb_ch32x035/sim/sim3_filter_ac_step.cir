@@ -1,0 +1,173 @@
+* ==============================================================================
+* Simulation 3: RC Filter AC Frequency Response & Fast-Press/Release Step
+* ==============================================================================
+* Part 3A — Small-signal AC sweep (1 Hz to 1 MHz):
+*   Compares C_filt = 0 (parasitic ~32 pF), 10 nF, 47 nF, 100 nF (board),
+*   220 nF, 470 nF at BOTH ends of the FSR resistance range:
+*     - High-R unpressed (10 MOhm, R_th = 21.95 kOhm)
+*     - High-R light press (100 kOhm, R_th = 18.03 kOhm)
+*     - Mid/typical press (15 kOhm, R_th = 8.92 kOhm)
+*     - Low-R firm press (2 kOhm, R_th = 1.833 kOhm)
+*     - Low-R hardest press (500 Ohm, R_th = 489 Ohm)
+*
+* Part 3B — Nonlinear time-varying fast-press & fast-release step response:
+*   Models R_FSR(t) stepping abruptly (10 us mechanical edge) from 10 MOhm ->
+*   pressed resistance (2 kOhm firm, 50 kOhm light, 500 Ohm hardest) for 20 ms
+*   and releasing back to 10 MOhm (simulating raspberry detachment!).
+*   Demonstrates the 12x press/release RC asymmetry!
+*
+* Run: ngspice -b sim3_filter_ac_step.cir
+* ==============================================================================
+.include params.inc
+.options reltol=1e-5 abstol=1e-13 vntol=1e-7
+
+* --- Subcircuit A: AC noise attenuation (noise coupled onto FSR wire/node) ---
+* AC current source I_emi = 1 A injected at n_conn gives V(n_adc) = Z_node(jw);
+* normalized to DC impedance |Z(jw)/Z(0)| = 1 / sqrt(1 + (f/fc)^2).
+Vdd_ac  n_vdd_a 0       DC {VDD_NOM}
+Rc_ac   n_vdd_a n_f1_a  {R_CABLE}
+Rfsr_ac n_f1_a  n_con_a {R_FSR_UNPRESSED}
+Ccab_ac n_con_a 0       {C_CABLE_NOM}
+Rpd_ac  n_con_a 0       {R_PD_BOARD}
+Resr_ac n_con_a n_cf_a  {R_ESR_FILT}
+Cflt_ac n_cf_a  0       {C_FILT_BOARD}
+Rtr_ac  n_con_a n_adc_a {R_TRACE}
+Cpin_ac n_adc_a 0       {C_PIN + C_TRACE}
+Iemi_ac 0       n_con_a DC 0 AC 1
+
+* --- Subcircuit B: Nonlinear time-varying FSR step response (press + release) ---
+Vdd_tr  n_vdd_t 0       DC {VDD_NOM}
+Vctrl_f n_rc_f  0       PWL(0 {R_FSR_UNPRESSED} 5m {R_FSR_UNPRESSED} 5.01m {R_FSR_FIRM} 25m {R_FSR_FIRM} 25.01m {R_FSR_UNPRESSED})
+Vctrl_l n_rc_l  0       PWL(0 {R_FSR_UNPRESSED} 5m {R_FSR_UNPRESSED} 5.01m 50k 25m 50k 25.01m {R_FSR_UNPRESSED})
+Vctrl_h n_rc_h  0       PWL(0 {R_FSR_UNPRESSED} 5m {R_FSR_UNPRESSED} 5.01m {R_FSR_HARDEST} 25m {R_FSR_HARDEST} 25.01m {R_FSR_UNPRESSED})
+
+* Firm press channel (10M -> 2k -> 10M)
+Rc_tf   n_vdd_t n_f1_tf {R_CABLE}
+Rfsr_tf n_f1_tf n_cn_tf R = 'v(n_rc_f)'
+Ccab_tf n_cn_tf 0       {C_CABLE_NOM}
+Rpd_tf  n_cn_tf 0       {R_PD_BOARD}
+Resr_tf n_cn_tf n_cf_tf {R_ESR_FILT}
+Cflt_tf n_cf_tf 0       {C_FILT_BOARD}
+Rtr_tf  n_cn_tf n_ad_tf {R_TRACE}
+Cpin_tf n_ad_tf 0       {C_PIN + C_TRACE}
+
+* Light press channel (10M -> 50k -> 10M)
+Rc_tl   n_vdd_t n_f1_tl {R_CABLE}
+Rfsr_tl n_f1_tl n_cn_tl R = 'v(n_rc_l)'
+Ccab_tl n_cn_tl 0       {C_CABLE_NOM}
+Rpd_tl  n_cn_tl 0       {R_PD_BOARD}
+Resr_tl n_cn_tl n_cf_tl {R_ESR_FILT}
+Cflt_tl n_cf_tl 0       {C_FILT_BOARD}
+Rtr_tl  n_cn_tl n_ad_tl {R_TRACE}
+Cpin_tl n_ad_tl 0       {C_PIN + C_TRACE}
+
+* Hardest press channel (10M -> 500 -> 10M)
+Rc_th   n_vdd_t n_f1_th {R_CABLE}
+Rfsr_th n_f1_th n_cn_th R = 'v(n_rc_h)'
+Ccab_th n_cn_th 0       {C_CABLE_NOM}
+Rpd_th  n_cn_th 0       {R_PD_BOARD}
+Resr_th n_cn_th n_cf_th {R_ESR_FILT}
+Cflt_th n_cf_th 0       {C_FILT_BOARD}
+Rtr_th  n_cn_th n_ad_th {R_TRACE}
+Cpin_th n_ad_th 0       {C_PIN + C_TRACE}
+
+* --- Dynamic 10% / 90% step thresholds derived from params.inc ---
+.param V_LO_DC   = {VDD_NOM * R_PD_BOARD / (R_PD_BOARD + R_FSR_UNPRESSED + R_CABLE)}
+.param V_HI_FIRM = {VDD_NOM * R_PD_BOARD / (R_PD_BOARD + R_FSR_FIRM + R_CABLE)}
+.param V_HI_LGT  = {VDD_NOM * R_PD_BOARD / (R_PD_BOARD + 50k + R_CABLE)}
+.param V_HI_HRD  = {VDD_NOM * R_PD_BOARD / (R_PD_BOARD + R_FSR_HARDEST + R_CABLE)}
+
+Vp_f10  p_f10   0       DC {V_LO_DC + 0.1 * (V_HI_FIRM - V_LO_DC)}
+Vp_f90  p_f90   0       DC {V_LO_DC + 0.9 * (V_HI_FIRM - V_LO_DC)}
+Vp_l10  p_l10   0       DC {V_LO_DC + 0.1 * (V_HI_LGT  - V_LO_DC)}
+Vp_l90  p_l90   0       DC {V_LO_DC + 0.9 * (V_HI_LGT  - V_LO_DC)}
+Vp_h10  p_h10   0       DC {V_LO_DC + 0.1 * (V_HI_HRD  - V_LO_DC)}
+Vp_h90  p_h90   0       DC {V_LO_DC + 0.9 * (V_HI_HRD  - V_LO_DC)}
+
+.control
+set noaskquit
+set wr_singlescale
+shell mkdir -p out
+
+* Read dynamic 10%/90% thresholds into shell variables before sweeps
+op
+let tmp = v(p_f10)
+set f10 = "$&tmp"
+let tmp = v(p_f90)
+set f90 = "$&tmp"
+let tmp = v(p_l10)
+set l10 = "$&tmp"
+let tmp = v(p_l90)
+set l90 = "$&tmp"
+let tmp = v(p_h10)
+set h10 = "$&tmp"
+let tmp = v(p_h90)
+set h90 = "$&tmp"
+destroy all
+
+* ============================================================================
+* Part 3A: AC Sweeps (1 Hz .. 1 MHz)
+* ============================================================================
+echo "# r_fsr c_filt fc_3dB_Hz atten_100Hz_dB atten_1kHz_dB atten_10kHz_dB atten_50kHz_dB" > out/sim3a_ac_summary.dat
+
+foreach rf 10Meg 100k 15k 2k 500
+  alter rfsr_ac = $rf
+  foreach cf 1f 10n 47n 100n 220n 470n
+    alter cflt_ac = $cf
+    ac dec 50 1 100Meg
+    let mag_norm = db(mag(v(n_adc_a)) / mag(v(n_adc_a))[0])
+    * Save full Bode curves for the extreme & representative R_FSR values
+    if $rf = 10Meg | $rf = 2k | $rf = 100k | $rf = 500
+      wrdata out/sim3a_bode_r{$rf}_c{$cf}.dat mag_norm
+    end
+    meas ac fc when mag_norm=-3.0103 fall=1
+    meas ac a100 find mag_norm at=100
+    meas ac a1k find mag_norm at=1k
+    meas ac a10k find mag_norm at=10k
+    meas ac a50k find mag_norm at=50k
+    echo "$rf $cf $&fc $&a100 $&a1k $&a10k $&a50k" >> out/sim3a_ac_summary.dat
+  end
+end
+
+* ============================================================================
+* Part 3B: Fast-Press & Fast-Release Transient Step Response (0 .. 65 ms)
+* ============================================================================
+echo "# c_filt firm_tr_ms firm_tf_ms light_tr_ms light_tf_ms hard_tr_ms hard_tf_ms" > out/sim3b_step_summary.dat
+
+foreach cf 1f 10n 47n 100n 220n 470n
+  alter cflt_tf = $cf
+  alter cflt_tl = $cf
+  alter cflt_th = $cf
+  tran 20u 65m 0 20u
+  wrdata out/sim3b_step_c{$cf}.dat v(n_ad_tf) v(n_ad_tl) v(n_ad_th)
+
+  * Exact dynamic 10% and 90% thresholds derived from params.inc
+  meas tran f_r10 when v(n_ad_tf)=$f10 rise=1
+  meas tran f_r90 when v(n_ad_tf)=$f90 rise=1
+  meas tran f_f90 when v(n_ad_tf)=$f90 fall=1
+  meas tran f_f10 when v(n_ad_tf)=$f10 fall=1
+
+  meas tran l_r10 when v(n_ad_tl)=$l10 rise=1
+  meas tran l_r90 when v(n_ad_tl)=$l90 rise=1
+  meas tran l_f90 when v(n_ad_tl)=$l90 fall=1
+  meas tran l_f10 when v(n_ad_tl)=$l10 fall=1
+
+  meas tran h_r10 when v(n_ad_th)=$h10 rise=1
+  meas tran h_r90 when v(n_ad_th)=$h90 rise=1
+  meas tran h_f90 when v(n_ad_th)=$h90 fall=1
+  meas tran h_f10 when v(n_ad_th)=$h10 fall=1
+
+  let f_tr = (f_r90 - f_r10)*1000
+  let f_tf = (f_f10 - f_f90)*1000
+  let l_tr = (l_r90 - l_r10)*1000
+  let l_tf = (l_f10 - l_f90)*1000
+  let h_tr = (h_r90 - h_r10)*1000
+  let h_tf = (h_f10 - h_f90)*1000
+
+  echo "$cf $&f_tr $&f_tf $&l_tr $&l_tf $&h_tr $&h_tf" >> out/sim3b_step_summary.dat
+end
+
+echo "sim3_filter_ac_step complete."
+quit
+.endc
+.end
