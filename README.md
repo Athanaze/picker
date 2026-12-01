@@ -17,12 +17,12 @@ flowchart LR
   HOST --> PILOT
   PILOT -- "goals" --> LOOP
   LOOP --> ROBOT["arm + hand servos"]
-  SIM["simulator<br/>(coming)"] -. "tests pilots and<br/>hardware choices" .-> PILOT
+  SIM["raspberry simulator"] -. "tests pilots and<br/>hardware choices" .-> PILOT
 ```
 
 ## What is in this repository
 
-Today: **the fingertip-sensor hardware** of the hand, complete from the sensor to the Python API. Start with the [hardware README](hardware/README.md).
+Today: **the fingertip-sensor hardware** of the hand (from sensor to Python API; start with the [hardware README](hardware/README.md)) and **the browser harvest simulator** for testing pilots and sensor choices (start with the [simulator README](simulator/README.md)).
 
 | | What | Where |
 |---|---|---|
@@ -32,6 +32,7 @@ Today: **the fingertip-sensor hardware** of the hand, complete from the sensor t
 | PC software | `fsr_hand` Python package and `fsr-hand` tool: find, stream, record, plot, calibrate to newtons, map device time to PC time, flash. | [`hardware/host/`](hardware/host/README.md) |
 | Alternative board | The same sensor board with a Raspberry Pi RP2040 (drag-and-drop flashing), same protocol. | [`hardware/fsr_usb_rp2040/`](hardware/fsr_usb_rp2040/README.md) |
 | Decisions | Which sensor, divider, microcontroller, connectors and assembly options, and why; the wiring guide. | [`hardware/docs/`](hardware/docs/README.md) |
+| Simulator | Browser Three.js and Rapier simulator of the SO-101 and Amazing Hand on a rover or quadruped, with a built-in harvest demo, recording proxy, MCP server and hardware-realistic sensor profiles. | [`simulator/`](simulator/README.md) |
 
 ## Status
 
@@ -42,7 +43,7 @@ Today: **the fingertip-sensor hardware** of the hand, complete from the sensor t
 | Printed mount and camera brackets | Generated from parameters; fit, finger sweep, wrist roll and camera view computed against the hand's CAD. **Not printed yet.** |
 | Host package `fsr_hand` | 241 tests pass (simulated boards, the emulator's captured stream, recorded bootloader sessions). |
 | RP2040 board (alternative) | Rev 1.0 designed; firmware tested in the rp2040js emulator. Not built. |
-| Simulator | In development, not in this repository yet ([below](#simulator)). |
+| Simulator | [Run the browser simulator](simulator/README.md) or [watch a rover harvest](simulator/media/rover-harvest.mp4). |
 
 ## Quick start: the fingertip sensors
 
@@ -69,13 +70,14 @@ No board yet? `fsr-hand --fake --fake-board ch32x035 stream` plays a simulated b
 
 ## Simulator
 
-A browser-based simulator of the raspberry harvest is in development and will be added to this repository once its current round of fixes passes. It is built with **Three.js** for rendering and the **Rapier** physics engine, and simulates the arm and the hand, the canes, leaves and berries, with the rule that nothing may pass through anything. LLM pilots drive the virtual robot the way they will drive the real one, from camera images. A hardware-realistic sensing profile limits them to what the real robot reports (cameras, servo positions, fingertip forces like the ones this board measures), so that pilots and grasping strategies can be compared, and hardware choices checked, before parts are bought.
+The Three.js and Rapier simulator runs the SO-101 and Amazing Hand on a rover or quadruped. A built-in policy demonstrates harvesting. The recording proxy lets an external pilot drive from onboard camera images and compare full simulated telemetry with a hardware-realistic sensor profile. [Run the simulator](simulator/README.md) · [Watch a harvest](simulator/media/rover-harvest.mp4)
 
 ## Repository map
 
 ```
 README.md                 this page
 LICENSE                   MIT
+simulator/                browser app, robot models, recording proxy and sensor tests
 hardware/
   README.md               the fingertip-sensor hardware: overview, quick start, both boards
   fsr_usb_ch32x035/       main board
@@ -92,3 +94,5 @@ hardware/
 ## Licence
 
 The picker project is released under the [MIT licence](LICENSE). Some third-party files keep their own licences: the KiCad library files in `*/hardware/lib/` stay under CC BY-SA 4.0, the prebuilt firmware files also contain third-party code (pico-sdk, TinyUSB, newlib-nano and libgcc helpers), and the mount files and renders derived from the Amazing Hand CAD carry Pollen Robotics' CC BY 4.0 attribution. The full inventory, with the licence notices, is [hardware/THIRD_PARTY.md](hardware/THIRD_PARTY.md).
+
+Simulated robot models retain their upstream licences. [Simulator model credits](simulator/licenses/README.md)
