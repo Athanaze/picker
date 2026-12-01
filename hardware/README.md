@@ -104,13 +104,15 @@ The CH32 board lies flat on the back of the Amazing Hand, on a 3D-printed saddle
 
 ## Quick start
 
-### 1. Order the board
+### 1. Order the board and parts
 
 Upload the gerber zip, BOM and CPL from the board's `hardware/production/` folder to JLCPCB and choose **Economic** PCBA, top side, **tooling holes: Added by Customer**. Every part is assembled by JLC. The step-by-step guide, with the expected quote, is in the board README ([CH32X035](fsr_usb_ch32x035/README.md#ordering-at-jlcpcb-step-by-step), [RP2040](fsr_usb_rp2040/README.md#ordering-at-jlcpcb-step-by-step)).
 
+For everything else to order (exact **JST GH 1.25 mm** locking cables, FSR400B sensors, zero-heat connection supplies, mount fasteners, heat-set inserts, USB-C data cable, and bench-test resistors), see the [Hardware Shopping List & Sensor Connection Guide](SHOPPING_LIST.md).
+
 ### 2. Wire the fingertips
 
-Attach a pre-crimped 2-wire cable to each FSR400B tail, route it along the finger, and plug it into the board: [FSR wiring guide](docs/fsr_wiring.md).
+Attach a pre-crimped 2-wire cable to each FSR400B tail (safely without melting the thin PET substrate — see [no-melt connection methods](SHOPPING_LIST.md#3-how-to-connect-fsr400b-sensors-to-the-gh125-cables-safely)), route it along the finger, and plug it into the board: [FSR wiring guide](docs/fsr_wiring.md).
 
 ### 3. Install the host package and the udev rule (once)
 
@@ -185,6 +187,7 @@ Then calibrate each finger as mounted (`fsr-hand calibrate --channel 1 --out cal
 ```
 hardware/
   README.md               this page
+  SHOPPING_LIST.md        complete parts shopping list, JST GH cable spec and no-melt FSR connection guide
   THIRD_PARTY.md          third-party files in this folder, their sources and licences
   licenses/               licence texts that accompany the prebuilt firmware (see THIRD_PARTY.md)
   docs/                   decision records, evaluations, wiring guide; media/: figures, renders, animations and their scripts (docs/README.md)
@@ -195,6 +198,7 @@ hardware/
 
 ## Documentation
 
+- [Hardware Shopping List & Sensor Connection Guide](SHOPPING_LIST.md): JLCPCB order checklist, exact JST GH 1.25 mm cable spec (with MX1.25 warning), safe zero-heat FSR400B connection methods, mount fasteners and bench-test kit
 - [docs/README.md](docs/README.md): index of all hardware documents, and of every figure, render and animation with the script that makes it
 - [Parts we chose and why](docs/decisions.md): sensors, divider, microcontroller, connectors, USB, power, assembly
 - [FSR wiring guide](docs/fsr_wiring.md): cables, strain relief, routing along the finger, testing each channel
