@@ -294,9 +294,9 @@ TEXTS = [
     ((50, 24.5), "XC6206: 200 mA, +-2%. Even all 4 FSRs dead-shorted draw only\n"
                  "60 mA + 35 mA MCU/IMU/mic = 95 mA (162 mW < 250 mW limit).\n"
                  "VBUS/2 -> PB11 (ADC1_IN14, FT_a 5V-tolerant) + VREFINT + V_TS.", 1.27),
-    ((100, 23.5), "STM32G431 factory FLASH_OPTR = 0xFFEFF8AA: nSWBOOT0=1, nBOOT1=1, NRST_MODE=11.\n"
-                  "Blank chip: EMPTY=1 boots ROM USB-DFU (0483:df11) automatically.\n"
-                  "Reflash: hold SW1 while plugging USB -> PB8-BOOT0 = 3.00 V > VIH (2.31 V) -> DFU.\n"
+    ((100, 23.5), "STM32G431 factory FLASH_OPTR = 0xFFEFF8AA: nSWBOOT0=1, nBOOT1=1, BOOT_LOCK=0 (AN2606 Pattern 15).\n"
+                  "No flash EMPTY check on G431: hold SW1 (BOOT) while plugging USB for BOTH first blank-board\n"
+                  "bring-up AND reflashing -> PB8-BOOT0 = 3.00 V > VIH (2.31 V) -> ROM USB-DFU (0483:df11).\n"
                   "No programmer needed. STAT=Green (KT-0805G, Basic), FAULT=Red (KT-0603R, Basic).", 1.27),
     ((6, 100.5), "All 48 pins verified vs ST DS12589 Rev 6 & RM0440 Rev 9.\n"
                  "VREF+ tied to VDDA (+3V3) with 1u+100n -> 100% ratiometric FSRs.\n"

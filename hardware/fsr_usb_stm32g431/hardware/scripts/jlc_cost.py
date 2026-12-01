@@ -4,7 +4,7 @@
     python3 scripts/jlc_cost.py [boards ...]          default: 2 5
 
 Checks every LCSC part in hardware/production/bom_jlcpcb.csv against JLCPCB's live SMT catalog API:
-  - Verifies Economic-PCBA eligibility (processType == 0, xrayFlag == False, stock > 0)
+  - Verifies Economic-PCBA eligibility (componentProductType == 0, xrayFlag == False, stock > 0)
   - Computes exact 2-board & 5-board order totals (USD & CHF @ 0.85 and 0.88)
   - Also quotes the exact footprint drop-in budget IMU alternative (LSM6DSVQTR C17496470 vs LSM6DSVETR C41785564).
 """
@@ -78,7 +78,7 @@ def main():
         kind = "Preferred" if c.get("preferredComponentFlag") else {"base": "Basic", "expand": "Extended"}.get(
             c["componentLibraryType"], c["componentLibraryType"])
         j, tht = pads(r["Footprint"])
-        pt = c.get("processType", 0)
+        pt = c["componentProductType"]
         xr = bool(c.get("xrayFlag"))
         info.append(dict(code=r["LCSC Part #"], refs=r["Designator"], n=n, c=c, kind=kind,
                          joints=j, tht=tht, pt=pt, xray=xr))
@@ -88,14 +88,14 @@ def main():
         print("%-10s %-24s %-9s %4s %5s %8d  %3dx%-2d %s" % (
             i["code"], c["componentModelEn"][:24], i["kind"], i["pt"], str(i["xray"]), c["stockCount"],
             i["n"], i["joints"], [(t["startNumber"], t["productPrice"]) for t in c["componentPrices"]][:3]))
-        assert i["pt"] == 0, f"NOT Economic PCBA (PT={i['pt']}): {i['code']}"
+        assert i["pt"] == 0, f"NOT Economic PCBA (componentProductType={i['pt']}): {i['code']}"
         assert not i["xray"], f"X-ray required: {i['code']}"
         assert c["stockCount"] > 0, f"Out of stock: {i['code']}"
 
     ext = sum(1 for i in info if i["kind"] == "Extended")
     joints = sum(i["n"] * i["joints"] for i in info)
     tht = sum(i["n"] * i["tht"] for i in info)
-    print("\n100% Economic PCBA verified (all PT=0, xray=False, in stock).")
+    print("\n100% Economic PCBA verified (all componentProductType=0, xray=False, in stock).")
     print("Extended types: %d, placements/board: %d, joints/board: %d (THT pin-in-paste: %d)"
           % (ext, sum(i["n"] for i in info), joints, tht))
 
@@ -111,9 +111,11 @@ def main():
 
     # Drop-in budget IMU alternative (LSM6DSVQTR C17496470, exact same ST LGA-14L footprint!)
     alt_c = part("C17496470")
+    assert alt_c["componentProductType"] == 0, f"Alt IMU NOT Economic PCBA (PT={alt_c['componentProductType']})"
+    assert not bool(alt_c.get("xrayFlag")), "Alt IMU requires X-ray"
     alt_info = [dict(i, code="C17496470", c=alt_c) if i["code"] == "C41785564" else i for i in info]
     print("\n=== Drop-in Budget Alt (LSM6DSVQTR C17496470, PT=%s, stk=%d, exact LGA-14L footprint) ===" % (
-        alt_c.get("processType", 0), alt_c["stockCount"]))
+        alt_c["componentProductType"], alt_c["stockCount"]))
     for b in boards:
         _, tot, tot_chk, _ = quote(alt_info, b)
         land = tot_chk + FEE["ship_est"]

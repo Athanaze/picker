@@ -135,9 +135,12 @@
 /* ============================================================================
  * 5. USB 2.0 Full-Speed, ROM USB-DFU (BOOT0), Reset & Status/Fault LEDs
  * ============================================================================
- * Factory STM32G431 FLASH_OPTR = 0xFFEFF8AA -> nSWBOOT0 = 1, nBOOT1 = 1,
- * NRST_MODE = 11. Blank chip enters ROM USB-DFU (0483:df11) automatically;
- * reflashing holds SW1 while plugging USB (PB8-BOOT0 = 3.00 V > VIH 2.31 V).
+ * ST AN2606 Rev 71 Pattern 15 (STM32G431 has NO flash EMPTY check):
+ * Factory FLASH_OPTR = 0xFFEFF8AA -> nSWBOOT0 = 1, nBOOT1 = 1, BOOT_LOCK = 0,
+ * NRST_MODE = 11. Hold SW1 (BOOT) while plugging USB-C for BOTH the very first
+ * flash on a brand-new blank board AND subsequent reflashes:
+ * PB8-BOOT0 = 3.00 V > VIH (2.31 V) -> ROM USB-DFU (0483:df11).
+ * R17 (10k) on PA4 holds LSM6DSV CS >= 2.48 V against AN2606's ~40k PA4 PD.
  */
 #define USB_DM_PORT                 GPIOA
 #define USB_DM_PIN                  11U         /* LQFP-48 pin 33, PA11 */
@@ -179,7 +182,7 @@
 #define DBG_UART_TX_PIN             6U          /* LQFP-48 pin 43, PB6 (TP4) */
 
 /* ============================================================================
- * 7. Conflict-Free DMA1 / DMA2 & DMAMUX1 Channel Allocation (RM0440 Table 91)
+ * 7. Conflict-Free DMA1 / DMA2 & DMAMUX1 Channel Allocation (RM0440 Table 93)
  * ============================================================================
  */
 #define DMA_CH_ADC1_FSR_HEALTH      1U          /* DMA1_Channel1 -> DMAMUX1 req 5  (ADC1) */

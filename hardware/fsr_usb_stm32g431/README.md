@@ -68,7 +68,7 @@ Full PDF reference: [`hardware/production/fsr_usb_stm32g431_schematic.pdf`](hard
 | 19, 23, 35, 47 | `VSSA`, `VSS×3` | `GND` | Direct local ties to decoupling cap GND pads + vias into unbroken `B.Cu` plane |
 | 31, 32 | `PA9`, `PA10` | `NC` | Intentionally left unconnected so `UCPD1` dead-battery `5.1 kΩ` pull-downs on `PB4/PB6` (DS12589 Footnote 6) never engage |
 
-### Conflict-Free DMA Map (`RM0440` Table 91)
+### Conflict-Free DMA Map (`RM0440` Rev 9 Table 93)
 - `DMA1_CH1` (`DMAMUX1 = 5`): `ADC1` (4× FSR + `VBUS_DIV` + `V_TS` + `VREFINT`)
 - `DMA1_CH2 / CH3` (`DMAMUX1 = 10 / 11`): `SPI1_RX / SPI1_TX` (`LSM6DSV` burst FIFO reads)
 - `DMA1_CH4` (`DMAMUX1 = 36`): `ADC2` (`OPAMP3` → `ADC2_IN18` circular audio DMA)
@@ -79,18 +79,18 @@ Full PDF reference: [`hardware/production/fsr_usb_stm32g431_schematic.pdf`](hard
 
 ## 3. Crystal-Less ROM USB-DFU Flashing (Zero Programmer Needed)
 
-Verified directly against ST `RM0440` Rev 9 (§2.6 & §3.7.1) and ST `AN2606`:
-- **Factory Option Bytes (`FLASH_OPTR` @ `0x1FFF 7800` = `0xFFEF F8AA`):**
-  - Bit 26 **`nSWBOOT0 = 1`**: `BOOT0` is sampled from physical pin 45 (`PB8-BOOT0`).
-  - Bit 23 **`nBOOT1 = 1`**: `BOOT0 = 1` selects **System Memory (ST ROM Bootloader)**.
-  - Bits 29:28 **`NRST_MODE = 11`**: standard bidirectional `NRST` with permanent internal `40 kΩ` pull-up.
-- **First flash (brand-new blank chip from JLCPCB):** Flash empty check (`EMPTY = 1`) automatically enters ST ROM USB-DFU (`0483:df11`, crystal-less `HSI48 + CRS` on `PA11/PA12`, no `PA9` VBUS sense required) as soon as USB-C is plugged in — no button press needed.
-- **Subsequent reflashes:** Hold **`SW1` (`BOOT`)** while plugging in USB-C. `SW1` applies `+3V3` through `R4 (1 kΩ)` into `R3 (10 kΩ)` pull-down → `V(PB8-BOOT0) = 3.3 × 10 / 11 = 3.00 V > V_IH (2.31 V)`, booting cleanly into ROM USB-DFU. Release `SW1` after enumeration.
-- **Linux flashing command:**
-  ```bash
-  dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D build/picker_revb.bin
-  ```
-- **Caution for firmware authors:** Keep `nSWBOOT0 = 1` in `FLASH_OPTR` so `SW1` hardware DFU recovery always remains active even if application firmware crashes.
+Verified directly against ST **`AN2606` Rev 71** (§52.1 Pattern 15 & Table 116) and ST **`RM0440` Rev 9** (Table 5 & §5.7.8):
+- **Boot Pattern 15 (no flash `EMPTY` check on `STM32G431`):**
+  - Factory Option Bytes (`FLASH_OPTR` @ `0x1FFF 7800` = `0xFFEF F8AA`): `nSWBOOT0 = 1` (`BOOT0` sampled from pin 45 `PB8-BOOT0`), `nBOOT1 = 1`, `BOOT_LOCK = 0`, `NRST_MODE = 11` (bidirectional `NRST` with permanent internal `~40 kΩ` pull-up).
+  - Unlike STM32G0/C0/L4, **`STM32G431` has NO automatic blank-flash `EMPTY` bit**; plugging in a brand-new blank board *without* holding `SW1` executes erased Main Flash (`0xFFFFFFFF`) and will **not** enumerate USB-DFU.
+- **Procedure for BOTH first blank-board bring-up AND subsequent reflashes:**
+  1. Hold **`SW1` (`BOOT`)** while plugging in USB-C. `SW1` drives `+3V3` through `R4 (1 kΩ)` into `R3 (10 kΩ)` pull-down → `V(PB8-BOOT0) = 3.3 × 10 / 11 = 3.00 V > V_IH (2.31 V)`, satisfying Pattern 15 and booting ST's crystal-less ROM USB-DFU (`0483:df11`, `HSI48 + CRS` on `PA11/PA12`, no `PA9` VBUS sense needed). Meanwhile `R17 (10 kΩ)` on `PA4` holds `LSM6DSV` `CS ≥ 2.48 V > 2.31 V` even against the ROM bootloader's internal `~40 kΩ` pull-down on `PA4` (`AN2606` Table 116), preventing `SPI1` contention.
+  2. Release `SW1` once `0483:df11` appears in `lsusb`.
+  3. Flash directly from Linux:
+     ```bash
+     dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D build/picker_revb.bin
+     ```
+- **Caution for firmware authors:** Keep `nSWBOOT0 = 1` and `BOOT_LOCK = 0` in `FLASH_OPTR` so `SW1` hardware DFU recovery always remains active even if application firmware crashes.
 
 ---
 
@@ -117,10 +117,10 @@ Verified directly against ST `RM0440` Rev 9 (§2.6 & §3.7.1) and ST `AN2606`:
 ## 5. Mechanical & Dorsal-Saddle Compatibility
 
 - **Board size:** `28.0 × 34.0 × 1.6 mm` (`0.8 mm` corner radii, 2-layer FR4).
-- **Existing saddle compatibility (`hardware/mechanical/params.py`):**
+- **Existing saddle compatibility (`hardware/fsr_usb_ch32x035/mechanical/src/params.py`):**
   - The Rev-A dorsal saddle flat seat spans `29.0 × 36.0 mm` (`hand X 10..39`, `Y -66..-30`), so the `28.0 × 34.0 mm` Rev-B PCB fits **inside the existing flat seat envelope** and stays **`3.0 mm` clear** of camera keep-out `K1` (`Y = -28`).
   - **Exact M2 mounting-hole pattern preserved:** `18.0 × 26.0 mm` (`H1 = (5.0, 30.0)`, `H2 = (23.0, 30.0)`, `H3 = (23.0, 4.0)`, `2.2 mm` NPTH + `r = 2.8 mm` copper keep-out) and **wrist-roll centerline preserved** (`board x = 14.0 mm` → `hand X = 24.5 mm`).
-  - **Minor saddle CAD note:** Because Rev-B grew symmetrically by `+2.0 mm` per side in X (`24 → 28 mm`) and `+2.0 mm` in Y (`32 → 34 mm`, with `H1/H2` at `y = 30.0` vs `29.0`, `H3` at `y = 4.0` vs `3.0`), update `params.py` `pcb_w = 28.0, pcb_l = 34.0` (and widen any perimeter retaining lip by `2.0 mm`/side) when printing the Rev-B dorsal saddle; `hardware/production/fsr_usb_stm32g431.step` has its origin at the rear-left board corner `(0, 0, 0)` ready for direct CAD import.
+  - **Minor saddle CAD note (`hardware/fsr_usb_ch32x035/mechanical/src/params.py`):** Because Rev-B grew symmetrically by `+2.0 mm` per side in X (`24 → 28 mm`) and `+2.0 mm` in Y (`32 → 34 mm`, with `H1/H2` at `y = 30.0` vs `29.0`, `H3` at `y = 4.0` vs `3.0`), update `PCB_W = 28.0`, `PCB_L = 34.0`, `PCB_ORIGIN = (10.5, -65.0, SEAT_Z)`, `PCB_HOLES`, and `USB_LEG_RELIEF` (shifted `-1.0 mm` in Y) when printing the Rev-B dorsal saddle; `hardware/production/fsr_usb_stm32g431.step` has its origin at the rear-left board corner `(0, 0, 0)` ready for direct CAD import.
 - **JLCPCB Tooling Holes (`TH1–TH3`):** `1.152 mm` NPTH at `(1.3, 32.7)`, `(26.7, 32.7)`, `(26.7, 1.3)` — completely clear of `H1–H3`.
 
 ---

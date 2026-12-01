@@ -20676,7 +20676,7 @@
 		)
 		(uuid "d1079e85-707d-5cc4-b9dd-781c6bbfccbf")
 	)
-	(text "STM32G431 factory FLASH_OPTR = 0xFFEFF8AA: nSWBOOT0=1, nBOOT1=1, NRST_MODE=11.\nBlank chip: EMPTY=1 boots ROM USB-DFU (0483:df11) automatically.\nReflash: hold SW1 while plugging USB -> PB8-BOOT0 = 3.00 V > VIH (2.31 V) -> DFU.\nNo programmer needed. STAT=Green (KT-0805G, Basic), FAULT=Red (KT-0603R, Basic)."
+	(text "STM32G431 factory FLASH_OPTR = 0xFFEFF8AA: nSWBOOT0=1, nBOOT1=1, BOOT_LOCK=0 (AN2606 Pattern 15).\nNo flash EMPTY check on G431: hold SW1 (BOOT) while plugging USB for BOTH first blank-board\nbring-up AND reflashing -> PB8-BOOT0 = 3.00 V > VIH (2.31 V) -> ROM USB-DFU (0483:df11).\nNo programmer needed. STAT=Green (KT-0805G, Basic), FAULT=Red (KT-0603R, Basic)."
 		(exclude_from_sim no)
 		(at 254 59.69 0)
 		(effects
@@ -20685,7 +20685,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "3c678031-348c-5d51-bfe5-82d5783046a0")
+		(uuid "94948593-152f-5db8-9909-59b97a27c91a")
 	)
 	(text "All 48 pins verified vs ST DS12589 Rev 6 & RM0440 Rev 9.\nVREF+ tied to VDDA (+3V3) with 1u+100n -> 100% ratiometric FSRs.\nSingle CRS-locked 32-bit TIM2 (1 MHz) timestamps FSR, IMU & Audio.\nPA9/PA10 kept NC so UCPD1 dead-battery pull-down never triggers."
 		(exclude_from_sim no)
