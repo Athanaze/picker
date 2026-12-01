@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "fsr_usb_stm32g431")(type "KiCad")(uri "${KIPRJMOD}/lib/fsr_usb_stm32g431.kicad_sym")(options "")(descr "Project-local symbols"))
+)

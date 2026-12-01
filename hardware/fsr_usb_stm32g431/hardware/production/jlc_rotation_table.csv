@@ -1,0 +1,15 @@
+KiCad footprint,offset_deg,note
+C_0402_1005Metric,0,same orientation as the JLC library footprint
+C_0603_1608Metric,0,same orientation as the JLC library footprint
+JST_GH_SM02B-GHS-TB_1x02_P1.25mm_Horizontal_JLC,0,same orientation as the JLC library footprint
+LED_0603_1608Metric,0,same orientation as the JLC library footprint
+LED_0805_2012Metric,0,same orientation as the JLC library footprint
+LQFP-48_7x7mm_P0.5mm,270,JLC pin 1 bottom-left vs KiCad top-left -> 270
+MEMS_Mic_ZillTek_ZTS6216_2.75x1.85mm,0,same orientation as the JLC library footprint
+R_0402_1005Metric,0,same orientation as the JLC library footprint
+R_0603_1608Metric,0,same orientation as the JLC library footprint
+SOT-23-3,180,JLC pin 1 bottom-right -> 180
+SOT-23-6,270,"JLC pins in horizontal rows, pin 1 bottom-left -> 270"
+ST_LGA-14L_2.5x3.0mm_P0.5mm,0,same orientation as the JLC library footprint
+SW_Push_1P1T_XKB_TS-1187A,0,same orientation as the JLC library footprint
+USB_C_Receptacle_ShouHan_TYPE-C-16PIN-2MD-073,0,same orientation as the JLC library footprint
