@@ -191,6 +191,7 @@ hardware/
   THIRD_PARTY.md          third-party files in this folder, their sources and licences
   licenses/               licence texts that accompany the prebuilt firmware (see THIRD_PARTY.md)
   docs/                   decision records, evaluations, wiring guide; media/: figures, renders, animations and their scripts (docs/README.md)
+  mechanical/             3D-printable mechanical CAD (modular 14x12 mm carbon-fiber camera mast kit: mechanical/camera_mast/)
   fsr_usb_ch32x035/       main board: hardware/ (KiCad 10, production files), firmware/, mechanical/
   fsr_usb_rp2040/         alternative board: hardware/, firmware/ (+ emulator test)
   host/                   fsr_hand Python package and fsr-hand CLI, udev rule, tests
@@ -199,6 +200,7 @@ hardware/
 ## Documentation
 
 - [Hardware Shopping List & Sensor Connection Guide](SHOPPING_LIST.md): JLCPCB order checklist, exact JST GH 1.25 mm cable spec (with MX1.25 warning), safe zero-heat FSR400B connection methods, mount fasteners and bench-test kit
+- [Mechanical CAD](mechanical/README.md) · [Modular Carbon-Fiber Camera Mast Kit](mechanical/camera_mast/README.md): 3D-printable split-pinch couplers, gusseted base, `48.4°` rigid & `0°–60°` adjustable tilt camera heads (`1/4"-20` + `27 mm` M2), fit gauge, and cable clips for `14 × 12 × 500 mm` 3K carbon tubes
 - [docs/README.md](docs/README.md): index of all hardware documents, and of every figure, render and animation with the script that makes it
 - [Parts we chose and why](docs/decisions.md): sensors, divider, microcontroller, connectors, USB, power, assembly
 - [FSR wiring guide](docs/fsr_wiring.md): cables, strain relief, routing along the finger, testing each channel
