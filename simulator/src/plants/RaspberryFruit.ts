@@ -1106,6 +1106,19 @@ export interface RaspberryFruitOptions {
   sizeMultiplier: number;
   /** Flexible visible green pedicel stem length in meters (0.0 for legacy traces; ~0.018–0.022 m for Focus Lab & dense bushes) */
   pedicelLength?: number;
+  /**
+   * Exact size (base scale) instead of the ripeness size x sizeMultiplier: a cluster berry promoted to a full fruit keeps
+   * the size, calyx and colour it was drawn with (exact hand-over, see RaspberryPlant.promoteCompanionById)
+   */
+  fixedBaseScale?: number;
+  calyxScale?: number;
+  baseColorHex?: number;
+  /**
+   * Fixed rotation of the receptacle + berry relative to the pedicel end (pedicel frame). Default: none, the berry hangs
+   * along its pedicel. A promoted cluster berry's pedicel is its twig, which leaves the spur at an angle (even upward!)
+   * while the berry hangs (nearly) straight down.
+   */
+  mountQuat?: THREE.Quaternion;
   physicsWorld: IPhysicsWorld;
   detachedParentGroup: THREE.Group;
   onPullApplied?: (forceWorld: THREE.Vector3) => void;
@@ -1132,6 +1145,9 @@ const _tmpLocalPt = new THREE.Vector3();
 const _tmpLocalDir = new THREE.Vector3();
 const _tmpSwingEuler = new THREE.Euler(0, 0, 0, 'XYZ');
 const _tmpSwingQuat = new THREE.Quaternion();
+const _tmpMountQuat = new THREE.Quaternion();
+const _tmpInvBaseQuat = new THREE.Quaternion();
+const _tmpLocalDelta = new THREE.Vector3();
 const _tmpResEscape = new THREE.Vector3();
 const _tmpResP0 = new THREE.Vector3();
 const _tmpResJx = new THREE.Vector3();
@@ -1155,6 +1171,14 @@ const _prevCapScratch: SolidCollisionPrimitive = {
 };
 
 const BERRY_MASS_KG = 0.0045;
+/**
+ * Small Rapier ball radius margin (m) applied ONLY while a berry is resting inside the HarvestBin
+ * (`state === 'binned'`), and removed immediately if it leaves the bin. Rapier's default 1.0 mm linear error
+ * deadband otherwise settles stacked 18-23 mm berries 1.15-1.27 mm into each other; +0.35 mm per binned berry
+ * (+0.70 mm pair diameter) lets Rapier settle stacks naturally at 0.30-0.63 mm true overlap (< 0.80 mm bin
+ * constraint allowance) with zero post-step pumping, zero pile creep, and zero change to free-falling berries.
+ */
+const BINNED_RAPIER_MARGIN_M = 0.00035;
 /**
  * Linear damping of a free (falling / rolling) berry. Air drag on a ~4.5 g, ~10 mm berry is
  * F = 0.5 rho Cd A v^2 ~= 9e-5 v^2 N, i.e. an equivalent linear rate of ~0.05 /s at 2-3 m/s (< 2 % of g): the berry
@@ -1260,10 +1284,13 @@ export class RaspberryFruit {
   private readonly berryWorldPos = new THREE.Vector3();
   private readonly berryWorldQuat = new THREE.Quaternion();
   private readonly stemWorldQuat = new THREE.Quaternion();
+  /** Receptacle + berry rotation relative to the pedicel end (RaspberryFruitOptions.mountQuat), or null */
+  private readonly mountQuat: THREE.Quaternion | null;
   private readonly strainOffsetLocal = new THREE.Vector3();
 
   private detachedAgeSec = 0;
   private binStableSec = 0;
+  private hasBinRapierMargin = false;
   /** Sim seconds a 'falling' berry has been at rest (above the ground, outside the bin) */
   private fallRestSec = 0;
   private heldLossGraceFrames = 0;
@@ -1297,6 +1324,7 @@ export class RaspberryFruit {
     this.caneId = opts.caneId;
     this.ripeness = Math.max(0, Math.min(1, opts.ripeness));
     this.pedicelLength = Math.max(0, opts.pedicelLength ?? 0.018);
+    this.mountQuat = opts.mountQuat ? opts.mountQuat.clone().normalize() : null;
     this.physicsWorld = opts.physicsWorld;
     this.detachedParentGroup = opts.detachedParentGroup;
     this.onPullApplied = opts.onPullApplied;
@@ -1311,7 +1339,9 @@ export class RaspberryFruit {
     this.visuals = computeRipenessVisuals(this.ripeness, rng() - 0.5);
     this.detachmentForceN = this.visuals.detachmentForceN;
     this.bruiseThresholdN = this.visuals.bruiseThresholdN;
-    this.baseScale = this.visuals.scaleFactor * opts.sizeMultiplier;
+    if (opts.calyxScale !== undefined) this.visuals.calyxScale = opts.calyxScale;
+    if (opts.baseColorHex !== undefined) this.visuals.baseColor.setHex(opts.baseColorHex);
+    this.baseScale = opts.fixedBaseScale ?? this.visuals.scaleFactor * opts.sizeMultiplier;
     this.physicalRadius = Math.max(0.0085, 0.0096 * this.baseScale);
 
     // 1. Stem attachment group (world-aligned anchor -> 2-DOF pedicelPivotGroup -> green pedicel + white conical receptacle + starry calyx)
@@ -1333,6 +1363,7 @@ export class RaspberryFruit {
 
     this.receptacleMountGroup = new THREE.Group();
     this.receptacleMountGroup.position.set(0, -this.pedicelLength, 0);
+    if (this.mountQuat) this.receptacleMountGroup.quaternion.copy(this.mountQuat);
     this.pedicelPivotGroup.add(this.receptacleMountGroup);
 
     const receptacleMesh = new THREE.Mesh(cachedReceptacleGeometry!, cachedReceptacleMaterial!);
@@ -1462,9 +1493,29 @@ export class RaspberryFruit {
   ): boolean {
     if (this.state !== 'attached') return false;
     const safeDt = Math.max(1 / 120, Math.min(0.05, dt));
-    const effLen = Math.max(0.016, this.pedicelLength + 0.0092 * this.baseScale);
-    let dAz = deltaWorld.x / effLen;
-    let dAx = -deltaWorld.z / effLen;
+    // For hero berries (mountQuat === null), pedicel hangs world -Y so world X/Z maps directly to swing Z/X.
+    // For promoted cluster berries (mountQuat !== null), the twig can point in any 3D direction (even upward!),
+    // so swing occurs in the twig's own rest frame (where local -Y always points along the twig) -> exact 3D sign!
+    let effLen: number;
+    let dLocalX: number;
+    let dLocalY: number;
+    let dLocalZ: number;
+    if (this.mountQuat) {
+      _tmpInvBaseQuat.copy(this.baseStemDroopQuat).invert();
+      _tmpLocalDelta.copy(deltaWorld).applyQuaternion(_tmpInvBaseQuat);
+      dLocalX = _tmpLocalDelta.x;
+      dLocalY = _tmpLocalDelta.y;
+      dLocalZ = _tmpLocalDelta.z;
+      _tmpVecA.set(0, -0.0092 * this.baseScale, 0).applyQuaternion(this.mountQuat);
+      effLen = Math.max(0.016, this.pedicelLength - _tmpVecA.y);
+    } else {
+      dLocalX = deltaWorld.x;
+      dLocalY = deltaWorld.y;
+      dLocalZ = deltaWorld.z;
+      effLen = Math.max(0.016, this.pedicelLength + 0.0092 * this.baseScale);
+    }
+    let dAz = dLocalX / effLen;
+    let dAx = -dLocalZ / effLen;
 
     if (!hardNonPenetration) {
       // Smoothly cap per-step angular increment for soft neighbor yielding / gentle envelop
@@ -1491,16 +1542,18 @@ export class RaspberryFruit {
         const overflowDist = excessAng * effLen;
         const dxNorm = this.pedicelSwingZ / angMag;
         const dzNorm = -this.pedicelSwingX / angMag;
-        _tmpOverflow.set(dxNorm * overflowDist, deltaWorld.y, dzNorm * overflowDist);
+        _tmpOverflow.set(dxNorm * overflowDist, dLocalY, dzNorm * overflowDist);
+        if (this.mountQuat) _tmpOverflow.applyQuaternion(this.baseStemDroopQuat);
         this.onSpurDisplace(_tmpOverflow);
         this.pedicelAnchorWorldPos.add(_tmpOverflow);
         displacedSpur = true;
       }
       this.pedicelSwingX *= s;
       this.pedicelSwingZ *= s;
-    } else if (hardNonPenetration && allowSpurOverflow && this.onSpurDisplace && Math.abs(deltaWorld.y) > 0.001) {
-      // Vertical finger escape cannot be solved by horizontal X/Z pedicel swing alone -> bend spur vertically!
-      _tmpOverflow.set(0, deltaWorld.y, 0);
+    } else if (hardNonPenetration && allowSpurOverflow && this.onSpurDisplace && Math.abs(dLocalY) > 0.001) {
+      // Axial finger escape along the pedicel cannot be solved by X/Z swing alone -> bend parent spur!
+      _tmpOverflow.set(0, dLocalY, 0);
+      if (this.mountQuat) _tmpOverflow.applyQuaternion(this.baseStemDroopQuat);
       this.onSpurDisplace(_tmpOverflow);
       this.pedicelAnchorWorldPos.add(_tmpOverflow);
       displacedSpur = true;
@@ -1814,7 +1867,12 @@ export class RaspberryFruit {
     this.stemAttachmentGroup.position.copy(this.pedicelAnchorWorldPos);
     this.stemAttachmentGroup.quaternion.identity();
 
-    this.pedicelPivotGroup.quaternion.copy(_tmpSwingQuat).multiply(this.baseStemDroopQuat);
+    if (this.mountQuat) {
+      // Promoted cluster twig: swing in twig rest frame so local -Y always aligns with twig axis (exact 3D for upward twigs!)
+      this.pedicelPivotGroup.quaternion.copy(this.baseStemDroopQuat).multiply(_tmpSwingQuat);
+    } else {
+      this.pedicelPivotGroup.quaternion.copy(_tmpSwingQuat).multiply(this.baseStemDroopQuat);
+    }
     this.stemWorldQuat.copy(this.pedicelPivotGroup.quaternion);
 
     // World position of receptacle crown at (0, -pedicelLength, 0) in pedicelPivotGroup
@@ -1830,9 +1888,12 @@ export class RaspberryFruit {
       );
       this.fruitGroup.quaternion.identity();
 
-      _tmpVecA.set(0, -0.0092 * this.baseScale + slipY, 0).applyQuaternion(this.stemWorldQuat);
+      const bodyQuat = this.mountQuat
+        ? _tmpMountQuat.copy(this.stemWorldQuat).multiply(this.mountQuat)
+        : this.stemWorldQuat;
+      _tmpVecA.set(0, -0.0092 * this.baseScale + slipY, 0).applyQuaternion(bodyQuat);
       this.berryWorldPos.copy(this.receptacleWorldPos).add(_tmpVecA);
-      this.berryWorldQuat.copy(this.stemWorldQuat);
+      this.berryWorldQuat.copy(bodyQuat);
     }
   }
 
@@ -3014,8 +3075,14 @@ export class RaspberryFruit {
         { x: _tmpQuat.x, y: _tmpQuat.y, z: _tmpQuat.z, w: _tmpQuat.w },
         true,
       );
-      const lv = this.rigidBody.linvel();
-      this.rigidBody.setLinvel({ x: lv.x * 0.5, y: Math.min(lv.y, 0.1), z: lv.z * 0.5 }, true);
+      if (hasRot) {
+        const lv = this.rigidBody.linvel();
+        _tmpVecB.set(lv.x, lv.y, lv.z).applyQuaternion(deltaQuat);
+        this.rigidBody.setLinvel({ x: _tmpVecB.x, y: _tmpVecB.y, z: _tmpVecB.z }, true);
+        const av = this.rigidBody.angvel();
+        _tmpVecB.set(av.x, av.y, av.z).applyQuaternion(deltaQuat);
+        this.rigidBody.setAngvel({ x: _tmpVecB.x, y: _tmpVecB.y, z: _tmpVecB.z }, true);
+      }
 
       this.berryWorldPos.copy(_tmpVecA);
       this.berryWorldQuat.copy(_tmpQuat);
@@ -3232,11 +3299,21 @@ export class RaspberryFruit {
 
     this.rigidBody = body;
     this.collider = collider;
+    this.hasBinRapierMargin = false;
+  }
+
+  private setBinRapierMargin(active: boolean): void {
+    if (this.hasBinRapierMargin === active) return;
+    this.hasBinRapierMargin = active;
+    if (this.collider) {
+      this.collider.setRadius(active ? this.physicalRadius + BINNED_RAPIER_MARGIN_M : this.physicalRadius);
+    }
   }
 
   public releaseFromHand(handVelocity?: THREE.Vector3): void {
     if (this.state !== 'held') return;
     this.state = 'falling';
+    this.setBinRapierMargin(false);
     this.fallRestSec = 0;
     this.heldLossGraceFrames = 0;
     this.graspStartPocketWorldPos = null;
@@ -3276,6 +3353,7 @@ export class RaspberryFruit {
   public markHeld(): void {
     if (this.state === 'falling' || this.state === 'dropped') {
       this.state = 'held';
+      this.setBinRapierMargin(false);
       this.heldLossGraceFrames = 0;
       if (this.rigidBody && this.physicsWorld.ready) {
         const RAPIER = this.physicsWorld.rapier;
@@ -3330,6 +3408,34 @@ export class RaspberryFruit {
     }
   }
 
+  /** True when this berry has an active dynamic Rapier body (falling, dropped, or binned). */
+  public isLooseDynamicBody(): boolean {
+    if (this.state !== 'falling' && this.state !== 'dropped' && this.state !== 'binned') return false;
+    return !!this.rigidBody && this.rigidBody.isDynamic();
+  }
+
+  /** Contact radius of the (possibly squeezed) berry body for bin containment & pair separation. */
+  public keepOutRadiusM(): number {
+    return this.physicalRadius * Math.max(0.45, 1 - this.elasticStrain * 0.85);
+  }
+
+  /** Reads this loose berry's current Rapier body position and linear velocity (false if absent). */
+  public readLooseBodyState(posOut: THREE.Vector3, velOut: THREE.Vector3): boolean {
+    if (!this.rigidBody) return false;
+    const t = this.rigidBody.translation();
+    posOut.set(t.x, t.y, t.z);
+    const lv = this.rigidBody.linvel();
+    velOut.set(lv.x, lv.y, lv.z);
+    return true;
+  }
+
+  /** Writes constrained world position and linear velocity back to this loose berry's Rapier body. */
+  public writeLooseBodyState(pos: THREE.Vector3, vel: THREE.Vector3): void {
+    if (!this.rigidBody) return;
+    this.rigidBody.setTranslation({ x: pos.x, y: pos.y, z: pos.z }, true);
+    this.rigidBody.setLinvel({ x: vel.x, y: vel.y, z: vel.z }, true);
+  }
+
   public syncBinStatus(isInsideBin: (pos: THREE.Vector3) => boolean, dt: number): void {
     if (this.state === 'attached' || this.state === 'held') return;
 
@@ -3345,12 +3451,14 @@ export class RaspberryFruit {
 
     if (isInsideBin(this.berryWorldPos)) {
       this.state = 'binned';
+      this.setBinRapierMargin(true);
       this.binStableSec += dt;
       if (this.rigidBody && this.binStableSec > 0.12) {
         this.rigidBody.setLinearDamping(4.6);
         this.rigidBody.setAngularDamping(6.2);
       }
     } else if (this.state === 'binned') {
+      this.setBinRapierMargin(false);
       this.binStableSec = 0;
       if (this.rigidBody) {
         // Left the bin (tipped out / carried out): back to free flight / rolling, not the in-bin settle damping
@@ -3631,6 +3739,7 @@ export class RaspberryFruit {
     this.prevPinchNormalForceN = 0;
 
     if (snap.state === 'attached') {
+      this.setBinRapierMargin(false);
       if (this.fruitGroup.parent !== this.receptacleMountGroup) {
         this.fruitGroup.removeFromParent();
         this.receptacleMountGroup.add(this.fruitGroup);

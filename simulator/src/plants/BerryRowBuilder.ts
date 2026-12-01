@@ -5,6 +5,7 @@ import {
   PLANTATION_PRESETS,
   SCENE_LAYOUT,
   type BerryInfo,
+  type BinInteriorBounds,
   type DebugContactPoint,
   type FingerContactFeedback,
   type FingerName,
@@ -19,10 +20,16 @@ import {
 } from '../types/sim';
 import type { PlantReplaySnapshot } from '../types/trace';
 import { createRng } from './FoliageTextures';
-import { type ObstacleSphere } from './CanePhysics';
+import {
+  computeSolidBounds,
+  evalSphereVsSolid,
+  type ObstacleSphere,
+  type SolidHitResult,
+} from './CanePhysics';
 import {
   getSharedPlantAssets,
   RaspberryPlant,
+  setHeldBerrySwingObstacles,
   setSharedPlantWetness,
 } from './RaspberryPlant';
 import {
@@ -560,6 +567,32 @@ const _qPrevInv = new THREE.Quaternion();
 const _qCarrierDelta = new THREE.Quaternion();
 const _vCarrierDelta = new THREE.Vector3();
 const _vPadMid = new THREE.Vector3();
+const _qBinInv = new THREE.Quaternion();
+const _vBinPos = new THREE.Vector3();
+const _vBinVel = new THREE.Vector3();
+const _vBinCenter = new THREE.Vector3();
+const _vBinTmp = new THREE.Vector3();
+const _vBinNorm = new THREE.Vector3();
+const _binHitTmp: SolidHitResult = {
+  penetrating: false,
+  penetration: 0,
+  signedDist: 1,
+  normal: new THREE.Vector3(),
+  closestOnSolid: new THREE.Vector3(),
+};
+
+/** Max allowed wall/floor (net of foam) & berry-pair overlap inside HarvestBin (m): inside the 1.0 mm limit. */
+const BIN_PEN_ALLOW_M = 0.00080;
+/** Max allowed overlap of a binned berry with a robot part dipping into the bin (pads add 1.5 mm TPU dent). */
+const BIN_ROBOT_ALLOW_M = 0.00070;
+const BIN_PAD_DENT_ALLOW_M = 0.0015;
+/** Sub-10-micron deadband so settled berries within allowance trigger zero Rapier writes or wakeups. */
+const BIN_CONSTRAINT_EPS_M = 1e-5;
+/** Gauss-Seidel constraint projection rounds for crowded moving/poured bins (exits immediately when converged). */
+const BIN_CONSTRAINT_ROUNDS = 12;
+/** EVA foam floor & plastic wall tangential friction coefficients matching HarvestBin Rapier colliders. */
+const BIN_FLOOR_FRICTION_MU = 1.45;
+const BIN_WALL_FRICTION_MU = 0.935;
 
 function normalizePlantConfig(
   base: PlantPhysicsConfig,
@@ -631,6 +664,9 @@ function normalizePlantConfig(
  */
 const BERRY_KEEP_OUT_REACH_M = 0.1;
 
+/** Id of a cluster berry (`${bushId}_c${index}`); hero berries are `${bushId}_berry_${n}` */
+const CLUSTER_BERRY_ID = /^bush_\d+_c\d+$/;
+
 export class BerryRowBuilder implements IPlantSystemModule {
   public readonly group: THREE.Group;
 
@@ -652,6 +688,15 @@ export class BerryRowBuilder implements IPlantSystemModule {
   private keepOutSource: readonly SolidCollisionPrimitive[] | null = null;
   private keepOutDirty = true;
   private maxCaneDeflectionM = 0;
+
+  // Reusable zero-GC scratch buffers for post-step HarvestBin containment & pair separation
+  private readonly binLooseScratch: RaspberryFruit[] = [];
+  private readonly binRobotSolidsScratch: SolidCollisionPrimitive[] = [];
+  private binPosLocal = new Float64Array(3 * 64);
+  private binVelLocal = new Float64Array(3 * 64);
+  private binRad = new Float64Array(64);
+  private binMoved = new Uint8Array(64);
+  private readonly binOrder: number[] = [];
 
   // Per-pad previous midpoints for exact pad velocities & static friction carry deltas
   private readonly prevPadCenters = new Map<string, THREE.Vector3>();
@@ -1023,6 +1068,32 @@ export class BerryRowBuilder implements IPlantSystemModule {
     return found ? found.toBerryInfo() : undefined;
   }
 
+  /**
+   * Promotes the cluster berry `id` (`bush_<b>_c<k>`, drawn by a plant's instanced cluster mesh) to a full interactive
+   * fruit: a click / tool targeted it, so it must be a real berry (pickable, binnable, in the stats and keyframes).
+   * True when `id` is a full fruit afterwards (also when it already was one).
+   */
+  public promoteClusterBerry(id: string): boolean {
+    if (this.berryMap.has(id)) return true;
+    for (let i = 0; i < this.heroPlants.length; i++) {
+      const fruit = this.heroPlants[i].promoteCompanionById(id);
+      if (!fruit) continue;
+      this.allBerries.push(fruit);
+      this.berryMap.set(fruit.id, fruit);
+      // The new fruit gets its static (wire / post) keep-out candidates at the next setStaticBerryKeepOut
+      this.keepOutDirty = true;
+      return true;
+    }
+    return false;
+  }
+
+  /** Cluster berries still drawn by the instanced cluster meshes (click selection): id, ripeness, drawn body centre */
+  public getUnpromotedClusterBerries(): Array<{ id: string; ripeness: number; worldPos: [number, number, number] }> {
+    const out: Array<{ id: string; ripeness: number; worldPos: [number, number, number] }> = [];
+    for (let i = 0; i < this.heroPlants.length; i++) out.push(...this.heroPlants[i].getUnpromotedCompanions());
+    return out;
+  }
+
   public getHarvestStats(): HarvestStats {
     let ripeTotal = 0;
     let pickedCount = 0;
@@ -1079,6 +1150,26 @@ export class BerryRowBuilder implements IPlantSystemModule {
   public applyReplaySnapshot(snapshot: PlantReplaySnapshot): void {
     this.activeHeldBerry = null;
     this.latestObstacles = [];
+
+    // Cluster berries that were full fruits when this keyframe was recorded (promoted by a click / tool) are full fruits
+    // in the replay too, and only those (seeking back before the promotion hands them back to the cluster mesh)
+    let clusterIdsInKf: Set<string> | null = null;
+    for (let i = 0; i < snapshot.berries.length; i++) {
+      const id = snapshot.berries[i].id;
+      if (!this.berryMap.has(id) && CLUSTER_BERRY_ID.test(id)) this.promoteClusterBerry(id);
+      if (CLUSTER_BERRY_ID.test(id)) (clusterIdsInKf ??= new Set<string>()).add(id);
+    }
+    for (let i = this.allBerries.length - 1; i >= 0; i--) {
+      const id = this.allBerries[i].id;
+      if (!CLUSTER_BERRY_ID.test(id) || clusterIdsInKf?.has(id)) continue;
+      for (let p = 0; p < this.heroPlants.length; p++) {
+        if (this.heroPlants[p].demoteCompanionById(id)) {
+          this.allBerries.splice(i, 1);
+          this.berryMap.delete(id);
+          break;
+        }
+      }
+    }
 
     let maxDefl = 0;
     for (let i = 0; i < this.heroPlants.length; i++) {
@@ -1284,10 +1375,348 @@ export class BerryRowBuilder implements IPlantSystemModule {
     }
   }
 
+  /**
+   * Post-step in-bin containment & berry-pair separation (runs after Rapier step, before `syncBinContainment`).
+   * Operates strictly in the HarvestBin's local frame on loose dynamic berries currently inside the bin cavity
+   * (`state === 'binned' || isInsideBin(pos)`), leaving free-falling / ground / held berries outside the bin
+   * completely untouched.
+   */
+  public constrainBinnedBerries(
+    binPose: WorldPose,
+    bounds: BinInteriorBounds,
+    isInsideBin: (pos: THREE.Vector3) => boolean,
+    _dt: number,
+    robotSolids?: readonly SolidCollisionPrimitive[],
+  ): void {
+    const loose = this.binLooseScratch;
+    loose.length = 0;
+
+    // Collect loose dynamic berries inside the HarvestBin cavity
+    let maxR = 0;
+    for (let i = 0; i < this.allBerries.length; i++) {
+      const b = this.allBerries[i];
+      if (!b.isLooseDynamicBody()) continue;
+      if (!b.readLooseBodyState(_vBinPos, _vBinVel)) continue;
+      if (b.getState() !== 'binned' && !isInsideBin(_vBinPos)) continue;
+      const idx = loose.length;
+      if (this.binRad.length <= idx) {
+        const cap = Math.max(64, (idx + 1) * 2);
+        const nextPos = new Float64Array(cap * 3);
+        const nextVel = new Float64Array(cap * 3);
+        const nextRad = new Float64Array(cap);
+        const nextMov = new Uint8Array(cap);
+        nextPos.set(this.binPosLocal);
+        nextVel.set(this.binVelLocal);
+        nextRad.set(this.binRad);
+        nextMov.set(this.binMoved);
+        this.binPosLocal = nextPos;
+        this.binVelLocal = nextVel;
+        this.binRad = nextRad;
+        this.binMoved = nextMov;
+      }
+      if (idx === 0) {
+        _qBinInv.copy(binPose.quaternion).invert();
+      }
+      _vBinPos.sub(binPose.position).applyQuaternion(_qBinInv);
+      _vBinVel.applyQuaternion(_qBinInv);
+      const o = idx * 3;
+      this.binPosLocal[o] = _vBinPos.x;
+      this.binPosLocal[o + 1] = _vBinPos.y;
+      this.binPosLocal[o + 2] = _vBinPos.z;
+      this.binVelLocal[o] = _vBinVel.x;
+      this.binVelLocal[o + 1] = _vBinVel.y;
+      this.binVelLocal[o + 2] = _vBinVel.z;
+      const r = b.keepOutRadiusM();
+      this.binRad[idx] = r;
+      if (r > maxR) maxR = r;
+      this.binMoved[idx] = 0;
+      loose.push(b);
+    }
+
+    const n = loose.length;
+    if (n === 0) return;
+
+    const pos = this.binPosLocal;
+    const vel = this.binVelLocal;
+    const rad = this.binRad;
+    const moved = this.binMoved;
+    const floorAllow = bounds.foamSinkM + BIN_PEN_ALLOW_M;
+    const wallAllow = BIN_PEN_ALLOW_M;
+    const pairAllow = BIN_PEN_ALLOW_M;
+    const eps = BIN_CONSTRAINT_EPS_M;
+
+    // Fast bounding-sphere filter for robot solids dipping into the HarvestBin (0 solids when arm is away!)
+    const intrudingRobot = this.binRobotSolidsScratch;
+    intrudingRobot.length = 0;
+    if (robotSolids && robotSolids.length > 0) {
+      _vBinCenter
+        .set(0, (bounds.floorTopY + bounds.rimTopY) * 0.5, 0)
+        .applyQuaternion(binPose.quaternion)
+        .add(binPose.position);
+      const binBoundR =
+        Math.hypot(bounds.innerHalfX, (bounds.rimTopY - bounds.floorTopY) * 0.5, bounds.innerHalfZ) + 0.03;
+      for (let s = 0; s < robotSolids.length; s++) {
+        const sol = robotSolids[s];
+        const sr = computeSolidBounds(sol, _vBinTmp);
+        const lim = binBoundR + sr;
+        if (_vBinTmp.distanceToSquared(_vBinCenter) <= lim * lim) {
+          intrudingRobot.push(sol);
+        }
+      }
+    }
+
+    const clearIntrudingRobot = (): boolean => {
+      const mRob = intrudingRobot.length;
+      if (mRob === 0) return false;
+      let any = false;
+      for (let i = 0; i < n; i++) {
+        const o = i * 3;
+        const r = rad[i];
+        _vBinPos
+          .set(pos[o], pos[o + 1], pos[o + 2])
+          .applyQuaternion(binPose.quaternion)
+          .add(binPose.position);
+        let hitBerry = false;
+        for (let s = 0; s < mRob; s++) {
+          const sol = intrudingRobot[s];
+          const allow = sol.role === 'finger_pad' ? BIN_PAD_DENT_ALLOW_M + BIN_ROBOT_ALLOW_M : BIN_ROBOT_ALLOW_M;
+          if (!evalSphereVsSolid(_vBinPos, r, sol, _binHitTmp)) continue;
+          const pen = _binHitTmp.penetration - allow;
+          if (pen <= eps) continue;
+          _vBinPos.addScaledVector(_binHitTmp.normal, pen);
+          _vBinNorm.copy(_binHitTmp.normal).applyQuaternion(_qBinInv);
+          const vn = vel[o] * _vBinNorm.x + vel[o + 1] * _vBinNorm.y + vel[o + 2] * _vBinNorm.z;
+          if (vn < 0) {
+            vel[o] -= _vBinNorm.x * vn;
+            vel[o + 1] -= _vBinNorm.y * vn;
+            vel[o + 2] -= _vBinNorm.z * vn;
+          }
+          hitBerry = true;
+        }
+        if (hitBerry) {
+          _vBinPos.sub(binPose.position).applyQuaternion(_qBinInv);
+          pos[o] = _vBinPos.x;
+          pos[o + 1] = _vBinPos.y;
+          pos[o + 2] = _vBinPos.z;
+          moved[i] = 1;
+          any = true;
+        }
+      }
+      return any;
+    };
+
+    const clampInterior = (): boolean => {
+      let any = false;
+      for (let i = 0; i < n; i++) {
+        const o = i * 3;
+        const r = rad[i];
+        let ux = pos[o];
+        let uy = pos[o + 1];
+        let uz = pos[o + 2];
+        let vx = vel[o];
+        let vy = vel[o + 1];
+        let vz = vel[o + 2];
+        let m = false;
+
+        // 1. Floor (EVA foam cushion slab)
+        const minY = bounds.floorTopY + r - floorAllow;
+        if (uy < minY - eps) {
+          uy = minY;
+          if (vy < 0) {
+            const imp = -vy;
+            vy = 0;
+            const vt = Math.hypot(vx, vz);
+            if (vt > 1e-7) {
+              const j = Math.min(vt, imp * BIN_FLOOR_FRICTION_MU);
+              const s = 1 - j / vt;
+              vx *= s;
+              vz *= s;
+            }
+          }
+          m = true;
+        }
+
+        // 2. Four vertical crate walls + inner rim faces (rectangular prism up to rimTopY)
+        if (uy < bounds.rimTopY + r) {
+          const maxX = bounds.innerHalfX - r + wallAllow;
+          if (ux > maxX + eps) {
+            ux = maxX;
+            if (vx > 0) {
+              const imp = vx;
+              vx = 0;
+              const vt = Math.hypot(vy, vz);
+              if (vt > 1e-7) {
+                const j = Math.min(vt, imp * BIN_WALL_FRICTION_MU);
+                const s = 1 - j / vt;
+                vy *= s;
+                vz *= s;
+              }
+            }
+            m = true;
+          } else if (ux < -maxX - eps) {
+            ux = -maxX;
+            if (vx < 0) {
+              const imp = -vx;
+              vx = 0;
+              const vt = Math.hypot(vy, vz);
+              if (vt > 1e-7) {
+                const j = Math.min(vt, imp * BIN_WALL_FRICTION_MU);
+                const s = 1 - j / vt;
+                vy *= s;
+                vz *= s;
+              }
+            }
+            m = true;
+          }
+
+          const maxZ = bounds.innerHalfZ - r + wallAllow;
+          if (uz > maxZ + eps) {
+            uz = maxZ;
+            if (vz > 0) {
+              const imp = vz;
+              vz = 0;
+              const vt = Math.hypot(vx, vy);
+              if (vt > 1e-7) {
+                const j = Math.min(vt, imp * BIN_WALL_FRICTION_MU);
+                const s = 1 - j / vt;
+                vx *= s;
+                vy *= s;
+              }
+            }
+            m = true;
+          } else if (uz < -maxZ - eps) {
+            uz = -maxZ;
+            if (vz < 0) {
+              const imp = -vz;
+              vz = 0;
+              const vt = Math.hypot(vx, vy);
+              if (vt > 1e-7) {
+                const j = Math.min(vt, imp * BIN_WALL_FRICTION_MU);
+                const s = 1 - j / vt;
+                vx *= s;
+                vy *= s;
+              }
+            }
+            m = true;
+          }
+        }
+
+        if (m) {
+          pos[o] = ux;
+          pos[o + 1] = uy;
+          pos[o + 2] = uz;
+          vel[o] = vx;
+          vel[o + 1] = vy;
+          vel[o + 2] = vz;
+          moved[i] = 1;
+          any = true;
+        }
+      }
+      return any;
+    };
+
+    const order = this.binOrder;
+    order.length = n;
+    for (let i = 0; i < n; i++) order[i] = i;
+
+    const partPairs = (): boolean => {
+      if (n < 2) return false;
+      order.sort((a, b) => pos[a * 3] - pos[b * 3]);
+      const reachSlack = maxR + 0.004;
+      let any = false;
+      for (let a = 0; a < n; a++) {
+        const i = order[a];
+        const oi = i * 3;
+        const ri = rad[i];
+        const reach = ri + reachSlack;
+        for (let b = a + 1; b < n; b++) {
+          const j = order[b];
+          const oj = j * 3;
+          const dx = pos[oi] - pos[oj];
+          if (-dx > reach) break;
+          const dy = pos[oi + 1] - pos[oj + 1];
+          const dz = pos[oi + 2] - pos[oj + 2];
+          const lim = ri + rad[j] - pairAllow;
+          const d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 >= lim * lim) continue;
+          const dist = Math.sqrt(d2);
+          const ov = lim - dist;
+          if (ov <= eps) continue;
+          let nx: number;
+          let ny: number;
+          let nz: number;
+          if (dist > 1e-6) {
+            const inv = 1 / dist;
+            nx = dx * inv;
+            ny = dy * inv;
+            nz = dz * inv;
+          } else {
+            nx = 0;
+            ny = 1;
+            nz = 0;
+          }
+          const h = ov * 0.5;
+          pos[oi] += nx * h;
+          pos[oi + 1] += ny * h;
+          pos[oi + 2] += nz * h;
+          pos[oj] -= nx * h;
+          pos[oj + 1] -= ny * h;
+          pos[oj + 2] -= nz * h;
+
+          // Inelastic relative normal velocity kill (conserves pair momentum along centre line)
+          const relN =
+            (vel[oi] - vel[oj]) * nx +
+            (vel[oi + 1] - vel[oj + 1]) * ny +
+            (vel[oi + 2] - vel[oj + 2]) * nz;
+          if (relN < 0) {
+            const dv = relN * 0.5;
+            vel[oi] -= nx * dv;
+            vel[oi + 1] -= ny * dv;
+            vel[oi + 2] -= nz * dv;
+            vel[oj] += nx * dv;
+            vel[oj + 1] += ny * dv;
+            vel[oj + 2] += nz * dv;
+          }
+
+          moved[i] = 1;
+          moved[j] = 1;
+          any = true;
+        }
+      }
+      return any;
+    };
+
+    let anyMoved = false;
+    for (let round = 0; round < BIN_CONSTRAINT_ROUNDS; round++) {
+      const rMoved = clearIntrudingRobot();
+      const bMoved = clampInterior();
+      const pMoved = partPairs();
+      if (!rMoved && !bMoved && !pMoved) break;
+      anyMoved = true;
+    }
+    if (anyMoved) {
+      // Rigid bin interior always wins; re-part once if the final clamp shifted a berry into a neighbor
+      if (clampInterior()) {
+        partPairs();
+        clampInterior();
+      }
+    }
+
+    // Write back only berries whose pose actually changed
+    for (let i = 0; i < n; i++) {
+      if (!moved[i]) continue;
+      const o = i * 3;
+      _vBinPos.set(pos[o], pos[o + 1], pos[o + 2]).applyQuaternion(binPose.quaternion).add(binPose.position);
+      _vBinVel.set(vel[o], vel[o + 1], vel[o + 2]).applyQuaternion(binPose.quaternion);
+      loose[i].writeLooseBodyState(_vBinPos, _vBinVel);
+    }
+  }
+
   public update(dt: number, elapsedSec: number, windField?: IWindField): void {
     const safeDt = Math.min(0.033, Math.max(1 / 240, dt));
     let maxDefl = 0;
 
+    setHeldBerrySwingObstacles(this.allBerries);
     for (let i = 0; i < this.heroPlants.length; i++) {
       const plant = this.heroPlants[i];
       plant.update(

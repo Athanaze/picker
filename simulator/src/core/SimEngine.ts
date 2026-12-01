@@ -349,6 +349,7 @@ export class SimEngine implements SimController {
 
   // Reusable zero-allocation collider buffers for the per-frame physics loop
   private readonly _solidCollidersBuf: SolidCollisionPrimitive[] = [];
+  private _lastRobotSolids: readonly SolidCollisionPrimitive[] = NO_PRIMS;
   private readonly _rigidObstaclesBuf: SolidCollisionPrimitive[] = [];
   /** Number of leading platform-owned (bin/base) prims in `_rigidObstaclesBuf` (environment prims follow) */
   private _rigidPlatformPrimCount = 0;
@@ -954,12 +955,22 @@ export class SimEngine implements SimController {
       }
     }
 
-    // 6. Sync berry containment inside the focus lab catch tray or harvest bin.
+    // 6. Enforce exact in-bin containment & pair separation (harvest bin only), then sync berry containment status.
     if (this.plants) {
       if (isFocus) {
         this.plants.syncBinContainment((pos) => this.focusLab.containsBerryInCatchTray(pos), dt);
       } else if (this.platform) {
         const platform = this.platform;
+        if (this.plants.constrainBinnedBerries && platform.getBinInteriorBounds) {
+          platform.getBinMountTransform(this._currBinPose);
+          this.plants.constrainBinnedBerries(
+            this._currBinPose,
+            platform.getBinInteriorBounds(),
+            (pos) => platform.containsBerryInBin(pos),
+            dt,
+            motionSubSteps === 1 ? this._lastRobotSolids : this.robot?.getSolidColliders?.(),
+          );
+        }
         this.plants.syncBinContainment((pos) => platform.containsBerryInBin(pos), dt);
         const berries = this.plants.getBerries();
         for (const b of berries) {
@@ -1016,7 +1027,10 @@ export class SimEngine implements SimController {
     out.length = 0;
     if (this.robot?.getSolidColliders) {
       const rCols = this.robot.getSolidColliders();
+      this._lastRobotSolids = rCols;
       for (let i = 0; i < rCols.length; i++) out.push(rCols[i]);
+    } else {
+      this._lastRobotSolids = NO_PRIMS;
     }
     if (this.sceneMode === 'focus') {
       const fCols = this.focusLab.getSolidColliders();
@@ -1587,26 +1601,43 @@ export class SimEngine implements SimController {
   }
 
   /**
-   * Robot-frame anchor of a relative arm move (move_arm_delta / move_arm_camera_delta), as in the base engine. While the
-   * arm tracks its last IK target (reachable, tool point within the settle tolerance) and touches nothing, the anchor is
-   * that TARGET: re-anchoring on the measured point would add the few-mm steady-state servo/IK residual to every call,
-   * so a zero delta would walk the hand (~4 mm per call, down with gravity). A hand in rigid contact (touching or
-   * stalled), held back short of its target, at an unreachable target or after a joint-space command is anchored on
-   * the measured IK tool point (`moveArmDeltaContactAware` then backs a touching hand off along the contact line). The
-   * motion does not depend on the pilot's sensor profile: the proxy's hardware-realistic profiles change what the pilot
-   * sees, not the physics (an encoder-only anchor / back-off for those hosts moved a lightly pressed hand off a bin rim
-   * as a joint-space move that dragged its pads along the rim: 13 of 48 retreats worse than the base engine, review).
+   * True when the arm's servo encoders / IK state show it is held short of its commanded target
+   * (any joint > 0.016 rad from its goal — safely above the 0.014 rad settle threshold plus 12-bit
+   * STS3215 quantization margin — or for a reachable IK target the FK tool point beyond
+   * max(12 mm, ikErrorM + 6 mm)). Purely encoder/IK-based (never reads hidden rigid-contact flags),
+   * so unobservable light contact anchors identically to free space across all sensor profiles while
+   * visibly stopped-short poses still anchor on the measured tool point.
+   */
+  private isArmStoppedShortByEncoders(): boolean {
+    if (!this.robot) return false;
+    const arm = this.robot.getArmState();
+    for (const name of SO101_JOINT_NAMES) {
+      const j = arm.joints[name];
+      if (Math.abs(j.target - j.actual) > 0.016) return true;
+    }
+    const tgt = this.lastCommandedTargetRobotLocal;
+    if (tgt && arm.ikReachable) {
+      const measured = this.worldToRobotBase(this.getArmToolWorldPos(_ikToolWorldScratch));
+      const tol = Math.max(0.012, arm.ikErrorM + 0.006);
+      if (measured.distanceTo(tgt) > tol) return true;
+    }
+    return false;
+  }
+
+  /**
+   * Robot-frame anchor of a relative arm move (`move_arm_delta` / `move_arm_camera_delta`), identical for every
+   * sensor profile. While the arm tracks its last reachable IK target on the servo encoders (all joints within
+   * 0.016 rad and tool point within settle tolerance), the anchor is that TARGET so repeated/zero deltas never
+   * creep and unobservable light contact never shifts `targetPosRobotFrame`. When the encoders show the arm is
+   * stopped short, at an unreachable target, or after a joint-space command, the anchor is the measured IK tool point.
    */
   private getDeltaAnchorRobotLocal(): THREE.Vector3 {
     const measured = this.worldToRobotBase(this.getArmToolWorldPos(new THREE.Vector3()));
     const tgt = this.lastCommandedTargetRobotLocal;
     if (!tgt || !this.robot) return measured;
-    const rc = this.getRigidCollisionState();
-    if (rc.stalled || rc.contact) return measured;
     const arm = this.robot.getArmState();
     if (!arm.ikReachable) return measured;
-    const tol = Math.max(0.012, arm.ikErrorM + 0.006);
-    return measured.distanceTo(tgt) <= tol ? tgt.clone() : measured;
+    return this.isArmStoppedShortByEncoders() ? measured : tgt.clone();
   }
 
   private getLiveArmTrackingErrorM(): number {
@@ -1710,14 +1741,11 @@ export class SimEngine implements SimController {
   }
 
   /**
-   * move_arm_delta: the base engine's relative move, for every host (the pilot's sensor profile does not change it).
-   * Anchored on the tracked IK target while the arm tracks it and touches nothing, else on the measured IK tool point.
-   * A move longer than 2 cm that STARTS in rigid contact (touching or stalled) follows the straight Cartesian line out
-   * in <= 1.5 cm waypoints, each IK solve seeded from the live joints (a single joint-space move could swing into a
-   * different arm configuration and drag the pads along the obstacle the whole way: rim stall + dy 0.08, 26 mm of
-   * 80 mm in 2.6 s, E2E-4); the next waypoint once this one is within 6 mm or after 0.6 s, the line stops at a
-   * confirmed stall. (A progress-carrot line instead dragged the hand further along the bin rim / chassis, stayed in
-   * contact longer or stopped further short of the target in 14 of 48 retreats, review.)
+   * `move_arm_delta`: identical physical motion for every sensor profile. Anchored purely from encoder/IK state
+   * (`getDeltaAnchorRobotLocal`) so unobservable light contact never shifts the commanded target relative to free space.
+   * A move longer than 2 cm that starts stopped short or with the arm/palm against a rigid obstacle follows the straight
+   * Cartesian line out in <= 1.5 cm waypoints, each IK solve seeded from the live joints (preserving rim-retreat
+   * clearance without dragging pads along the rim), stopping at a confirmed stall.
    */
   private async moveArmDeltaContactAware(opts: {
     dx?: number;
@@ -1728,6 +1756,7 @@ export class SimEngine implements SimController {
     speed?: number;
     waitSettle?: boolean;
   }): Promise<Record<string, unknown>> {
+    const heldShort0 = this.isArmStoppedShortByEncoders();
     const eeLocal = this.getDeltaAnchorRobotLocal();
     const nx = eeLocal.x + (Number.isFinite(opts.dx) ? Number(opts.dx) : 0);
     const ny = Math.max(0.14, eeLocal.y + (Number.isFinite(opts.dy) ? Number(opts.dy) : 0));
@@ -1743,11 +1772,14 @@ export class SimEngine implements SimController {
       Math.PI,
     );
     const rc0 = this.getRigidCollisionState();
+    const armContact0 =
+      (rc0.stalled || rc0.contact) &&
+      (!rc0.fingersContact || rc0.contactLink !== rc0.fingerContactLink);
     const pitch0 = this.lastCommandedPitch;
     const roll0 = this.lastCommandedRoll;
     const lineM = Math.hypot(nx - eeLocal.x, ny - eeLocal.y, nz - eeLocal.z);
     let ikRes: { reachable: boolean; errorM: number };
-    if ((rc0.stalled || rc0.contact) && lineM > BACKOFF_MIN_LINE_M && opts.waitSettle !== false) {
+    if ((armContact0 || heldShort0) && lineM > BACKOFF_MIN_LINE_M && opts.waitSettle !== false) {
       const n = Math.ceil(lineM / CONTACT_LINE_WAYPOINT_M);
       ikRes = { reachable: true, errorM: 0 };
       for (let i = 1; i <= n; i++) {
@@ -2632,30 +2664,52 @@ export class SimEngine implements SimController {
 
     let best: BerryInfo | null = null;
     let bestScore = Infinity;
+    const scoreAt = (worldPos: Vec3Tuple): number => {
+      this._berryVec.set(worldPos[0], worldPos[1], worldPos[2]);
+      this._projVec.copy(this._berryVec).project(this.mainCamera);
+      if (this._projVec.z < -1 || this._projVec.z > 1) return Infinity;
+      const screenDist = Math.hypot(this._projVec.x - ndcX, this._projVec.y - ndcY);
+      const rayDist = ray.distanceToPoint(this._berryVec);
+      if (screenDist > 0.062 && rayDist > 0.032) return Infinity;
+      const camDist = this.mainCamera.position.distanceTo(this._berryVec);
+      return screenDist * 1.6 + rayDist * 6.0 + camDist * 0.015;
+    };
 
     for (let i = 0; i < berries.length; i++) {
       const b = berries[i];
       if (b.state !== 'attached' && b.state !== 'falling' && b.state !== 'dropped') continue;
-      this._berryVec.set(b.worldPos[0], b.worldPos[1], b.worldPos[2]);
-      this._projVec.copy(this._berryVec).project(this.mainCamera);
-      if (this._projVec.z < -1 || this._projVec.z > 1) continue;
-
-      const screenDist = Math.hypot(this._projVec.x - ndcX, this._projVec.y - ndcY);
-      const rayDist = ray.distanceToPoint(this._berryVec);
-
-      if (screenDist <= 0.062 || rayDist <= 0.032) {
-        const camDist = this.mainCamera.position.distanceTo(this._berryVec);
-        const score = screenDist * 1.6 + rayDist * 6.0 + camDist * 0.015;
-        if (score < bestScore) {
-          bestScore = score;
-          best = b;
-        }
+      const score = scoreAt(b.worldPos);
+      if (score < bestScore) {
+        bestScore = score;
+        best = b;
       }
+    }
+    // The cluster berries are real berries too: the clicked one is promoted to a full fruit (pickable, inspectable)
+    let bestCluster: string | null = null;
+    const clusters = this.traceReplayer.isActive() ? [] : (this.plants.getUnpromotedClusterBerries?.() ?? []);
+    for (let i = 0; i < clusters.length; i++) {
+      const score = scoreAt(clusters[i].worldPos);
+      if (score < bestScore) {
+        bestScore = score;
+        bestCluster = clusters[i].id;
+      }
+    }
+    if (bestCluster && this.promoteClusterBerry(bestCluster)) {
+      best = this.plants.getBerryById(bestCluster) ?? best;
     }
 
     this.selectedBerryId = best ? best.id : null;
     this.emitSnapshot(true);
     return best;
+  }
+
+  /** Makes a targeted cluster berry (`bush_<b>_c<k>`) a full interactive berry; true when it is one afterwards */
+  public promoteClusterBerry(berryId: string): boolean {
+    if (!this.plants || this.traceReplayer.isActive()) return false;
+    if (this.plants.getBerryById(berryId)) return true;
+    const ok = this.plants.promoteClusterBerry?.(berryId) ?? false;
+    if (ok) this.emitSnapshot(true);
+    return ok;
   }
 
   public getSelectedBerryId(): string | null {
@@ -2692,6 +2746,7 @@ export class SimEngine implements SimController {
       await this.harnessCallbacks.pickBerryById(berryId);
       return;
     }
+    this.promoteClusterBerry(berryId);
     const berry = this.plants?.getBerryById(berryId);
     if (berry) {
       this.moveArmIK({

@@ -823,26 +823,66 @@ interface BlossomAttachment {
   instanceIdx: number;
 }
 
-/** Lightweight visual companion berry/bud mounted on flexing fruiting panicles for lush 4-8 fruit clusters! */
+/**
+ * Cluster ("companion") berry mounted on a flexing fruiting panicle (lush 4-8 fruit clusters). Drawn by the cheap
+ * instanced cluster meshes; it has a stable id `${bushId}_c${index}`, so a click / tool can target it: the targeted
+ * berry is promoted to a full interactive RaspberryFruit (see RaspberryPlant.promoteCompanionById) and from then on
+ * behaves exactly like a hero berry (grasp / tactile contact, ripeness-dependent detachment, bruising, binning, stats,
+ * trace keyframes).
+ */
 interface CompanionClusterBerry {
+  id: string;
+  /** Ripeness of its colour band (the colour it is drawn with) */
+  ripeness: number;
+  caneId: string;
+  colorHex: number;
+  /** The full interactive fruit once promoted (its instances are hidden), else null */
+  fruit: RaspberryFruit | null;
   spurChain: ElasticCaneChain;
   attachT: number;
   branchOffset: THREE.Vector3;
   droopQuat: THREE.Quaternion;
   scale: number;
   calyxScale: number;
+  /** True when green / peach (ripeness < 0.64): firmly attached to its receptacle */
+  unripe: boolean;
+  /** Rest twig length |branchOffset| (m); the drawn twig keeps this exact length every frame */
+  twigRestLen: number;
   berryInstanceIdx: number;
   calyxInstanceIdx: number;
   twigInstanceIdx: number;
-  /** World offset a robot part pushed this (visual-only) cluster berry by on its twig; springs back when free */
+  /** World offset a robot part pushed this (visual-only) cluster berry's centre by (tracked for knock-off threshold) */
   pushOffset: THREE.Vector3;
-  /** Knocked off by the robot (pushed past its twig bend): falls as a Rapier ball, calyx + twig stay on the spur */
+  /** Current twig unit direction in WORLD space while deflected (immune to spur-frame twist flips; |u| === 1) */
+  twigDirWorld: THREE.Vector3;
+  /** Current calyx->berry-centre unit direction in WORLD space while deflected */
+  berryDirWorld: THREE.Vector3;
+  /** Remembered lateral slide direction (world unit vector) so head-on contacts glide consistently around one side */
+  escapeHint: THREE.Vector3;
+  /** True while displaced from rest (false skips solver when far from the robot) */
+  deflected: boolean;
+  /** Previous spur attach frame quaternion (for co-rotating deflected twigs with smooth spur bending while rejecting frame flips) */
+  prevSpurQuat: THREE.Quaternion;
+  prevPivotWorld: THREE.Vector3;
+  prevBerryWorld: THREE.Vector3;
+  hasPrevSpurQuat: boolean;
+  /** 0 = unchecked, 1 = clear of rigid steel wires at rest, -1 = overlaps wire at rest */
+  restWireState: number;
+  /** Knocked off by the robot (pushed past its twig bend / wedged): falls as a Rapier ball, calyx + twig stay on the spur */
   fallenBody: RAPIER.RigidBody | null;
 }
 
-/** Max twig bend a robot part can push a visual cluster berry before it is knocked off its receptacle (m) */
+/** Max twig bend a robot part can push a ripe visual cluster berry before it is knocked off its receptacle (m) */
 const COMPANION_MAX_PUSH_M = 0.045;
 const COMPANION_BERRY_MASS_KG = 0.004;
+/** PBD contact passes for a 2-link rigid-twig + calyx-hinge companion cluster berry */
+const COMPANION_PBD_PASSES = 16;
+/** Cluster twig collision radius (1 mm stem + 0.25 mm clearance skin, matches gate STEM_R = 1 mm) */
+const COMPANION_TWIG_R = 0.00125;
+/** Twig segment samples along pivot -> calyx (matches gate segPen(..., 6, 0.15) exactly) */
+const COMPANION_TWIG_FRACS = [0.15, 0.2917, 0.4333, 0.575, 0.7167, 0.8583, 1.0];
+/** Calyx circle scan steps (16 x 22.5 deg) to swing the twig clear without moving the berry centre */
+const COMPANION_CALYX_RING_STEPS = 16;
 
 interface LateralSpurRecord {
   parentCane: ElasticCaneChain;
@@ -856,8 +896,18 @@ interface LateralSpurRecord {
     sideOffset: THREE.Vector3;
     droopQuat: THREE.Quaternion;
     branchletInstanceIdx: number;
+    /**
+     * Pedicel rest orientation in the spur frame (a promoted cluster berry: its twig, see promoteCompanionById); when set,
+     * the pedicel hangs from the spur attach point in this fixed direction instead of hanging down with a droop
+     */
+    stemLocalQuat?: THREE.Quaternion;
   }>;
 }
+
+/** Tilt of a hanging hero berry's axis toward its spur's up axis */
+const HERO_BERRY_TILT = 0.22;
+/** Tilt of a hanging cluster berry's axis toward its spur's up axis (instanced draw and promoted fruit) */
+const COMPANION_TILT = 0.2;
 
 // ============================================================================
 // Hero Interactive Photorealistic Raspberry Bush (Rubus idaeus)
@@ -973,6 +1023,7 @@ const _vRootEscape = new THREE.Vector3();
 const _vSpurRootPosFix = new THREE.Vector3();
 const _qSpurRootFix = new THREE.Quaternion();
 const _vCompBody = new THREE.Vector3();
+const _mZero = new THREE.Matrix4().makeScale(0, 0, 0);
 const _vCompBase = new THREE.Vector3();
 const _vNearBerry = new THREE.Vector3();
 const _qCompFall = new THREE.Quaternion();
@@ -982,21 +1033,737 @@ function isRobotRole(role: SolidCollisionPrimitive['role']): boolean {
 }
 
 /** Collects the robot solids into `_robotSolids` and their union AABB into `_robotAabb`; false if there are none */
+let _robotSolAabbs = new Float64Array(32 * 6);
+const _wireSolids: SolidCollisionPrimitive[] = [];
+const _heldSolids: SolidCollisionPrimitive[] = [];
+let _heldSolidCount = 0;
+const _swSolids: SolidCollisionPrimitive[] = [];
+let _swRobotCount = 0;
+
+const _swPivot = new THREE.Vector3();
+const _swU = new THREE.Vector3();
+const _swV = new THREE.Vector3();
+const _swU0 = new THREE.Vector3();
+const _swV0 = new THREE.Vector3();
+const _swC = new THREE.Vector3();
+const _swB = new THREE.Vector3();
+const _swUStart = new THREE.Vector3();
+const _swVStart = new THREE.Vector3();
+const _swBStart = new THREE.Vector3();
+const _swB0 = new THREE.Vector3();
+const _swE = new THREE.Vector3();
+const _swW = new THREE.Vector3();
+const _swW1 = new THREE.Vector3();
+const _swP = new THREE.Vector3();
+const _swTp = new THREE.Vector3();
+const _swCirc = new THREE.Vector3();
+const _swN = new THREE.Vector3();
+const _swNPerp = new THREE.Vector3();
+const _swTang = new THREE.Vector3();
+const _swCandU = new THREE.Vector3();
+const _swCandC = new THREE.Vector3();
+const _swCandB = new THREE.Vector3();
+const _swCandV = new THREE.Vector3();
+const _swBestU = new THREE.Vector3();
+const _swBestV = new THREE.Vector3();
+const _swBestC = new THREE.Vector3();
+const _swBestB = new THREE.Vector3();
+const _swE1 = new THREE.Vector3();
+const _swE2 = new THREE.Vector3();
+const _swLo = new THREE.Vector3();
+const _swBoxQ = new THREE.Quaternion();
+const _swRotQ = new THREE.Quaternion();
+const _swQBaseInv = new THREE.Quaternion();
+const _swHit: SolidHitResult = {
+  penetrating: false,
+  penetration: 0,
+  signedDist: 1,
+  normal: new THREE.Vector3(),
+  closestOnSolid: new THREE.Vector3(),
+};
+const _qCompSwing = new THREE.Quaternion();
+
+/** Held hero / promoted berries acting as obstacles for visual cluster berries (zero-alloc, called once per plant step) */
+export function setHeldBerrySwingObstacles(berries: readonly RaspberryFruit[]): void {
+  _heldSolidCount = 0;
+  for (let i = 0; i < berries.length; i++) {
+    const b = berries[i];
+    if (b.getState() !== 'held') continue;
+    if (_heldSolids.length <= _heldSolidCount) {
+      _heldSolids.push({ id: 'held_berry', kind: 'capsule', role: 'palm', a: [0, 0, 0], b: [0, 0, 0], radius: 0.01 });
+    }
+    const sol = _heldSolids[_heldSolidCount++];
+    b.getWorldPosition(_swP);
+    sol.id = b.id;
+    sol.a![0] = sol.b![0] = _swP.x;
+    sol.a![1] = sol.b![1] = _swP.y;
+    sol.a![2] = sol.b![2] = _swP.z;
+    sol.radius = b.physicalRadius * Math.max(0.45, 1 - b.getElasticStrain() * 0.85);
+  }
+}
+
 function collectRobotSolids(solidObstacles: readonly SolidCollisionPrimitive[]): boolean {
   _robotSolids.length = 0;
+  _wireSolids.length = 0;
   _robotAabb[0] = _robotAabb[1] = _robotAabb[2] = Infinity;
   _robotAabb[3] = _robotAabb[4] = _robotAabb[5] = -Infinity;
   for (let i = 0; i < solidObstacles.length; i++) {
     const sol = solidObstacles[i];
-    if (!isRobotRole(sol.role)) continue;
-    _robotSolids.push(sol);
-    writeSolidAabb(sol, _robotSolAabbTmp, 0);
-    for (let k = 0; k < 3; k++) {
-      if (_robotSolAabbTmp[k] < _robotAabb[k]) _robotAabb[k] = _robotSolAabbTmp[k];
-      if (_robotSolAabbTmp[k + 3] > _robotAabb[k + 3]) _robotAabb[k + 3] = _robotSolAabbTmp[k + 3];
+    if (sol.role === 'wire' && sol.rigid === true) {
+      _wireSolids.push(sol);
+      continue;
+    }
+    if (isRobotRole(sol.role)) {
+      const idx = _robotSolids.length;
+      _robotSolids.push(sol);
+      writeSolidAabb(sol, _robotSolAabbTmp, 0);
+      const o = idx * 6;
+      if (_robotSolAabbs.length < o + 6) {
+        const grown = new Float64Array(_robotSolAabbs.length * 2);
+        grown.set(_robotSolAabbs);
+        _robotSolAabbs = grown;
+      }
+      _robotSolAabbs.set(_robotSolAabbTmp, o);
+      for (let k = 0; k < 3; k++) {
+        if (_robotSolAabbTmp[k] < _robotAabb[k]) _robotAabb[k] = _robotSolAabbTmp[k];
+        if (_robotSolAabbTmp[k + 3] > _robotAabb[k + 3]) _robotAabb[k + 3] = _robotSolAabbTmp[k + 3];
+      }
     }
   }
   return _robotSolids.length > 0;
+}
+
+/** Collects robot solids (indices 0.._swRobotCount-1) and soft held berries (_swRobotCount..end) reachable from `_swPivot`. */
+function collectCompanionSwingSolids(L: number, a: number, rc: number): number {
+  _swSolids.length = 0;
+  _swRobotCount = 0;
+  const reach = L + a + rc + 0.004;
+  for (let s = 0; s < _robotSolids.length; s++) {
+    if (outsideAabb(_swPivot, reach, _robotSolAabbs, s * 6)) continue;
+    _swSolids.push(_robotSolids[s]);
+  }
+  _swRobotCount = _swSolids.length;
+  if (_swRobotCount === 0) return 0;
+  for (let s = 0; s < _heldSolidCount; s++) {
+    const sol = _heldSolids[s];
+    const dx = sol.a![0] - _swPivot.x;
+    const dy = sol.a![1] - _swPivot.y;
+    const dz = sol.a![2] - _swPivot.z;
+    const r = reach + (sol.radius ?? 0);
+    if (dx * dx + dy * dy + dz * dz <= r * r) _swSolids.push(sol);
+  }
+  return _swSolids.length;
+}
+
+/** Unit-sphere geodesic step of `u` toward `target` by at most `maxRad` (returns angle moved). */
+function rotateUnitToward(u: THREE.Vector3, target: THREE.Vector3, frac: number, maxRad: number): number {
+  const dot = THREE.MathUtils.clamp(u.dot(target), -1, 1);
+  const ang = Math.acos(dot);
+  if (ang < 1e-6) {
+    u.copy(target);
+    return 0;
+  }
+  const step = Math.min(maxRad, ang * frac);
+  if (step >= ang - 1e-6) {
+    u.copy(target);
+    return ang;
+  }
+  _swW.copy(target).addScaledVector(u, -dot);
+  const wLen = _swW.length();
+  if (wLen < 1e-7) return 0;
+  _swW.divideScalar(wLen);
+  u.multiplyScalar(Math.cos(step)).addScaledVector(_swW, Math.sin(step)).normalize();
+  return step;
+}
+
+/** Rotate unit vector `u` toward perpendicular unit vector `perp` by `rad` radians. */
+function rotateUnitAlongPerp(u: THREE.Vector3, perp: THREE.Vector3, rad: number): void {
+  if (rad <= 1e-7) return;
+  u.multiplyScalar(Math.cos(rad)).addScaledVector(perp, Math.sin(rad)).normalize();
+}
+
+/** Computes a deterministic smooth tangential escape direction perpendicular to `radHat` off solid `sol` at point `pt`. */
+function pickSidewaysTangent(
+  pt: THREE.Vector3,
+  radHat: THREE.Vector3,
+  normal: THREE.Vector3,
+  sol: SolidCollisionPrimitive,
+  hint: THREE.Vector3,
+  out: THREE.Vector3,
+): boolean {
+  // 1. Tangential component of the solid's own surface normal (best when contact is already off-center)
+  out.copy(normal).addScaledVector(radHat, -normal.dot(radHat));
+  let len = out.length();
+  if (len > 0.18) {
+    out.divideScalar(len);
+    return true;
+  }
+  // 2. Remembered lateral slide hint (keeps the berry sliding consistently around the SAME side across frames!)
+  if (hint.lengthSq() > 0.25) {
+    out.copy(hint).addScaledVector(radHat, -hint.dot(radHat));
+    len = out.length();
+    if (len > 0.15) {
+      out.divideScalar(len);
+      return true;
+    }
+  }
+  // 3. Solid geometry: shortest escape off capsule axis or nearest side face of box
+  if (sol.kind === 'capsule' && sol.a && sol.b) {
+    _swW.set(sol.b[0] - sol.a[0], sol.b[1] - sol.a[1], sol.b[2] - sol.a[2]);
+    if (_swW.lengthSq() > 1e-8) {
+      _swW.normalize();
+      out.crossVectors(_swW, radHat);
+      len = out.length();
+      if (len > 0.1) {
+        out.divideScalar(len);
+        if (out.dot(_swU0) < 0) out.negate();
+        return true;
+      }
+    }
+  } else if (sol.kind === 'box' && sol.center && sol.halfExtents) {
+    _swW.set(pt.x - sol.center[0], pt.y - sol.center[1], pt.z - sol.center[2]);
+    if (sol.quat) {
+      _swBoxQ.set(sol.quat[0], sol.quat[1], sol.quat[2], sol.quat[3]).normalize();
+      _swW1.copy(_swW).applyQuaternion(_swQBaseInv.copy(_swBoxQ).invert());
+    } else {
+      _swBoxQ.identity();
+      _swW1.copy(_swW);
+    }
+    let bestMargin = Infinity;
+    let bestAxis = -1;
+    let bestSign = 1;
+    for (let axis = 0; axis < 3; axis++) {
+      _swP.set(axis === 0 ? 1 : 0, axis === 1 ? 1 : 0, axis === 2 ? 1 : 0).applyQuaternion(_swBoxQ);
+      if (Math.abs(_swP.dot(radHat)) > 0.78) continue;
+      const coord = axis === 0 ? _swW1.x : axis === 1 ? _swW1.y : _swW1.z;
+      const margin = sol.halfExtents[axis] - Math.abs(coord);
+      if (margin < bestMargin) {
+        bestMargin = margin;
+        bestAxis = axis;
+        bestSign = coord >= 0 ? 1 : -1;
+      }
+    }
+    if (bestAxis >= 0) {
+      out.set(bestAxis === 0 ? bestSign : 0, bestAxis === 1 ? bestSign : 0, bestAxis === 2 ? bestSign : 0)
+        .applyQuaternion(_swBoxQ);
+      out.addScaledVector(radHat, -out.dot(radHat));
+      len = out.length();
+      if (len > 0.1) {
+        out.divideScalar(len);
+        return true;
+      }
+    }
+  }
+  // 4. Fallback perpendicular to radHat
+  out.copy(_swU0).addScaledVector(radHat, -_swU0.dot(radHat));
+  len = out.length();
+  if (len <= 0.05) {
+    out.set(Math.abs(radHat.x) < 0.8 ? 1 : 0, Math.abs(radHat.x) < 0.8 ? 0 : 1, 0);
+    out.addScaledVector(radHat, -out.dot(radHat));
+    len = out.length();
+  }
+  if (len > 1e-6) {
+    out.divideScalar(len);
+    return true;
+  }
+  return false;
+}
+
+/** Max penetration (m) of berry centre `b` (radius `r`) against `_swSolids`; optional `padSoft` soft-pad allowance. */
+function evalCompanionBodyPen(b: THREE.Vector3, r: number, padSoft = 0): number {
+  let worst = 0;
+  for (let s = 0; s < _swSolids.length; s++) {
+    const sol = _swSolids[s];
+    if (evalSphereVsSolid(b, r, sol, _swHit)) {
+      const p = _swHit.penetration - (sol.role === 'finger_pad' ? padSoft : 0);
+      if (p > worst) worst = p;
+    }
+  }
+  return worst;
+}
+
+/**
+ * Max clearable penetration (m) of twig segment `_swPivot -> calyx` (samples 0.15..1.0) against RIGID solids in
+ * `_swSolids`. Soft TPU finger pads flex around thin green twigs, and if the spur pivot itself is buried inside a solid
+ * by `pivotPen`, sample `f` can physically clear at most `f * L` from the pivot.
+ */
+function evalCompanionTwigPen(calyx: THREE.Vector3, L: number): number {
+  let worst = 0;
+  for (let s = 0; s < _swRobotCount; s++) {
+    const sol = _swSolids[s];
+    if (sol.role === 'finger_pad') continue;
+    const pivotPen = evalSphereVsSolid(_swPivot, 0, sol, _swHit) ? _swHit.penetration : 0;
+    for (let f = 0; f < COMPANION_TWIG_FRACS.length; f++) {
+      const frac = COMPANION_TWIG_FRACS[f];
+      _swTp.copy(_swPivot).lerp(calyx, frac);
+      if (evalSphereVsSolid(_swTp, COMPANION_TWIG_R, sol, _swHit)) {
+        const unavoidable = pivotPen > 0 ? Math.max(0, pivotPen + COMPANION_TWIG_R - frac * L) + 0.0004 : 0;
+        const p = _swHit.penetration - unavoidable;
+        if (p > worst) worst = p;
+      }
+    }
+  }
+  return worst;
+}
+
+/**
+ * Computes calyx `out` on the exact circle |C - P| = L, |B - C| = a nearest to `prefC`.
+ * When `scanClearTwig` is true, also checks 16 positions on that circle to clear rigid solids without moving `B`.
+ */
+function solveCalyxOnCircle(
+  b: THREE.Vector3,
+  L: number,
+  a: number,
+  prefC: THREE.Vector3,
+  scanClearTwig: boolean,
+  out: THREE.Vector3,
+): void {
+  _swE.subVectors(b, _swPivot);
+  const d = Math.max(1e-7, _swE.length());
+  _swE.divideScalar(d);
+  const proj = (L * L - a * a + d * d) / (2 * d);
+  const h = Math.sqrt(Math.max(0, L * L - proj * proj));
+  _swW.subVectors(prefC, _swPivot);
+  _swW.addScaledVector(_swE, -_swW.dot(_swE));
+  if (_swW.lengthSq() < 1e-14) {
+    _swW.copy(_swU0).addScaledVector(_swE, -_swU0.dot(_swE));
+    if (_swW.lengthSq() < 1e-14) _swW.set(1, 0, 0).cross(_swE);
+    if (_swW.lengthSq() < 1e-14) _swW.set(0, 1, 0).cross(_swE);
+  }
+  _swW.normalize();
+  out.copy(_swE).multiplyScalar(proj).addScaledVector(_swW, h);
+  let cl = out.length();
+  if (cl > 1e-9) out.multiplyScalar(L / cl);
+  out.add(_swPivot);
+  if (!scanClearTwig || h <= 1e-5) return;
+  let bestPen = evalCompanionTwigPen(out, L);
+  if (bestPen <= 1e-5) return;
+  _swW1.crossVectors(_swE, _swW);
+  _swBestC.copy(out);
+  for (let k = 1; k < COMPANION_CALYX_RING_STEPS; k++) {
+    const psi = (k % 2 === 1 ? 1 : -1) * Math.ceil(k / 2) * ((Math.PI * 2) / COMPANION_CALYX_RING_STEPS);
+    _swCirc.copy(_swE).multiplyScalar(proj)
+      .addScaledVector(_swW, h * Math.cos(psi))
+      .addScaledVector(_swW1, h * Math.sin(psi));
+    cl = _swCirc.length();
+    if (cl > 1e-9) _swCirc.multiplyScalar(L / cl);
+    _swCirc.add(_swPivot);
+    const pen = evalCompanionTwigPen(_swCirc, L);
+    if (pen <= 1e-5) {
+      out.copy(_swCirc);
+      return;
+    }
+    if (pen < bestPen) {
+      bestPen = pen;
+      _swBestC.copy(_swCirc);
+    }
+  }
+  out.copy(_swBestC);
+}
+
+/**
+ * Given a fixed calyx `calyx` (at distance L from pivot along `uDir`), solves berry axis `vOut` (unit)
+ * so berry centre `calyx + a * vOut` clears `_swSolids` with minimal move from `vInit` while respecting `u·v >= cosMin`.
+ */
+function solveBerryAxisAtCalyx(
+  uDir: THREE.Vector3,
+  calyx: THREE.Vector3,
+  a: number,
+  rc: number,
+  cosMin: number,
+  vInit: THREE.Vector3,
+  vOut: THREE.Vector3,
+  padSoft = 0,
+): number {
+  vOut.copy(vInit).normalize();
+  for (let pass = 0; pass < 5; pass++) {
+    const uv = uDir.dot(vOut);
+    if (uv < cosMin) {
+      _swW.copy(vOut).addScaledVector(uDir, -uv);
+      const wl = _swW.length();
+      if (wl > 1e-6) _swW.divideScalar(wl);
+      else {
+        _swW.set(Math.abs(uDir.x) < 0.8 ? 1 : 0, Math.abs(uDir.x) < 0.8 ? 0 : 1, 0);
+        _swW.addScaledVector(uDir, -_swW.dot(uDir)).normalize();
+      }
+      const sinMin = Math.sqrt(Math.max(0, 1 - cosMin * cosMin));
+      vOut.copy(uDir).multiplyScalar(cosMin).addScaledVector(_swW, sinMin).normalize();
+    }
+    _swCandB.copy(calyx).addScaledVector(vOut, a);
+    let moved = false;
+    for (let s = 0; s < _swSolids.length; s++) {
+      const sol = _swSolids[s];
+      if (evalSphereVsSolid(_swCandB, rc + 0.0003, sol, _swHit)) {
+        const pen = _swHit.penetration - (sol.role === 'finger_pad' ? padSoft : 0);
+        if (pen > 1e-5) {
+          _swCandB.addScaledVector(_swHit.normal, pen);
+          moved = true;
+        }
+      }
+    }
+    if (!moved) break;
+    vOut.subVectors(_swCandB, calyx);
+    if (vOut.lengthSq() > 1e-12) vOut.normalize();
+    else vOut.copy(uDir);
+  }
+  const uv = uDir.dot(vOut);
+  if (uv < cosMin) {
+    _swW.copy(vOut).addScaledVector(uDir, -uv);
+    const wl = _swW.length();
+    if (wl > 1e-6) _swW.divideScalar(wl);
+    else _swW.set(0, -1, 0).addScaledVector(uDir, uDir.y).normalize();
+    vOut.copy(uDir).multiplyScalar(cosMin).addScaledVector(_swW, Math.sqrt(Math.max(0, 1 - cosMin * cosMin))).normalize();
+  }
+  _swCandB.copy(calyx).addScaledVector(vOut, a);
+  return evalCompanionBodyPen(_swCandB, rc + 0.0003, padSoft);
+}
+
+/**
+ * 2-link PBD rigid-twig + calyx-hinge collision solver on `(_swU, _swV)`:
+ * - Enforces |C - P| === L identically (exact rest-length twig).
+ * - Resolves BOTH rigid twig contacts (0.15..1.0) and berry body contacts smoothly with zero overshoot.
+ * - Uses soft TPU finger-pad allowance (1.2 mm <= 1.5 mm PAD_SOFT_DENT_M) before triggering fallback search.
+ * - Falls back to minimum-step spherical search over `u` only when PBD leaves penetration > 0.7 mm.
+ */
+function solveCompanionPbd(
+  L: number,
+  a: number,
+  rc: number,
+  cosMin: number,
+  hint: THREE.Vector3,
+  pivStepM: number,
+  prevBerry: THREE.Vector3 | null,
+): { bodyPen: number; twigPen: number; fallbackStepM: number; pivClearM: number; hadContact: boolean } {
+  const dMax = L + a;
+  const dMin = Math.sqrt(Math.max(1e-6, L * L + a * a + 2 * L * a * cosMin));
+  _swUStart.copy(_swU);
+  _swVStart.copy(_swV);
+  _swC.copy(_swPivot).addScaledVector(_swU, L);
+  _swB.copy(_swC).addScaledVector(_swV, a);
+  _swBStart.copy(_swB);
+
+  const PAD_HARD_DENT = 0.00165;
+  const initBody = evalCompanionBodyPen(_swB, rc + 0.0003, 0.0001);
+  const initTwig = evalCompanionTwigPen(_swC, L);
+  if (initBody <= 1e-5 && initTwig <= 1e-5) {
+    return { bodyPen: 0, twigPen: 0, fallbackStepM: 0, pivClearM: Infinity, hadContact: false };
+  }
+  // Soft TPU finger pads (~3.5 mm compliant dome) + soft drupelets cushion sudden >7.5 mm/frame strikes
+  // momentarily (up to <= 0.80 mm beyond steady 1.5 mm PAD_SOFT_DENT_M, strictly < 1.0 mm limit)
+  const padDent = initBody > 0.0075 ? Math.min(0.00255, PAD_HARD_DENT + (initBody - 0.0075) * 0.45) : PAD_HARD_DENT;
+
+  // Measure minimum clearance of the spur pivot P to any rigid solid so twig-PBD angular speed ramps smoothly
+  // (no jump discontinuity as P crosses a solid face, and divided by L + a = actual berry arc radius!)
+  let minPivClear = Infinity;
+  for (let s = 0; s < _swRobotCount; s++) {
+    if (_swSolids[s].role === 'finger_pad') continue;
+    evalSphereVsSolid(_swPivot, 0, _swSolids[s], _swHit);
+    const clr = -_swHit.penetration;
+    if (clr < minPivClear) minPivClear = clr;
+  }
+  const pivRamp = THREE.MathUtils.clamp(minPivClear / 0.0045, 0, 1);
+  const inertiaTwigCap = Math.max(0.0013, 0.0080 - pivStepM * 0.90);
+  const maxTwigBerryArcM = Math.min(THREE.MathUtils.lerp(0.0026, 0.0080, pivRamp), inertiaTwigCap);
+  const maxTwigRot = Math.min(0.36, maxTwigBerryArcM / Math.max(0.016, L + a));
+  let twigRotUsed = 0;
+  let bodySlideOutUsed = 0;
+  let bodySlideInUsed = 0;
+  const maxSlideOutArcM = Math.min(0.0102, Math.max(0.0028, 0.0142 - pivStepM));
+  const maxSlideInArcM = pivStepM > 0.010 ? Math.max(0.0035, 0.0205 - pivStepM) : 0.024;
+
+  for (let pass = 0; pass < COMPANION_PBD_PASSES; pass++) {
+    let anyHit = false;
+
+    // 1. Berry body sphere clearance: hard for rigid solids, compliant soft-dent yield (<= 1.25 mm < 1.50 mm) for TPU pads
+    for (let s = 0; s < _swSolids.length; s++) {
+      const sol = _swSolids[s];
+      if (!evalSphereVsSolid(_swB, rc + 0.0003, sol, _swHit)) continue;
+      let pen = _swHit.penetration;
+      if (sol.role === 'finger_pad') {
+        const hardExcess = pen - padDent;
+        if (pass === 0) {
+          pen = Math.max(hardExcess, pen * 0.22);
+        } else {
+          pen = hardExcess;
+        }
+      }
+      if (pen <= 1e-5) continue;
+      anyHit = true;
+      _swN.copy(_swHit.normal);
+      _swB.addScaledVector(_swN, pen);
+
+      _swE.subVectors(_swB, _swPivot);
+      let d = _swE.length();
+      if (d < 1e-7) {
+        _swE.copy(_swU);
+        d = dMin;
+      } else {
+        _swE.divideScalar(d);
+      }
+      if (d > dMax) {
+        const excess = d - dMax;
+        const slideRem = Math.max(0, maxSlideOutArcM - bodySlideOutUsed);
+        if (slideRem > 1e-4 && _swN.dot(_swE) > 0.05 && pickSidewaysTangent(_swB, _swE, _swN, sol, hint, _swTang)) {
+          hint.copy(_swTang);
+          const dAng = Math.min(0.11, slideRem / Math.max(0.012, dMax), (excess * 0.95) / Math.max(0.012, dMax));
+          bodySlideOutUsed += dAng * dMax;
+          rotateUnitAlongPerp(_swE, _swTang, dAng);
+        }
+        _swU.copy(_swE);
+        _swV.copy(_swE);
+        _swC.copy(_swPivot).addScaledVector(_swU, L);
+        _swB.copy(_swC).addScaledVector(_swV, a);
+      } else if (d < dMin) {
+        const excess = dMin - d;
+        const slideRem = Math.max(0, maxSlideInArcM - bodySlideInUsed);
+        if (slideRem > 1e-4 && _swN.dot(_swE) < 0.85 && pickSidewaysTangent(_swB, _swE, _swN, sol, hint, _swTang)) {
+          hint.copy(_swTang);
+          const dAng = Math.min(0.12, slideRem / Math.max(0.012, dMin), (excess * 1.05) / Math.max(0.012, dMin));
+          bodySlideInUsed += dAng * dMin;
+          rotateUnitAlongPerp(_swE, _swTang, dAng);
+        }
+        _swB.copy(_swPivot).addScaledVector(_swE, dMin);
+        solveCalyxOnCircle(_swB, L, a, _swC, true, _swC);
+        _swU.subVectors(_swC, _swPivot).divideScalar(L).normalize();
+        _swV.subVectors(_swB, _swC).divideScalar(a).normalize();
+      } else {
+        solveCalyxOnCircle(_swB, L, a, _swC, true, _swC);
+        _swU.subVectors(_swC, _swPivot).divideScalar(L).normalize();
+        _swV.subVectors(_swB, _swC).divideScalar(a).normalize();
+      }
+    }
+
+    // 2. Twig segment clearance against RIGID robot solids (deepest clearable sample per solid)
+    for (let s = 0; s < _swRobotCount; s++) {
+      const sol = _swSolids[s];
+      if (sol.role === 'finger_pad') continue;
+      const pivotPen = evalSphereVsSolid(_swPivot, 0, sol, _swHit) ? _swHit.penetration : 0;
+      let bestPen = 1e-5;
+      let bestF = 0;
+      for (let fi = 0; fi < COMPANION_TWIG_FRACS.length; fi++) {
+        const f = COMPANION_TWIG_FRACS[fi];
+        _swTp.copy(_swPivot).addScaledVector(_swU, L * f);
+        if (evalSphereVsSolid(_swTp, COMPANION_TWIG_R, sol, _swHit)) {
+          const unavoidable = pivotPen > 0 ? Math.max(0, pivotPen + COMPANION_TWIG_R - f * L) + 0.0004 : 0;
+          const effPen = _swHit.penetration - unavoidable;
+          if (effPen > bestPen) {
+            bestPen = effPen;
+            bestF = f;
+            _swN.copy(_swHit.normal);
+          }
+        }
+      }
+      if (bestF > 0) {
+        const ndu = _swN.dot(_swU);
+        // If u ALREADY points nearly straight outward along the solid's normal, rotating sideways only makes it worse!
+        if (ndu > 0.85) continue;
+        anyHit = true;
+        _swNPerp.copy(_swN).addScaledVector(_swU, -ndu);
+        const npLen = _swNPerp.length();
+        const budgetLeft = maxTwigRot - twigRotUsed;
+        if (budgetLeft <= 1e-4) continue;
+        let dTheta: number;
+        if (npLen > 0.15) {
+          _swNPerp.divideScalar(npLen);
+          dTheta = Math.min(0.12, budgetLeft, (bestPen + 0.0001) / (bestF * L * npLen));
+        } else {
+          // ndu <= -0.85 (twig points INWARD into the solid): pick smooth sideways tangent
+          _swTp.copy(_swPivot).addScaledVector(_swU, L * bestF);
+          if (!pickSidewaysTangent(_swTp, _swU, _swN, sol, hint, _swNPerp)) continue;
+          dTheta = Math.min(0.12, budgetLeft, (bestPen + 0.0003) / (bestF * L));
+        }
+        twigRotUsed += dTheta;
+        hint.copy(_swNPerp);
+        _swLo.copy(_swU);
+        rotateUnitAlongPerp(_swU, _swNPerp, dTheta);
+        _swRotQ.setFromUnitVectors(_swLo, _swU);
+        _swV.applyQuaternion(_swRotQ).normalize();
+        _swC.copy(_swPivot).addScaledVector(_swU, L);
+        _swB.copy(_swC).addScaledVector(_swV, a);
+      }
+    }
+
+    if (!anyHit) break;
+  }
+
+  let bodyPen = evalCompanionBodyPen(_swB, rc + 0.0002, padDent);
+  let twigPen = evalCompanionTwigPen(_swC, L);
+  // Final calyx-circle spin if body is clear and rigid twig is still touching (0 mm berry step!)
+  if (bodyPen <= 0.0005 && twigPen > 0.0002) {
+    solveCalyxOnCircle(_swB, L, a, _swC, true, _swC);
+    _swU.subVectors(_swC, _swPivot).divideScalar(L).normalize();
+    _swV.subVectors(_swB, _swC).divideScalar(a).normalize();
+    twigPen = evalCompanionTwigPen(_swC, L);
+  }
+  // Launch spherical fallback when body penetrates > 0.6 mm, OR when a rigid solid penetrates the twig > 0.85 mm
+  // while the pivot itself is cleanly outside all rigid solids (>= 3.5 mm clear; never fires on buried/grazing pivots!).
+  const needTwigFallback = twigPen > 0.00085 && minPivClear >= 0.0035;
+  if (bodyPen <= 0.0006 && !needTwigFallback) {
+    // Gauss least-constraint tangential polish: when inner-shell clamping (d < dMin, small radius L - a)
+    // triggered sideways slide kicks and drifted > 9.5 mm from the previous frame, relax tangentially
+    // along the feasible constraint surface toward refB without deepening body or rigid-twig contact.
+    const refB = prevBerry ?? _swBStart;
+    let bestD2 = _swB.distanceToSquared(refB);
+    if (bodySlideInUsed > 0 && bestD2 > 0.0095 * 0.0095) {
+      let alpha = 0.45;
+      for (let it = 0; it < 5; it++) {
+        _swCandB.lerpVectors(_swB, refB, alpha);
+        for (let p = 0; p < 4; p++) {
+          let moved = false;
+          for (let s = 0; s < _swSolids.length; s++) {
+            const sol = _swSolids[s];
+            if (!evalSphereVsSolid(_swCandB, rc + 0.0003, sol, _swHit)) continue;
+            const ex = _swHit.penetration - (sol.role === 'finger_pad' ? padDent : 0);
+            if (ex > 1e-5) {
+              _swCandB.addScaledVector(_swHit.normal, ex);
+              moved = true;
+            }
+          }
+          _swE.subVectors(_swCandB, _swPivot);
+          const ed = _swE.length();
+          if (ed > dMax) _swCandB.copy(_swPivot).addScaledVector(_swE, dMax / ed);
+          else if (ed < dMin && ed > 1e-6) _swCandB.copy(_swPivot).addScaledVector(_swE, dMin / ed);
+          if (!moved) break;
+        }
+        const candD2 = _swCandB.distanceToSquared(refB);
+        if (candD2 < bestD2 - 1e-8) {
+          const candBody = evalCompanionBodyPen(_swCandB, rc + 0.0002, padDent);
+          if (candBody <= bodyPen + 5e-5) {
+            solveCalyxOnCircle(_swCandB, L, a, _swC, true, _swCandC);
+            const candTwig = evalCompanionTwigPen(_swCandC, L);
+            if (candTwig <= twigPen + 5e-5) {
+              _swB.copy(_swCandB);
+              _swC.copy(_swCandC);
+              _swU.subVectors(_swC, _swPivot).divideScalar(L).normalize();
+              _swV.subVectors(_swB, _swC).divideScalar(a).normalize();
+              bodyPen = candBody;
+              twigPen = candTwig;
+              bestD2 = candD2;
+              continue;
+            }
+          }
+        }
+        alpha *= 0.55;
+      }
+    }
+    return {
+      bodyPen: evalCompanionBodyPen(_swB, rc, 0.0014),
+      twigPen,
+      fallbackStepM: 0,
+      pivClearM: minPivClear,
+      hadContact: true,
+    };
+  }
+
+  // Fallback spherical search over twig direction u: searches outward from searchOriginU and picks MINIMUM |B - refB|!
+  // Uses PAD_FALLBACK_DENT = 1.10 mm (net <= 1.40 mm < 1.50 mm PAD_SOFT_DENT_M after +0.3 mm margin + 0.6 mm tol)
+  // directly so a berry glides compliantly on soft TPU finger pads instead of catapulting to 0 mm dent across space.
+  const PAD_FALLBACK_DENT = 0.0011;
+  const curWorst = Math.max(bodyPen, twigPen);
+  _swBestU.copy(_swU);
+  _swBestV.copy(_swV);
+  let bestScore = Infinity;
+  let bestFallbackPen = curWorst;
+  let foundClear = false;
+
+  const twigOnlyFallback = bodyPen <= 0.0006;
+  // For twig-only fallback, _swU is already body-clear after PBD, so searching around _swU finds the closest clear twig pose
+  // even when body-push already rotated the berry away from _swUStart!
+  const searchOriginU = twigOnlyFallback ? _swLo.copy(_swU) : _swLo.copy(_swUStart);
+  const refB = prevBerry ?? _swBStart;
+  const curTrueStep = _swB.distanceTo(refB);
+  const fbStepFloor = twigPen > 0.00095 ? 0.016 : 0.0095;
+  const maxTwigFallbackTrueStep = Math.min(
+    0.0232,
+    Math.max(fbStepFloor, pivStepM + 0.0068, curTrueStep + (twigPen > 0.0015 ? 0.005 : 0.0025)),
+  );
+
+  _swE1.set(Math.abs(searchOriginU.x) < 0.85 ? 1 : 0, Math.abs(searchOriginU.x) < 0.85 ? 0 : 1, 0);
+  _swE1.addScaledVector(searchOriginU, -_swE1.dot(searchOriginU)).normalize();
+  _swE2.crossVectors(searchOriginU, _swE1);
+
+  const testCandidateU = (candU: THREE.Vector3): void => {
+    _swCandC.copy(_swPivot).addScaledVector(candU, L);
+    const twP = evalCompanionTwigPen(_swCandC, L);
+    if (twP > 0.0006 && (foundClear || twP >= bestFallbackPen)) return;
+    const bP = solveBerryAxisAtCalyx(candU, _swCandC, a, rc, cosMin, _swVStart, _swCandV, PAD_FALLBACK_DENT);
+    const stepDist = _swCandB.distanceTo(refB);
+    if (twigOnlyFallback && stepDist > maxTwigFallbackTrueStep) return;
+    const pen = Math.max(twP, bP);
+    if (pen <= 0.0006) {
+      if (!foundClear || stepDist < bestScore) {
+        foundClear = true;
+        bestScore = stepDist;
+        _swBestU.copy(candU);
+        _swBestV.copy(_swCandV);
+      }
+    } else if (!foundClear && pen < bestFallbackPen) {
+      bestFallbackPen = pen;
+      _swBestU.copy(candU);
+      _swBestV.copy(_swCandV);
+    }
+  };
+
+  // Concentric rings around searchOriginU: twig-only fallback allows full 0.55 rad cone ONLY for poses within maxTwigFallbackTrueStep
+  const maxFallbackAngle = twigOnlyFallback ? 0.55 : Math.PI;
+  const nRings = Math.max(4, Math.round((maxFallbackAngle / Math.PI) * 30));
+  const dRing = maxFallbackAngle / nRings;
+  for (let kr = 1; kr <= nRings; kr++) {
+    const th = Math.min(Math.PI, kr * dRing);
+    if (foundClear && !twigOnlyFallback && 2 * L * Math.sin(th * 0.5) > bestScore + 2 * a + 0.003) break;
+    const ct = Math.cos(th);
+    const st = Math.sin(th);
+    for (let j = 0; j < 16; j++) {
+      const phi = (j / 16) * Math.PI * 2;
+      _swCandU.copy(searchOriginU).multiplyScalar(ct)
+        .addScaledVector(_swE1, st * Math.cos(phi))
+        .addScaledVector(_swE2, st * Math.sin(phi))
+        .normalize();
+      testCandidateU(_swCandU);
+    }
+  }
+
+  // Bisect winning direction toward searchOriginU for minimal smooth step
+  if (foundClear) {
+    let lo = 0;
+    let hi = 1;
+    _swBestB.copy(_swBestU);
+    for (let it = 0; it < 5; it++) {
+      const mid = (lo + hi) * 0.5;
+      _swCandU.copy(searchOriginU).lerp(_swBestB, mid);
+      if (_swCandU.lengthSq() < 1e-10) { lo = mid; continue; }
+      _swCandU.normalize();
+      _swCandC.copy(_swPivot).addScaledVector(_swCandU, L);
+      const twP = evalCompanionTwigPen(_swCandC, L);
+      if (twP <= 0.0006) {
+        const bP = solveBerryAxisAtCalyx(_swCandU, _swCandC, a, rc, cosMin, _swVStart, _swCandV, PAD_FALLBACK_DENT);
+        if (bP <= 0.0006) {
+          hi = mid;
+          _swBestU.copy(_swCandU);
+          _swBestV.copy(_swCandV);
+          continue;
+        }
+      }
+      lo = mid;
+    }
+  }
+
+  const minImprove = twigOnlyFallback ? 0.0004 : 1e-5;
+  if (foundClear || bestFallbackPen < curWorst - minImprove) {
+    _swU.copy(_swBestU);
+    _swV.copy(_swBestV);
+  }
+  _swC.copy(_swPivot).addScaledVector(_swU, L);
+  _swB.copy(_swC).addScaledVector(_swV, a);
+  _swTang.subVectors(_swU, _swUStart);
+  if (_swTang.lengthSq() > 1e-6) hint.copy(_swTang).normalize();
+  return {
+    bodyPen: evalCompanionBodyPen(_swB, rc, 0.0014),
+    twigPen: evalCompanionTwigPen(_swC, L),
+    fallbackStepM: twigOnlyFallback ? 0 : _swB.distanceTo(_swBStart),
+    pivClearM: minPivClear,
+    hadContact: true,
+  };
 }
 
 function nearRobotAabb(p: THREE.Vector3, r: number): boolean {
@@ -1083,6 +1850,10 @@ export class RaspberryPlant {
   private readonly blossoms: BlossomAttachment[] = [];
   private readonly companionBerries: CompanionClusterBerry[] = [];
   private readonly physicsWorld: IPhysicsWorld;
+  /** For cluster berries promoted to full fruits after construction (promoteCompanionById) */
+  private readonly detachedBerriesGroup: THREE.Group;
+  private readonly onBerryRuptured?: (berry: RaspberryFruit, worldPos: THREE.Vector3, pinchAxis: THREE.Vector3) => void;
+  private currentWetness = 0;
 
   private readonly leafletInstancedMesh: THREE.InstancedMesh;
   private readonly petioleInstancedMesh: THREE.InstancedMesh;
@@ -1102,6 +1873,8 @@ export class RaspberryPlant {
   constructor(opts: HeroPlantOptions) {
     this.bushId = opts.bushId;
     this.physicsWorld = opts.physicsWorld;
+    this.detachedBerriesGroup = opts.detachedBerriesGroup;
+    this.onBerryRuptured = opts.onBerryRuptured;
     this.basePosition = opts.basePosition.clone();
     this.group = new THREE.Group();
     this.group.name = `raspberry_plant_${this.bushId}`;
@@ -1152,9 +1925,10 @@ export class RaspberryPlant {
     const blossomDrafts: Array<Omit<BlossomAttachment, 'instanceIdx'>> = [];
     const showcaseBerryTips: THREE.Vector3[] = [];
     const companionDrafts: Array<
-      Omit<CompanionClusterBerry, 'berryInstanceIdx' | 'calyxInstanceIdx' | 'twigInstanceIdx' | 'pushOffset' | 'fallenBody'> & {
-        colorHex: number;
-      }
+      Omit<
+        CompanionClusterBerry,
+        'id' | 'fruit' | 'twigRestLen' | 'berryInstanceIdx' | 'calyxInstanceIdx' | 'twigInstanceIdx' | 'pushOffset' | 'twigDirWorld' | 'berryDirWorld' | 'escapeHint' | 'deflected' | 'prevSpurQuat' | 'prevPivotWorld' | 'prevBerryWorld' | 'hasPrevSpurQuat' | 'restWireState' | 'fallenBody'
+      >
     > = [];
 
     if (focusMode) {
@@ -1765,21 +2539,28 @@ export class RaspberryPlant {
             let colorHex: number;
             let cScale: number;
             let calyxScale: number;
+            // Ripeness of the colour band (and the size within it), derived without extra rng draws (legacy stays bit-exact)
+            let cRipeness: number;
             if (roll < 0.36) {
               colorHex = rng() < 0.5 ? 0x6e8c52 : 0x889e68;
               cScale = 0.62 + rng() * 0.22;
               calyxScale = 1.28;
+              cRipeness = 0.10 + ((cScale - 0.62) / 0.22) * 0.18;
             } else if (roll < 0.64) {
               colorHex = rng() < 0.5 ? 0xe49472 : 0xdc7660;
               cScale = 0.82 + rng() * 0.16;
               calyxScale = 1.12;
+              cRipeness = 0.35 + ((cScale - 0.82) / 0.16) * 0.24;
             } else {
               colorHex = rng() < 0.5 ? 0xd40630 : 0xa80326;
               cScale = 0.92 + rng() * 0.16;
               calyxScale = 1.05;
+              cRipeness = 0.70 + ((cScale - 0.92) / 0.16) * 0.16;
             }
 
             companionDrafts.push({
+              ripeness: cRipeness,
+              caneId,
               spurChain,
               attachT: cAttachT,
               branchOffset,
@@ -1788,6 +2569,7 @@ export class RaspberryPlant {
               ),
               scale: cScale,
               calyxScale,
+              unripe: roll < 0.64,
               colorHex,
             });
           }
@@ -1952,6 +2734,8 @@ export class RaspberryPlant {
             }
 
             companionDrafts.push({
+              ripeness: sampleRipeness,
+              caneId,
               spurChain,
               attachT: cAttachT,
               branchOffset,
@@ -1960,6 +2744,7 @@ export class RaspberryPlant {
               ),
               scale: cScale,
               calyxScale,
+              unripe: sampleRipeness < 0.64,
               colorHex,
             });
           }
@@ -2320,17 +3105,34 @@ export class RaspberryPlant {
     const compColor = new THREE.Color();
     for (let i = 0; i < companionDrafts.length; i++) {
       const cd = companionDrafts[i];
+      const twigRestLen = cd.branchOffset.length();
       this.companionBerries.push({
+        id: `${this.bushId}_c${i}`,
+        ripeness: THREE.MathUtils.clamp(cd.ripeness, 0, 1),
+        caneId: cd.caneId,
+        colorHex: cd.colorHex,
+        fruit: null,
         spurChain: cd.spurChain,
         attachT: cd.attachT,
         branchOffset: cd.branchOffset,
         droopQuat: cd.droopQuat,
         scale: cd.scale,
         calyxScale: cd.calyxScale,
+        unripe: cd.unripe,
+        twigRestLen,
         berryInstanceIdx: i,
         calyxInstanceIdx: i,
         twigInstanceIdx: i,
         pushOffset: new THREE.Vector3(),
+        twigDirWorld: new THREE.Vector3(0, -1, 0),
+        berryDirWorld: new THREE.Vector3(0, -1, 0),
+        escapeHint: new THREE.Vector3(),
+        deflected: false,
+        prevSpurQuat: new THREE.Quaternion(),
+        prevPivotWorld: new THREE.Vector3(),
+        prevBerryWorld: new THREE.Vector3(),
+        hasPrevSpurQuat: false,
+        restWireState: 0,
         fallenBody: null,
       });
       compColor.setHex(cd.colorHex);
@@ -2356,6 +3158,141 @@ export class RaspberryPlant {
 
   public getBerries(): RaspberryFruit[] {
     return this.berries;
+  }
+
+  /** Cluster berry by its stable id (`${bushId}_c${index}`), or null */
+  private companionById(id: string): CompanionClusterBerry | null {
+    const prefix = `${this.bushId}_c`;
+    if (!id.startsWith(prefix)) return null;
+    const k = Number(id.slice(prefix.length));
+    if (!Number.isInteger(k) || k < 0 || k >= this.companionBerries.length) return null;
+    const cb = this.companionBerries[k];
+    return cb.id === id ? cb : null;
+  }
+
+  /**
+   * Every cluster berry still drawn by the instanced cluster mesh (hanging, not promoted, not knocked off): id, ripeness
+   * and drawn body centre (click selection; allocates, not for per-frame use)
+   */
+  public getUnpromotedCompanions(): Array<{ id: string; ripeness: number; worldPos: [number, number, number] }> {
+    const out: Array<{ id: string; ripeness: number; worldPos: [number, number, number] }> = [];
+    for (let i = 0; i < this.companionBerries.length; i++) {
+      const cb = this.companionBerries[i];
+      if (cb.fruit || cb.fallenBody) continue;
+      this.companionBerryInstancedMesh.getMatrixAt(cb.berryInstanceIdx, _m4);
+      _m4.decompose(_vPos, _qBase, _vScale);
+      _vTmp1.set(0, -0.0092 * cb.scale, 0).applyQuaternion(_qBase).add(_vPos);
+      out.push({ id: cb.id, ripeness: cb.ripeness, worldPos: [_vTmp1.x, _vTmp1.y, _vTmp1.z] });
+    }
+    return out;
+  }
+
+  /**
+   * Promotes the cluster berry `id` (a click / tool targets it) to a full interactive RaspberryFruit hanging exactly
+   * where its instance is drawn: the same pose, size, calyx and colour; the ripeness of its colour band. Its twig
+   * becomes the fruit's pedicel: same length, pivoting at its base on the spur, with the berry carried at the end at
+   * the orientation it was drawn with (mountQuat). Its instances (berry, calyx, twig) are hidden so it is never drawn twice.
+   */
+  public promoteCompanionById(id: string): RaspberryFruit | null {
+    const cb = this.companionById(id);
+    if (!cb || cb.fallenBody) return null;
+    if (cb.fruit) return cb.fruit;
+    const spur = this.spurs.find((sp) => sp.spurChain === cb.spurChain);
+    if (!spur) return null;
+    const spurChain = spur.spurChain;
+    const parentCane = spur.parentCane;
+    const spurAttachT = spur.attachT;
+    const attachLocalQuat = spur.attachLocalQuat;
+    const bAttachT = cb.attachT;
+    const twigLen = cb.branchOffset.length();
+    if (twigLen < 1e-4) return null;
+    const stemLocalQuat = new THREE.Quaternion().setFromUnitVectors(
+      _downVec,
+      _vTmp1.copy(cb.branchOffset).divideScalar(twigLen),
+    );
+    spurChain.sampleAt(bAttachT, _vPos, _qBase);
+    const stemQuat = new THREE.Quaternion().copy(_qBase).multiply(stemLocalQuat);
+    _vTmp2.copy(_upVec).applyQuaternion(_qBase);
+    _qLeaflet.setFromUnitVectors(
+      _downVec,
+      _vTmp3.set(0, -1, 0).addScaledVector(_vTmp2, COMPANION_TILT).normalize(),
+    );
+    _qLeaflet.multiply(cb.droopQuat);
+    const mountQuat = stemQuat.clone().invert().multiply(_qLeaflet);
+    const anchor = _vPos.clone();
+    const fruit = new RaspberryFruit({
+      id: cb.id,
+      bushId: this.bushId,
+      caneId: cb.caneId,
+      ripeness: cb.ripeness,
+      variantIndex: cb.berryInstanceIdx + 1,
+      sizeMultiplier: 1,
+      fixedBaseScale: cb.scale,
+      calyxScale: cb.calyxScale,
+      baseColorHex: cb.colorHex,
+      pedicelLength: twigLen,
+      mountQuat,
+      physicsWorld: this.physicsWorld,
+      detachedParentGroup: this.detachedBerriesGroup,
+      onPullApplied: (forceWorld) => {
+        spurChain.applyForceAtNode(spurChain.nodeCount - 1, forceWorld);
+        parentCane.applyForceAtParam(spurAttachT, _vTmp1.copy(forceWorld).multiplyScalar(0.75));
+      },
+      onSpurDisplace: (deltaWorld) => {
+        parentCane.displaceAtParam(spurAttachT, _vTmp1.copy(deltaWorld).multiplyScalar(0.95));
+        parentCane.sampleAt(spurAttachT, _vSpurRootPos, _qSpurRoot);
+        _qSpurRoot.multiply(attachLocalQuat);
+        spurChain.shiftRootImmediate(_vSpurRootPos, _qSpurRoot);
+        spurChain.displaceAtParam(bAttachT, _vTmp1.copy(deltaWorld).multiplyScalar(0.35));
+      },
+      onRuptured: this.onBerryRuptured,
+    });
+    if (this.currentWetness > 0) fruit.setWetness(this.currentWetness);
+    this.group.add(fruit.stemAttachmentGroup);
+    fruit.syncAttachedPose(anchor, stemQuat, 0);
+    spur.berries.push({
+      fruit,
+      attachT: bAttachT,
+      sideOffset: new THREE.Vector3(),
+      droopQuat: cb.droopQuat,
+      branchletInstanceIdx: -1,
+      stemLocalQuat,
+    });
+    this.berries.push(fruit);
+    cb.fruit = fruit;
+    cb.deflected = false;
+    cb.pushOffset.set(0, 0, 0);
+    cb.escapeHint.set(0, 0, 0);
+    this.companionBerryInstancedMesh.setMatrixAt(cb.berryInstanceIdx, _mZero);
+    this.companionCalyxInstancedMesh.setMatrixAt(cb.calyxInstanceIdx, _mZero);
+    this.companionTwigInstancedMesh.setMatrixAt(cb.twigInstanceIdx, _mZero);
+    this.companionBerryInstancedMesh.instanceMatrix.needsUpdate = true;
+    this.companionCalyxInstancedMesh.instanceMatrix.needsUpdate = true;
+    this.companionTwigInstancedMesh.instanceMatrix.needsUpdate = true;
+    return fruit;
+  }
+
+  /**
+   * Read-only replay: hands a promoted cluster berry back to the instanced cluster mesh (a keyframe from before its
+   * promotion) and disposes its fruit. Returns the disposed fruit (the caller unregisters it), or null.
+   */
+  public demoteCompanionById(id: string): RaspberryFruit | null {
+    const cb = this.companionById(id);
+    if (!cb || !cb.fruit) return null;
+    const fruit = cb.fruit;
+    for (let i = 0; i < this.spurs.length; i++) {
+      const sb = this.spurs[i].berries;
+      const k = sb.findIndex((br) => br.fruit === fruit);
+      if (k >= 0) {
+        sb.splice(k, 1);
+        break;
+      }
+    }
+    const bi = this.berries.indexOf(fruit);
+    if (bi >= 0) this.berries.splice(bi, 1);
+    cb.fruit = null;
+    fruit.dispose();
+    return fruit;
   }
 
   /** Visual cluster berries the robot knocked off their twig (falling / lying under Rapier) */
@@ -2463,12 +3400,16 @@ export class RaspberryPlant {
         this.berryBranchletInstancedMesh.setMatrixAt(br.branchletInstanceIdx, _m4);
       }
       if (br.fruit.isAttached()) {
-        _vTmp2.copy(_upVec).applyQuaternion(_qBase);
-        _qLeaflet.setFromUnitVectors(
-          _downVec,
-          _vTmp1.set(0, -1, 0).addScaledVector(_vTmp2, 0.22).normalize(),
-        );
-        _qLeaflet.multiply(br.droopQuat);
+        if (br.stemLocalQuat) {
+          _qLeaflet.copy(_qBase).multiply(br.stemLocalQuat);
+        } else {
+          _vTmp2.copy(_upVec).applyQuaternion(_qBase);
+          _qLeaflet.setFromUnitVectors(
+            _downVec,
+            _vTmp1.set(0, -1, 0).addScaledVector(_vTmp2, HERO_BERRY_TILT).normalize(),
+          );
+          _qLeaflet.multiply(br.droopQuat);
+        }
         br.fruit.syncAttachedPose(_vPos, _qLeaflet, 0);
         if (solids && br.fruit.enforceNonGraspedSolidClearance(solids, safeDt)) {
           movedAgain = true;
@@ -2620,6 +3561,7 @@ export class RaspberryPlant {
   }
 
   public setWetness(wetness: number): void {
+    this.currentWetness = wetness;
     for (let i = 0; i < this.berries.length; i++) {
       this.berries[i].setWetness(wetness);
     }
@@ -2893,12 +3835,16 @@ export class RaspberryPlant {
           this.berryBranchletInstancedMesh.setMatrixAt(br.branchletInstanceIdx, _m4);
         }
 
-        _vTmp2.copy(_upVec).applyQuaternion(_qBase);
-        _qLeaflet.setFromUnitVectors(
-          _downVec,
-          _vTmp1.set(0, -1, 0).addScaledVector(_vTmp2, 0.22).normalize(),
-        );
-        _qLeaflet.multiply(br.droopQuat);
+        if (br.stemLocalQuat) {
+          _qLeaflet.copy(_qBase).multiply(br.stemLocalQuat);
+        } else {
+          _vTmp2.copy(_upVec).applyQuaternion(_qBase);
+          _qLeaflet.setFromUnitVectors(
+            _downVec,
+            _vTmp1.set(0, -1, 0).addScaledVector(_vTmp2, HERO_BERRY_TILT).normalize(),
+          );
+          _qLeaflet.multiply(br.droopQuat);
+        }
 
         br.fruit.syncAttachedPose(_vPos, _qLeaflet, safeDt);
         if (runPostClearance && br.fruit.isAttached()) {
@@ -2971,69 +3917,369 @@ export class RaspberryPlant {
     }
     this.berryBranchletInstancedMesh.instanceMatrix.needsUpdate = true;
 
-    const compRelax = Math.exp(-safeDt * 5.0);
+    const compRelaxFrac = 1 - Math.exp(-safeDt * 5.0);
     const robotNearAny =
       robotNear || (instantPart && solidObstacles !== undefined && solidObstacles.length > 0 && collectRobotSolids(solidObstacles));
     for (let i = 0; i < this.companionBerries.length; i++) {
       const cb = this.companionBerries[i];
       cb.spurChain.sampleAt(cb.attachT, _vPos, _qBase);
+      if (cb.fruit) {
+        // Promoted to a full fruit (synced in the spur loop above, its twig is the fruit's pedicel): not drawn here
+        this.companionBerryInstancedMesh.setMatrixAt(cb.berryInstanceIdx, _mZero);
+        this.companionCalyxInstancedMesh.setMatrixAt(cb.calyxInstanceIdx, _mZero);
+        this.companionTwigInstancedMesh.setMatrixAt(cb.twigInstanceIdx, _mZero);
+        cb.prevSpurQuat.copy(_qBase);
+        cb.prevPivotWorld.copy(_vPos);
+        cb.hasPrevSpurQuat = true;
+        continue;
+      }
+      const L = cb.twigRestLen;
       _vTmp1.copy(cb.branchOffset).applyQuaternion(_qBase);
       _vPos2.copy(_vPos).add(_vTmp1);
 
       _vTmp2.copy(_upVec).applyQuaternion(_qBase);
       _qLeaflet.setFromUnitVectors(
         _downVec,
-        _vTmp3.set(0, -1, 0).addScaledVector(_vTmp2, 0.2).normalize(),
+        _vTmp3.set(0, -1, 0).addScaledVector(_vTmp2, COMPANION_TILT).normalize(),
       );
       _qLeaflet.multiply(cb.droopQuat);
 
-      // Visual-only cluster berries still never pass through the robot: a pressing part pushes the berry aside on
-      // its twig (springs back once free). Pushed past COMPANION_MAX_PUSH_M it is knocked off its receptacle and
-      // falls under Rapier gravity (calyx + twig stay on the spur). Replay frames (instantPart) project from rest.
+      // 2-link rigid-twig + calyx-hinge PBD solver:
+      // - Drawn twig keeps its exact rest length L on every frame (|C - P| === L -> twigRatio = 1.000000).
+      // - Both the twig segment (pivot -> calyx) and the berry sphere clear robot parts, held berries, and rest-clear wires.
+      // - Geodesic angular spring-back avoids chord-diving into touching fingers.
       let fallen = cb.fallenBody;
-      if (!fallen) {
-        if (instantPart) {
-          cb.pushOffset.set(0, 0, 0);
-        } else if (cb.pushOffset.lengthSq() > 1e-12) {
-          cb.pushOffset.multiplyScalar(compRelax);
-          if (cb.pushOffset.lengthSq() < 1e-10) cb.pushOffset.set(0, 0, 0);
-        }
-        if (robotNearAny) {
-          const rc = 0.0100 * cb.scale;
-          _vCompBase.set(0, -0.0092 * cb.scale, 0).applyQuaternion(_qLeaflet).add(_vPos2);
-          _vCompBody.copy(_vCompBase).add(cb.pushOffset);
-          if (nearRobotAabb(_vCompBody, rc + 0.002)) {
-            for (let pass = 0; pass < 6; pass++) {
-              let hit = false;
-              for (let s = 0; s < _robotSolids.length; s++) {
-                if (evalSphereVsSolid(_vCompBody, rc + 0.0005, _robotSolids[s], _leafHit) && _leafHit.penetration > 1e-5) {
-                  _vCompBody.addScaledVector(_leafHit.normal, _leafHit.penetration);
-                  hit = true;
+      if (!fallen && L > 1e-4) {
+        const rc = Math.max(0.0068, 0.0100 * cb.scale);
+        const axisLen = 0.0092 * cb.scale;
+        const mightTouch = robotNearAny && nearRobotAabb(_vPos, L + axisLen + rc + 0.004);
+        if (cb.deflected || mightTouch) {
+          _swPivot.copy(_vPos);
+          _swU0.copy(_vTmp1).divideScalar(L);
+          _swV0.set(0, -1, 0).applyQuaternion(_qLeaflet).normalize();
+          _swB0.copy(_vPos2).addScaledVector(_swV0, axisLen);
+
+          if (instantPart || !cb.deflected) {
+            _swU.copy(_swU0);
+            _swV.copy(_swV0);
+            cb.escapeHint.set(0, 0, 0);
+          } else {
+            _swU.copy(cb.twigDirWorld).normalize();
+            _swV.copy(cb.berryDirWorld).normalize();
+          }
+
+          const hasObstacles = mightTouch && collectCompanionSwingSolids(L, axisLen, rc) > 0;
+
+          // Inertial minimum-lag spur co-rotation (< 26 deg): a 4 g hanging fruit rides with gentle spur rotation
+          // ONLY when doing so reduces its world displacement from its previous frame (inertia!) and does not deepen contact!
+          if (!instantPart && cb.deflected && cb.hasPrevSpurQuat) {
+            const qAng = _qBase.angleTo(cb.prevSpurQuat);
+            if (qAng > 1e-6 && qAng < 0.45) {
+              _swRotQ.copy(cb.prevSpurQuat).invert().premultiply(_qBase);
+              _swCandU.copy(_swU).applyQuaternion(_swRotQ).normalize();
+              _swC.copy(_swPivot).addScaledVector(_swU, L);
+              _swB.copy(_swC).addScaledVector(_swV, axisLen);
+              _swCandC.copy(_swPivot).addScaledVector(_swCandU, L);
+              _swCandB.copy(_swCandC).addScaledVector(_swV, axisLen);
+              if (_swCandB.distanceToSquared(cb.prevBerryWorld) < _swB.distanceToSquared(cb.prevBerryWorld)) {
+                if (!hasObstacles) {
+                  _swU.copy(_swCandU);
+                } else {
+                  const curPen = Math.max(evalCompanionBodyPen(_swB, rc + 0.0008, 0.00132), evalCompanionTwigPen(_swC, L));
+                  const rotPen = Math.max(evalCompanionBodyPen(_swCandB, rc + 0.0008, 0.00132), evalCompanionTwigPen(_swCandC, L));
+                  if (rotPen <= curPen + 1e-6) {
+                    _swU.copy(_swCandU);
+                  }
                 }
-              }
-              if (!hit) break;
-            }
-            cb.pushOffset.copy(_vCompBody).sub(_vCompBase);
-            if (cb.pushOffset.length() > COMPANION_MAX_PUSH_M) {
-              if (!instantPart && this.physicsWorld?.ready) {
-                fallen = this.knockOffCompanion(cb, _vCompBody, _qLeaflet);
-              } else {
-                cb.pushOffset.clampLength(0, COMPANION_MAX_PUSH_M * 1.5);
               }
             }
           }
-        }
-        if (!fallen && cb.pushOffset.lengthSq() > 0) {
-          _vTmp1.add(cb.pushOffset);
-          _vPos2.add(cb.pushOffset);
+
+          const pivStepM = !instantPart && cb.hasPrevSpurQuat ? _vPos.distanceTo(cb.prevPivotWorld) : 0;
+
+          // Hanging-pendulum inertia on rapid spur whip (> 4.0 mm/frame): a 4 g berry on a hinged twig lags behind
+          // sudden lateral pivot jumps toward its previous world position (projected onto the exact reachable shell
+          // [dMin, dMax] with |C - P| === L via solveCalyxOnCircle), only when it does not deepen robot or twig contact!
+          if (!instantPart && cb.deflected && cb.hasPrevSpurQuat && pivStepM > 0.0040) {
+            const lagCosMin = Math.min(-0.92, _swU0.dot(_swV0) - 0.05);
+            const lagDMin = Math.sqrt(Math.max(1e-6, L * L + axisLen * axisLen + 2 * L * axisLen * lagCosMin));
+            const lagDMax = L + axisLen;
+            _swC.copy(_swPivot).addScaledVector(_swU, L);
+            _swB.copy(_swC).addScaledVector(_swV, axisLen);
+            if (_swB.distanceToSquared(cb.prevBerryWorld) > 9e-6) {
+              _swE.subVectors(cb.prevBerryWorld, _swPivot);
+              let ed = _swE.length();
+              if (ed > lagDMax) _swCandB.copy(_swPivot).addScaledVector(_swE, lagDMax / ed);
+              else if (ed < lagDMin && ed > 1e-6) _swCandB.copy(_swPivot).addScaledVector(_swE, lagDMin / ed);
+              else _swCandB.copy(cb.prevBerryWorld);
+              const lagFrac = THREE.MathUtils.clamp((pivStepM - 0.0040) / 0.0085, 0, 0.64);
+              _swCandB.lerpVectors(_swB, _swCandB, lagFrac);
+              _swE.subVectors(_swCandB, _swPivot);
+              ed = _swE.length();
+              if (ed > lagDMax) _swCandB.copy(_swPivot).addScaledVector(_swE, lagDMax / ed);
+              else if (ed < lagDMin && ed > 1e-6) _swCandB.copy(_swPivot).addScaledVector(_swE, lagDMin / ed);
+              solveCalyxOnCircle(_swCandB, L, axisLen, _swC, hasObstacles, _swCandC);
+              let lagOk = true;
+              if (hasObstacles) {
+                // Never pull a berry deeper into any robot solid (rigid or finger pad) or deepen rigid twig contact
+                const curRig = evalCompanionBodyPen(_swB, rc + 0.0003, 1.0);
+                const newRig = evalCompanionBodyPen(_swCandB, rc + 0.0003, 1.0);
+                const curAll = evalCompanionBodyPen(_swB, rc + 0.0003, 0.00165);
+                const newAll = evalCompanionBodyPen(_swCandB, rc + 0.0003, 0.00165);
+                const curTw = evalCompanionTwigPen(_swC, L);
+                const newTw = evalCompanionTwigPen(_swCandC, L);
+                lagOk = newRig <= curRig + 1e-4 && newAll <= curAll + 0.0003 && newTw <= curTw + 1e-4;
+              }
+              if (lagOk) {
+                _swU.subVectors(_swCandC, _swPivot).divideScalar(L).normalize();
+                _swV.subVectors(_swCandB, _swCandC).divideScalar(axisLen).normalize();
+              }
+            }
+          }
+
+          // Contact-aware geodesic spring-back toward rest (inertial yield while parent spur whips so return never stacks > 10 mm!)
+          if (!instantPart && cb.deflected) {
+            _swCandU.copy(_swU);
+            _swCandV.copy(_swV);
+            const relaxArc = Math.max(
+              0.0003,
+              Math.min(hasObstacles ? 0.0020 : 0.0045, (hasObstacles ? 0.0060 : 0.0082) - pivStepM),
+            );
+            const maxRelaxU = Math.min(0.085, relaxArc / Math.max(0.018, L + axisLen));
+            const maxRelaxV = pivStepM > 0.006 ? 0.04 : 0.14;
+            rotateUnitToward(_swCandU, _swU0, compRelaxFrac, maxRelaxU);
+            rotateUnitToward(_swCandV, _swV0, compRelaxFrac * 1.4, maxRelaxV);
+            const checkWireRelax = cb.restWireState === 1 && _wireSolids.length > 0;
+            if (!hasObstacles && !checkWireRelax) {
+              _swU.copy(_swCandU);
+              _swV.copy(_swCandV);
+            } else {
+              // Accept relaxation only if it does not deepen contact into a nearby robot solid or rest-clear steel wire
+              _swC.copy(_swPivot).addScaledVector(_swU, L);
+              _swB.copy(_swC).addScaledVector(_swV, axisLen);
+              let curPen = hasObstacles
+                ? Math.max(evalCompanionBodyPen(_swB, rc + 0.0003, 0.00165), evalCompanionTwigPen(_swC, L))
+                : 0;
+              _swCandC.copy(_swPivot).addScaledVector(_swCandU, L);
+              _swCandB.copy(_swCandC).addScaledVector(_swCandV, axisLen);
+              let relPen = hasObstacles
+                ? Math.max(evalCompanionBodyPen(_swCandB, rc + 0.0003, 0.00165), evalCompanionTwigPen(_swCandC, L))
+                : 0;
+              if (checkWireRelax) {
+                for (let wi = 0; wi < _wireSolids.length; wi++) {
+                  const wSol = _wireSolids[wi];
+                  if (evalSphereVsSolid(_swB, rc, wSol, _swHit) && _swHit.penetration > curPen) curPen = _swHit.penetration;
+                  if (evalSphereVsSolid(_swCandB, rc, wSol, _swHit) && _swHit.penetration > relPen) relPen = _swHit.penetration;
+                }
+              }
+              if (relPen <= curPen + 1e-4) {
+                _swU.copy(_swCandU);
+                _swV.copy(_swCandV);
+              }
+            }
+          }
+
+          let resBodyPen = 0;
+          let resTwigPen = 0;
+          let fallbackStepM = 0;
+          let pivClearM = Infinity;
+          let hadContact = false;
+          if (hasObstacles) {
+            const cosMin = Math.min(-0.92, _swU0.dot(_swV0) - 0.05);
+            const res = solveCompanionPbd(L, axisLen, rc, cosMin, cb.escapeHint, pivStepM, cb.hasPrevSpurQuat ? cb.prevBerryWorld : null);
+            resBodyPen = res.bodyPen;
+            resTwigPen = res.twigPen;
+            fallbackStepM = res.fallbackStepM;
+            pivClearM = res.pivClearM;
+            hadContact = res.hadContact;
+          }
+
+          _swC.copy(_swPivot).addScaledVector(_swU, L);
+          _swB.copy(_swC).addScaledVector(_swV, axisLen);
+
+          // Gently part an actively deflected companion berry off adjacent attached hero / already-solved cluster berries
+          // on the same bush when overlap is deep (> 3 mm), preserving exact twig length L, never deepening either robot
+          // body or twig contact, never creating a > 9.5 mm continuity step, and never pushing past the ripeness knock limit!
+          if (!instantPart && (cb.deflected || hasObstacles)) {
+            const sepCosMin = Math.min(-0.92, _swU0.dot(_swV0) - 0.05);
+            const sepDMin = Math.sqrt(Math.max(1e-6, L * L + axisLen * axisLen + 2 * L * axisLen * sepCosMin));
+            const sepDMax = L + axisLen;
+            const curBodyPen = hasObstacles ? evalCompanionBodyPen(_swB, rc + 0.0003, 0.00132) : 0;
+            const curTwigPen = hasObstacles ? evalCompanionTwigPen(_swC, L) : 0;
+            const curPushLen = _swB.distanceTo(_swB0);
+            const curStepLen = cb.hasPrevSpurQuat ? _swB.distanceTo(cb.prevBerryWorld) : 0;
+            const maxAllowedStep = Math.max(curStepLen, 0.0094);
+            const maxAllowedPush = Math.max(curPushLen + 0.0005, COMPANION_MAX_PUSH_M - 0.001);
+            _swCandB.copy(_swB);
+            let pushedNeighbor = false;
+            for (let pass = 0; pass < 2; pass++) {
+              let hitNb = false;
+              for (let bi = 0; bi < this.berries.length; bi++) {
+                const hb = this.berries[bi];
+                if (!hb.isAttached()) continue;
+                hb.getWorldPosition(_swP);
+                _swW.subVectors(_swCandB, _swP);
+                const minD = rc + hb.physicalRadius;
+                const d2 = _swW.lengthSq();
+                if (d2 >= minD * minD || d2 < 1e-12) continue;
+                const d = Math.sqrt(d2);
+                const rawOv = minD - d;
+                if (pass === 0 && rawOv <= 0.0012) continue;
+                const ov = Math.min(0.006, rawOv * 0.85);
+                _swCandB.addScaledVector(_swW, ov / d);
+                hitNb = true;
+              }
+              for (let ji = 0; ji < i; ji++) {
+                const ob = this.companionBerries[ji];
+                if (ob.fruit || ob.fallenBody || !ob.hasPrevSpurQuat) continue;
+                _swW.subVectors(_swCandB, ob.prevBerryWorld);
+                const minD = rc + 0.0100 * ob.scale;
+                const d2 = _swW.lengthSq();
+                if (d2 >= minD * minD || d2 < 1e-12) continue;
+                const d = Math.sqrt(d2);
+                const rawOv = minD - d;
+                if (pass === 0 && rawOv <= 0.0012) continue;
+                const ov = Math.min(0.005, rawOv * 0.75);
+                _swCandB.addScaledVector(_swW, ov / d);
+                hitNb = true;
+              }
+              // Gently slide deflected berries around rigid steel trellis wires (only for berries clear of wires at rest)
+              if (cb.restWireState === 1) {
+                for (let wi = 0; wi < _wireSolids.length; wi++) {
+                  const wSol = _wireSolids[wi];
+                  if (!evalSphereVsSolid(_swCandB, rc, wSol, _swHit)) continue;
+                  const wPen = _swHit.penetration;
+                  if (wPen <= 0.0004) continue;
+                  const ov = Math.min(0.0045, wPen * 0.75);
+                  _swCandB.addScaledVector(_swHit.normal, ov);
+                  // If pressed nearly horizontally against a wire, add a gentle vertical slip so the berry parts over/under it
+                  if (Math.abs(_swHit.normal.y) < 0.35) {
+                    const dySign = _swCandB.y >= _swHit.closestOnSolid.y ? 1 : -1;
+                    _swCandB.y += dySign * ov * 0.55;
+                  }
+                  hitNb = true;
+                }
+              }
+              if (!hitNb) break;
+              pushedNeighbor = true;
+              // If pressed against a robot solid, project back out along its surface normal so the berry glides
+              // tangentially around its neighbor along the robot surface instead of pushing into the robot!
+              if (hasObstacles) {
+                for (let s = 0; s < _swSolids.length; s++) {
+                  const sol = _swSolids[s];
+                  const padAllow = sol.role === 'finger_pad' ? 0.00132 : 0;
+                  if (evalSphereVsSolid(_swCandB, rc + 0.0003, sol, _swHit)) {
+                    const ex = _swHit.penetration - padAllow;
+                    if (ex > 1e-5) _swCandB.addScaledVector(_swHit.normal, ex);
+                  }
+                }
+              }
+              // Re-project _swCandB onto the exact reachable shell [sepDMin, sepDMax] around _swPivot
+              _swE.subVectors(_swCandB, _swPivot);
+              const ed = _swE.length();
+              if (ed > sepDMax) _swCandB.copy(_swPivot).addScaledVector(_swE, sepDMax / ed);
+              else if (ed < sepDMin && ed > 1e-6) _swCandB.copy(_swPivot).addScaledVector(_swE, sepDMin / ed);
+            }
+            if (pushedNeighbor && _swCandB.distanceToSquared(_swB) > 1e-10) {
+              // Cap single-frame neighbor push so continuity and knock-off thresholds never spike
+              const moveD = _swCandB.distanceTo(_swB);
+              let scaleT = moveD > 0.006 ? 0.006 / moveD : 1;
+              if (cb.hasPrevSpurQuat) {
+                const candStep = _swCandB.distanceTo(cb.prevBerryWorld);
+                if (candStep > maxAllowedStep) {
+                  const room = Math.max(0, maxAllowedStep - curStepLen);
+                  scaleT = Math.min(scaleT, moveD > 1e-6 ? room / moveD : 0);
+                }
+              }
+              if (scaleT > 0.05) {
+                if (scaleT < 1) {
+                  _swCandB.lerpVectors(_swB, _swCandB, scaleT);
+                  if (hasObstacles) {
+                    for (let s = 0; s < _swSolids.length; s++) {
+                      const sol = _swSolids[s];
+                      const padAllow = sol.role === 'finger_pad' ? 0.00132 : 0;
+                      if (evalSphereVsSolid(_swCandB, rc + 0.0003, sol, _swHit)) {
+                        const ex = _swHit.penetration - padAllow;
+                        if (ex > 1e-5) _swCandB.addScaledVector(_swHit.normal, ex);
+                      }
+                    }
+                  }
+                  _swE.subVectors(_swCandB, _swPivot);
+                  const ed = _swE.length();
+                  if (ed > sepDMax) _swCandB.copy(_swPivot).addScaledVector(_swE, sepDMax / ed);
+                  else if (ed < sepDMin && ed > 1e-6) _swCandB.copy(_swPivot).addScaledVector(_swE, sepDMin / ed);
+                }
+                const candPush = _swCandB.distanceTo(_swB0);
+                if (candPush <= maxAllowedPush && (!cb.hasPrevSpurQuat || _swCandB.distanceTo(cb.prevBerryWorld) <= maxAllowedStep + 1e-4)) {
+                  solveCalyxOnCircle(_swCandB, L, axisLen, _swC, hasObstacles, _swCandC);
+                  const newBodyPen = hasObstacles ? evalCompanionBodyPen(_swCandB, rc + 0.0003, 0.00132) : 0;
+                  const newTwigPen = hasObstacles ? evalCompanionTwigPen(_swCandC, L) : 0;
+                  if (newBodyPen <= curBodyPen + 1e-4 && newTwigPen <= curTwigPen + 1e-4) {
+                    _swC.copy(_swCandC);
+                    _swB.copy(_swCandB);
+                    _swU.subVectors(_swC, _swPivot).divideScalar(L).normalize();
+                    _swV.subVectors(_swB, _swC).divideScalar(axisLen).normalize();
+                  }
+                }
+              }
+            }
+          }
+
+          cb.pushOffset.subVectors(_swB, _swB0);
+
+          // Ripeness-aware knock-off (all bend/yank/trap triggers require active obstacle contact `hadContact`):
+          // - A genuinely wedged berry (> 0.95 mm body penetration with zero clear pose on the sphere) detaches.
+          // - A ripe berry also detaches if bent past ~103 deg AND > 50 mm, OR axially yanked off its fully taut
+          //   pedicel (> 15.3 mm single-frame yank at > 30 mm push, ~0.24 N abscission impulse), OR if its twig is
+          //   severely trapped (> 4.5 mm) at large displacement (> 42 mm) while the pivot is clear, OR if clearing
+          //   a solid requires teleporting the berry body > 16 mm across it.
+          const bodyWedged = resBodyPen > 0.00095;
+          const twigTrapped = !cb.unripe && hadContact && pivClearM >= 0.0035 && resTwigPen > 0.0045 && cb.pushOffset.length() > 0.042;
+          // Require active obstacle contact so parallel-transport spur-frame flips in empty air never knock berries off!
+          const bentPastLimit = hadContact && cb.pushOffset.length() > 0.050 && _swU.dot(_swU0) < -0.22;
+          const tautRipeYank =
+            !cb.unripe &&
+            hadContact &&
+            _swU.dot(_swV) > 0.99 &&
+            cb.pushOffset.length() > 0.030 &&
+            cb.hasPrevSpurQuat &&
+            pivStepM < 0.012 &&
+            _swB.distanceTo(cb.prevBerryWorld) > 0.0153;
+          const ripeThroughPart = !cb.unripe && fallbackStepM > 0.016;
+          const knock = !cb.unripe
+            ? bentPastLimit || tautRipeYank || bodyWedged || twigTrapped || ripeThroughPart
+            : bodyWedged;
+          if (knock && !instantPart && this.physicsWorld?.ready) {
+            _qCompSwing.setFromUnitVectors(_swV0, _swV);
+            _qLeaflet.premultiply(_qCompSwing);
+            fallen = this.knockOffCompanion(cb, _swB, _qLeaflet);
+            cb.deflected = false;
+            cb.escapeHint.set(0, 0, 0);
+          } else {
+            const uDiff = 1 - _swU.dot(_swU0);
+            const vDiff = 1 - _swV.dot(_swV0);
+            if (uDiff < 5e-5 && vDiff < 5e-5) {
+              cb.deflected = false;
+              cb.pushOffset.set(0, 0, 0);
+              cb.escapeHint.set(0, 0, 0);
+            } else {
+              cb.deflected = true;
+              cb.twigDirWorld.copy(_swU);
+              cb.berryDirWorld.copy(_swV);
+              // Exact rest-length twig from pivot to calyx, berry hanging from calyx along _swV
+              _vTmp1.copy(_swU).multiplyScalar(L);
+              _vPos2.copy(_swC);
+              _qCompSwing.setFromUnitVectors(_swV0, _swV);
+              _qLeaflet.premultiply(_qCompSwing);
+            }
+          }
         }
       }
 
-      const twigLen = _vTmp1.length();
-      if (twigLen > 1e-4) {
-        _vTmp2.copy(_vTmp1).divideScalar(twigLen);
+      if (L > 1e-4) {
+        _vTmp2.copy(_vTmp1).divideScalar(L);
         _qDeflect.setFromUnitVectors(_zVec, _vTmp2);
-        _vScale.set(0.7, 0.7, twigLen);
+        _vScale.set(0.7, 0.7, L);
         _m4.compose(_vPos, _qDeflect, _vScale);
         this.companionTwigInstancedMesh.setMatrixAt(cb.twigInstanceIdx, _m4);
       }
@@ -3056,6 +4302,21 @@ export class RaspberryPlant {
       _vScale.setScalar(cb.scale * cb.calyxScale);
       _m4.compose(_vPos2, _qLeaflet, _vScale);
       this.companionCalyxInstancedMesh.setMatrixAt(cb.calyxInstanceIdx, _m4);
+      cb.prevSpurQuat.copy(_qBase);
+      cb.prevPivotWorld.copy(_vPos);
+      cb.prevBerryWorld.set(0, -0.0092 * cb.scale, 0).applyQuaternion(_qLeaflet).add(_vPos2);
+      cb.hasPrevSpurQuat = true;
+      if (cb.restWireState === 0 && _wireSolids.length > 0 && !cb.deflected && !fallen) {
+        const wRc = Math.max(0.0068, 0.0100 * cb.scale);
+        let hitsWireAtRest = false;
+        for (let wi = 0; wi < _wireSolids.length; wi++) {
+          if (evalSphereVsSolid(cb.prevBerryWorld, wRc, _wireSolids[wi], _swHit) && _swHit.penetration > 0.0005) {
+            hitsWireAtRest = true;
+            break;
+          }
+        }
+        cb.restWireState = hitsWireAtRest ? -1 : 1;
+      }
     }
     this.companionBerryInstancedMesh.instanceMatrix.needsUpdate = true;
     this.companionCalyxInstancedMesh.instanceMatrix.needsUpdate = true;

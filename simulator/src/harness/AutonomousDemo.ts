@@ -240,6 +240,10 @@ export class AutonomousDemo {
     let step = 0;
     const attemptedIds = new Set<string>();
     const effectiveTargetCount = specificBerryId ? 1 : Math.max(1, targetPickCount);
+    // A click / tool may target a cluster berry: it becomes a full interactive berry before the pick starts
+    if (specificBerryId && !this.controller.getState().berries.some((b) => b.id === specificBerryId)) {
+      this.controller.promoteClusterBerry?.(specificBerryId);
+    }
 
     const runStep = async (
       statusText: string,
@@ -302,10 +306,14 @@ export class AutonomousDemo {
     const startTally = binnedTally(initSnap);
     let successfulPicks = 0;
     let finished = false;
-    const maxAttempts = specificBerryId ? 1 : effectiveTargetCount + 2;
+    // A specifically targeted cluster berry may hang from an angled twig that interferes with a flat-wrist thumb
+    // sweep; if attempt 0 misses, retry with rotated wrist rolls (-46 deg / +46 deg) so the thumb clears the stem.
+    const SPECIFIC_RETRY_ROLLS = [0, -0.8, 0.8];
+    const maxAttempts = specificBerryId ? SPECIFIC_RETRY_ROLLS.length : effectiveTargetCount + 2;
 
     for (let attempt = 0; attempt < maxAttempts && successfulPicks < effectiveTargetCount; attempt++) {
       if (signal.aborted) break;
+      const approachRoll = specificBerryId ? (SPECIFIC_RETRY_ROLLS[attempt] ?? 0) : 0;
 
       const candidate = specificBerryId
         ? this.controller
@@ -370,7 +378,7 @@ export class AutonomousDemo {
             y: preGrasp[1],
             z: preGrasp[2],
             pitch: 0.04,
-            roll: 0,
+            roll: approachRoll,
             speed: 1.45,
           },
         },
@@ -394,7 +402,7 @@ export class AutonomousDemo {
       // shifted it > 12mm before closing fingers
       await moveArmLinear(
         this.controller,
-        { x: r3(gx), y: r3(gy), z: r3(gz), pitch: 0.04, roll: 0, speed: 1.15, frame: 'world' },
+        { x: r3(gx), y: r3(gy), z: r3(gz), pitch: 0.04, roll: approachRoll, speed: 1.15, frame: 'world' },
         LINEAR_STEP_M,
         signal,
         1.5,
@@ -416,7 +424,7 @@ export class AutonomousDemo {
               y: r3(ty),
               z: r3(tz),
               pitch: 0.04,
-              roll: 0,
+              roll: approachRoll,
               speed: 1.05,
               linearStepM: LINEAR_STEP_M,
             },
@@ -451,7 +459,7 @@ export class AutonomousDemo {
               y: r3(pullY),
               z: r3(pullZ),
               pitch: 0.02,
-              roll: 0,
+              roll: approachRoll,
               speed: 1.0,
               linearStepM: LINEAR_STEP_M,
             },
@@ -472,7 +480,7 @@ export class AutonomousDemo {
         ];
         await moveArmLinear(
           this.controller,
-          { x: extraPull[0], y: extraPull[1], z: extraPull[2], pitch: 0.0, roll: 0, speed: 1.2, frame: 'world' },
+          { x: extraPull[0], y: extraPull[1], z: extraPull[2], pitch: 0.0, roll: approachRoll, speed: 1.2, frame: 'world' },
           LINEAR_STEP_M,
           signal,
           1.2,

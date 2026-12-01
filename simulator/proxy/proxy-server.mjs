@@ -23,6 +23,7 @@ import { redactTraceForPilot, stripOracleFields } from './oracle-firewall.mjs';
 import {
   SENSOR_MODEL_VERSION,
   SensorSession,
+  computeArmLatencyFloorMs,
   computeEngineHash,
   decodeWristDepth,
   defaultNoiseSeed,
@@ -57,6 +58,7 @@ function parseCliArgs(argv) {
     noiseSeed: process.env.NOISE_SEED,
     tofRoiDiagDeg: undefined,
     handLatencyFloorMs: undefined,
+    armLatencyFloorMs: undefined,
     baseLatencyPad: undefined,
     denyTraceReads: process.env.DENY_TRACE_READS === '1',
   };
@@ -86,6 +88,11 @@ function parseCliArgs(argv) {
     }
     if ((v = valueOf(a, i, '--hand-latency-floor-ms'))) {
       opts.handLatencyFloorMs = Number(v[0]);
+      i += v[1];
+      continue;
+    }
+    if ((v = valueOf(a, i, '--arm-latency-floor-ms'))) {
+      opts.armLatencyFloorMs = Number(v[0]);
       i += v[1];
       continue;
     }
@@ -128,6 +135,8 @@ function parseCliArgs(argv) {
           '  --tof-roi <27|20|15>       VL53L1X diagonal field of view in degrees (default 27)',
           '  --hand-latency-floor-ms <n> realistic: hand-tool replies take at least n ms of wall time (default 1600; 0 = off),',
           '                             so the release wait for a held berry cannot be timed',
+          '  --arm-latency-floor-ms <n> realistic: arm-tool replies take at least n ms of wall time (default 1500; 0 = off),',
+          '                             scaled for long move_arm_delta calls so stall exits and contact lines cannot be timed',
           '  --no-base-latency-pad      realistic: do not pad move_base replies to the commanded duration',
           '  --deny-trace-reads         refuse GET /traces and /traces/<id> (pilot runs that must not read earlier traces)',
         ].join('\n'),
@@ -1167,6 +1176,7 @@ export async function startProxyServer({
   noiseSeed = undefined,
   tofRoiDiagDeg = undefined,
   handLatencyFloorMs = undefined,
+  armLatencyFloorMs = undefined,
   baseLatencyPad = undefined,
   denyTraceReads = false,
 } = {}) {
@@ -1178,6 +1188,7 @@ export async function startProxyServer({
     noiseSeed,
     tofRoiDiagDeg,
     handLatencyFloorMs,
+    armLatencyFloorMs,
     baseLatencyPad,
   });
   const realisticSensors = sensorCfg.profile !== 'full';
@@ -2094,11 +2105,13 @@ export async function startProxyServer({
         truth: buildTruth({ postProprio, fullSummary: resultSummary, readProprio, tele, view }),
       };
       // Reply latency must not reveal hidden state: the sim ends a hand wait as soon as a released berry lands in
-      // the bin (and a closing wait when the fingers settle), and a move_base wait the moment the base is blocked.
-      // Pad to a fixed floor (hand tools) / the commanded drive duration (move_base) like a host with a fixed
-      // command period would.
+      // the bin (and a closing wait when the fingers settle), an arm wait early on a confirmed stall (or extends
+      // move_arm_delta > 2 cm into 1.5 cm waypoints on rigid contact), and a move_base wait when the base is blocked.
+      // Pad to a fixed/command-derived floor like a host with a fixed command period would.
       let floorMs = 0;
       if (toolName === 'set_hand_grasp' || toolName === 'set_hand_fingers') floorMs = sensorCfg.handLatencyFloorMs;
+      const armFloorMs = computeArmLatencyFloorMs(toolName, args, sensorCfg.armLatencyFloorMs);
+      if (armFloorMs > floorMs) floorMs = armFloorMs;
       if (toolName === 'move_base' && sensorCfg.baseLatencyPad) {
         const d = Number(args.durationMs);
         floorMs = Math.max(100, Math.min(3000, Number.isFinite(d) ? d : 600)) + 300;
@@ -2400,6 +2413,7 @@ export async function startProxyServer({
           ? {
               tofRoiDiagDeg: sensorCfg.tofRoiDiagDeg,
               handLatencyFloorMs: sensorCfg.handLatencyFloorMs,
+              armLatencyFloorMs: sensorCfg.armLatencyFloorMs,
               baseLatencyPad: sensorCfg.baseLatencyPad,
             }
           : {}),

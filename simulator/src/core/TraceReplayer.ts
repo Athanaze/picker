@@ -584,6 +584,13 @@ export class TraceReplayer {
       }
       return out;
     });
+    // A cluster berry promoted to a full fruit between the two keyframes (a click / tool targeted it; it hung untouched
+    // until then) is shown as a fruit from the start of the interval instead of popping in at its end
+    if (b.berries.length > a.berries.length) {
+      const aIds = new Set<string>();
+      for (let i = 0; i < a.berries.length; i++) aIds.add(a.berries[i].id);
+      for (let i = 0; i < b.berries.length; i++) if (!aIds.has(b.berries[i].id)) berries.push(b.berries[i]);
+    }
 
     // Interpolate cane node displacements across union of active canes
     let caneDisplacements: Record<string, Vec3Tuple[]> | undefined;

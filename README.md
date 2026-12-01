@@ -110,7 +110,7 @@ The Three.js + Rapier simulator runs the SO-101 arm and Amazing Hand on a wheele
       <a href="simulator/media/wind-simulation.mp4">
         <img src="simulator/media/wind-simulation.gif" width="100%" alt="Lush trellised raspberry bushes swaying as a simulated wind field ramps from calm morning air through two strong gusts and relaxes back upright.">
       </a><br/>
-      <sub><b>3D turbulent wind gusts</b> — calm morning → 8 m/s rolling gusts (29 cm coherent cane deflection) → elastic settle (<a href="simulator/media/wind-simulation.mp4">11.5 s MP4</a>)</sub>
+      <sub><b>3D turbulent wind gusts</b> — calm morning → 8 m/s rolling gusts (38 cm coherent cane deflection) → elastic settle (<a href="simulator/media/wind-simulation.mp4">11.5 s MP4</a>)</sub>
     </td>
   </tr>
   <tr>
@@ -145,7 +145,7 @@ The Three.js + Rapier simulator runs the SO-101 arm and Amazing Hand on a wheele
 | **5-Page A4 AprilTag Calibration Pack** | Pure-vector 5-page A4 PDF (`27/27` tags verified at 300 DPI: robot/bin/hand + FRONT/REAR corridor end-stops) + multi-tag PnP guide. | [`hardware/apriltags/`](hardware/apriltags/README.md) |
 | **Workbench Corridor Buggy Guide** | Absima "Hot Shot" 1:10 + dual `ESP32-CAM` (`OV2640`) end-stop architecture, `150–200 ms` watchdog, GPIO & `55T/80T` crawler motor guide. | [`hardware/corridor_buggy/`](hardware/corridor_buggy/README.md) |
 | **Host Package `fsr_hand`** | 240+ offline unit tests passing (protocol, drift/stall-tolerant `ClockSync`, scale calibration, CLI). | [`hardware/host/`](hardware/host/README.md) |
-| **3D Browser Harvest Simulator** | Ready to run locally (`Three.js` + `Rapier`), with recording proxy, MCP server, realistic sensor profile & showcase clips. | [`simulator/`](simulator/README.md) |
+| **3D Browser Harvest Simulator** | Verified integrated physics (`1,941` gate PASS, `0` hard-gate failures, `≤ 0.80 mm` moving-bin foam containment, `41/41` sensor unit tests, `0.745–0.974×` faster CPU), recording proxy, MCP server & re-shot showcase clips. | [`simulator/`](simulator/README.md) |
 
 ---
 

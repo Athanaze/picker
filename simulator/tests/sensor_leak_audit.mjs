@@ -9,6 +9,8 @@
 //      close + open over the bin (same tool, same pose, hidden state differs)
 //   D. rigid obstacle: push the hand into the bin floor (confirmed stall in truth), back off
 //   E. move_base free vs. blocked (arm parked in the canopy against the trellis), when the scene allows it
+//   F. relative arm moves (move_arm_delta short/long + move_arm_camera_delta) from free space vs shallow rim contact
+//      (inRigidContact === true in truth while encoders report isSettled === true && stoppedShort === false)
 // and then checks every pilot-visible reply (tool replies, session start/stop, /proprioception, /health, /spec text)
 // against the per-event truth stored in trace.json:
 //   1. no forbidden key (contact / held / bin / loads / timing / AF depth) anywhere in a pilot reply
@@ -37,6 +39,7 @@ const PORT = Number(arg('--port', 8874));
 const PROFILE = arg('--profile', 'realistic');
 const EXTRAS = arg('--extra-sensors', '');
 const PROXY_ARGS = (arg('--proxy-args', '') || '').split(/\s+/).filter(Boolean);
+const PROXY_DIR = path.resolve(arg('--proxy-dir', path.join(ROOT, 'proxy')));
 const WEATHER = arg('--weather', 'golden_hour');
 const OUT = path.resolve(arg('--out', path.join(process.env.TMPDIR || '/tmp', `leak_audit_${PROFILE}`)));
 const PROXY = `http://127.0.0.1:${PORT}`;
@@ -63,6 +66,11 @@ const tool = (name, args = {}, label = '') => px('POST', `/tool/${name}`, args, 
 async function oracle() {
   const r = await fetch(`${SIM}/api/sim/state`);
   return r.json();
+}
+async function oracleProprio() {
+  const r = await fetch(`${SIM}/api/sim/proprioception`);
+  const j = await r.json();
+  return j.proprioception ?? j;
 }
 function toRobot(state, w) {
   const b = state.base.position;
@@ -92,7 +100,7 @@ function pickCandidates(state, exclude) {
 
 function spawnProxy(tracesDir) {
   fs.rmSync(tracesDir, { recursive: true, force: true });
-  const args = [path.join(ROOT, 'proxy', 'proxy-server.mjs'), '--port', String(PORT), '--sim-url', SIM, '--traces-dir', tracesDir, '--sensor-profile', PROFILE, ...(EXTRAS ? ['--extra-sensors', EXTRAS] : []), ...PROXY_ARGS];
+  const args = [path.join(PROXY_DIR, 'proxy-server.mjs'), '--port', String(PORT), '--sim-url', SIM, '--traces-dir', tracesDir, '--sensor-profile', PROFILE, ...(EXTRAS ? ['--extra-sensors', EXTRAS] : []), ...PROXY_ARGS];
   const child = spawn(process.execPath, args, { stdio: ['ignore', 'pipe', 'pipe'] });
   let log = '';
   child.stdout.on('data', (d) => (log += d));
@@ -208,6 +216,73 @@ async function scenario() {
   mark('E_strafe_into_trellis2', await tool('move_base', { vy: 0.25, durationMs: 1500 }, 'E_strafe_into_trellis2'));
   await tool('move_arm_ik', { x: 0.22, y: 0.7, z: -0.08, pitch: 0 }, 'E_arm_out');
   mark('E_strafe_back', await tool('move_base', { vy: -0.25, durationMs: 2500 }, 'E_strafe_back'));
+
+  // F. relative arm moves from free space vs shallow rim contact (contact-leak regression check):
+  //    find the exact shallow contact height on the right bin rim where oracle inRigidContact === true
+  //    while encoders still report isSettled === true && stoppedShort === false.
+  await tool('set_hand_grasp', { preset: 'harvest_cup', closure: 0.3, compliance: 0.9 }, 'F_hand_setup');
+  const rimX = 0.113;
+  const rimZ = 0.141;
+  const rimPitch = -1.2;
+  await tool('move_arm_ik', { x: rimX, y: 0.62, z: rimZ, pitch: rimPitch, roll: 0, speed: 1.0 }, 'F_above_rim');
+  let yLastFree = 0.62;
+  let yHit = null;
+  for (let y = 0.61; y >= 0.48; y = r3(y - 0.005)) {
+    await tool('move_arm_ik', { x: rimX, y, z: rimZ, pitch: rimPitch, roll: 0, speed: 0.6 }, `F_coarse_${y}`);
+    const op = await oracleProprio();
+    if (op.arm?.inRigidContact || op.arm?.collisionStalled) {
+      yHit = y;
+      break;
+    }
+    yLastFree = y;
+  }
+  let yShallow = yHit;
+  if (yHit !== null) {
+    await tool('move_arm_ik', { x: rimX, y: yLastFree, z: rimZ, pitch: rimPitch, roll: 0, speed: 0.8 }, 'F_back_to_free');
+    for (let y = r3(yLastFree - 0.001); y >= r3(yHit - 0.002); y = r3(y - 0.001)) {
+      await tool('move_arm_ik', { x: rimX, y, z: rimZ, pitch: rimPitch, roll: 0, speed: 0.5 }, `F_fine_${y}`);
+      const op = await oracleProprio();
+      if (op.arm?.inRigidContact || op.arm?.collisionStalled) {
+        yShallow = y;
+        break;
+      }
+    }
+  }
+  const fMoves = [
+    { key: 'delta_short', tool: 'move_arm_delta', args: { dy: 0.01 } },
+    { key: 'delta_long', tool: 'move_arm_delta', args: { dy: 0.08 } },
+    { key: 'cam_delta', tool: 'move_arm_camera_delta', args: { up_m: 0.01 } },
+  ];
+  out.shallowRimY = yShallow;
+  out.fPreOracle = {};
+  if (yShallow !== null) {
+    const yFree = r3(yShallow + 0.025);
+    for (const m of fMoves) {
+      // Free space matched start
+      mark(`F_free_pre_${m.key}`, await tool('move_arm_ik', { x: rimX, y: yFree, z: rimZ, pitch: rimPitch, roll: 0, speed: 0.8 }, `F_free_pre_${m.key}`));
+      const opFree = await oracleProprio();
+      out.fPreOracle[`free_${m.key}`] = {
+        inRigidContact: Boolean(opFree.arm?.inRigidContact),
+        collisionStalled: Boolean(opFree.arm?.collisionStalled),
+        trackingErrorMm: r3((opFree.arm?.trackingErrorM ?? 0) * 1000),
+      };
+      mark(`F_free_${m.key}`, await tool(m.tool, m.args, `F_free_${m.key}`));
+      // Shallow rim contact matched start (descend from yLastFree -> yShallow)
+      await tool('move_arm_ik', { x: rimX, y: yLastFree, z: rimZ, pitch: rimPitch, roll: 0, speed: 0.8 }, `F_rim_above_${m.key}`);
+      mark(`F_rim_pre_${m.key}`, await tool('move_arm_ik', { x: rimX, y: yShallow, z: rimZ, pitch: rimPitch, roll: 0, speed: 0.5 }, `F_rim_pre_${m.key}`));
+      let opRim = await oracleProprio();
+      if (!opRim.arm?.inRigidContact && !opRim.arm?.collisionStalled) {
+        mark(`F_rim_pre_${m.key}`, await tool('move_arm_ik', { x: rimX, y: r3(yShallow - 0.001), z: rimZ, pitch: rimPitch, roll: 0, speed: 0.5 }, `F_rim_pre_${m.key}`));
+        opRim = await oracleProprio();
+      }
+      out.fPreOracle[`rim_${m.key}`] = {
+        inRigidContact: Boolean(opRim.arm?.inRigidContact),
+        collisionStalled: Boolean(opRim.arm?.collisionStalled),
+        trackingErrorMm: r3((opRim.arm?.trackingErrorM ?? 0) * 1000),
+      };
+      mark(`F_rim_${m.key}`, await tool(m.tool, m.args, `F_rim_${m.key}`));
+    }
+  }
 
   await px('GET', '/proprioception', undefined, 'proprioception');
   await px('GET', '/health', undefined, 'health');
@@ -417,6 +492,67 @@ async function main() {
   report.checks.wristFocusValues = [...new Set(af)];
   report.checks.trueWristFocusValues = [...new Set(trace.events.map((e) => e.truth?.readout?.camerasFocusM?.wrist).filter((v) => v !== undefined))].slice(0, 12);
 
+  // 6. Relative-arm-move contact-leak regression check: free space vs shallow rim contact
+  {
+    const armPadDisabled = PROXY_ARGS.some((a, i) => a === '--arm-latency-floor-ms=0' || (a === '--arm-latency-floor-ms' && PROXY_ARGS[i + 1] === '0'));
+    const replyByLabel = Object.fromEntries(pilotReplies.filter((r) => r.endpoint.startsWith('/tool/')).map((r) => [r.label, r]));
+    const vecDistMm = (a, b) => (Array.isArray(a) && Array.isArray(b) ? Math.round(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) * 100000) / 100 : null);
+    const evalRelMove = (preLabel, moveLabel, preOracleKey, toolName, args) => {
+      const preR = replyByLabel[preLabel];
+      const movR = replyByLabel[moveLabel];
+      const preRow = byLabel[preLabel];
+      const movRow = byLabel[moveLabel];
+      if (!preR || !movR || !preRow || !movRow) return null;
+      const preOp = sc.fPreOracle?.[preOracleKey] ?? null;
+      const prevTgt = preR.body.proprioception?.arm?.targetPosRobotFrame;
+      const postTgt = movR.body.proprioception?.arm?.targetPosRobotFrame;
+      let expected = null;
+      if (Array.isArray(prevTgt)) {
+        if (toolName === 'move_arm_delta') {
+          expected = [prevTgt[0] + (args.dx ?? 0), Math.max(0.14, prevTgt[1] + (args.dy ?? 0)), prevTgt[2] + (args.dz ?? 0)];
+        } else {
+          const ax = preR.body.proprioception?.arm?.wristCamAxesRobotFrame;
+          if (ax) {
+            const f = args.forward_m ?? 0, rt = args.right_m ?? 0, u = args.up_m ?? 0;
+            expected = [
+              prevTgt[0] + ax.forward[0] * f + ax.right[0] * rt + ax.up[0] * u,
+              Math.max(0.14, prevTgt[1] + ax.forward[1] * f + ax.right[1] * rt + ax.up[1] * u),
+              prevTgt[2] + ax.forward[2] * f + ax.right[2] * rt + ax.up[2] * u,
+            ];
+          }
+        }
+      }
+      return {
+        preTruthContact: Boolean(preOp ? preOp.inRigidContact || preOp.collisionStalled : preRow.armContact),
+        preTruthTrackErrMm: preOp?.trackingErrorMm ?? null,
+        prePilotSettled: preR.body.proprioception?.arm?.isSettled,
+        prePilotStoppedShort: preR.body.proprioception?.arm?.stoppedShort,
+        targetShiftMm: vecDistMm(postTgt, expected),
+        wallMs: movRow.wallMs,
+        simWaitSec: movRow.simWaitSec,
+      };
+    };
+    const cases = [
+      { key: 'delta_short', tool: 'move_arm_delta', args: { dy: 0.01 } },
+      { key: 'delta_long', tool: 'move_arm_delta', args: { dy: 0.08 } },
+      { key: 'cam_delta', tool: 'move_arm_camera_delta', args: { up_m: 0.01 } },
+    ];
+    const comparisons = {};
+    let passed = sc.shallowRimY !== null;
+    for (const c of cases) {
+      const free = evalRelMove(`F_free_pre_${c.key}`, `F_free_${c.key}`, `free_${c.key}`, c.tool, c.args);
+      const rim = evalRelMove(`F_rim_pre_${c.key}`, `F_rim_${c.key}`, `rim_${c.key}`, c.tool, c.args);
+      const wallDiffMs = free && rim ? Math.abs(rim.wallMs - free.wallMs) : null;
+      const targetOk = free && rim && free.targetShiftMm <= 0.5 && rim.targetShiftMm <= 0.5;
+      const contactValid = Boolean(free && rim && !free.preTruthContact && rim.preTruthContact && rim.prePilotSettled === true && rim.prePilotStoppedShort === false);
+      const timingOk = armPadDisabled ? true : wallDiffMs !== null && wallDiffMs <= 150;
+      const caseOk = Boolean(contactValid && targetOk && timingOk);
+      if (!caseOk) passed = false;
+      comparisons[c.key] = { free, rim, wallDiffMs, contactValid, targetOk, timingOk, ok: caseOk };
+    }
+    report.checks.relativeArmMoveContactLeak = { shallowRimY: sc.shallowRimY, armPadDisabled, passed, comparisons };
+  }
+
   fs.writeFileSync(path.join(OUT, 'leak_audit_report.json'), JSON.stringify(report, null, 2) + '\n');
   fs.writeFileSync(path.join(OUT, 'pilot_replies.json'), JSON.stringify(pilotReplies, null, 1) + '\n');
   const summary = {
@@ -428,6 +564,24 @@ async function main() {
     specMentionsRemovedFields: report.checks.specMentionsRemovedFields,
     keySetStable: report.checks.keySetStable,
     wristFocusValues: report.checks.wristFocusValues,
+    relativeArmMoveContactLeak: {
+      passed: report.checks.relativeArmMoveContactLeak.passed,
+      cases: Object.fromEntries(
+        Object.entries(report.checks.relativeArmMoveContactLeak.comparisons).map(([k, v]) => [
+          k,
+          v.free && v.rim
+            ? {
+                ok: v.ok,
+                rimPreContact: v.rim.preTruthContact,
+                rimPreSettled: v.rim.prePilotSettled,
+                targetShiftMm: [v.free.targetShiftMm, v.rim.targetShiftMm],
+                wallMs: [v.free.wallMs, v.rim.wallMs],
+                simWaitSec: [v.free.simWaitSec, v.rim.simWaitSec],
+              }
+            : null,
+        ]),
+      ),
+    },
     matchedPairsUnexplained: Object.fromEntries(Object.entries(report.matchedPairs).map(([k, v]) => [k, v ? v.unexplained.map((d) => d.field) : 'n/a'])),
     probeUnexplained: Object.fromEntries(Object.entries(report.probePilot).map(([k, v]) => [k, v.insufficient ? `insufficient (n=${v.n}, positives=${v.positives})` : v.unexplained.map((d) => `${d.field}:${d.balancedAcc}`)])),
     latency: Object.fromEntries(Object.entries(report.latency).map(([k, v]) => [k, v.map((x) => `${x.wallMs}ms/sim${x.simWaitSec}s`)])),

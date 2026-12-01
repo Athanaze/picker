@@ -1106,6 +1106,16 @@ export interface IEnvironmentModule {
   dispose(): void;
 }
 
+/** Exact local-space interior cavity geometry of the HarvestBin (single source of truth for Rapier & containment). */
+export interface BinInteriorBounds {
+  innerHalfX: number;
+  innerHalfZ: number;
+  floorTopY: number;
+  wallTopY: number;
+  rimTopY: number;
+  foamSinkM: number;
+}
+
 export interface IMobilePlatformModule {
   readonly group: THREE.Group;
   setMode(mode: PlatformMode): void;
@@ -1118,6 +1128,7 @@ export interface IMobilePlatformModule {
   getArmMountTransform(out?: WorldPose): WorldPose;
   getBinMountTransform(out?: WorldPose): WorldPose;
   getBinDropTargetWorldPos(out?: THREE.Vector3): THREE.Vector3;
+  getBinInteriorBounds?(): BinInteriorBounds;
   getMastCameraTransform(out?: WorldPose): WorldPose;
   getFrontCameraTransform(out?: WorldPose): WorldPose;
   containsBerryInBin(worldPos: THREE.Vector3 | Vec3Tuple): boolean;
@@ -1265,6 +1276,13 @@ export interface IPlantSystemModule {
   getBerries(): BerryInfo[];
   getRipeBerries(): BerryInfo[];
   getBerryById(id: string): BerryInfo | undefined;
+  /**
+   * Makes the cluster berry `id` (`bush_<b>_c<k>`, drawn by the instanced cluster meshes) a full interactive berry (a
+   * click / tool targets it). True when `id` is a full berry afterwards.
+   */
+  promoteClusterBerry?(id: string): boolean;
+  /** Cluster berries not promoted yet (click selection): id, ripeness, drawn body centre */
+  getUnpromotedClusterBerries?(): Array<{ id: string; ripeness: number; worldPos: Vec3Tuple }>;
   getHarvestStats(): HarvestStats;
   getMaxCaneDeflectionM(): number;
   /** Optional live botanical counts for UI density readout */
@@ -1308,6 +1326,18 @@ export interface IPlantSystemModule {
    * in-bin settle and the at-rest "dropped" confirmation timers (default 1/60 for older callers).
    */
   syncBinContainment(isInsideBin: (pos: THREE.Vector3) => boolean, dt?: number): void;
+  /**
+   * Post-step in-bin containment & berry-pair separation (runs after Rapier step, before `syncBinContainment`):
+   * keeps loose berries inside the HarvestBin cavity from penetrating the bin floor/walls or overlapping each other
+   * beyond physical allowance without affecting loose berries outside the bin.
+   */
+  constrainBinnedBerries?(
+    binPose: WorldPose,
+    bounds: BinInteriorBounds,
+    isInsideBin: (pos: THREE.Vector3) => boolean,
+    dt: number,
+    robotSolids?: readonly SolidCollisionPrimitive[],
+  ): void;
   /** Gently advects resting binned berries with HarvestBin carrier frame motion so walking never spills fruit */
   applyBinCarrierTransform?(prevBinPose: WorldPose, currBinPose: WorldPose, dt: number): void;
   /** Direct API for applying pull/squeeze force to a specific berry */
@@ -1428,6 +1458,8 @@ export interface SimController {
   getSelectedBerryId(): string | null;
   setSelectedBerryId(berryId: string | null): void;
   pickBerryById(berryId: string): Promise<void>;
+  /** Makes a targeted cluster berry (`bush_<b>_c<k>`) a full interactive berry; true when it is one afterwards */
+  promoteClusterBerry?(berryId: string): boolean;
   projectWorldToScreen(worldPos: Vec3Tuple): { x: number; y: number; visible: boolean };
 
   // Optical Cameras

@@ -5,6 +5,7 @@ import {
   DefaultCollisionMasks,
   makeCollisionGroups,
   SCENE_LAYOUT,
+  type BinInteriorBounds,
   type IMobilePlatformModule,
   type IPhysicsWorld,
   type MobileBaseState,
@@ -969,6 +970,10 @@ export class MobilePlatformModule implements IMobilePlatformModule {
 
   public getBinDropTargetWorldPos(out?: THREE.Vector3): THREE.Vector3 {
     return this.harvestBin.getDropTargetWorldPos(out);
+  }
+
+  public getBinInteriorBounds(): BinInteriorBounds {
+    return this.harvestBin.getInteriorBounds();
   }
 
   public getMastCameraTransform(out?: WorldPose): WorldPose {

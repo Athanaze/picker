@@ -10,6 +10,7 @@ import { decodePng, encodePng } from '../proxy/png-decode.mjs';
 import {
   REALISTIC_FORBIDDEN_KEYS,
   SensorSession,
+  computeArmLatencyFloorMs,
   defaultNoiseSeed,
   resolveSensorConfig,
   stripRealisticFields,
@@ -124,7 +125,23 @@ const coneOpts = { vfovDeg: 64, k1: -0.1, halfAxisDeg: (Math.atan(Math.tan(13.5 
   }
   check('config: invalid combinations rejected', threw === 5, `${threw}/5`);
   const ok = resolveSensorConfig({ profile: 'realistic-registers', extraSensors: 'bin-beam, bin-load-cell', noiseSeed: '7' });
-  check('config: parse', ok.profile === 'realistic-registers' && ok.extraSensors.join() === 'bin-beam,bin-load-cell' && ok.noiseSeed === 7);
+  check('config: parse', ok.profile === 'realistic-registers' && ok.extraSensors.join() === 'bin-beam,bin-load-cell' && ok.noiseSeed === 7 && ok.armLatencyFloorMs === 1500);
+  const armOff = resolveSensorConfig({ profile: 'realistic', armLatencyFloorMs: 0 });
+  check('config: armLatencyFloorMs=0 disables arm floor', armOff.armLatencyFloorMs === 0 && computeArmLatencyFloorMs('move_arm_delta', { dy: 0.08 }, armOff.armLatencyFloorMs) === 0);
+  check(
+    'arm latency floor: non-arm=0, short=base, >2cm/slow scaled & capped',
+    computeArmLatencyFloorMs('observe', {}, 1500) === 0 &&
+      computeArmLatencyFloorMs('set_hand_grasp', { preset: 'open' }, 1500) === 0 &&
+      computeArmLatencyFloorMs('move_arm_ik', { x: 0.2, y: 0.6, z: 0 }, 1500) === 1500 &&
+      computeArmLatencyFloorMs('set_arm_joints', { shoulder_pan: 0 }, 1500) === 1500 &&
+      computeArmLatencyFloorMs('move_arm_camera_delta', { up_m: 0.08 }, 1500) === 1500 &&
+      computeArmLatencyFloorMs('move_arm_delta', { dy: 0.01 }, 1500) === 1500 &&
+      computeArmLatencyFloorMs('move_arm_delta', { dy: 0.08 }, 1500) === 1770 &&
+      computeArmLatencyFloorMs('move_arm_delta', { dy: 0.25 }, 1500) === 3500 &&
+      computeArmLatencyFloorMs('move_arm_delta', { dy: 0.08, speed: 0.5 }, 1500) === 3090 &&
+      computeArmLatencyFloorMs('move_arm_delta', { dy: 0.35, speed: 0.2 }, 1500) === 3500,
+    `dy0.08=${computeArmLatencyFloorMs('move_arm_delta', { dy: 0.08 }, 1500)} slow=${computeArmLatencyFloorMs('move_arm_delta', { dy: 0.08, speed: 0.5 }, 1500)}`,
+  );
 }
 
 // ---------- synthetic readings ----------

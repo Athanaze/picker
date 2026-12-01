@@ -189,6 +189,7 @@ The simulator still simulates everything; the **proxy** decides what reaches the
 | `--noise-seed <n>` | Seeds every sensor-noise draw. Default per session: `hash(seed, replicate)` with `replicate` (and optionally `noiseSeed`) from `POST /session/start` (`robot-cli start --replicate <n> [--noise-seed <n>]`). Calibration draws come from named streams, so replicate *i* gets the same calibration in every A/B arm, and enabling an add-on never shifts another sensor's draws. |
 | `--tof-roi 27\|20\|15` | VL53L1X diagonal field of view (deg), default 27 (≈ ±9.6 deg per image axis). |
 | `--hand-latency-floor-ms <n>` | Realistic only. Hand-tool replies take at least `n` ms of wall time (default 1600; 0 = off). The sim ends the "open" wait as soon as a released berry lands in the bin and the "close" wait when the fingers settle, so without the floor the reply latency reveals a held berry. |
+| `--arm-latency-floor-ms <n>` | Realistic only. Arm-tool replies (`move_arm_delta`, `move_arm_camera_delta`, `move_arm_ik`, `set_arm_joints`) take at least `n` ms of wall time (default 1500; 0 = off), scaled by commanded distance and speed for `move_arm_delta > 2 cm` (capped at 3500 ms) so early stall exits and contact-started waypoint lines cannot be timed. |
 | `--no-base-latency-pad` | Realistic only. By default a `move_base` reply takes at least the commanded `durationMs` + 300 ms, because the sim ends the wait the moment the base is blocked (no blocked flag would otherwise be needed to tell). |
 | `--deny-trace-reads` | `GET /traces` and `GET /traces/<id>` return 403 (`robot-cli list` / `inspect` fail): use for A/B pilots that must not read earlier runs. |
 
@@ -290,15 +291,7 @@ node tests/sensor_leak_audit.mjs --sim-url http://127.0.0.1:<sim> --port <free> 
 
 ### Residual channels (measured by `tests/sensor_leak_audit.mjs`) and known gaps
 
-- **Arm reply latency and relative-move anchors are not padded / hidden.** A move into an obstacle returns ~0.15–0.3 s
-  after the stall is confirmed. The sim moves the arm the same way in every profile (the profiles change what the pilot
-  sees, not the physics): a `move_arm_delta` / `move_arm_camera_delta` that starts with the hand touching an obstacle
-  is anchored on the measured tool point instead of the last target, and a `move_arm_delta` longer than 2 cm then follows
-  the straight 1.5 cm-waypoint back-off line (2.3–4.8 s of sim time after a bin-rim slam vs 0.4–1.8 s for free moves).
-  A light touch can therefore show through `targetPosRobotFrame` arithmetic (1.65–1.85 mm off last target + delta) and
-  the reply time. An earlier encoder-only anchor / back-off for the realistic profiles closed that channel but moved
-  the arm differently from the full view and the base engine: a lightly pressed hand left a bin rim as a joint-space
-  move that dragged its pads along the rim (13 of 48 retreats), so it was removed.
+- **Arm reply latency and relative-move anchors:** `move_arm_delta` and `move_arm_camera_delta` anchor purely on encoder/IK state (whether any joint is `> 0.016 rad` from goal or the FK tool point is beyond `max(12 mm, ikErrorM + 6 mm)`) rather than hidden rigid-contact flags, while keeping physical motion identical across `full` and realistic profiles and preserving the straight 1.5 cm Cartesian waypoint back-off line when the arm starts in rigid contact or stopped short. Under realistic profiles, `--arm-latency-floor-ms` (default 1500 ms, scaled up to 3500 ms for `move_arm_delta > 2 cm`) pads arm replies as a pure function of the pilot's arguments (`sensor_leak_audit.mjs` measures `0.00–0.03 mm` target shift and `≤ 2 ms` timing delta between free space and shallow rim contact). As with hand/base padding, a sim running slower than real time can exceed the floor.
 - Hand and base latency: padded (measured 1601–1607 ms for every hand call, berry or not, vs sim waits 0.37–0.77 s;
   blocked drives 2803 / 1804 ms vs free 2802 ms for the same commanded duration). A sim slower than real time can
   exceed the floor and re-open the channel.

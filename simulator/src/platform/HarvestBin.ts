@@ -3,6 +3,7 @@ import type RAPIER from '@dimforge/rapier3d-compat';
 import {
   DefaultCollisionMasks,
   SCENE_LAYOUT,
+  type BinInteriorBounds,
   type IPhysicsWorld,
   type SolidCollisionPrimitive,
   type Vec3Tuple,
@@ -50,6 +51,8 @@ export class HarvestBin {
   private readonly wallTopY: number;
   /** Highest visible edge of the beveled top collar / flared guide funnel rim in bin local frame. */
   public readonly rimTopLocalY: number;
+  /** Single-source-of-truth local interior cavity bounds shared by solid OBBs, Rapier walls, and bin containment. */
+  private readonly interiorBounds: BinInteriorBounds;
 
   private rigidBody: RAPIER.RigidBody | null = null;
   private colliders: RAPIER.Collider[] = [];
@@ -96,6 +99,15 @@ export class HarvestBin {
     this.wallTopY = this.baseT + this.innerH; // 0.115 m
     // Flared guide lip at lipY=wallTopY+0.012 rises +0.0055m -> highest visible rim edge = 0.1325 m
     this.rimTopLocalY = this.wallTopY + 0.0175; // 0.1325 m
+    // Inner faces of the modelled rigid wall/rim OBBs (wallX - wallHalfT = 0.104 m, wallZ - wallHalfT = 0.0765 m)
+    this.interiorBounds = {
+      innerHalfX: (this.innerW + this.wallT) * 0.5 - 0.005,
+      innerHalfZ: (this.innerD + this.wallT) * 0.5 - 0.005,
+      floorTopY: this.floorTopY,
+      wallTopY: this.wallTopY,
+      rimTopY: this.wallTopY + 0.017, // 0.132 m (top of rigid rim OBBs)
+      foamSinkM: 0.0012,
+    };
 
     this.solidColliderSpecs = this.createSolidColliderPool();
     this.buildVisuals(textures);
@@ -696,6 +708,24 @@ export class HarvestBin {
       0.0,
     );
 
+    // 2b. Flush 1 mm inner cavity liners up to wallTopY (0.115 m) so Rapier's inner faces match
+    //     `solidColliderSpecs` (±0.104 m x ±0.0765 m) for resting piles while leaving the taller
+    //     rim/wall-top Rapier faces (0.131 m) byte-identical for external drops & near-miss trajectories.
+    const linerSpanH = this.wallTopY - this.floorTopY;
+    const linerCenterY = this.floorTopY + linerSpanH * 0.5;
+    const linerHalfX = (this.innerW * 0.5 - this.interiorBounds.innerHalfX) * 0.5;
+    const linerHalfZ = (this.innerD * 0.5 - this.interiorBounds.innerHalfZ) * 0.5;
+    if (linerHalfX > 1e-5) {
+      const linerCenterX = this.interiorBounds.innerHalfX + linerHalfX;
+      addPart('liner_left', linerHalfX, linerSpanH * 0.5, this.innerD * 0.5, -linerCenterX, linerCenterY, 0, 0.95, 0.0);
+      addPart('liner_right', linerHalfX, linerSpanH * 0.5, this.innerD * 0.5, linerCenterX, linerCenterY, 0, 0.95, 0.0);
+    }
+    if (linerHalfZ > 1e-5) {
+      const linerCenterZ = this.interiorBounds.innerHalfZ + linerHalfZ;
+      addPart('liner_front', this.innerW * 0.5, linerSpanH * 0.5, linerHalfZ, 0, linerCenterY, -linerCenterZ, 0.95, 0.0);
+      addPart('liner_back', this.innerW * 0.5, linerSpanH * 0.5, linerHalfZ, 0, linerCenterY, linerCenterZ, 0.95, 0.0);
+    }
+
     // 3. Angled top funnel lips to guide slightly off-center dropped berries smoothly inward
     const funnelTilt = 0.54;
     const funnelY = this.wallTopY + 0.012;
@@ -814,13 +844,17 @@ export class HarvestBin {
       r.y = pose.quaternion.y;
       r.z = pose.quaternion.z;
       r.w = pose.quaternion.w;
-      if (instant) {
-        this.rigidBody.setTranslation(t, true);
-        this.rigidBody.setRotation(r, true);
-      }
+      // Lockstep pose sync with carrier-carried binned berries: avoids 2x kinematic-velocity sweep
+      // on multi-substep frames (60 Hz) and eliminates Rapier lag on 0-substep frames (144 Hz).
+      this.rigidBody.setTranslation(t, true);
+      this.rigidBody.setRotation(r, true);
       this.rigidBody.setNextKinematicTranslation(t);
       this.rigidBody.setNextKinematicRotation(r);
     }
+  }
+
+  public getInteriorBounds(): BinInteriorBounds {
+    return this.interiorBounds;
   }
 
   public getFrameDelta(out?: BinFrameDelta): BinFrameDelta {

@@ -76,7 +76,7 @@ export function parseExtraSensorsArg(v) {
 
 /**
  * Validated sensor config: { profile, extraSensors, noiseSeed (number|null), tofRoiDiagDeg, handLatencyFloorMs,
- * baseLatencyPad }. Throws on invalid combinations.
+ * armLatencyFloorMs, baseLatencyPad }. Throws on invalid combinations.
  */
 export function resolveSensorConfig(raw = {}) {
   const profile = raw.profile ?? 'full';
@@ -99,8 +99,41 @@ export function resolveSensorConfig(raw = {}) {
   const tofRoiDiagDeg = raw.tofRoiDiagDeg === undefined ? 27 : Number(raw.tofRoiDiagDeg);
   if (![27, 20, 15].includes(tofRoiDiagDeg)) throw new Error('--tof-roi must be 27, 20 or 15 (VL53L1X diagonal FoV, deg)');
   const handLatencyFloorMs = raw.handLatencyFloorMs === undefined ? 1600 : Math.max(0, Number(raw.handLatencyFloorMs) || 0);
+  const armLatencyFloorMs = raw.armLatencyFloorMs === undefined ? 1500 : Math.max(0, Number(raw.armLatencyFloorMs) || 0);
   const baseLatencyPad = raw.baseLatencyPad === undefined ? true : Boolean(raw.baseLatencyPad);
-  return { profile, extraSensors, noiseSeed, tofRoiDiagDeg, handLatencyFloorMs, baseLatencyPad };
+  return { profile, extraSensors, noiseSeed, tofRoiDiagDeg, handLatencyFloorMs, armLatencyFloorMs, baseLatencyPad };
+}
+
+/**
+ * Wall-clock reply latency floor (ms) for an arm tool under realistic profiles.
+ * Pure function of the configured floor and the pilot's own tool arguments (never hidden sim state),
+ * so neither an early rigid-stall exit (`isArmSettled`) nor a contact-started Cartesian waypoint line
+ * (`move_arm_delta > 2 cm`) leaks contact via reply timing relative to free space.
+ */
+export function computeArmLatencyFloorMs(toolName, args, armLatencyFloorMs) {
+  const baseFloor = Math.max(0, Number(armLatencyFloorMs) || 0);
+  if (baseFloor <= 0) return 0;
+  if (
+    toolName !== 'move_arm_delta' &&
+    toolName !== 'move_arm_camera_delta' &&
+    toolName !== 'move_arm_ik' &&
+    toolName !== 'set_arm_joints'
+  ) {
+    return 0;
+  }
+  if (toolName === 'move_arm_delta') {
+    const dx = Number.isFinite(Number(args?.dx)) ? Number(args.dx) : 0;
+    const dy = Number.isFinite(Number(args?.dy)) ? Number(args.dy) : 0;
+    const dz = Number.isFinite(Number(args?.dz)) ? Number(args.dz) : 0;
+    const lineM = Math.hypot(dx, dy, dz);
+    if (lineM > 0.02) {
+      const speed = clip(Number.isFinite(Number(args?.speed)) ? Number(args.speed) : 1.0, 0.15, 1.5);
+      const steps = Math.ceil(lineM / 0.015);
+      const lineFloor = Math.round((steps * 220) / speed + 450);
+      return Math.max(baseFloor, Math.min(3500, lineFloor));
+    }
+  }
+  return baseFloor;
 }
 
 // ---- hashing / seeded noise -------------------------------------------------------------------------------------
