@@ -5,4 +5,6 @@
 | Subfolder | Purpose | Key parts |
 |---|---|---|
 | [`camera_mast/`](camera_mast/README.md) | **Modular 3K carbon-fiber camera mast kit** (`Ø 14 × 12 × 500 mm` tubes) matching the simulator's pole-camera height and `48.4°` downward pitch | Inline dual-pinch coupler, optional axial spigot, gusseted base mount, rigid `48.4°` head & adjustable `0°–60°` tilt clevis (`1/4"-20` + `27 mm` M2), fit gauge, USB cable clip |
-| [`../fsr_usb_ch32x035/mechanical/`](../fsr_usb_ch32x035/mechanical/README.md) | **Amazing Hand FSR-board saddle & hand-eye camera brackets** | Saddle (`original` / `enhanced`), `25°` & `45°` `32 × 32 mm` hand-eye camera brackets |
+| [`hand_saddle/`](hand_saddle/README.md) | **Amazing Hand dorsal saddle &amp; hand-eye camera brackets (`STM32G431` Rev-B `28.0 × 34.0 mm` PCB)** | Saddle (`original` `17.2 mm` / `enhanced` `22.2 mm`, `-1.0 mm` USB-C leg reliefs, open `MK1` top-port mic &amp; `SW1` DFU access), `25°` &amp; K1-trimmed `45°` `32 × 32 mm` hand-eye camera brackets |
+
+> *Legacy Rev-A archive:* the original `24.0 × 32.0 mm` `CH32X035` saddle files remain archived under [`../fsr_usb_ch32x035/mechanical/`](../fsr_usb_ch32x035/mechanical/README.md).
