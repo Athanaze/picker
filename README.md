@@ -1,30 +1,96 @@
 # picker
 
-**A raspberry-harvesting robot.** An SO-101 arm with a Pollen Robotics [Amazing Hand](https://github.com/pollen-robotics/AmazingHand), mounted on a small wheeled rover or quadruped, picks raspberries. LLM pilots drive it from onboard cameras, and four fingertip force sensors tell the hand how hard it is squeezing — enough to slip a ripe berry off its receptacle without crushing it.
+**A raspberry-harvesting robot — end-to-end hardware, multiphysics verification, and 3D browser simulator.** An SO-101 arm carrying a Pollen Robotics [Amazing Hand](https://github.com/pollen-robotics/AmazingHand) on an elevated 3K carbon-fiber Absima 1:10 rover picks raspberries under camera-driven LLM/vision pilots, backed by a **4-tier `STM32G431CBT6` hand sensor board** (`4×` fingertip FSR400B tactile grasp, `< 1 ms` `7.68 kHz` IMU crash stop, `32 kHz` anti-aliased acoustic predictive maintenance, and per-finger `220 Ω` short-circuit protection).
 
 ---
 
 ## Start Here — Quick Links
 
-Lost in the repo? Jump straight to what you need:
+### 1. Order, Build & Verify Hardware
+- **[Shopping List & No-Melt FSR400B Wiring Guide](hardware/SHOPPING_LIST.md)** — JLCPCB Rev-B2 PCBA (`$50.51` / `~51.4–53.3 CHF` landed for 2 pcs, safely under the `CHF 61.73` Swiss VAT cliff), exact `JST GH 1.25 mm` locking cables (`NOT MX1.25`), zero-heat Dupont sensor wiring, and the 3 mandatory multiphysics assembly rules · **[Finger Routing Guide](hardware/docs/fsr_wiring.md)**
+- **[`STM32G431CBT6` Rev-B2 4-Tier Sensor PCB & JLCPCB Production Files](hardware/fsr_usb_stm32g431/README.md)** — `28 × 34 mm` 100% Economic PCBA (`PT=0`, `xrayFlag=False`), `LSM6DSVETR` IMU, `ZTS6216` mic + `R23 1 kΩ / C21 10 nF` AA filter, AN2606 Pattern 15 ROM USB-DFU, and ready-to-upload [`production/`](hardware/fsr_usb_stm32g431/hardware/production/) Gerbers/BOM/CPL
+- **[Multiphysics Verification Suites](hardware/fsr_usb_stm32g431/sim/em_spice/README.md):**
+  - **[3D FDTD EM, USB/Servo Cable EMI & `ngspice-47`/DSP Co-Simulation](hardware/fsr_usb_stm32g431/sim/em_spice/README.md)** — full-board CUDA Maxwell solver, FCC Class B cable antenna (`+11.4 dB` margin), `1 turn/cm` FSR twist (`-40 to -42 dB`), and `62.1 dB` anti-aliased acoustic SNR
+  - **[PCB Structural FEA, Loose-Screw Modal Vibration & 32 kHz Arm Crash Multiphysics](hardware/fsr_usb_stm32g431/sim/mech_crash/README.md)** — Q9-SRI Mindlin FEA (`21.9×` SF @ `200 g` crash), `8.3×` USB-C zip-tie peel relief, `< 1 ms` `INT1` crash stop (`24–49×` faster than 50 Hz servo telemetry), and synchronized 3D animations
+- **[Hardware Overview](hardware/README.md)** · **[Engineering Decisions Record](hardware/docs/decisions.md)** · **[`fsr-hand` Host CLI & Python Package](hardware/host/README.md)**
 
-### 1. Build & Order Hardware
-- **[Shopping List — What's Left to Buy](hardware/SHOPPING_LIST.md)** — JLCPCB board order, exact `JST GH 1.25 mm` locking cables (`NOT MX1.25`), and sensor mounting supplies
-- **[No-Melt FSR400B Wiring Guide](hardware/SHOPPING_LIST.md#3-how-to-connect-fsr400b-sensors-to-the-gh125-cables-safely)** · **[Finger Cable Routing Guide](hardware/docs/fsr_wiring.md)** — zero-heat Dupont plug-in method, exact finger cut lengths, and strain relief
-- **[JLCPCB Gerber / BOM / CPL Production Folder](hardware/fsr_usb_ch32x035/hardware/production/)** — ready-to-upload files ([step-by-step JLCPCB checkout walkthrough](hardware/fsr_usb_ch32x035/README.md#ordering-at-jlcpcb-step-by-step))
-- **[CH32X035 Sensor Board & Firmware](hardware/fsr_usb_ch32x035/README.md)** — KiCad 10 schematic/PCB, USB-flashed firmware v2.0.0 ([`PROTOCOL.md`](hardware/fsr_usb_ch32x035/firmware/PROTOCOL.md)), and [`fsr-hand` Python CLI](hardware/host/README.md)
-- **[Standalone `ngspice` ADC Simulation & Rev-1 Bench Plan](hardware/fsr_usb_ch32x035/sim/README.md)** — DC sweep, channel-switching settling, charge-pump crosstalk, filter dynamics, and fixed-resistor bring-up tests
-
-### 2. 3D-Printed Parts & Vision Calibration
-- **[Amazing Hand Dorsal Saddle Mount & Hand-Eye Camera Brackets (STLs / STEP)](hardware/fsr_usb_ch32x035/mechanical/README.md)** — holds the CH32X035 board + 25°/45° hand-eye camera using the hand's own screws
-- **[3K Carbon-Fiber Elevated Rover Cage for SO-101 (STLs, STEP & Renders)](hardware/mechanical/rover_cage/README.md)** — support-free PETG truss clamps, ribbed 4-way SO-101 deck with dual-braced rear mast collar, and universal Absima Hot Shot adapter plate (`14 × 12 mm` tubes, `~373 mm` arm elevation)
-- **[3K Carbon-Fiber Camera Mast Kit (STLs, STEP & Renders)](hardware/mechanical/camera_mast/README.md)** — support-free PETG split-pinch couplers, gusseted base, rigid `48.4°` & adjustable `0°–60°` tilt heads, fit gauge, and cable clips for `14 × 12 mm` tubes
-- **[Printable 5-Page A4 AprilTag Pack (PDF)](hardware/apriltags/apriltag_sheet_a4.pdf)** & **[Corridor & Pole-Camera Calibration Guide](hardware/apriltags/README.md)** — print-once 5-page PDF with 27 verified `tag36h11` / `tag25h9` tags (robot/bin/hand sheet + FRONT & REAR workbench corridor `136 mm` singles and rigid `2×2` `56 mm` boards), `100 mm` ruler check, and multi-tag PnP anti-pollution rules
-- **[Workbench Corridor Buggy & Dual `ESP32-CAM` End-Stop Guide](hardware/corridor_buggy/README.md)** — Absima "Hot Shot" 1:10 rover architecture, dual `OV2640` MJPEG setup & 4 critical gotchas, `150–200 ms` hardware-watchdog ESC PWM, `55T/80T` crawler motor swap, and physical end-chock safety
+### 2. 3D-Printed CAD Kits & Corridor Vision
+- **[Amazing Hand Dorsal Saddle & `25°` / `45°` Hand-Eye Camera Brackets (STLs / STEP)](hardware/mechanical/hand_saddle/README.md)** — updated `28 × 34 mm` zero-support PETG saddle (`original` `17.2 mm` & `enhanced` `22.2 mm` wrists), open `MK1` `60°` acoustic cone & `SW1` DFU access, K1-trimmed `45°` bracket
+- **[3K Carbon-Fiber Elevated Rover Cage for SO-101 (STLs / STEP)](hardware/mechanical/rover_cage/README.md)** — zero-support PETG truss clamps, 4-way SO-101 deck (`~373 mm` elevation), dual-braced rear mast collar, and universal Absima Hot Shot lower deck (`14 × 12 mm` tubes)
+- **[Modular 3K Carbon-Fiber Camera Mast Kit (STLs / STEP)](hardware/mechanical/camera_mast/README.md)** — split-pinch couplers, gusseted base, rigid `48.4°` & adjustable `0°–60°` tilt heads, fit gauge, and cable clips
+- **[Printable 5-Page A4 AprilTag Pack (PDF)](hardware/apriltags/apriltag_sheet_a4.pdf)** & **[Calibration Guide](hardware/apriltags/README.md)** — 27 verified `tag36h11` / `tag25h9` tags (robot/bin/hand + FRONT & REAR corridor `136 mm` singles and rigid `2×2` `56 mm` boards)
+- **[Workbench Corridor Buggy & Dual `ESP32-CAM` End-Stop Guide](hardware/corridor_buggy/README.md)** — Absima "Hot Shot" 1:10 architecture, dual `OV2640` MJPEG setup, `150–200 ms` hardware-watchdog ESC PWM, `55T/80T` crawler motor swap, and physical end-chock safety
 
 ### 3. 3D Browser Harvest Simulator
 - **[Simulator Quickstart, Controls & Engine Details](simulator/README.md)** — run the Three.js + Rapier simulator locally in your browser (`npm ci && npm run dev`)
 - **[Sensor-Realistic Proxy, CLI & MCP Server](simulator/proxy/README.md)** · **[Optional Neural Image Filter](simulator/neural-server/README.md)** — drive the virtual robot from onboard cameras under `--sensor-profile realistic`
+
+---
+
+## Visual Hardware & Multiphysics Showcase
+
+### Final Unified Hardware Renders *(KiCad & Blender Cycles — Nothing Fabricated Yet)*
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="hardware/fsr_usb_stm32g431/README.md"><img src="hardware/fsr_usb_stm32g431/media/3d.png" width="100%" alt="3D render of the 28x34 mm STM32G431CBT6 Rev-B2 4-tier sensor PCB"></a><br/>
+      <sub><b><code>STM32G431CBT6</code> Rev-B2 4-Tier PCB</b> — <code>28 × 34 mm</code>, 57 top-side parts, 100% JLCPCB Economic <code>PT=0</code>, unbroken <code>B.Cu</code> GND, <code>LSM6DSVETR</code> IMU + <code>ZTS6216</code> mic + <code>R23/C21</code> AA filter (<a href="hardware/fsr_usb_stm32g431/README.md">BOM &amp; Gerbers</a> · <a href="hardware/fsr_usb_stm32g431/media/copper_top_bottom.png">Copper</a>)</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="hardware/mechanical/hand_saddle/README.md"><img src="hardware/mechanical/hand_saddle/media/saddle_hero.png" width="100%" alt="Blender Cycles render of the Amazing Hand on SO-101 wrist with updated 28x34 mm dorsal saddle, STM32G431 Rev-B2 PCB, twisted FSR cables, and 25 degree hand-eye camera bracket"></a><br/>
+      <sub><b><code>28 × 34 mm</code> Amazing Hand Dorsal Saddle</b> — zero-support PETG, <code>0.000 mm³</code> interference against PCB STEP, open <code>MK1</code> 60° acoustic cone &amp; <code>SW1</code> DFU, <code>25°</code> / K1-trimmed <code>45°</code> camera brackets (<a href="hardware/mechanical/hand_saddle/README.md">STLs</a>; Amazing Hand CAD <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <a href="hardware/mechanical/rover_cage/README.md"><img src="hardware/mechanical/rover_cage/media/cage_assembly_hero.png" width="100%" alt="Blender Cycles render of the elevated 3K carbon-fiber SO-101 rover cage on an Absima Hot Shot 1:10 buggy with dual-braced camera mast and ESP32-CAM corridor cameras"></a><br/>
+      <sub><b>3K CF Elevated SO-101 Rover Cage</b> — 4-pillar triangulated truss (<code>~373 mm</code> arm elevation), 4-way SO-101 arc-slots, dual-braced rear mast collar &amp; dual <code>ESP32-CAM</code> corridor mounts (<a href="hardware/mechanical/rover_cage/README.md">6 STLs</a>)</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="hardware/mechanical/camera_mast/README.md"><img src="hardware/mechanical/camera_mast/media/mast_assembly_hero.png" width="100%" alt="Blender Cycles render of the modular 3K carbon-fiber camera mast kit with split-pinch couplers and rigid and tilt camera heads"></a><br/>
+      <sub><b>Modular 3K CF Camera Mast Kit</b> — full-circumference split-pinch couplers, gusseted base, rigid <code>48.4°</code> &amp; <code>0°–60°</code> tilt heads, fit gauge &amp; cable clips (<a href="hardware/mechanical/camera_mast/README.md">8 STLs</a>)</sub>
+    </td>
+  </tr>
+</table>
+
+### Multiphysics Validation: Crash Dynamics, PCB FEA & Full-Wave EM / SPICE *(click animations for full-HD MP4)*
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="hardware/fsr_usb_stm32g431/sim/mech_crash/arm_crash_4tier_sim.mp4">
+        <img src="hardware/fsr_usb_stm32g431/sim/mech_crash/arm_crash_4tier_sim.gif" width="100%" alt="Synchronized 3D SO-101 arm crash and vibrating Rev-B PCB 4-tier sensor animation">
+      </a><br/>
+      <sub><b>32 kHz SO-101 Arm Crash &amp; 4-Tier Sensor Response</b> — hardware <code>LSM6DSV INT1</code> latches in <b>0.45–0.94 ms</b> (<b>24–49× faster</b> than 50 Hz servo bus) with <b>0 false triggers</b> on benign berry picks (<a href="hardware/fsr_usb_stm32g431/sim/mech_crash/arm_crash_4tier_sim.mp4">MP4</a> · <a href="hardware/fsr_usb_stm32g431/sim/mech_crash/README.md">Report</a>)</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="hardware/fsr_usb_stm32g431/sim/mech_crash/pcb_modal_and_pdm_sim.mp4">
+        <img src="hardware/fsr_usb_stm32g431/sim/mech_crash/pcb_modal_and_pdm_sim.gif" width="100%" alt="3D Rev-B PCB healthy vs loose screw modal vibration, PdM FFT, and dynamic crash microstrain heatmap animation">
+      </a><br/>
+      <sub><b>PCB Structural FEA, Loose-Screw PdM &amp; Microstrain</b> — <b>21.9× FR-4 SF</b> at <code>200 g</code> dynamic crash, <b>8.3×</b> strain cut via saddle <code>USB_ANCHOR</code> zip-tie (<code>742 → 89 µε</code>), and <code>617 → 557/427 Hz</code> loose-screw FFT detection (<a href="hardware/fsr_usb_stm32g431/sim/mech_crash/pcb_modal_and_pdm_sim.mp4">MP4</a>)</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="hardware/fsr_usb_stm32g431/sim/em_spice/README.md">
+    <img src="hardware/fsr_usb_stm32g431/sim/em_spice/revb_spice_fsr_and_mic_cosim.png" width="96%" alt="ngspice-47 and Python DSP co-simulation of Rev-B2 4x FSR400B short protection, twisted-pair EMI rejection, and ZTS6216/OPAMP3 anti-aliased acoustic pipeline">
+  </a>
+</p>
+<p align="center"><sub><b>Full-System 3D EM + <code>ngspice-47</code> + DSP Verification:</b> Rev-B2's <code>R23 1 kΩ / C21 10 nF</code> + <code>256 kSPS</code> 129-tap FIR recovers <b>62.1 dB</b> Eff. SNR (<code>+23.0 dB</code> 55 dB SPL gear-whine SINAD), <code>1 turn/cm</code> twisted FSR pairs cut servo EMI <b>-40 to -42 dB</b> (<code>0.00%</code> false alarms), <code>220 Ω</code> limiters cap dead shorts at <b>15.0 mA / 49.3 mW</b>, and unbroken <code>B.Cu</code> GND + shielded USB-C clears FCC Class B by <b>+11.4 dB</b> (<a href="hardware/fsr_usb_stm32g431/sim/em_spice/README.md">Full EM/SPICE Report</a> · <a href="hardware/fsr_usb_stm32g431/sim/em_spice/em_validation_and_pcb_fields.png">FDTD Field Maps</a> · <a href="hardware/fsr_usb_stm32g431/sim/em_spice/em_cable_antenna_and_emi.png">Cable EMI Plots</a>).</sub></p>
+
+```mermaid
+flowchart LR
+  CAM["Cameras<br/>(3K CF mast + hand-eye)"] --> PILOT["LLM / Vision Pilot"]
+  SENS["Rev-B2 STM32G431 Board<br/>4x FSR400B · 7.68 kHz IMU<br/>32 kHz Mic · 220R Limiters"] --> HOST["Host Telemetry & PdM<br/>fsr_hand · TIM2 1 us sync"]
+  ESP["Dual ESP32-CAM<br/>FRONT/REAR AprilTags<br/>+ 150-200 ms Watchdog"] --> LOOP["Fast Grasp & E-Stop Loop<br/>< 1 ms INT1 · contact/detach"]
+  HOST --> LOOP
+  HOST --> PILOT
+  PILOT -- "goals" --> LOOP
+  LOOP --> ROBOT["SO-101 Arm + Amazing Hand<br/>+ Absima 1:10 Rover"]
+  SIM["3D Browser Simulator<br/>(Three.js + Rapier)"] -. "validates pilots &<br/>sensor realism" .-> PILOT
+```
 
 ---
 
@@ -67,42 +133,19 @@ The Three.js + Rapier simulator runs the SO-101 arm and Amazing Hand on a wheele
 
 ---
 
-## Hardware at a Glance
+## Project Status
 
-<p align="center">
-  <img src="hardware/docs/media/mechanical/mount_hero.png" width="52%" alt="Render of the Amazing Hand on the SO-101 wrist, with the fingertip-sensor board on a printed saddle on the back of the hand, four sensor cables running to the fingertips, and a hand-eye camera over the knuckles.">
-  <img src="hardware/docs/media/board/board_hero.png" width="42%" alt="3D render of the fingertip-sensor board: a CH32X035 microcontroller, a BOOT button, a USB-C receptacle and four white latching sensor connectors on a 24 by 32 mm board.">
-</p>
-<p align="center"><sub><b>Renders, not photos</b>: Amazing Hand dorsal saddle + hand-eye camera bracket (Amazing Hand CAD by Pollen Robotics, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) and the 24 × 32 mm CH32X035 sensor board (KiCad). Also see the <a href="hardware/mechanical/camera_mast/README.md">carbon-fiber camera mast renders</a> and <a href="hardware/apriltags/README.md">printable A4 AprilTag sheet</a>.</sub></p>
-
-```mermaid
-flowchart LR
-  CAM["cameras<br/>(pole mast + hand-eye)"] --> PILOT["LLM pilot<br/>decides from images"]
-  FSR["4 fingertip FSRs"] --> BOARD["FSR board<br/>CH32X035, USB"]
-  BOARD --> HOST["fsr_hand<br/>forces at 200 Hz"]
-  HOST --> LOOP["grasp loop<br/>contact, squeeze, detach"]
-  HOST --> PILOT
-  PILOT -- "goals" --> LOOP
-  LOOP --> ROBOT["arm + hand servos"]
-  SIM["raspberry simulator"] -. "tests pilots and<br/>hardware choices" .-> PILOT
-```
-
----
-
-## Status
-
-| Part | State (2026-12-01) | Where |
+| Subsystem | State (2026-12-01) | Where |
 |---|---|---|
-| **CH32X035 sensor board (Rev A)** | Designed; ERC, DRC, netlist, CPL & `ngspice` analog/ADC physics checks pass; JLCPCB production files ready. **Not ordered yet.** | [`hardware/fsr_usb_ch32x035/`](hardware/fsr_usb_ch32x035/README.md) · [`sim/`](hardware/fsr_usb_ch32x035/sim/README.md) |
-| **Firmware 2.0.0** | Reproducible build; C unit tests, pty tests & 77 emulator checks pass on the real image. **Not run on silicon yet.** | [`hardware/fsr_usb_ch32x035/firmware/`](hardware/fsr_usb_ch32x035/firmware/PROTOCOL.md) |
-| **Host package `fsr_hand`** | 241 tests pass (simulated boards, emulator stream, recorded bootloader sessions). | [`hardware/host/`](hardware/host/README.md) |
-| **Amazing Hand saddle & brackets** | Parametric STL/STEP verified against Amazing Hand & SO-101 CAD. **Not printed yet.** | [`hardware/fsr_usb_ch32x035/mechanical/`](hardware/fsr_usb_ch32x035/mechanical/README.md) |
-| **3K carbon-fiber rover cage** | 6/6 support-free STLs & STEP verified watertight (`0.0 mm²` overhang `>45°`, `0.0 mm³` interference across 32 assembly + 16 four-way SO-101 fit checks; fits `250×210` & `350×350` beds). | [`hardware/mechanical/rover_cage/`](hardware/mechanical/rover_cage/README.md) |
-| **3K carbon-fiber camera mast** | 8/8 support-free STLs & STEP verified watertight with `0.0 mm³` interference (`48.4°` rigid + `0°–60°` tilt heads). | [`hardware/mechanical/camera_mast/`](hardware/mechanical/camera_mast/README.md) |
-| **A4 AprilTag calibration pack** | Print-once 5-page pure-vector A4 PDF (`27/27` tags verified at 300 DPI: robot/bin/hand + FRONT & REAR corridor end-stops) + range & PnP guide. | [`hardware/apriltags/`](hardware/apriltags/README.md) |
-| **Workbench corridor buggy guide** | Absima "Hot Shot" 1:10 rover + dual `ESP32-CAM` (`OV2640`) AprilTag end-stop architecture, `150–200 ms` watchdog, GPIO & crawler-motor setup. | [`hardware/corridor_buggy/`](hardware/corridor_buggy/README.md) |
-| **RP2040 board (alternative)** | Rev 1.0 designed; firmware verified in `rp2040js` emulator. Not built. | [`hardware/fsr_usb_rp2040/`](hardware/fsr_usb_rp2040/README.md) |
-| **3D browser harvest simulator** | Ready to run locally (`Three.js` + `Rapier`), with recording proxy, MCP server, realistic sensor profile & 4 showcase clips. | [`simulator/`](simulator/README.md) |
+| **`STM32G431CBT6` Rev-B2 4-Tier PCB** | Complete & verified: 0 ERC / 0 DRC, `206/206` netlist parity, `100%` unbroken `B.Cu` GND under USB, all 57 CPL parts `< 0.10 mm`, `PT=0` Economic PCBA (`$50.51` / `~51.4–53.3 CHF` landed for 2 pcs). **Ready to order.** | [`hardware/fsr_usb_stm32g431/`](hardware/fsr_usb_stm32g431/README.md) |
+| **Multiphysics EM + SPICE/DSP & FEA/Crash Suites** | Analytically validated CUDA 3D FDTD, 3D MoM/PEEC, `ngspice-47`, Q9-SRI Mindlin FEA, and 32 kHz SO-101 crash dynamics with Rev-B2 `R23/C21` AA filter applied. | [`sim/em_spice/`](hardware/fsr_usb_stm32g431/sim/em_spice/README.md) · [`sim/mech_crash/`](hardware/fsr_usb_stm32g431/sim/mech_crash/README.md) |
+| **`28 × 34 mm` Amazing Hand Dorsal Saddle** | `4/4` watertight zero-support PETG STLs (`original` + `enhanced`, `25°` + K1-trimmed `45°` brackets), `0.000 mm³` interference against PCB STEP & `0` failed fit criteria. **Ready to print.** | [`hardware/mechanical/hand_saddle/`](hardware/mechanical/hand_saddle/README.md) |
+| **3K CF Elevated SO-101 Rover Cage** | `6/6` watertight zero-support PETG STLs (`0.0 mm²` overhang `>45°`, `0.0 mm³` across 32 assembly + 16 4-way SO-101 checks; fits `250×210` & `350×350` beds). **Ready to print.** | [`hardware/mechanical/rover_cage/`](hardware/mechanical/rover_cage/README.md) |
+| **3K CF Overhead Camera Mast Kit** | `8/8` watertight zero-support PETG STLs with `0.0 mm³` interference (`48.4°` rigid + `0°–60°` tilt heads). **Ready to print.** | [`hardware/mechanical/camera_mast/`](hardware/mechanical/camera_mast/README.md) |
+| **5-Page A4 AprilTag Calibration Pack** | Pure-vector 5-page A4 PDF (`27/27` tags verified at 300 DPI: robot/bin/hand + FRONT/REAR corridor end-stops) + multi-tag PnP guide. | [`hardware/apriltags/`](hardware/apriltags/README.md) |
+| **Workbench Corridor Buggy Guide** | Absima "Hot Shot" 1:10 + dual `ESP32-CAM` (`OV2640`) end-stop architecture, `150–200 ms` watchdog, GPIO & `55T/80T` crawler motor guide. | [`hardware/corridor_buggy/`](hardware/corridor_buggy/README.md) |
+| **Host Package `fsr_hand`** | 240+ offline unit tests passing (protocol, drift/stall-tolerant `ClockSync`, scale calibration, CLI). | [`hardware/host/`](hardware/host/README.md) |
+| **3D Browser Harvest Simulator** | Ready to run locally (`Three.js` + `Rapier`), with recording proxy, MCP server, realistic sensor profile & showcase clips. | [`simulator/`](simulator/README.md) |
 
 ---
 
@@ -120,52 +163,51 @@ npm run dev
 
 Open the printed local URL and click **Run Demo Policy** in the harness controls. See [`simulator/README.md`](simulator/README.md) for type-checking, headless tests, and [`simulator/proxy/README.md`](simulator/proxy/README.md) for external LLM pilots / MCP.
 
-### Build & Bring Up the Fingertip Sensors
+### Build & Bring Up the Rev-B2 Hardware
 
-1. **Order the remaining parts:** upload the 3 files in [`production/`](hardware/fsr_usb_ch32x035/hardware/production/) to JLCPCB Economic PCBA ([step-by-step guide](hardware/fsr_usb_ch32x035/README.md#ordering-at-jlcpcb-step-by-step)) and order the `JST GH 1.25 mm` cables + supplies from the [Shopping List](hardware/SHOPPING_LIST.md).
-2. **Print the mechanical kits:** the [Amazing Hand saddle + camera bracket](hardware/fsr_usb_ch32x035/mechanical/README.md) and the [carbon-fiber camera mast](hardware/mechanical/camera_mast/README.md), plus print the [A4 AprilTag sheet](hardware/apriltags/apriltag_sheet_a4.pdf) at 100% scale.
-3. **Wire the four FSR400B fingertips** without melting the PET film ([no-melt connection guide](hardware/SHOPPING_LIST.md#3-how-to-connect-fsr400b-sensors-to-the-gh125-cables-safely) & [finger routing guide](hardware/docs/fsr_wiring.md)).
-4. **Install `fsr-hand`, flash over USB, and verify on the bench** ([Rev-1 bench test plan](hardware/fsr_usb_ch32x035/sim/README.md#6-rev-1-bench-validation-test-plan-j1j4--fsr-hand-cli)):
+1. **Order the remaining parts ([`hardware/SHOPPING_LIST.md`](hardware/SHOPPING_LIST.md)):** Upload [`fsr_usb_stm32g431/hardware/production/`](hardware/fsr_usb_stm32g431/hardware/production/) to JLCPCB Economic PCBA (**2 pcs = `$50.51` JLC / `~51.4–53.3 CHF` landed** under Swiss VAT; include the `$0.45` placement preview & `J5` pin-in-paste remark) and order `10 × JST GH 1.25 mm 2-pin` locking cables (`NOT MX1.25`) + no-melt Dupont supplies.
+2. **Print the mechanical kits & AprilTag PDF:** Print [`hand_saddle/`](hardware/mechanical/hand_saddle/README.md), [`rover_cage/`](hardware/mechanical/rover_cage/README.md), and [`camera_mast/`](hardware/mechanical/camera_mast/README.md) (`0.20 mm` PETG, zero supports), plus print [`apriltag_sheet_a4.pdf`](hardware/apriltags/apriltag_sheet_a4.pdf) at 100% scale.
+3. **Wire the four FSR400B fingertips cleanly:** Follow the [no-melt Dupont guide](hardware/SHOPPING_LIST.md#3-how-to-connect-fsr400b-sensors-to-the-gh125-cables-safely) & [finger routing guide](hardware/docs/fsr_wiring.md) — **twist every pair `1 turn/cm`**, use a **braided shielded USB-C cable**, and **zip-tie USB-C at the saddle `USB_ANCHOR`**.
+4. **Flash via crystal-less ST ROM USB-DFU (hold `SW1` while plugging USB-C, AN2606 Pattern 15) & test with `fsr-hand`:**
 
 ```bash
+# Flash Rev-B2 over USB-C (no external programmer required):
+dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D build/picker_revb.bin
+
+# Install host CLI & stream/calibrate:
 python3 -m venv ~/.venvs/fsr
-~/.venvs/fsr/bin/pip install -e 'hardware/host[flash,plot]'
+~/.venvs/fsr/bin/pip install -e 'hardware/host[plot]'
 source ~/.venvs/fsr/bin/activate
 sudo cp hardware/host/70-fsr-hand.rules /etc/udev/rules.d/ && sudo udevadm control --reload-rules && sudo udevadm trigger
 
-fsr-hand flash                     # new board: start this, then hold BOOT while plugging in
-fsr-hand stream --units kohm       # press each fingertip in turn
+fsr-hand stream --units kohm       # press F1..F4 in turn (or try --fake without hardware)
 fsr-hand plot                      # live plot of the four fingers
 ```
-
-No board yet? Run `fsr-hand --fake --fake-board ch32x035 stream`, execute [`firmware/test/run_emulator_smoke.sh`](hardware/fsr_usb_ch32x035/firmware/test/run_emulator_smoke.sh) on the chip emulator, or run `./run_all.sh` inside [`hardware/fsr_usb_ch32x035/sim/`](hardware/fsr_usb_ch32x035/sim/README.md).
-
-<p align="center"><img src="hardware/docs/media/data/fsr_hand_cli.gif" width="720" alt="Terminal recording of fsr-hand info and fsr-hand stream: the board reports itself as ch32x035f7p6 firmware 2.0.0, then the four FSR resistances drop from about ten megaohms to tens of kilo-ohms as the fingers touch a berry, and return to open at the release."></p>
-<p align="center"><sub>Real CH32X035 firmware running on the chip emulator (<a href="hardware/fsr_usb_ch32x035/README.md#using-it-from-the-pc">how it was made</a>).</sub></p>
 
 ---
 
 ## Repository Map
 
-Every folder in `hardware/` and `simulator/` at a glance:
-
 | Path | What's Inside |
 |---|---|
-| [`hardware/`](hardware/README.md) | Hardware landing page, architecture overview, quick start, and board comparison |
-| [`hardware/SHOPPING_LIST.md`](hardware/SHOPPING_LIST.md) | Remaining parts to order, `JST GH 1.25 mm` vs `MX1.25` guide, and zero-heat FSR400B connection methods |
-| [`hardware/apriltags/`](hardware/apriltags/README.md) | Printable A4 AprilTag PDF ([`apriltag_sheet_a4.pdf`](hardware/apriltags/apriltag_sheet_a4.pdf)), previews, pole-camera POV study & multi-tag PnP guide |
+| [`hardware/`](hardware/README.md) | Hardware landing page, 4-tier architecture overview, visual gallery & quick start |
+| [`hardware/SHOPPING_LIST.md`](hardware/SHOPPING_LIST.md) | Remaining parts to order (JLCPCB Rev-B2 PCBA, `JST GH 1.25 mm` cables, no-melt supplies) & zero-heat FSR400B wiring guide |
+| [`hardware/fsr_usb_stm32g431/`](hardware/fsr_usb_stm32g431/README.md) | **Rev-B2 `STM32G431CBT6` 4-Tier Sensor PCB:** |
+| └ [`hardware/`](hardware/fsr_usb_stm32g431/hardware/) | KiCad 10 schematic/PCB, local libraries, generator scripts & JLCPCB [`production/`](hardware/fsr_usb_stm32g431/hardware/production/) (Gerbers, BOM, CPL, STEP, PDF) |
+| └ [`firmware/board_pins.h`](hardware/fsr_usb_stm32g431/firmware/board_pins.h) | Verified 1:1 pinout, DMA map & multiphysics firmware settings (`ADC2` `256 kSPS` FIR, `SPI1` medium slew, `INT1` `4.0 g`) |
+| └ [`media/`](hardware/fsr_usb_stm32g431/media/) | 3D, top, bottom, filled-copper, schematic & component-map renders |
+| └ [`sim/em_spice/`](hardware/fsr_usb_stm32g431/sim/em_spice/README.md) | CUDA 3D FDTD solver, 3D MoM/PEEC cable EMI, 5 runnable `ngspice-47` `.cir` netlists, DSP pipeline & plots |
+| └ [`sim/mech_crash/`](hardware/fsr_usb_stm32g431/sim/mech_crash/README.md) | Q9-SRI Mindlin PCB/saddle FEA, 32 kHz SO-101 arm crash & PdM solvers, static plots & synchronized `.mp4`/`.gif` animations |
+| [`hardware/mechanical/`](hardware/mechanical/README.md) | **3D-Printable Zero-Support PETG CAD Kits:** |
+| └ [`hand_saddle/`](hardware/mechanical/hand_saddle/README.md) | `28 × 34 mm` Amazing Hand dorsal saddle (`original` & `enhanced`), `25°` / K1-trimmed `45°` camera brackets, STLs/STEP, fit report & renders |
+| └ [`rover_cage/`](hardware/mechanical/rover_cage/README.md) | `14 × 12 mm` 3K CF elevated SO-101 rover cage (`~373 mm` height) for Absima Hot Shot, 6 STLs/STEP & renders |
+| └ [`camera_mast/`](hardware/mechanical/camera_mast/README.md) | Modular `14 × 12 mm` 3K CF overhead camera mast (`48.4°` rigid & `0°–60°` tilt heads), 8 STLs/STEP & renders |
+| [`hardware/apriltags/`](hardware/apriltags/README.md) | Print-once 5-page A4 AprilTag PDF ([`apriltag_sheet_a4.pdf`](hardware/apriltags/apriltag_sheet_a4.pdf)), previews, pole-camera POV study & PnP guide |
 | [`hardware/corridor_buggy/`](hardware/corridor_buggy/README.md) | Absima "Hot Shot" 1:10 workbench-corridor rover guide: dual `ESP32-CAM` (`OV2640`) end-stops, `150–200 ms` watchdog, crawler motor swap & safety |
-| [`hardware/mechanical/`](hardware/mechanical/README.md) | 3D-printable structural CAD index ([`rover_cage/`](hardware/mechanical/rover_cage/README.md): elevated SO-101 carbon-fiber rover cage; [`camera_mast/`](hardware/mechanical/camera_mast/README.md): modular `14 × 12 mm` 3K carbon-fiber mast STLs, STEP, FreeCAD source & renders) |
-| [`hardware/fsr_usb_ch32x035/`](hardware/fsr_usb_ch32x035/README.md) | Main 4-channel FSR-to-USB board (CH32X035F7P6): |
-| └ [`hardware/`](hardware/fsr_usb_ch32x035/hardware/) | KiCad 10 schematic/PCB, local libraries, generator scripts, and JLCPCB [`production/`](hardware/fsr_usb_ch32x035/hardware/production/) files (Gerbers, BOM, CPL, STEP) |
-| └ [`firmware/`](hardware/fsr_usb_ch32x035/firmware/PROTOCOL.md) | C firmware v2.0.0, prebuilt `.bin`/`.hex`/`.elf`, wire protocol spec, host tests & CH32X035 emulator |
-| └ [`mechanical/`](hardware/fsr_usb_ch32x035/mechanical/README.md) | Printed Amazing Hand dorsal saddle & 25°/45° hand-eye camera brackets (STL, STEP, fit checks) |
-| └ [`sim/`](hardware/fsr_usb_ch32x035/sim/README.md) | Standalone `ngspice` analog/ADC simulation suite, plots, and Rev-1 bench validation plan |
-| [`hardware/fsr_usb_rp2040/`](hardware/fsr_usb_rp2040/README.md) | Alternative RP2040 sensor board (drag-and-drop UF2, same USB protocol, `rp2040js` emulator tests) |
-| [`hardware/host/`](hardware/host/README.md) | Shared `fsr_hand` Python package, `fsr-hand` CLI, udev rule (`70-fsr-hand.rules`), and 241 tests |
-| [`hardware/docs/`](hardware/docs/README.md) | Engineering decision records, MCU evaluation, finger wiring guide, and media render scripts |
-| [`hardware/THIRD_PARTY.md`](hardware/THIRD_PARTY.md) | Third-party hardware/firmware licences & [`hardware/licenses/`](hardware/licenses/) texts |
-| [`simulator/`](simulator/README.md) | Browser-based Three.js + Rapier raspberry harvest simulator: |
+| [`hardware/host/`](hardware/host/README.md) | Shared `fsr_hand` Python package, `fsr-hand` CLI, udev rule (`70-fsr-hand.rules`), and 240+ offline tests |
+| [`hardware/docs/`](hardware/docs/README.md) | Engineering decisions ([`decisions.md`](hardware/docs/decisions.md)), FSR wiring guide ([`fsr_wiring.md`](hardware/docs/fsr_wiring.md)), and FSR force-curve figures |
+| [`hardware/THIRD_PARTY.md`](hardware/THIRD_PARTY.md) | Third-party KiCad library, CAD & test-vector licence inventory |
+| [`simulator/`](simulator/README.md) | **Browser-Based Three.js + Rapier Raspberry Harvest Simulator:** |
 | └ [`src/`](simulator/src/) | Core engine: procedural farm field, flexible canes, viscoelastic berries, wind, SO-101 + Amazing Hand, rover & quadruped |
 | └ [`proxy/`](simulator/proxy/README.md) | Recording proxy, hardware-realistic sensor profiles (`--sensor-profile realistic`), CLI & MCP server |
 | └ [`neural-server/`](simulator/neural-server/README.md) | Optional Python sim-to-real neural camera filter service |
@@ -178,4 +220,4 @@ Every folder in `hardware/` and `simulator/` at a glance:
 
 ## Licence
 
-The picker project is released under the [MIT licence](LICENSE). Third-party files retain their upstream licences: KiCad library files in `*/hardware/lib/` stay under CC BY-SA 4.0, prebuilt firmware binaries include third-party code (pico-sdk, TinyUSB, newlib-nano, libgcc helpers), and mount files/renders derived from the Amazing Hand CAD carry Pollen Robotics' CC BY 4.0 attribution. See [hardware/THIRD_PARTY.md](hardware/THIRD_PARTY.md) and [simulator/licenses/README.md](simulator/licenses/README.md) for the full inventory.
+The picker project is released under the [MIT licence](LICENSE). Third-party files retain their upstream licences: KiCad library files in `hardware/fsr_usb_stm32g431/hardware/lib/` stay under CC BY-SA 4.0, and mount files/renders derived from the Amazing Hand CAD carry Pollen Robotics' CC BY 4.0 attribution. See [hardware/THIRD_PARTY.md](hardware/THIRD_PARTY.md) and [simulator/licenses/README.md](simulator/licenses/README.md) for the full inventory.

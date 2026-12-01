@@ -51,7 +51,7 @@ Sized and verified directly against the picker robot's pole-camera geometry ([`.
 | Compact | `tag36h11` | **3, 4** | **30.0 mm** | `6.0 mm` (`1.6c`) | `29.97 mm` | `15.9 / 20.5 px` | **`39.7 / 51.2 px`** | Compact deck / bin rim pair (HD pole cam) |
 | Compact (thick bits) | `tag25h9` | **1, 2** | **30.0 mm** | `6.6 mm` (`1.5c`) | `29.97–30.01 mm` | `15.9 / 20.5 px` | **`39.7 / 51.2 px`** | Bin front rim (`512px f/8` @ `0.45 m` & HD) |
 | Small Wrist | `tag36h11` | **5, 6** | **25.0 mm** | `5.0 mm` (`1.6c`) | `25.02 mm` | `13.2 / 17.1 px` | **`33.1 / 42.7 px`** | Amazing Hand dorsal / wrist link pair (HD) |
-| Small Wrist (thick) | `tag25h9` | **3, 4** | **25.0 mm** | `5.5 mm` (`1.5c`) | `25.02–25.06 mm` | `13.2 / 17.1 px` | **`33.1 / 42.7 px`** | [Amazing Hand dorsal saddle](../fsr_usb_ch32x035/mechanical/README.md) (HD) |
+| Small Wrist (thick) | `tag25h9` | **3, 4** | **25.0 mm** | `5.5 mm` (`1.5c`) | `25.02–25.06 mm` | `13.2 / 17.1 px` | **`33.1 / 42.7 px`** | [Amazing Hand dorsal saddle](../mechanical/hand_saddle/README.md) (HD) |
 | Micro Wrist | `tag25h9` | **5** | **20.0 mm** | `4.5 mm` (`1.6c`) | `20.02 mm` | `10.6 / 13.7 px` | **`26.5 / 34.1 px`** | Ultra-compact saddle test (`1080p` / PIXY 2K webcam) |
 
 ### Pages 2/5–5/5 — Workbench Corridor FRONT & REAR End-Stops (`10` tags, `tag36h11`)

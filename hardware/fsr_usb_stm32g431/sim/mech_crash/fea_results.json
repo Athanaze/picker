@@ -1,0 +1,481 @@
+{
+  "analytical_benchmarks": {
+    "ssss_fr4_28x34mm": {
+      "f11_fem_Hz": 5363.35,
+      "f11_navier_Hz": 5408.8,
+      "f11_err_pct": -0.84,
+      "f12_fem_Hz": 11748.17,
+      "f12_navier_Hz": 11966.27,
+      "f21_fem_Hz": 14734.97,
+      "f21_navier_Hz": 15077.73,
+      "w_center_fem_um": 0.4675,
+      "w_center_navier_um": 0.4622,
+      "w_center_err_pct": 1.155
+    },
+    "cantilever_cfff_fr4_28x34mm": {
+      "f1_fem_Hz": 774.78,
+      "f1_leissa_Hz": 774.04,
+      "f1_euler_beam_Hz": 771.02,
+      "f1_err_vs_leissa_pct": 0.096,
+      "w_tip_fem_um": 22.0441,
+      "w_tip_analytical_um": 22.2446,
+      "w_tip_err_pct": -0.901
+    },
+    "cccc_square_fr4_thin": {
+      "f1_fem_Hz": 3963.37,
+      "f1_leissa_Hz": 3984.8,
+      "f1_err_pct": -0.538,
+      "w_center_fem_um": 1.782,
+      "w_center_timoshenko_um": 1.766,
+      "w_center_err_pct": 0.902
+    }
+  },
+  "mesh_convergence": [
+    {
+      "mesh": "coarse_14x17",
+      "nex": 14,
+      "ney": 17,
+      "n_elems": 232,
+      "n_dofs": 3045,
+      "freqs_Hz": [
+        2026.8,
+        4892.4,
+        6760.3,
+        7574.5,
+        8644.8,
+        12282.1,
+        12927.4,
+        13931.8
+      ],
+      "u3_100g_ue": 12.82,
+      "u1_100g_ue": 24.75,
+      "solve_s": 0.16
+    },
+    {
+      "mesh": "medium_21x26",
+      "nex": 21,
+      "ney": 26,
+      "n_elems": 540,
+      "n_dofs": 6837,
+      "freqs_Hz": [
+        2019.4,
+        4949.8,
+        6553.7,
+        7597.8,
+        8689.8,
+        12528.3,
+        13103.9,
+        14020.8
+      ],
+      "u3_100g_ue": 15.29,
+      "u1_100g_ue": 26.48,
+      "solve_s": 0.45
+    },
+    {
+      "mesh": "fine_28x34",
+      "nex": 28,
+      "ney": 34,
+      "n_elems": 940,
+      "n_dofs": 11799,
+      "freqs_Hz": [
+        2036.0,
+        4875.3,
+        6640.7,
+        7550.1,
+        8585.5,
+        12276.5,
+        12886.8,
+        13871.9
+      ],
+      "u3_100g_ue": 14.68,
+      "u1_100g_ue": 25.17,
+      "solve_s": 0.9
+    }
+  ],
+  "mesh_convergence_med_to_fine_f1_pct": 0.815,
+  "modal_frequencies_Hz": {
+    "bare_fr4_rigid_M2": [
+      2510.3,
+      6954.4,
+      8873.9,
+      10881.0,
+      13723.7,
+      16987.2,
+      20140.3,
+      22351.2
+    ],
+    "populated_pcb_rigid_M2": [
+      2036.0,
+      4875.3,
+      6640.7,
+      7550.1,
+      8585.5,
+      12276.5,
+      12886.8,
+      13871.9
+    ],
+    "coupled_pcb_petg_saddle_healthy": [
+      617.2,
+      1139.5,
+      1326.3,
+      1783.3,
+      1939.0,
+      2124.4,
+      2624.6,
+      2934.5
+    ],
+    "coupled_pcb_ke_share_pct": [
+      53.6,
+      16.5,
+      54.6,
+      17.8,
+      1.2,
+      10.8,
+      5.1,
+      26.4
+    ],
+    "coupled_modal_damping_zeta": [
+      0.0235,
+      0.0241,
+      0.0233,
+      0.0244,
+      0.0301,
+      0.0261,
+      0.0274,
+      0.0254
+    ],
+    "coupled_fault_loose_H1": [
+      556.9,
+      959.6,
+      1147.7,
+      1526.1,
+      1927.7,
+      2083.0,
+      2166.2,
+      2624.2
+    ],
+    "coupled_fault_loose_H3": [
+      426.5,
+      928.0,
+      1116.8,
+      1512.7,
+      1771.8,
+      1938.6,
+      2084.8,
+      2635.5
+    ],
+    "pcb_only_fault_loose_H1": [
+      1339.8,
+      2477.0,
+      4983.1,
+      6527.3,
+      7377.0,
+      7988.4,
+      11025.8,
+      12254.6
+    ],
+    "pcb_only_fault_loose_H3": [
+      754.3,
+      1857.0,
+      4137.2,
+      6655.5,
+      7005.2,
+      8806.8,
+      11961.4,
+      12263.3
+    ],
+    "pcb_only_loose_H1_f1_drop_pct": -34.2,
+    "pcb_only_loose_H3_f1_drop_pct": -63.0,
+    "coupled_loose_H1_f1_drop_pct": -9.8,
+    "coupled_loose_H3_f1_drop_pct": -30.9
+  },
+  "transmissibility_U3_LSM6DSV": {
+    "u3_coord_mm": [
+      10.0,
+      31.1
+    ],
+    "modal_eff_mass_captured_coupled_pct": 88.91,
+    "modal_eff_mass_captured_rigid_pct": 88.77,
+    "spot_check_500Hz_modal": 2.0395,
+    "spot_check_500Hz_direct": 2.0496,
+    "flat_3dB_bw_rigid_M2_Hz": 10000.0,
+    "flat_3dB_bw_coupled_saddle_Hz": 400.6,
+    "peak_gain_nyquist_rigid_M2": 1.18,
+    "peak_freq_nyquist_rigid_M2_Hz": 2059.9,
+    "peak_gain_nyquist_coupled_saddle": 11.18,
+    "peak_freq_nyquist_coupled_saddle_Hz": 613.7,
+    "peak_gain_nyquist_loose_H1": 21.75,
+    "peak_freq_nyquist_loose_H1_Hz": 559.6
+  },
+  "load_cases_stress_strain": {
+    "shock_50g_qs": {
+      "case": "Shock_50g_quasistatic",
+      "daf": 1.0,
+      "w_max_um": 66.58,
+      "vm_hole_MPa": 2.77,
+      "vm_board_max_MPa": 2.77,
+      "fr4_safety_factor": 144.3,
+      "ue_U3_LSM6DSV": 20.1,
+      "ue_U1_STM32": 36.1,
+      "ue_MK1_ZTS6216": 33.8,
+      "ue_board_max": 94.4,
+      "U3_ipc_shock_margin_x": 49.7,
+      "U1_ipc_shock_margin_x": 27.7,
+      "ipc_shock_pass": true
+    },
+    "shock_50g_dyn": {
+      "case": "Shock_50g_dynamic_DAF1.65",
+      "daf": 1.65,
+      "w_max_um": 109.86,
+      "vm_hole_MPa": 4.57,
+      "vm_board_max_MPa": 4.57,
+      "fr4_safety_factor": 87.5,
+      "ue_U3_LSM6DSV": 33.2,
+      "ue_U1_STM32": 59.6,
+      "ue_MK1_ZTS6216": 55.7,
+      "ue_board_max": 155.8,
+      "U3_ipc_shock_margin_x": 30.1,
+      "U1_ipc_shock_margin_x": 16.8,
+      "ipc_shock_pass": true
+    },
+    "shock_100g_qs": {
+      "case": "Shock_100g_quasistatic",
+      "daf": 1.0,
+      "w_max_um": 133.17,
+      "vm_hole_MPa": 5.54,
+      "vm_board_max_MPa": 5.54,
+      "fr4_safety_factor": 72.1,
+      "ue_U3_LSM6DSV": 40.2,
+      "ue_U1_STM32": 72.3,
+      "ue_MK1_ZTS6216": 67.5,
+      "ue_board_max": 188.9,
+      "U3_ipc_shock_margin_x": 24.9,
+      "U1_ipc_shock_margin_x": 13.8,
+      "ipc_shock_pass": true
+    },
+    "shock_100g_dyn": {
+      "case": "Shock_100g_dynamic_DAF1.65",
+      "daf": 1.65,
+      "w_max_um": 219.72,
+      "vm_hole_MPa": 9.15,
+      "vm_board_max_MPa": 9.15,
+      "fr4_safety_factor": 43.7,
+      "ue_U3_LSM6DSV": 66.4,
+      "ue_U1_STM32": 119.3,
+      "ue_MK1_ZTS6216": 111.4,
+      "ue_board_max": 311.6,
+      "U3_ipc_shock_margin_x": 15.1,
+      "U1_ipc_shock_margin_x": 8.4,
+      "ipc_shock_pass": true
+    },
+    "shock_200g_qs": {
+      "case": "Shock_200g_quasistatic",
+      "daf": 1.0,
+      "w_max_um": 266.33,
+      "vm_hole_MPa": 11.09,
+      "vm_board_max_MPa": 11.09,
+      "fr4_safety_factor": 36.1,
+      "ue_U3_LSM6DSV": 80.4,
+      "ue_U1_STM32": 144.5,
+      "ue_MK1_ZTS6216": 135.1,
+      "ue_board_max": 377.7,
+      "U3_ipc_shock_margin_x": 12.4,
+      "U1_ipc_shock_margin_x": 6.9,
+      "ipc_shock_pass": true
+    },
+    "shock_200g_dyn": {
+      "case": "Shock_200g_dynamic_DAF1.65",
+      "daf": 1.65,
+      "w_max_um": 439.44,
+      "vm_hole_MPa": 18.3,
+      "vm_board_max_MPa": 18.3,
+      "fr4_safety_factor": 21.9,
+      "ue_U3_LSM6DSV": 132.7,
+      "ue_U1_STM32": 238.5,
+      "ue_MK1_ZTS6216": 222.9,
+      "ue_board_max": 623.2,
+      "U3_ipc_shock_margin_x": 7.5,
+      "U1_ipc_shock_margin_x": 4.2,
+      "ipc_shock_pass": true
+    },
+    "usbc_15N_axial_unanchored": {
+      "case": "USBC_15N_axial_pull_unanchored",
+      "daf": 1.0,
+      "w_max_um": 21.37,
+      "vm_hole_MPa": 2.41,
+      "vm_board_max_MPa": 3.91,
+      "fr4_safety_factor": 166.1,
+      "ue_U3_LSM6DSV": 8.6,
+      "ue_U1_STM32": 36.0,
+      "ue_MK1_ZTS6216": 40.3,
+      "ue_board_max": 125.3,
+      "U3_ipc_shock_margin_x": 116.0,
+      "U1_ipc_shock_margin_x": 27.8,
+      "ipc_shock_pass": true
+    },
+    "usbc_15N_peel_no_ziptie": {
+      "case": "USBC_15N_peel_NO_ziptie",
+      "daf": 1.0,
+      "w_max_um": 299.44,
+      "vm_hole_MPa": 20.78,
+      "vm_board_max_MPa": 20.78,
+      "fr4_safety_factor": 19.3,
+      "ue_U3_LSM6DSV": 92.4,
+      "ue_U1_STM32": 254.1,
+      "ue_MK1_ZTS6216": 230.8,
+      "ue_board_max": 742.2,
+      "U3_ipc_shock_margin_x": 10.8,
+      "U1_ipc_shock_margin_x": 3.9,
+      "ipc_shock_pass": true
+    },
+    "usbc_15N_peel_with_ziptie": {
+      "case": "USBC_15N_peel_WITH_saddle_ziptie",
+      "daf": 1.0,
+      "w_max_um": 35.93,
+      "vm_hole_MPa": 2.49,
+      "vm_board_max_MPa": 2.49,
+      "fr4_safety_factor": 160.4,
+      "ue_U3_LSM6DSV": 11.1,
+      "ue_U1_STM32": 30.5,
+      "ue_MK1_ZTS6216": 27.7,
+      "ue_board_max": 89.1,
+      "U3_ipc_shock_margin_x": 90.2,
+      "U1_ipc_shock_margin_x": 32.8,
+      "ipc_shock_pass": true
+    }
+  },
+  "reduced_order_modal_model": {
+    "n_modes": 8,
+    "freqs_Hz": [
+      617.23,
+      1139.49,
+      1326.27,
+      1783.34,
+      1939.0,
+      2124.42,
+      2624.6,
+      2934.45
+    ],
+    "zetas": [
+      0.02348,
+      0.02406,
+      0.02327,
+      0.02443,
+      0.03011,
+      0.0261,
+      0.02742,
+      0.02542
+    ],
+    "gamma_z": [
+      -0.134277,
+      -0.022724,
+      0.044282,
+      -0.015188,
+      -0.100867,
+      -0.032561,
+      0.032164,
+      -0.048221
+    ],
+    "phi_U3_w": [
+      -3.93259,
+      1.56933,
+      3.9933,
+      -7.74782,
+      -1.95786,
+      -4.74386,
+      2.40972,
+      -1.25189
+    ],
+    "phi_MK1_w": [
+      -10.6972,
+      7.20534,
+      -10.09055,
+      -7.77841,
+      -1.65349,
+      2.82159,
+      1.94519,
+      -8.09143
+    ],
+    "phi_U1_w": [
+      -6.24639,
+      -0.37379,
+      0.67444,
+      -6.83573,
+      -1.85279,
+      -4.46064,
+      -0.89383,
+      0.48801
+    ],
+    "phi_J5_w": [
+      -10.99573,
+      -1.42282,
+      -9.23838,
+      1.59088,
+      0.4715,
+      0.09412,
+      -1.20753,
+      4.34907
+    ],
+    "modal_U3_ue_per_q": [
+      5535987.3,
+      16168288.06,
+      20237022.52,
+      15074976.35,
+      4417061.23,
+      22109150.92,
+      13742982.32,
+      40260325.02
+    ],
+    "modal_U1_ue_per_q": [
+      11169780.15,
+      19695641.23,
+      52933686.86,
+      28127179.85,
+      7424403.38,
+      29293578.46,
+      29877939.81,
+      58543833.53
+    ],
+    "modal_hole_vm_MPa_per_q": [
+      919478.032,
+      570995.409,
+      3920290.542,
+      1707027.143,
+      277848.725,
+      3235378.609,
+      1232036.557,
+      2887460.369
+    ],
+    "loose_H1_freqs_Hz": [
+      556.87,
+      959.63,
+      1147.68,
+      1526.1,
+      1927.68,
+      2083.0,
+      2166.2,
+      2624.21
+    ],
+    "loose_H1_phi_U3_w": [
+      -8.07202,
+      7.75502,
+      2.62371,
+      -18.2318,
+      -2.70583,
+      -8.60511,
+      -4.86872,
+      2.06419
+    ],
+    "loose_H1_gamma_z": [
+      -0.121951,
+      -0.069244,
+      0.005654,
+      -0.038599,
+      -0.093394,
+      0.003456,
+      0.042107,
+      0.031146
+    ]
+  },
+  "runtime_s": 15.87
+}

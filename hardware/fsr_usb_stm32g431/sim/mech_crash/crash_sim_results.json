@@ -1,0 +1,320 @@
+{
+  "hard_crash_fingertip": {
+    "scenario": "hard_crash_fingertip",
+    "duration_s": 0.32,
+    "momentum_check": {
+      "t_first_contact_ms": 82.312,
+      "t_contact_end_ms": 98.312,
+      "pulse_duration_ms": 16.0,
+      "impulse_contact_Ns": [
+        -0.49405,
+        -0.07411,
+        0.0
+      ],
+      "impulse_contact_mag_Ns": 0.49958,
+      "impulse_wrist_Ns": [
+        0.36824,
+        -0.03711,
+        -0.00976
+      ],
+      "delta_p_hand_Ns": [
+        -0.12581,
+        -0.11122,
+        -0.00976
+      ],
+      "momentum_closure_err_pct": 0.001
+    },
+    "peak_contact_force_N": 59.29,
+    "peak_wrist_dyn_g": 15.31,
+    "peak_U3_true_dyn_g": 15.27,
+    "peak_U3_true_axis_g": 13.85,
+    "peak_U3_meas_clipped_g": 15.25,
+    "U3_16g_saturated": false,
+    "INT1_triggered": true,
+    "INT1_trigger_time_ms": 83.253,
+    "INT1_latency_ms": 0.94,
+    "servo_50Hz_detected": true,
+    "servo_50Hz_detect_time_ms": 114.0,
+    "servo_50Hz_latency_ms": 31.69,
+    "servo_50Hz_latency_phase_avg": {
+      "min_ms": 12.69,
+      "mean_ms": 22.44,
+      "max_ms": 32.19
+    },
+    "latency_speedup_x": 23.9,
+    "peak_mic_OPAMP3_Vpp": 0.564,
+    "mic_clipped": false,
+    "peak_FSR_forces_N": [
+      4.69,
+      32.25,
+      26.38,
+      0.0
+    ],
+    "peak_FSR_counts": [
+      53288,
+      62004,
+      61515,
+      166
+    ],
+    "peak_PCB_strain_U3_ue": 4.0,
+    "peak_PCB_strain_U1_ue": 8.1,
+    "peak_PCB_hole_vM_MPa": 0.66,
+    "peak_servo_current_A": 2.239,
+    "peak_servo_err_deg": 10.36,
+    "max_LDO_current_mA": 35.41,
+    "min_VBUS_V": 4.9876
+  },
+  "hard_crash_palm": {
+    "scenario": "hard_crash_palm",
+    "duration_s": 0.32,
+    "momentum_check": {
+      "t_first_contact_ms": 98.688,
+      "t_contact_end_ms": 102.688,
+      "pulse_duration_ms": 4.0,
+      "impulse_contact_Ns": [
+        -0.16152,
+        -0.04038,
+        0.0
+      ],
+      "impulse_contact_mag_Ns": 0.1665,
+      "impulse_wrist_Ns": [
+        0.12464,
+        0.02062,
+        -0.00048
+      ],
+      "delta_p_hand_Ns": [
+        -0.03689,
+        -0.01976,
+        -0.00048
+      ],
+      "momentum_closure_err_pct": 0.004
+    },
+    "peak_contact_force_N": 175.55,
+    "peak_wrist_dyn_g": 53.19,
+    "peak_U3_true_dyn_g": 55.19,
+    "peak_U3_true_axis_g": 45.32,
+    "peak_U3_meas_clipped_g": 23.11,
+    "U3_16g_saturated": true,
+    "INT1_triggered": true,
+    "INT1_trigger_time_ms": 99.138,
+    "INT1_latency_ms": 0.451,
+    "servo_50Hz_detected": true,
+    "servo_50Hz_detect_time_ms": 114.0,
+    "servo_50Hz_latency_ms": 15.31,
+    "servo_50Hz_latency_phase_avg": {
+      "min_ms": 12.31,
+      "mean_ms": 22.06,
+      "max_ms": 31.81
+    },
+    "latency_speedup_x": 48.9,
+    "peak_mic_OPAMP3_Vpp": 3.2,
+    "mic_clipped": true,
+    "peak_FSR_forces_N": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "peak_FSR_counts": [
+      171,
+      168,
+      168,
+      166
+    ],
+    "peak_PCB_strain_U3_ue": 23.6,
+    "peak_PCB_strain_U1_ue": 47.6,
+    "peak_PCB_hole_vM_MPa": 3.91,
+    "peak_servo_current_A": 2.239,
+    "peak_servo_err_deg": 12.77,
+    "max_LDO_current_mA": 35.0,
+    "min_VBUS_V": 4.9877
+  },
+  "glancing_wire_snag": {
+    "scenario": "glancing_wire_snag",
+    "duration_s": 0.32,
+    "momentum_check": {
+      "t_first_contact_ms": 79.844,
+      "t_contact_end_ms": 247.406,
+      "pulse_duration_ms": 167.562,
+      "impulse_contact_Ns": [
+        -0.1483,
+        -0.08898,
+        -0.59322
+      ],
+      "impulse_contact_mag_Ns": 0.61791,
+      "impulse_wrist_Ns": [
+        0.12761,
+        0.05349,
+        0.57497
+      ],
+      "delta_p_hand_Ns": [
+        -0.0207,
+        -0.03549,
+        -0.01825
+      ],
+      "momentum_closure_err_pct": 0.001
+    },
+    "peak_contact_force_N": 4.26,
+    "peak_wrist_dyn_g": 1.2,
+    "peak_U3_true_dyn_g": 1.2,
+    "peak_U3_true_axis_g": 1.18,
+    "peak_U3_meas_clipped_g": 1.19,
+    "U3_16g_saturated": false,
+    "INT1_triggered": false,
+    "INT1_trigger_time_ms": null,
+    "INT1_latency_ms": null,
+    "servo_50Hz_detected": true,
+    "servo_50Hz_detect_time_ms": 174.0,
+    "servo_50Hz_latency_ms": 94.16,
+    "servo_50Hz_latency_phase_avg": {
+      "min_ms": 86.66,
+      "mean_ms": 96.41,
+      "max_ms": 106.16
+    },
+    "latency_speedup_x": null,
+    "peak_mic_OPAMP3_Vpp": 0.319,
+    "mic_clipped": false,
+    "peak_FSR_forces_N": [
+      0.0,
+      0.0,
+      1.43,
+      2.66
+    ],
+    "peak_FSR_counts": [
+      171,
+      168,
+      42324,
+      49353
+    ],
+    "peak_PCB_strain_U3_ue": 0.1,
+    "peak_PCB_strain_U1_ue": 0.3,
+    "peak_PCB_hole_vM_MPa": 0.02,
+    "peak_servo_current_A": 1.776,
+    "peak_servo_err_deg": 5.03,
+    "max_LDO_current_mA": 35.21,
+    "min_VBUS_V": 4.9877
+  },
+  "benign_berry_pick": {
+    "scenario": "benign_berry_pick",
+    "duration_s": 0.32,
+    "momentum_check": {},
+    "peak_contact_force_N": 1.45,
+    "peak_wrist_dyn_g": 0.44,
+    "peak_U3_true_dyn_g": 0.62,
+    "peak_U3_true_axis_g": 1.51,
+    "peak_U3_meas_clipped_g": 0.66,
+    "U3_16g_saturated": false,
+    "INT1_triggered": false,
+    "INT1_trigger_time_ms": null,
+    "INT1_latency_ms": null,
+    "servo_50Hz_detected": false,
+    "servo_50Hz_detect_time_ms": null,
+    "servo_50Hz_latency_ms": null,
+    "servo_50Hz_latency_phase_avg": null,
+    "latency_speedup_x": null,
+    "peak_mic_OPAMP3_Vpp": 0.243,
+    "mic_clipped": false,
+    "peak_FSR_forces_N": [
+      1.17,
+      1.0,
+      0.56,
+      0.08
+    ],
+    "peak_FSR_counts": [
+      40028,
+      38253,
+      27431,
+      609
+    ],
+    "peak_PCB_strain_U3_ue": 0.4,
+    "peak_PCB_strain_U1_ue": 0.8,
+    "peak_PCB_hole_vM_MPa": 0.06,
+    "peak_servo_current_A": 0.307,
+    "peak_servo_err_deg": 0.74,
+    "max_LDO_current_mA": 35.24,
+    "min_VBUS_V": 4.9877
+  },
+  "tier4_wire_short": {
+    "scenario": "tier4_wire_short",
+    "duration_s": 0.32,
+    "momentum_check": {},
+    "peak_contact_force_N": 1.45,
+    "peak_wrist_dyn_g": 0.44,
+    "peak_U3_true_dyn_g": 0.62,
+    "peak_U3_true_axis_g": 1.51,
+    "peak_U3_meas_clipped_g": 0.66,
+    "U3_16g_saturated": false,
+    "INT1_triggered": false,
+    "INT1_trigger_time_ms": null,
+    "INT1_latency_ms": null,
+    "servo_50Hz_detected": false,
+    "servo_50Hz_detect_time_ms": null,
+    "servo_50Hz_latency_ms": null,
+    "servo_50Hz_latency_phase_avg": null,
+    "latency_speedup_x": null,
+    "peak_mic_OPAMP3_Vpp": 0.243,
+    "mic_clipped": false,
+    "peak_FSR_forces_N": [
+      1.17,
+      1.0,
+      0.56,
+      0.35
+    ],
+    "peak_FSR_counts": [
+      40028,
+      64889,
+      27431,
+      18114
+    ],
+    "peak_PCB_strain_U3_ue": 0.4,
+    "peak_PCB_strain_U1_ue": 0.8,
+    "peak_PCB_hole_vM_MPa": 0.06,
+    "peak_servo_current_A": 0.307,
+    "peak_servo_err_deg": 0.74,
+    "max_LDO_current_mA": 50.26,
+    "min_VBUS_V": 4.9824,
+    "modeA_w2w_injected_ms": 170.0,
+    "FAULT_FSR_SHORT_detect_ms": 175.0,
+    "FAULT_FSR_SHORT_latency_ms": 5.0,
+    "F2_w2w_short_counts": 64889,
+    "F2_w2w_short_current_mA": 0.149,
+    "modeB_gnd_injected_ms": 225.0,
+    "F4_gnd_short_current_mA": 14.97,
+    "F4_gnd_short_resistor_mW": 49.28,
+    "F4_gnd_short_counts_after": 28,
+    "unshorted_F1_drift_pct": 0.005
+  },
+  "pdm_degradation": {
+    "healthy": {
+      "f_struct_peak_Hz": 622.5,
+      "imu_rms_g": 0.0381,
+      "imu_50_3k_rms_g": 0.038,
+      "imu_kurtosis": 2.59,
+      "mic_2_8k_rms_mV": 3.82,
+      "mic_kurtosis": 2.9,
+      "scs0009_mean_load_pct": 28.9,
+      "scs0009_peak_load_pct": 34.3,
+      "scs0009_steady_temp_C": 34.3
+    },
+    "degraded": {
+      "f_struct_peak_Hz": 555.0,
+      "imu_rms_g": 0.3542,
+      "imu_50_3k_rms_g": 0.3573,
+      "imu_kurtosis": 4.91,
+      "mic_2_8k_rms_mV": 14.0,
+      "mic_kurtosis": 5.18,
+      "scs0009_mean_load_pct": 63.2,
+      "scs0009_peak_load_pct": 78.0,
+      "scs0009_steady_temp_C": 53.2
+    },
+    "separation": {
+      "imu_50_3k_rise_dB": 19.5,
+      "mic_2_8k_rise_dB": 11.3,
+      "struct_resonance_shift_Hz": -67.5,
+      "imu_kurtosis_ratio": 1.9,
+      "mic_kurtosis_ratio": 1.79,
+      "scs0009_load_rise_pct": 34.3,
+      "scs0009_temp_rise_C": 18.9
+    }
+  }
+}

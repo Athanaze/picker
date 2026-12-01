@@ -1,0 +1,66 @@
+* Rev-B Tier-3 Mic Transient Aliasing & Clipping Co-Simulation (As-Is vs +RC_AA)
+* Gain = -31x (plus -15x crash headroom check); Real EM interference from EM Sim A & B!
+
+.subckt OPAMP3_CLIP vp vm vout vdd gnd
+R_IN vp vm 100Meg
+G_OL gnd n_ol vp vm 10m
+R_OL n_ol gnd 1Meg
+C_OL n_ol gnd 212.2066p
+* Rail-to-rail soft clamp (0.10 V to 3.20 V per DS12589 Table 71)
+B_CLAMP vout_i gnd V = 1.65 + 1.55 * tanh((v(n_ol) - 1.65) / 1.55)
+R_OUT vout_i vout 150
+.ends OPAMP3_CLIP
+
+V33 v33 0 DC 3.30
+* Mid-rail 1.65 V bias (pre-charged steady state)
+V_BIAS mic_bias 0 DC 1.65
+
+* Acoustic signal:
+*   1) 55 dB SPL quiet gear whine @ 2.2 kHz (0.20 mV_pk at MK1 output)
+*   2) 78 dB SPL ultrasonic SCS0009 PWM acoustic tone @ 21.0 kHz (4.5 mV_pk incl. MEMS ultrasonic peak!)
+*   3) 70 dB SPL ultrasonic 2nd harmonic @ 42.0 kHz (1.4 mV_pk)
+*   4) 106 dB SPL hard-crash acoustic click @ t = 1.50 ms (71 mV_pk damped 3.8 kHz click -> clean @ -15x, clips @ -31x!)
+V_AC_WHINE  s0 0 SIN(0 0.20m 2.2k)
+V_AC_US1    s1 s0 SIN(0 4.50m 21.0k)
+V_AC_US2    s2 s1 SIN(0 1.40m 42.0k)
+V_AC_CRASH  s3 s2 SIN(0 71m   3.8k 1.50m 4.0k)
+* Real EM-Sim-B servo brush-arc pickup @ 83 kHz (modulated commutator burst)
+V_EM_SRV    s4 s3 SIN(0 680.6u 83k)
+* Independent isolated 300 Ohm outputs for Channels A, B, C!
+R_MK_OUT_A  s4 mic_out_a 300
+R_MK_OUT_B  s4 mic_out_b 300
+R_MK_OUT_C  s4 mic_out_c 300
+
+* Real EM-Sim-A PCB SPI1_MOSI pickup modeled physically as Norton capacitive current into PB2 (MIC_IN):
+I_EM_PCB_A  0 pb2_a SIN(0 0.035577m 105k)
+I_EM_PCB_B  0 pb2_b SIN(0 0.035577m 105k)
+
+* --- Channel A: Rev-B AS-IS (-31x, NO anti-aliasing RC) ---
+C19_A mic_out_a pb2_a 0.85u
+R1_A pb2_a vm_a 10k
+R2_A vm_a vout_asis_31 310k
+X_OPA mic_bias vm_a vout_asis_31 v33 0 OPAMP3_CLIP
+
+* --- Channel B: RECOMMENDED TWEAK (-31x + 1k & 10nF RC_AA before C19 -> f_LP = 13.8 kHz!) ---
+R_AA mic_out_b aa_n 1k
+C_AA aa_n 0 10n
+C19_B aa_n pb2_b 0.85u
+R1_B pb2_b vm_b 10k
+R2_B vm_b vout_aa_31 310k
+X_OPB mic_bias vm_b vout_aa_31 v33 0 OPAMP3_CLIP
+
+* --- Channel C: Rev-B -15x (for hard-crash 106 dB SPL clipping comparison!) ---
+C19_C mic_out_c pb2_c 0.85u
+R1_C pb2_c vm_c 10k
+R2_C vm_c vout_asis_15 150k
+X_OPC mic_bias vm_c vout_asis_15 v33 0 OPAMP3_CLIP
+
+.options method=gear maxord=2 reltol=1e-4
+* Omit uic so ngspice computes exact steady-state DC bias (C19 pre-charged to -1.65V, vout=1.65V!)
+.tran 500n 2.2m 0 500n
+.control
+run
+wrdata ./tmp_mic_tran.txt v(vout_asis_31) v(vout_aa_31) v(vout_asis_15) v(mic_out_a)
+quit
+.endc
+.end

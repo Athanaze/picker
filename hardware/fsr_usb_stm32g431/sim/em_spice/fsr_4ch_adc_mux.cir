@@ -1,0 +1,44 @@
+* STM32G431 ADC1 Channel-Switching Settling (DS12589: C_ADC=5pF, R_ADC=1.2k max, f_ADC=42.5MHz)
+.model SW_MUX sw(vt=0.5 vh=0.05 ron=1200 roff=1G)
+
+V33 v33 0 DC 3.30
+
+* F1 (Mid-touch: R_FSR=21.78k -> V_eq = 1.6500 V, C5=88nF eff X7R + ESR/ESL + 12nH PCB trace)
+R11 v33 f1_v33 220
+R_FSR1 f1_v33 f1_cap 21.78k
+R7 f1_cap 0 22k
+L_C5 f1_cap f1_esr 0.8n
+R_C5 f1_esr f1_c 0.05
+C5 f1_c 0 88n IC=1.65
+L_TR1 f1_cap f1_pin 12n
+C_PIN1 f1_pin 0 4p IC=1.65
+
+* F4 (Open finger: R_FSR=100Meg -> V_eq = 0.0000 V, C8=88nF eff + 13nH trace)
+R14 v33 f4_v33 220
+R_FSR4 f4_v33 f4_cap 100Meg
+R10 f4_cap 0 22k
+L_C8 f4_cap f4_esr 0.8n
+R_C8 f4_esr f4_c 0.05
+C8 f4_c 0 88n IC=0.0
+L_TR4 f4_cap f4_pin 13n
+C_PIN4 f4_pin 0 4p IC=0.0
+
+* Shared ADC1 Sampling Capacitor C_ADC = 5.0 pF (initially charged to 3.20 V from F3 hard press!)
+C_ADC v_cadc 0 5.0p IC=3.20
+
+* Switch sequence:
+*   t = 0..1.5 us:   sample F4 (0.00 V) from 3.20 V initial C_ADC state! (Worst-case full-scale down step)
+*   t = 1.5..1.8 us: SAR conversion (both switches open, 12.5 cyc = 294 ns)
+*   t = 1.8..3.3 us: sample F1 (1.65 V) from 0.00 V C_ADC state!
+V_SEL_F4 sel_f4 0 PULSE(0 1 10n 1n 1n 1490n 10u)
+V_SEL_F1 sel_f1 0 PULSE(0 1 1800n 1n 1n 1490n 10u)
+S_F4 f4_pin v_cadc sel_f4 0 SW_MUX
+S_F1 f1_pin v_cadc sel_f1 0 SW_MUX
+
+.tran 1n 3.3u uic
+.control
+run
+wrdata ./tmp_adc_sett.txt v(v_cadc) v(f4_pin) v(f1_pin)
+quit
+.endc
+.end

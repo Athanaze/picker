@@ -143,4 +143,4 @@ The parametric CAD scripts in [`src/`](src/), the camera brackets, and the verif
 
 > Based on the Amazing Hand by Pollen Robotics, https://github.com/pollen-robotics/AmazingHand, licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/; changes were made.
 
-See [`../../THIRD_PARTY.md`](../../THIRD_PARTY.md) for full third-party credits (Pollen Amazing Hand CC BY 4.0, SO-ARM100 Apache-2.0, KiCad 3D component models CC BY-SA 4.0). The legacy Rev-A `24 × 32 mm` CH32X035 saddle archive remains in [`../../fsr_usb_ch32x035/mechanical/`](../../fsr_usb_ch32x035/mechanical/README.md).
+See [`../../THIRD_PARTY.md`](../../THIRD_PARTY.md) for full third-party credits (Pollen Amazing Hand CC BY 4.0, SO-ARM100 Apache-2.0, KiCad 3D component models CC BY-SA 4.0).

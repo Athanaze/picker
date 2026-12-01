@@ -6,7 +6,7 @@ OUT = os.path.abspath(sys.argv[1])
 PROJ = "fsr_usb_stm32g431"
 NS = uuid.UUID("8e9a4c1b-5d23-4f87-a16c-90b7e4f23c11")
 ROOT_UUID = str(uuid.uuid5(NS, "root-sheet"))
-SRC = os.path.join(OUT, "..", "..", "fsr_usb_ch32x035", "hardware", "fsr_usb_ch32x035.kicad_pro")
+SRC = os.path.join(OUT, PROJ + ".kicad_pro")
 
 d = json.load(open(SRC))
 d["meta"]["filename"] = PROJ + ".kicad_pro"

@@ -117,7 +117,7 @@ CAM_PLATE_W = 38.0           # width (Y) of camera bearing pad (fits EMEET C960,
 CAM_PLATE_T = 5.0            # rigid platform thickness
 TRIPOD_SLOT_W = 6.8          # 1/4"-20 UNC (6.35 mm) clearance slot width
 TRIPOD_SLOT_L = 14.0         # elongated slot length (slide camera to balance CG & clear USB cable)
-UVC_M2_SQ = 27.0             # 32x32 mm UVC module M2 hole pitch (matches fsr_usb_ch32x035/mechanical)
+UVC_M2_SQ = 27.0             # 32x32 mm UVC module M2 hole pitch (matches mechanical/hand_saddle)
 UVC_M2_PILOT_D = 1.8         # M2 self-tapping pilot hole diameter
 
 CAM_HEAD = {

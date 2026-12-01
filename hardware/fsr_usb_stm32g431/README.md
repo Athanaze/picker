@@ -114,7 +114,7 @@ Verified directly against ST **`AN2606` Rev 71** (§52.1 Pattern 15 & Table 116)
 - `SDx` (pin 2) and `SCx` (pin 3) are tied directly to `GND` (Mode 1 4-wire SPI); `OCS_Aux` (10) and `SDO_Aux` (11) are soldered pads left electrically NC per ST datasheet.
 
 ### 4.4 Verified Multiphysics Firmware & Assembly Checklist
-Derived from full-board 3D FDTD + 3D MoM/PEEC cable EMI + `ngspice-47`/DSP co-simulation and coupled Q9-SRI Mindlin FEA / 32 kHz crash simulation (all firmware constants defined in [`firmware/board_pins.h`](firmware/board_pins.h)):
+Derived from full-board 3D FDTD + 3D MoM/PEEC cable EMI + `ngspice-47`/DSP co-simulation ([`sim/em_spice/`](sim/em_spice/README.md)) and coupled Q9-SRI Mindlin FEA / 32 kHz crash simulation ([`sim/mech_crash/`](sim/mech_crash/README.md)); all firmware constants are defined in [`firmware/board_pins.h`](firmware/board_pins.h):
 
 - **Firmware Configuration (Mandatory):**
   - **`ADC2` Audio Anti-Aliasing (`OPAMP3 → ADC2_IN18`):** Sample at **`256 kSPS` circular DMA** → **129-tap `12 kHz` Blackman `8×` decimation FIR** → **`32 kHz`** stream (`+23.0 dB` `55 dB SPL` gear-whine SINAD, **`62.1 dB`** `94 dB SPL` Eff. SNR vs `-27.3 dB` / `11.5 dB` fail at naive `32 kSPS`).
@@ -131,10 +131,9 @@ Derived from full-board 3D FDTD + 3D MoM/PEEC cable EMI + `ngspice-47`/DSP co-si
 ## 5. Mechanical & Dorsal-Saddle Compatibility
 
 - **Board size:** `28.0 × 34.0 × 1.6 mm` (`0.8 mm` corner radii, 2-layer FR4).
-- **Existing saddle compatibility (`hardware/fsr_usb_ch32x035/mechanical/src/params.py`):**
-  - The Rev-A dorsal saddle flat seat spans `29.0 × 36.0 mm` (`hand X 10..39`, `Y -66..-30`), so the `28.0 × 34.0 mm` Rev-B PCB fits **inside the existing flat seat envelope** and stays **`3.0 mm` clear** of camera keep-out `K1` (`Y = -28`).
-  - **Exact M2 mounting-hole pattern preserved:** `18.0 × 26.0 mm` (`H1 = (5.0, 30.0)`, `H2 = (23.0, 30.0)`, `H3 = (23.0, 4.0)`, `2.2 mm` NPTH + `r = 2.8 mm` copper keep-out) and **wrist-roll centerline preserved** (`board x = 14.0 mm` → `hand X = 24.5 mm`).
-  - **Minor saddle CAD note (`hardware/fsr_usb_ch32x035/mechanical/src/params.py`):** Because Rev-B grew symmetrically by `+2.0 mm` per side in X (`24 → 28 mm`) and `+2.0 mm` in Y (`32 → 34 mm`, with `H1/H2` at `y = 30.0` vs `29.0`, `H3` at `y = 4.0` vs `3.0`), update `PCB_W = 28.0`, `PCB_L = 34.0`, `PCB_ORIGIN = (10.5, -65.0, SEAT_Z)`, `PCB_HOLES`, and `USB_LEG_RELIEF` (shifted `-1.0 mm` in Y) when printing the Rev-B dorsal saddle; `hardware/production/fsr_usb_stm32g431.step` has its origin at the rear-left board corner `(0, 0, 0)` ready for direct CAD import.
+- **Purpose-fit Amazing Hand dorsal saddle ([`../mechanical/hand_saddle/`](../mechanical/hand_saddle/README.md)):**
+  - Dedicated PETG dorsal saddles (`fsr_saddle_original.stl` for `17.2 mm` wrist, `fsr_saddle_enhanced.stl` for `22.2 mm` wrist) and `25°` / K1-trimmed `45°` hand-eye camera brackets are verified directly against `hardware/production/fsr_usb_stm32g431.step` (`0.000 mm³` interference across all 196 OCC B-rep solids and 17 watertight component meshes).
+  - **Exact M2 mounting-hole pattern:** `18.0 × 26.0 mm` (`H1 = (5.0, 30.0)`, `H2 = (23.0, 30.0)`, `H3 = (23.0, 4.0)`, `2.2 mm` NPTH + `r = 2.8 mm` copper keep-out) aligned with the wrist-roll centerline (`board x = 14.0 mm` → `hand X = 24.5 mm`), with `-1.0 mm` Y-shifted `USB_LEG_RELIEF` pockets, open `MK1` (`ZTS6216`) `60°` upward acoustic cone, unobstructed `SW1` DFU access, and `≥ 2.72 mm` (`25°`) / `3.00 mm` (`45°`) camera-bracket clearance.
 - **JLCPCB Tooling Holes (`TH1–TH3`):** `1.152 mm` NPTH at `(1.3, 32.7)`, `(26.7, 32.7)`, `(26.7, 1.3)` — completely clear of `H1–H3`.
 
 ---

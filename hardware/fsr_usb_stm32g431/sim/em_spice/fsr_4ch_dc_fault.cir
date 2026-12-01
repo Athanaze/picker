@@ -1,0 +1,77 @@
+* Rev-B 4x FSR400B Front-End DC Transfer Sweep & Tier-4 Short-Circuit Faults
+* Exact BOM: U2=XC6206P332MR (3.3V, Rout=0.15R), R11-R14=220R, R7-R10=22k, C5-C8=100nF
+.param r_fsr_sweep=10k
+
+* Supply rail (5.0V USB -> XC6206 3.3V LDO model with realistic 0.15 Ohm output resistance)
+VBUS vbus 0 DC 5.0
+* Behavioral LDO (3.30V regulated with Rout=0.15R; VREF+ tied to +3V3 -> ratiometric!)
+E_LDO v33_int 0 VALUE={3.30}
+R_LDO_OUT v33_int v33 0.15
+I_MCU_BASE v33 0 DC 35m
+
+* Channel 1 (Rev-B with 220R short limiter R11)
+R11 v33 f1_v33 220
+R_FSR1 f1_v33 f1_in {r_fsr_sweep}
+R7 f1_in 0 22k
+
+* Ideal reference channel (0 Ohm limiter) for exact <0.99% shift measurement
+R_FSR_IDEAL v33 f_ideal_in {r_fsr_sweep}
+R_PD_IDEAL f_ideal_in 0 22k
+
+* Channel 2: Healthy mid-touch (R_FSR = 10k) to verify zero inter-finger crosstalk
+R12 v33 f2_v33 220
+R_FSR2 f2_v33 f2_in 10k
+R8 f2_in 0 22k
+
+* Channel 3: Mode A Fault — Pinched wire-to-wire short (F3_V33 <-> F3_IN, R_short = 0.2 Ohm)
+R13 v33 f3_v33 220
+R_SHORT_A f3_v33 f3_in 0.2
+R9 f3_in 0 22k
+
+* Channel 4: Mode B Fault — Pinched supply-to-GND short (F4_V33 <-> GND, R_short = 0.2 Ohm)
+R14 v33 f4_v33 220
+R_SHORT_B f4_v33 0 0.2
+R_FSR4 f4_v33 f4_in 10k
+R10 f4_in 0 22k
+
+.control
+set wr_vecnames
+* 1) Log sweep of R_FSR from 0.1 Ohm (dead wire-to-wire short) to 10 MOhm (open)
+let r_list = vector(41)
+let idx = 0
+while idx < 41
+  let r_val = 0.1 * (10 ^ (idx * 0.2))
+  alter @R_FSR1[r] = r_val
+  alter @R_FSR_IDEAL[r] = r_val
+  op
+  let v1 = v(f1_in)
+  let vid = v(f_ideal_in)
+  let vref = v(v33)
+  let raw12 = 4095 * v1 / vref
+  let shift_pct = 100 * (vid - v1) / vref
+  let i_r11 = (v(v33) - v(f1_v33)) / 220
+  echo "$&r_val $&v1 $&vid $&vref $&raw12 $&shift_pct $&i_r11" >> ./tmp_fsr_dc.txt
+  let idx = idx + 1
+end
+
+* 2) Fault audit: healthy vs Mode A (wire-wire) vs Mode B (V33-GND) vs All-4-V33-GND shorted!
+alter @R_FSR1[r] = 10k
+op
+let v33_1fault = v(v33)
+let i_ldo_1fault = (v(v33_int) - v(v33)) / 0.15
+let v_f2_1fault = v(f2_in)
+let v_f3_modeA = v(f3_in)
+let i_f3_modeA = (v(v33) - v(f3_v33)) / 220
+let v_f4_modeB = v(f4_in)
+let i_f4_modeB = (v(v33) - v(f4_v33)) / 220
+let p_r14_modeB = i_f4_modeB * i_f4_modeB * 220
+echo "SINGLE_FAULT $&v33_1fault $&i_ldo_1fault $&v_f2_1fault $&v_f3_modeA $&i_f3_modeA $&v_f4_modeB $&i_f4_modeB $&p_r14_modeB" > ./tmp_fsr_fault.txt
+
+* Now short ALL 4 fingers V33->GND simultaneously (worst-case LDO stress!)
+alter @R_FSR1[r] = 100Meg
+alter @R_FSR2[r] = 100Meg
+alter @R_SHORT_A[r] = 100Meg
+* Put 0.2 Ohm to GND on f1_v33, f2_v33, f3_v33 by altering R7,R8,R9? No, measure analytically or use separate circuit below!
+quit
+.endc
+.end

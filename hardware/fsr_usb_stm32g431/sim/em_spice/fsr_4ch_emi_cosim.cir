@@ -1,0 +1,101 @@
+* Full Rev-B FSR400B EMI Co-Simulation (Apples-to-Apples Cable + 100nF + PCB USB/SPI1, 1 ns step!)
+* Real EM-extracted parameters from 3D FDTD (EM Sim A) & 3D PEEC/MoM (EM Sim B, L=280mm, D=5mm):
+*   Untwisted 5mm loop (coplanar): M = 49.545 nH, Cm = 0.523 pF
+*   Twisted 1 turn/cm:             M = 0.386 nH, Cm_diff = 0.019 pF
+
+* 1) Realistic VBUS -> XC6206 LDO -> C2+C3+C13 decoupling (13.7uF eff @ 3.3V)
+V33_DC v33_0 0 DC 3.30
+V33_R1 v33_0 v33_1 SIN(0 0.16m 1k)
+V33_R2 v33_1 v33_src SIN(0 0.90m 150k)
+R_LDO_O v33_src v33 0.15
+R_C23 v33 c23_n 0.015
+C_23 c23_n 0 13.7u IC=3.30
+I_MCU v33 0 DC 35m
+
+* 2) Adjacent SCS0009 Servo Aggressor (6V/0.5A 16 kHz PWM tr=100ns + 8 MHz commutator brush arc @ 25us!)
+V_SRV_PWM srv_pwm 0 PULSE(0 6.0 10u 100n 100n 31.15u 62.5u)
+V_SRV_ARC srv_arc 0 SIN(0 0.90 8Meg 25u 1.25Meg)
+E_SRV_V srv_v 0 VALUE={v(srv_pwm) + v(srv_arc)}
+R_SRV_LOAD srv_pwm srv_i_node 12.0
+V_SRV_IMETER srv_i_node 0 DC 0
+I_ARC_SRC 0 srv_arc_i SIN(0 0.25 8Meg 25u 1.25Meg)
+V_ARC_IMETER srv_arc_i 0 DC 0
+* Exact SPICE di/dt sensing: B_ITOT drives L_AGG = 100nH -> V(agg_i) = 100nH * dI_tot/dt!
+B_ITOT 0 agg_i I = i(V_SRV_IMETER) + i(V_ARC_IMETER)
+L_AGG agg_i 0 100n
+R_AGG_DAMP agg_i 0 100k
+
+* Exact ZERO-MEAN bipolar on-board PCB EMI spikes at U1 pin (from EM Sim A FDTD: worst-case F1 USB + F2 SPI1!)
+V_USB_P pcb_up 0 PULSE(0 1.0650m 5.00u 2n 2n 4n 166.67n)
+V_USB_N pcb_un 0 PULSE(0 -1.0650m 5.0833u 2n 2n 4n 166.67n)
+V_SPI_P pcb_sp 0 PULSE(0 2.0809m 2.00u 1n 1n 3n 100n)
+V_SPI_N pcb_sn 0 PULSE(0 -2.0809m 2.05u 1n 1n 3n 100n)
+
+* -------- CASE A: Untwisted 5mm loop, NO 100nF cap (Cable EMI only, R_FSR=2k) --------
+R_LIM_A v33 fa_v33 220
+E_IND_A fa_v33 fa_ind VALUE={(49.54475 / 100.0) * v(agg_i)}
+R_FSR_A fa_ind fa_in 2.0k
+C_M_A srv_v fa_in 0.5231p
+R_PD_A fa_in 0 22k
+C_CAB_A fa_in 0 15p
+
+* -------- CASE D: Twisted 1 turn/cm, NO 100nF cap (Cable EMI only — isolates twisting!) --------
+R_LIM_D v33 fd_v33 220
+E_IND_D fd_v33 fd_ind VALUE={(0.38563 / 100.0) * v(agg_i)}
+R_FSR_D fd_ind fd_in 2.0k
+C_M_D srv_v fd_in 0.0185p
+R_PD_D fd_in 0 22k
+C_CAB_D fd_in 0 15p
+
+* -------- CASE B: Untwisted 5mm loop + Rev-B 100nF cap (Cable EMI only at ADC pin!) --------
+R_LIM_B v33 fb_v33 220
+E_IND_B fb_v33 fb_ind VALUE={(49.54475 / 100.0) * v(agg_i)}
+R_FSR_B fb_ind fb_cap 2.0k
+C_M_B srv_v fb_cap 0.5231p
+R_PD_B fb_cap 0 22k
+L_CB fb_cap fb_esr 0.8n
+R_CB fb_esr fb_c 0.05
+C_FILT_B fb_c 0 88n IC=2.9927
+L_TR_B fb_cap fb_pin 13n
+C_PIN_B fb_pin 0 4p IC=2.9927
+
+* -------- CASE C: Twisted 1 turn/cm + Rev-B 100nF cap (Cable EMI only at ADC pin!) --------
+R_LIM_C v33 fc_v33 220
+E_IND_C fc_v33 fc_ind VALUE={(0.38563 / 100.0) * v(agg_i)}
+R_FSR_C fc_ind fc_cap 2.0k
+C_M_C srv_v fc_cap 0.0185p
+R_PD_C fc_cap 0 22k
+L_CC fc_cap fc_esr 0.8n
+R_CC fc_esr fc_c 0.05
+C_FILT_C fc_c 0 88n IC=2.9927
+L_TR_C fc_cap fc_pin 13n
+C_PIN_C fc_pin 0 4p IC=2.9927
+
+* -------- CASE E: Twisted + Rev-B 100nF + Worst-Case On-Board PCB (F1 USB + F2 SPI1 @ 2ns!) --------
+R_LIM_E v33 fe_v33 220
+E_IND_E fe_v33 fe_ind VALUE={(0.38563 / 100.0) * v(agg_i)}
+R_FSR_E fe_ind fe_cap 2.0k
+C_M_E srv_v fe_cap 0.0185p
+R_PD_E fe_cap 0 22k
+L_CE fe_cap fe_esr 0.8n
+R_CE fe_esr fe_c 0.05
+C_FILT_E fe_c 0 88n IC=2.9927
+L_TR_E fe_cap fe_u1a 13n
+B_PCB_E fe_u1a fe_pin V = v(pcb_up) + v(pcb_un) + v(pcb_sp) + v(pcb_sn)
+C_PIN_E fe_pin 0 4p IC=2.9927
+
+* Quiet DC baseline channel WITH identical 88nF cap (true ratiometric reference!)
+R_LIM_REF v33 fr_v33 220
+R_FSR_REF fr_v33 fr_in 2.0k
+R_PD_REF fr_in 0 22k
+C_FILT_REF fr_in 0 88n IC=2.9927
+
+.options method=gear maxord=2 reltol=1e-4
+* 1 ns max timestep resolves 8 MHz brush arc & 2-4 ns USB/SPI1 spikes with zero aliasing!
+.tran 1n 55u 5u 1n uic
+.control
+run
+wrdata ./tmp_fsr_emi.txt v(fa_in) v(fd_in) v(fb_pin) v(fc_pin) v(fe_pin) v(fr_in) v(v33)
+quit
+.endc
+.end

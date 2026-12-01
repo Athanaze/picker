@@ -1,0 +1,111 @@
+* Rev-B Tier-3 Analog Mic Chain: ZTS6216 (C481302) -> C19 (1uF) -> OPAMP3 (-15/-31/-63x) -> ADC2_IN18
+* Includes exact BOM RC filters + realistic X5R/X7R DC-bias derating + DS12589 OPAMP3 GBW & Noise!
+
+* --- STM32G431 OPAMP3 Macro-Model (DS12589 Table 71: GBW=7.5MHz Normal Mode, A_OL=80dB, en=35nV/rtHz) ---
+.subckt OPAMP3_G4 vp vm vout vdd gnd
+* Isolated thermal noise generator R_en = 73.96 kOhm -> exact 35.0 nV/rtHz white input noise!
+* Linear 4-terminal VCVS puts noise strictly in series with vp (exact in ngspice .ac and .noise!)
+R_EN n_en gnd 73.96k
+E_NADD vp_n vp n_en gnd 1.0
+* High input impedance (CMOS FET input)
+R_IN vp_n vm 100Meg
+* Open-loop gain stage: A_OL = 10,000, f_p1 = 750 Hz -> GBW = 7.5 MHz exact!
+G_OL gnd n_ol vp_n vm 10m
+R_OL n_ol gnd 1Meg
+C_OL n_ol gnd 212.2066p
+* Output buffer with realistic internal R_out = 150 Ohm (driving ADC2_IN18 internal mux)
+E_BUF vout_i gnd n_ol gnd 1.0
+R_OUT vout_i vout 150
+.ends OPAMP3_G4
+
+* --- Supply +3V3 (AC=0 for signal transfer, stepped to AC=1 for PSRR!) ---
+V33 v33 0 DC 3.30 AC 0
+
+* --- MIC_VDD RC Supply Filter: R18=220R, C18=1uF (0.65uF eff @ 3.3V), C17=100nF (75nF eff) ---
+R18 v33 mic_vdd 220
+R_C18 mic_vdd c18_n 0.08
+C18 c18_n 0 0.65u
+R_C17 mic_vdd c17_n 0.10
+C17 c17_n 0 75n
+I_MK1_DC mic_vdd 0 DC 120u
+
+* --- ZTS6216 Analog MEMS Mic Model (Z_out=300R, 65 dBA -> 50 nV/rtHz, PSRR=-58dB low-f / -35dB HF) ---
+V_MIC_SIG mic_sig 0 DC 0.90 AC 1
+* Mic intrinsic noise generator: R_mn = 150.94 kOhm -> 50.0 nV/rtHz (7.07 uV_rms over 20kHz = 65.0 dBA!)
+R_MN mic_n_int 0 150.94k
+* PSRR feedthrough from MIC_VDD: -58 dB DC-1kHz rising +20dB/dec to -35dB @ 100kHz via RC network!
+R_PSR1 mic_vdd psr_n1 100k
+C_PSR1 mic_vdd psr_n1 80p
+R_PSR2 psr_n1 0 125
+* Chain linear VCVSs in series for exact .ac & .noise superposition -> independent 300 Ohm outputs
+* (Each test branch gets its own isolated 300 Ohm Z_out so branches NEVER load each other!)
+E_MK_N   mk1_n1 mic_sig mic_n_int 0 1.0
+E_MK_PSR mk1_src mk1_n1 psr_n1 0 1.0
+R_MK1_15 mk1_src mic_out_15 300
+R_MK1_31 mk1_src mic_out_31 300
+R_MK1_63 mk1_src mic_out_63 300
+R_MK1_AA mk1_src mic_out_aa 300
+
+* --- MIC_BIAS Mid-Rail Divider (PB0): R19=100k, R20=100k, C20=1uF (0.80uF eff @ 1.65V) ---
+R19 v33 mic_bias 100k
+R20 mic_bias 0 100k
+R_C20 mic_bias c20_n 0.08
+C20 c20_n 0 0.80u
+
+* --- Branch 1: Rev-B AS-IS, Gain = -15x (C19=1uF -> 0.85uF eff, R1=10k, R2=150k) ---
+C19_15 mic_out_15 pb2_15 0.85u
+R1_15 pb2_15 vm_15 10k
+R2_15 vm_15 vout_15 150k
+X_OP15 mic_bias vm_15 vout_15 v33 0 OPAMP3_G4
+C_ADC15 vout_15 0 5p
+
+* --- Branch 2: Rev-B AS-IS, Gain = -31x (R1=10k, R2=310k) ---
+C19_31 mic_out_31 pb2_31 0.85u
+R1_31 pb2_31 vm_31 10k
+R2_31 vm_31 vout_31 310k
+X_OP31 mic_bias vm_31 vout_31 v33 0 OPAMP3_G4
+C_ADC31 vout_31 0 5p
+
+* --- Branch 3: Rev-B AS-IS, Gain = -63x (R1=10k, R2=630k) ---
+C19_63 mic_out_63 pb2_63 0.85u
+R1_63 pb2_63 vm_63 10k
+R2_63 vm_63 vout_63 630k
+X_OP63 mic_bias vm_63 vout_63 v33 0 OPAMP3_G4
+C_ADC63 vout_63 0 5p
+
+* --- Branch 4: RECOMMENDED TWEAK (R_aa=1k Basic C11702 + C_aa=10nF Basic 0402 before C19, Gain=-31x) ---
+R_AA mic_out_aa aa_node 1k
+C_AA aa_node 0 10n
+C19_AA aa_node pb2_aa 0.85u
+R1_AA pb2_aa vm_aa 10k
+R2_AA vm_aa vout_aa 310k
+X_OPAA mic_bias vm_aa vout_aa v33 0 OPAMP3_G4
+C_ADCAA vout_aa 0 5p
+
+.control
+* 1) AC Signal Transfer Function (1 Hz to 20 MHz)
+ac dec 40 1 20Meg
+wrdata ./tmp_mic_ac.txt vm(vout_15) vm(vout_31) vm(vout_63) vm(vout_aa) vp(vout_31)
+
+* 2) Noise Analysis for -15x, -31x, -63x, and -31x+RC_AA (10 Hz to 5 MHz)
+noise v(vout_15) V_MIC_SIG dec 40 10 5Meg
+setplot noise1
+wrdata ./tmp_mic_n15.txt onoise_spectrum inoise_spectrum
+noise v(vout_31) V_MIC_SIG dec 40 10 5Meg
+setplot noise3
+wrdata ./tmp_mic_n31.txt onoise_spectrum inoise_spectrum
+noise v(vout_63) V_MIC_SIG dec 40 10 5Meg
+setplot noise5
+wrdata ./tmp_mic_n63.txt onoise_spectrum inoise_spectrum
+noise v(vout_aa) V_MIC_SIG dec 40 10 5Meg
+setplot noise7
+wrdata ./tmp_mic_naa.txt onoise_spectrum inoise_spectrum
+
+* 3) Total System PSRR from +3V3 ripple -> OPAMP3 output (10 Hz to 10 MHz)
+alter V_MIC_SIG acmag=0
+alter V33 acmag=1
+ac dec 40 10 10Meg
+wrdata ./tmp_mic_psrr.txt vm(mic_vdd) vm(mic_bias) vm(vout_15) vm(vout_31) vm(vout_63)
+quit
+.endc
+.end

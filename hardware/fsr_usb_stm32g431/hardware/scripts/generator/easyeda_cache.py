@@ -7,7 +7,6 @@ sys.path.insert(0, HERE)
 import design as D
 
 OUT = os.path.join(HERE, "easyeda_pads_cache.json")
-REVA = os.path.join(HERE, "..", "..", "..", "..", "fsr_usb_ch32x035", "hardware", "scripts", "generator", "easyeda_pads_cache.json")
 API = "https://easyeda.com/api/products/%s/components?version=6.4.19.5"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
 MIL10 = 0.254
@@ -38,14 +37,11 @@ def pads_from_api(code):
 
 
 cache = json.load(open(OUT)) if os.path.exists(OUT) else {}
-reva = json.load(open(REVA)) if os.path.exists(REVA) else {}
 need = sorted({c["lcsc"] for c in D.C if c["lcsc"] and c.get("bom", True)})
 for code in need:
     if code in cache:
         continue
-    if code in reva:
-        cache[code] = reva[code]
-    elif "--fetch" in sys.argv:
+    if "--fetch" in sys.argv:
         cache[code] = pads_from_api(code)
         print("fetched", code, cache[code]["name"])
         time.sleep(0.5)
