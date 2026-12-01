@@ -141,7 +141,12 @@ def main():
         for sp in ax.spines.values():
             sp.set_color("#444")
 
-    fig.suptitle("fsr_usb_stm32g431 (Rev-B) — Matching-Scale Filled Copper (28 x 34 mm, 1 Unbroken B.Cu GND Plane, 76.3% Fill)",
+    def poly_area(pts):
+        return 0.5 * abs(sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1]
+                             for i in range(len(pts))))
+    bcu_fill_pct = 100.0 * sum(poly_area(p) for p in zones["B.Cu"]) / (BW * BH)
+
+    fig.suptitle(f"fsr_usb_stm32g431 (Rev-B) — Matching-Scale Filled Copper (28 x 34 mm, 1 Unbroken B.Cu GND Plane, {bcu_fill_pct:.1f}% Fill)",
                  color="white", fontsize=10.5, fontweight="bold", y=0.975)
     fig.text(0.5, 0.015,
              "Cyan dashed box: USB D+/D- corridor (same X/Y on both panels)  |  Orange: +3V3 / VBUS  |  Red/Blue fill: F.Cu / B.Cu GND zones  |  0 DRC, 0 unconnected, 329/329 USB GND samples",

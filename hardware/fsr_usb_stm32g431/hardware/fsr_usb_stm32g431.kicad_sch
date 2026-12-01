@@ -13449,7 +13449,7 @@
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:ZTS6216")
-		(at 325.12 187.96 0)
+		(at 313.69 190.5 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13459,7 +13459,7 @@
 		(dnp no)
 		(uuid "f3a6e88c-d19b-5f35-b286-9d8ae2cc7716")
 		(property "Reference" "MK1"
-			(at 317.52 179.46 0)
+			(at 306.09 182 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13470,7 +13470,7 @@
 			)
 		)
 		(property "Value" "ZTS6216"
-			(at 325.12 179.46 0)
+			(at 313.69 182 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13481,7 +13481,7 @@
 			)
 		)
 		(property "Footprint" "fsr_usb_stm32g431:MEMS_Mic_ZillTek_ZTS6216_2.75x1.85mm"
-			(at 325.12 187.96 0)
+			(at 313.69 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13492,7 +13492,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 325.12 187.96 0)
+			(at 313.69 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13503,7 +13503,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 325.12 187.96 0)
+			(at 313.69 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13514,7 +13514,7 @@
 			)
 		)
 		(property "LCSC" "C481302"
-			(at 325.12 187.96 0)
+			(at 313.69 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13525,7 +13525,7 @@
 			)
 		)
 		(property "MPN" "ZTS6216"
-			(at 325.12 187.96 0)
+			(at 313.69 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13558,7 +13558,7 @@
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:R")
-		(at 320.04 167.64 90)
+		(at 313.69 166.37 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13568,7 +13568,7 @@
 		(dnp no)
 		(uuid "e30bcdc7-05a8-526b-a445-1e773b8ce574")
 		(property "Reference" "R18"
-			(at 318.44 165.44 90)
+			(at 312.09 164.17 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13578,7 +13578,7 @@
 			)
 		)
 		(property "Value" "220R"
-			(at 318.44 170.64 90)
+			(at 312.09 169.37 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13588,7 +13588,7 @@
 			)
 		)
 		(property "Footprint" "fsr_usb_stm32g431:R_0603_1608Metric"
-			(at 320.04 167.64 0)
+			(at 313.69 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13599,7 +13599,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 320.04 167.64 0)
+			(at 313.69 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13610,7 +13610,7 @@
 			)
 		)
 		(property "Description" "MIC_VDD RC supply filter"
-			(at 320.04 167.64 0)
+			(at 313.69 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13621,7 +13621,7 @@
 			)
 		)
 		(property "LCSC" "C22962"
-			(at 320.04 167.64 0)
+			(at 313.69 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13632,7 +13632,7 @@
 			)
 		)
 		(property "MPN" "0603WAF2200T5E"
-			(at 320.04 167.64 0)
+			(at 313.69 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13659,7 +13659,7 @@
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:+3V3")
-		(at 313.69 167.64 90)
+		(at 307.34 166.37 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13669,7 +13669,7 @@
 		(dnp no)
 		(uuid "8d88c6ea-838b-5e69-8673-fb3f020870e5")
 		(property "Reference" "#PWR046"
-			(at 317.5 167.64 90)
+			(at 311.15 166.37 90)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13680,7 +13680,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 307.89 167.64 0)
+			(at 301.54 166.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13690,7 +13690,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 313.69 167.64 0)
+			(at 307.34 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13701,7 +13701,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 313.69 167.64 0)
+			(at 307.34 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13712,7 +13712,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 313.69 167.64 0)
+			(at 307.34 166.37 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13736,7 +13736,7 @@
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:C")
-		(at 340.36 175.26 0)
+		(at 335.28 172.72 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13746,7 +13746,7 @@
 		(dnp no)
 		(uuid "1dfbb5da-7474-5fbd-84f5-fd22a446724e")
 		(property "Reference" "C18"
-			(at 342.36 174.46 0)
+			(at 337.28 171.92 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13757,7 +13757,7 @@
 			)
 		)
 		(property "Value" "1u"
-			(at 342.36 176.86 0)
+			(at 337.28 174.32 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13768,7 +13768,7 @@
 			)
 		)
 		(property "Footprint" "fsr_usb_stm32g431:C_0402_1005Metric"
-			(at 340.36 175.26 0)
+			(at 335.28 172.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13779,7 +13779,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 340.36 175.26 0)
+			(at 335.28 172.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13790,7 +13790,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 340.36 175.26 0)
+			(at 335.28 172.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13801,7 +13801,7 @@
 			)
 		)
 		(property "LCSC" "C52923"
-			(at 340.36 175.26 0)
+			(at 335.28 172.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13812,7 +13812,7 @@
 			)
 		)
 		(property "MPN" "CL05A105KA5NQNC"
-			(at 340.36 175.26 0)
+			(at 335.28 172.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13839,7 +13839,7 @@
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:GND")
-		(at 340.36 181.61 0)
+		(at 335.28 179.07 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13849,7 +13849,7 @@
 		(dnp no)
 		(uuid "8e767ef8-c099-5130-881e-bb0da4267a7a")
 		(property "Reference" "#PWR047"
-			(at 340.36 187.96 0)
+			(at 335.28 185.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13860,7 +13860,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 340.36 185.51 0)
+			(at 335.28 182.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13870,7 +13870,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 340.36 181.61 0)
+			(at 335.28 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13881,7 +13881,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 340.36 181.61 0)
+			(at 335.28 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13892,7 +13892,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 340.36 181.61 0)
+			(at 335.28 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13916,7 +13916,7 @@
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:C")
-		(at 353.06 175.26 0)
+		(at 347.98 172.72 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -13926,7 +13926,7 @@
 		(dnp no)
 		(uuid "47ef5a2b-e558-5bf4-bdc0-4649b1b0d1a9")
 		(property "Reference" "C17"
-			(at 355.06 174.46 0)
+			(at 349.98 171.92 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13937,7 +13937,7 @@
 			)
 		)
 		(property "Value" "100n"
-			(at 355.06 176.86 0)
+			(at 349.98 174.32 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -13948,7 +13948,7 @@
 			)
 		)
 		(property "Footprint" "fsr_usb_stm32g431:C_0402_1005Metric"
-			(at 353.06 175.26 0)
+			(at 347.98 172.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13959,7 +13959,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 353.06 175.26 0)
+			(at 347.98 172.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13970,7 +13970,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 353.06 175.26 0)
+			(at 347.98 172.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13981,7 +13981,7 @@
 			)
 		)
 		(property "LCSC" "C1525"
-			(at 353.06 175.26 0)
+			(at 347.98 172.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13992,7 +13992,7 @@
 			)
 		)
 		(property "MPN" "CL05B104KO5NNNC"
-			(at 353.06 175.26 0)
+			(at 347.98 172.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14019,7 +14019,7 @@
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:GND")
-		(at 353.06 181.61 0)
+		(at 347.98 179.07 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14029,7 +14029,7 @@
 		(dnp no)
 		(uuid "b09c417e-2d2d-5f5c-ae38-69df5348d4ef")
 		(property "Reference" "#PWR048"
-			(at 353.06 187.96 0)
+			(at 347.98 185.42 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14040,7 +14040,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 353.06 185.51 0)
+			(at 347.98 182.97 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14050,7 +14050,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 353.06 181.61 0)
+			(at 347.98 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14061,7 +14061,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 353.06 181.61 0)
+			(at 347.98 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14072,7 +14072,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 353.06 181.61 0)
+			(at 347.98 179.07 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14095,8 +14095,8 @@
 		)
 	)
 	(symbol
-		(lib_id "fsr_usb_stm32g431:C")
-		(at 353.06 187.96 90)
+		(lib_id "fsr_usb_stm32g431:R")
+		(at 337.82 190.5 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14104,9 +14104,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "20e32545-5ae6-59de-b505-838c51585ade")
-		(property "Reference" "C19"
-			(at 351.86 184.76 90)
+		(uuid "0d911a33-bf5e-5229-9726-9997ec95dd05")
+		(property "Reference" "R23"
+			(at 336.82 188.1 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14115,8 +14115,8 @@
 				)
 			)
 		)
-		(property "Value" "1u"
-			(at 351.86 191.76 90)
+		(property "Value" "1k"
+			(at 336.82 193.7 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14125,8 +14125,8 @@
 				)
 			)
 		)
-		(property "Footprint" "fsr_usb_stm32g431:C_0402_1005Metric"
-			(at 353.06 187.96 0)
+		(property "Footprint" "fsr_usb_stm32g431:R_0402_1005Metric"
+			(at 337.82 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14137,7 +14137,288 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 353.06 187.96 0)
+			(at 337.82 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Analog mic RC anti-aliasing filter series R (reuses C11702)"
+			(at 337.82 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C11702"
+			(at 337.82 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0402WGF1001TCE"
+			(at 337.82 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "91c66e5a-f245-57b0-a9c2-de552288c744")
+		)
+		(pin "2"
+			(uuid "7dd62dd1-e43f-5785-b311-0990955bea6d")
+		)
+		(instances
+			(project "fsr_usb_stm32g431"
+				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
+					(reference "R23")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "fsr_usb_stm32g431:C")
+		(at 347.98 198.12 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ef1dd432-92b0-5e2e-b142-3b6cccb2a59e")
+		(property "Reference" "C21"
+			(at 349.98 197.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "10n"
+			(at 349.98 199.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "fsr_usb_stm32g431:C_0402_1005Metric"
+			(at 347.98 198.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 347.98 198.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Analog mic RC anti-aliasing filter shunt C (f_LP ~14.1 kHz w/ R23 + Z_out)"
+			(at 347.98 198.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C15195"
+			(at 347.98 198.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CL05B103KB5NNNC"
+			(at 347.98 198.12 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "eb91fdb8-8dbe-5491-b21c-0a97624688fc")
+		)
+		(pin "2"
+			(uuid "e6a656d2-9071-5ad2-af04-5227c528e2e7")
+		)
+		(instances
+			(project "fsr_usb_stm32g431"
+				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
+					(reference "C21")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "fsr_usb_stm32g431:GND")
+		(at 347.98 204.47 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files no)
+		(dnp no)
+		(uuid "47f8249f-8751-5508-9b72-e07d1f79c4e4")
+		(property "Reference" "#PWR049"
+			(at 347.98 210.82 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 347.98 208.37 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 347.98 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 347.98 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 347.98 204.47 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "7303d456-007c-5089-8412-5932872a3e7c")
+		)
+		(instances
+			(project "fsr_usb_stm32g431"
+				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
+					(reference "#PWR049")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "fsr_usb_stm32g431:C")
+		(at 358.14 190.5 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "20e32545-5ae6-59de-b505-838c51585ade")
+		(property "Reference" "C19"
+			(at 357.14 187.3 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "1u"
+			(at 357.14 194.3 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "fsr_usb_stm32g431:C_0402_1005Metric"
+			(at 358.14 190.5 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 358.14 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14148,7 +14429,7 @@
 			)
 		)
 		(property "Description" "AC-coupling into OPAMP3_VINM0 (PB2)"
-			(at 353.06 187.96 0)
+			(at 358.14 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14159,7 +14440,7 @@
 			)
 		)
 		(property "LCSC" "C52923"
-			(at 353.06 187.96 0)
+			(at 358.14 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14170,7 +14451,7 @@
 			)
 		)
 		(property "MPN" "CL05A105KA5NQNC"
-			(at 353.06 187.96 0)
+			(at 358.14 190.5 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14196,7 +14477,7 @@
 		)
 	)
 	(label "MIC_IN"
-		(at 359.41 187.96 0)
+		(at 364.49 190.5 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -14204,11 +14485,11 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "5071ea2a-81d5-59c3-aee2-5bdc713e7a36")
+		(uuid "43438b28-3626-5023-a0ce-b648d1c53da4")
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:R")
-		(at 375.92 176.53 0)
+		(at 378.46 175.26 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14218,7 +14499,7 @@
 		(dnp no)
 		(uuid "9bc14dab-e133-5488-afc0-3cd937aa9aaf")
 		(property "Reference" "R19"
-			(at 377.92 175.73 0)
+			(at 380.46 174.46 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14229,7 +14510,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 377.92 178.13 0)
+			(at 380.46 176.86 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14240,7 +14521,7 @@
 			)
 		)
 		(property "Footprint" "fsr_usb_stm32g431:R_0402_1005Metric"
-			(at 375.92 176.53 0)
+			(at 378.46 175.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14251,7 +14532,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 375.92 176.53 0)
+			(at 378.46 175.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14262,7 +14543,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 375.92 176.53 0)
+			(at 378.46 175.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14273,7 +14554,7 @@
 			)
 		)
 		(property "LCSC" "C25741"
-			(at 375.92 176.53 0)
+			(at 378.46 175.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14284,7 +14565,7 @@
 			)
 		)
 		(property "MPN" "0402WGF1003TCE"
-			(at 375.92 176.53 0)
+			(at 378.46 175.26 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14311,7 +14592,7 @@
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:+3V3")
-		(at 375.92 170.18 0)
+		(at 378.46 168.91 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14319,9 +14600,9 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "47f8249f-8751-5508-9b72-e07d1f79c4e4")
-		(property "Reference" "#PWR049"
-			(at 375.92 173.99 0)
+		(uuid "3caab04a-df18-5859-8c97-75b4ddb78129")
+		(property "Reference" "#PWR050"
+			(at 378.46 172.72 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14332,7 +14613,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 375.92 166.58 0)
+			(at 378.46 165.31 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14342,7 +14623,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 375.92 170.18 0)
+			(at 378.46 168.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14353,7 +14634,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 375.92 170.18 0)
+			(at 378.46 168.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14364,7 +14645,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 375.92 170.18 0)
+			(at 378.46 168.91 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14375,12 +14656,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7303d456-007c-5089-8412-5932872a3e7c")
+			(uuid "106eaa3c-80dc-5ed1-9281-3e82e30b59dc")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR049")
+					(reference "#PWR050")
 					(unit 1)
 				)
 			)
@@ -14388,7 +14669,7 @@
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:R")
-		(at 375.92 194.31 0)
+		(at 378.46 193.04 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14398,7 +14679,7 @@
 		(dnp no)
 		(uuid "1fa4a63c-9078-5f10-8ec3-592005720baf")
 		(property "Reference" "R20"
-			(at 377.92 193.51 0)
+			(at 380.46 192.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14409,7 +14690,7 @@
 			)
 		)
 		(property "Value" "100k"
-			(at 377.92 195.91 0)
+			(at 380.46 194.64 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14420,7 +14701,7 @@
 			)
 		)
 		(property "Footprint" "fsr_usb_stm32g431:R_0402_1005Metric"
-			(at 375.92 194.31 0)
+			(at 378.46 193.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14431,7 +14712,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 375.92 194.31 0)
+			(at 378.46 193.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14442,7 +14723,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 375.92 194.31 0)
+			(at 378.46 193.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14453,7 +14734,7 @@
 			)
 		)
 		(property "LCSC" "C25741"
-			(at 375.92 194.31 0)
+			(at 378.46 193.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14464,7 +14745,7 @@
 			)
 		)
 		(property "MPN" "0402WGF1003TCE"
-			(at 375.92 194.31 0)
+			(at 378.46 193.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14491,7 +14772,7 @@
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:GND")
-		(at 375.92 200.66 0)
+		(at 378.46 199.39 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14499,9 +14780,9 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "3caab04a-df18-5859-8c97-75b4ddb78129")
-		(property "Reference" "#PWR050"
-			(at 375.92 207.01 0)
+		(uuid "1b9f2531-74aa-5a2d-8a25-d182e3d4264b")
+		(property "Reference" "#PWR051"
+			(at 378.46 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14512,7 +14793,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 375.92 204.56 0)
+			(at 378.46 203.29 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14522,7 +14803,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 375.92 200.66 0)
+			(at 378.46 199.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14533,7 +14814,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 375.92 200.66 0)
+			(at 378.46 199.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14544,7 +14825,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 375.92 200.66 0)
+			(at 378.46 199.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14555,12 +14836,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "106eaa3c-80dc-5ed1-9281-3e82e30b59dc")
+			(uuid "9f21cd96-9819-5090-b077-ac4adcf5101b")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR050")
+					(reference "#PWR051")
 					(unit 1)
 				)
 			)
@@ -14568,7 +14849,7 @@
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:C")
-		(at 391.16 194.31 0)
+		(at 389.89 193.04 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14578,7 +14859,7 @@
 		(dnp no)
 		(uuid "9639a6a7-69bc-5f88-8472-02499e481433")
 		(property "Reference" "C20"
-			(at 393.16 193.51 0)
+			(at 391.89 192.24 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14589,7 +14870,7 @@
 			)
 		)
 		(property "Value" "1u"
-			(at 393.16 195.91 0)
+			(at 391.89 194.64 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14600,7 +14881,7 @@
 			)
 		)
 		(property "Footprint" "fsr_usb_stm32g431:C_0402_1005Metric"
-			(at 391.16 194.31 0)
+			(at 389.89 193.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14611,7 +14892,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 391.16 194.31 0)
+			(at 389.89 193.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14622,7 +14903,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 391.16 194.31 0)
+			(at 389.89 193.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14633,7 +14914,7 @@
 			)
 		)
 		(property "LCSC" "C52923"
-			(at 391.16 194.31 0)
+			(at 389.89 193.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14644,7 +14925,7 @@
 			)
 		)
 		(property "MPN" "CL05A105KA5NQNC"
-			(at 391.16 194.31 0)
+			(at 389.89 193.04 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14671,7 +14952,7 @@
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:GND")
-		(at 391.16 200.66 0)
+		(at 389.89 199.39 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -14679,9 +14960,9 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "1b9f2531-74aa-5a2d-8a25-d182e3d4264b")
-		(property "Reference" "#PWR051"
-			(at 391.16 207.01 0)
+		(uuid "036ad4dc-4c66-537e-afcc-85755df6dbd8")
+		(property "Reference" "#PWR052"
+			(at 389.89 205.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14692,7 +14973,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 391.16 204.56 0)
+			(at 389.89 203.29 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -14702,7 +14983,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 391.16 200.66 0)
+			(at 389.89 199.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14713,7 +14994,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 391.16 200.66 0)
+			(at 389.89 199.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14724,7 +15005,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 391.16 200.66 0)
+			(at 389.89 199.39 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14735,12 +15016,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "9f21cd96-9819-5090-b077-ac4adcf5101b")
+			(uuid "80c9babb-ed38-5adc-8651-ed91a0641b1d")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR051")
+					(reference "#PWR052")
 					(unit 1)
 				)
 			)
@@ -14996,8 +15277,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "036ad4dc-4c66-537e-afcc-85755df6dbd8")
-		(property "Reference" "#PWR052"
+		(uuid "81f07cab-8fb6-55d0-90c2-f12265d9ffed")
+		(property "Reference" "#PWR053"
 			(at 215.9 248.92 0)
 			(hide yes)
 			(show_name no)
@@ -15052,12 +15333,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "80c9babb-ed38-5adc-8651-ed91a0641b1d")
+			(uuid "e420e223-1421-5cbf-820d-5a2684e217de")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR052")
+					(reference "#PWR053")
 					(unit 1)
 				)
 			)
@@ -15187,8 +15468,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "81f07cab-8fb6-55d0-90c2-f12265d9ffed")
-		(property "Reference" "#PWR053"
+		(uuid "587b1d04-b7f6-5901-bf52-1ec5307ccf37")
+		(property "Reference" "#PWR054"
 			(at 231.14 248.92 0)
 			(hide yes)
 			(show_name no)
@@ -15243,12 +15524,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "e420e223-1421-5cbf-820d-5a2684e217de")
+			(uuid "f11ef219-8f1d-54f3-85ab-b15f66d56486")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR053")
+					(reference "#PWR054")
 					(unit 1)
 				)
 			)
@@ -16678,7 +16959,7 @@
 		(uuid "63debf62-3dbd-5512-89ce-ce4d8773a539")
 	)
 	(label "MIC_VDD"
-		(at 332.74 167.64 90)
+		(at 320.548 166.37 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -16686,10 +16967,10 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "1499f3b4-124a-5425-b601-7266edd3891b")
+		(uuid "19497de5-682c-51eb-8fd5-1f159374310f")
 	)
-	(label "MIC_OUT"
-		(at 337.82 187.96 0)
+	(label "MIC_RAW"
+		(at 324.612 190.5 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -16697,10 +16978,21 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "834282f5-711f-5cda-aca3-d5979ebaf5c0")
+		(uuid "175c49d6-495b-553f-8649-75ed8c617ca4")
+	)
+	(label "MIC_LPF"
+		(at 343.408 190.5 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "84a91419-7303-55a9-a821-ac50abdcc8b7")
 	)
 	(label "MIC_BIAS"
-		(at 396.24 185.42 0)
+		(at 393.7 184.15 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -16708,7 +17000,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "dc9759f0-d14b-5245-847b-dac019646071")
+		(uuid "0fdf1135-5c61-55bc-a110-d4ae040f36ef")
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:VBUS")
@@ -16720,8 +17012,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "587b1d04-b7f6-5901-bf52-1ec5307ccf37")
-		(property "Reference" "#PWR054"
+		(uuid "b95c2eea-6f8d-531f-81a0-a8e1e97def43")
+		(property "Reference" "#PWR055"
 			(at 50.8 24.13 0)
 			(hide yes)
 			(show_name no)
@@ -16776,12 +17068,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "f11ef219-8f1d-54f3-85ab-b15f66d56486")
+			(uuid "a37f96c5-b968-5a98-b337-5d7b47a08aed")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR054")
+					(reference "#PWR055")
 					(unit 1)
 				)
 			)
@@ -16797,8 +17089,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "b95c2eea-6f8d-531f-81a0-a8e1e97def43")
-		(property "Reference" "#PWR055"
+		(uuid "7a819ec5-b4fb-5f85-ba80-8873419661a2")
+		(property "Reference" "#PWR056"
 			(at 127 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -16853,12 +17145,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a37f96c5-b968-5a98-b337-5d7b47a08aed")
+			(uuid "1ec40498-f723-54e6-9ef7-8ac8eb8629ec")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR055")
+					(reference "#PWR056")
 					(unit 1)
 				)
 			)
@@ -16874,8 +17166,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "7a819ec5-b4fb-5f85-ba80-8873419661a2")
-		(property "Reference" "#PWR056"
+		(uuid "dd3e9ae5-26be-5982-8eb7-2611066864cd")
+		(property "Reference" "#PWR057"
 			(at 177.8 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -16930,12 +17222,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1ec40498-f723-54e6-9ef7-8ac8eb8629ec")
+			(uuid "3034f0fb-90f5-52d4-ac98-02356b769f80")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR056")
+					(reference "#PWR057")
 					(unit 1)
 				)
 			)
@@ -16951,8 +17243,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "dd3e9ae5-26be-5982-8eb7-2611066864cd")
-		(property "Reference" "#PWR057"
+		(uuid "62487da6-99b1-594d-b525-ca785f27e115")
+		(property "Reference" "#PWR058"
 			(at 256.54 26.67 0)
 			(hide yes)
 			(show_name no)
@@ -17007,12 +17299,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "3034f0fb-90f5-52d4-ac98-02356b769f80")
+			(uuid "1500d2ec-e19d-5806-abe0-790ab204c731")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR057")
+					(reference "#PWR058")
 					(unit 1)
 				)
 			)
@@ -17028,8 +17320,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "62487da6-99b1-594d-b525-ca785f27e115")
-		(property "Reference" "#PWR058"
+		(uuid "9daf0579-f823-5ac5-8b5d-958d236d9ecd")
+		(property "Reference" "#PWR059"
 			(at 76.2 113.03 0)
 			(hide yes)
 			(show_name no)
@@ -17084,12 +17376,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1500d2ec-e19d-5806-abe0-790ab204c731")
+			(uuid "3e73ecd3-6079-5d88-bae5-d7458dc29837")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR058")
+					(reference "#PWR059")
 					(unit 1)
 				)
 			)
@@ -17105,8 +17397,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "9daf0579-f823-5ac5-8b5d-958d236d9ecd")
-		(property "Reference" "#PWR059"
+		(uuid "2568e791-0d4e-5906-b90c-e84eca7d1b78")
+		(property "Reference" "#PWR060"
 			(at 76.2 212.09 0)
 			(hide yes)
 			(show_name no)
@@ -17161,12 +17453,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "3e73ecd3-6079-5d88-bae5-d7458dc29837")
+			(uuid "d358c23f-c925-57cc-bf88-c51ee846d6fb")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR059")
+					(reference "#PWR060")
 					(unit 1)
 				)
 			)
@@ -17182,8 +17474,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "2568e791-0d4e-5906-b90c-e84eca7d1b78")
-		(property "Reference" "#PWR060"
+		(uuid "24ca3fd6-c3f9-58ca-a717-de10333d6605")
+		(property "Reference" "#PWR061"
 			(at 205.74 166.37 0)
 			(hide yes)
 			(show_name no)
@@ -17238,12 +17530,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d358c23f-c925-57cc-bf88-c51ee846d6fb")
+			(uuid "955975bc-926b-5d0b-9106-5e1069355a77")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR060")
+					(reference "#PWR061")
 					(unit 1)
 				)
 			)
@@ -17259,8 +17551,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "24ca3fd6-c3f9-58ca-a717-de10333d6605")
-		(property "Reference" "#PWR061"
+		(uuid "f149a26a-0ee4-5bb0-a4c5-30239918bf82")
+		(property "Reference" "#PWR062"
 			(at 205.74 213.36 0)
 			(hide yes)
 			(show_name no)
@@ -17315,12 +17607,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "955975bc-926b-5d0b-9106-5e1069355a77")
+			(uuid "01688e03-cba4-5b47-8e85-f39b3d6dc0d6")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR061")
+					(reference "#PWR062")
 					(unit 1)
 				)
 			)
@@ -17336,8 +17628,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "f149a26a-0ee4-5bb0-a4c5-30239918bf82")
-		(property "Reference" "#PWR062"
+		(uuid "c428698e-d090-5748-bbb0-4dffc64062e7")
+		(property "Reference" "#PWR063"
 			(at 226.06 194.31 0)
 			(hide yes)
 			(show_name no)
@@ -17392,12 +17684,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "01688e03-cba4-5b47-8e85-f39b3d6dc0d6")
+			(uuid "83e2df19-62c5-5957-b0dd-0d0690ce2ecb")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR062")
+					(reference "#PWR063")
 					(unit 1)
 				)
 			)
@@ -17405,7 +17697,7 @@
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:GND")
-		(at 325.12 203.2 0)
+		(at 313.69 204.47 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -17413,9 +17705,9 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "c428698e-d090-5748-bbb0-4dffc64062e7")
-		(property "Reference" "#PWR063"
-			(at 325.12 209.55 0)
+		(uuid "7741d321-7121-5f3e-898f-c136b28e8dee")
+		(property "Reference" "#PWR064"
+			(at 313.69 210.82 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17426,7 +17718,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 325.12 207.1 0)
+			(at 313.69 208.37 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -17436,7 +17728,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 325.12 203.2 0)
+			(at 313.69 204.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17447,7 +17739,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 325.12 203.2 0)
+			(at 313.69 204.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17458,7 +17750,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 325.12 203.2 0)
+			(at 313.69 204.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17469,12 +17761,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "83e2df19-62c5-5957-b0dd-0d0690ce2ecb")
+			(uuid "c743be48-997b-53f8-8452-78ff72623673")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR063")
+					(reference "#PWR064")
 					(unit 1)
 				)
 			)
@@ -17490,8 +17782,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "7741d321-7121-5f3e-898f-c136b28e8dee")
-		(property "Reference" "#PWR064"
+		(uuid "dca407f2-e496-5668-b364-8deedbf2fb50")
+		(property "Reference" "#PWR065"
 			(at 190.5 245.11 0)
 			(hide yes)
 			(show_name no)
@@ -17546,12 +17838,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c743be48-997b-53f8-8452-78ff72623673")
+			(uuid "a6237314-89f8-54e1-b0e3-6e3a8352db08")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR064")
+					(reference "#PWR065")
 					(unit 1)
 				)
 			)
@@ -17567,8 +17859,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "dca407f2-e496-5668-b364-8deedbf2fb50")
-		(property "Reference" "#PWR065"
+		(uuid "d68996bc-0c82-5f38-99f5-3cc740ffe3c1")
+		(property "Reference" "#PWR066"
 			(at 195.58 278.13 0)
 			(hide yes)
 			(show_name no)
@@ -17623,12 +17915,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "a6237314-89f8-54e1-b0e3-6e3a8352db08")
+			(uuid "d24a8e54-7940-5ac4-a29a-83e233083d69")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR065")
+					(reference "#PWR066")
 					(unit 1)
 				)
 			)
@@ -17644,8 +17936,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "d68996bc-0c82-5f38-99f5-3cc740ffe3c1")
-		(property "Reference" "#PWR066"
+		(uuid "bf37f73b-5fa7-54a2-aac9-189eed7a5d9d")
+		(property "Reference" "#PWR067"
 			(at 259.08 270.51 0)
 			(hide yes)
 			(show_name no)
@@ -17700,12 +17992,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "d24a8e54-7940-5ac4-a29a-83e233083d69")
+			(uuid "cfe33709-f4a6-55b5-ac83-773eab8a18c0")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR066")
+					(reference "#PWR067")
 					(unit 1)
 				)
 			)
@@ -17721,8 +18013,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "bf37f73b-5fa7-54a2-aac9-189eed7a5d9d")
-		(property "Reference" "#PWR067"
+		(uuid "f5568af3-de43-5fcc-8eac-eb3449fa1cd8")
+		(property "Reference" "#PWR068"
 			(at 259.08 285.75 0)
 			(hide yes)
 			(show_name no)
@@ -17777,12 +18069,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "cfe33709-f4a6-55b5-ac83-773eab8a18c0")
+			(uuid "1b60389f-1eeb-56c1-92cf-7348be9ba2e8")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR067")
+					(reference "#PWR068")
 					(unit 1)
 				)
 			)
@@ -17798,8 +18090,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "a4b665ba-bd0c-5527-b7f8-9595c2630687")
-		(property "Reference" "#FLG68"
+		(uuid "8573fe82-74c4-5990-8602-6f819901a77d")
+		(property "Reference" "#FLG69"
 			(at 127 51.435 0)
 			(hide yes)
 			(show_name no)
@@ -17854,12 +18146,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "c274e774-d914-5e78-b399-02a4c2c209fd")
+			(uuid "a6207d03-2b83-5ba2-86b5-c96a07474fca")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#FLG68")
+					(reference "#FLG69")
 					(unit 1)
 				)
 			)
@@ -17875,8 +18167,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "bc90f33c-edf6-5c4d-a4d8-2dd5cf942185")
-		(property "Reference" "#PWR069"
+		(uuid "d5522605-3096-5c6f-a825-c3dc98a7b068")
+		(property "Reference" "#PWR070"
 			(at 127 52.07 0)
 			(hide yes)
 			(show_name no)
@@ -17931,12 +18223,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "1dc13e54-2d23-5926-9d79-3f907fe108a9")
+			(uuid "9d2de4e0-7994-5686-9e3e-a5ef7f421830")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR069")
+					(reference "#PWR070")
 					(unit 1)
 				)
 			)
@@ -17952,8 +18244,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "ddf829b5-4ba3-5aa4-ae68-59008603115b")
-		(property "Reference" "#FLG70"
+		(uuid "7599400c-9b9f-55f3-94ea-8fc01a71b531")
+		(property "Reference" "#FLG71"
 			(at 142.24 51.435 0)
 			(hide yes)
 			(show_name no)
@@ -18008,12 +18300,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "401c4ff1-4979-5849-b285-aed3ac8d2e74")
+			(uuid "a9682e92-005f-5e75-97da-724bb514dcea")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#FLG70")
+					(reference "#FLG71")
 					(unit 1)
 				)
 			)
@@ -18029,8 +18321,8 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "7e79a032-ae48-5618-a70f-e480fb1d3857")
-		(property "Reference" "#PWR071"
+		(uuid "0c9d3bb2-4b40-5027-83d9-93f47fd4b54c")
+		(property "Reference" "#PWR072"
 			(at 142.24 62.23 0)
 			(hide yes)
 			(show_name no)
@@ -18085,12 +18377,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "7d09ebc3-3c23-5bcb-a03d-587a96d0ed54")
+			(uuid "72025530-95bb-5673-a763-6ec117ff5a0e")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#PWR071")
+					(reference "#PWR072")
 					(unit 1)
 				)
 			)
@@ -18098,7 +18390,7 @@
 	)
 	(symbol
 		(lib_id "fsr_usb_stm32g431:PWR_FLAG")
-		(at 307.34 177.8 0)
+		(at 304.8 176.53 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -18106,9 +18398,9 @@
 		(on_board yes)
 		(in_pos_files no)
 		(dnp no)
-		(uuid "89dbce85-473b-5c37-8a4c-4b17f2862317")
-		(property "Reference" "#FLG72"
-			(at 307.34 175.895 0)
+		(uuid "3817d705-d3c7-532b-aaae-a203ce4d5c35")
+		(property "Reference" "#FLG73"
+			(at 304.8 174.625 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18119,7 +18411,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 307.34 173.99 0)
+			(at 304.8 172.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -18129,7 +18421,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 307.34 177.8 0)
+			(at 304.8 176.53 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18140,7 +18432,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 307.34 177.8 0)
+			(at 304.8 176.53 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18151,7 +18443,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 307.34 177.8 0)
+			(at 304.8 176.53 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -18162,19 +18454,19 @@
 			)
 		)
 		(pin "1"
-			(uuid "22c9b21f-663f-5eb6-aeff-b6f8ec0aee2d")
+			(uuid "4c8fb426-5a65-59d7-ad52-bd2e52f416ba")
 		)
 		(instances
 			(project "fsr_usb_stm32g431"
 				(path "/8012129b-05e6-55eb-93c6-da9911faa4dc"
-					(reference "#FLG72")
+					(reference "#FLG73")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(label "MIC_VDD"
-		(at 307.34 180.34 0)
+		(at 304.8 179.07 0)
 		(fields_autoplaced yes)
 		(effects
 			(font
@@ -18182,7 +18474,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "45f634fe-4df3-5b40-a685-ec7b348b226f")
+		(uuid "f2292fc8-afaa-5c08-8c9f-e22ff9eabfbd")
 	)
 	(wire
 		(pts (xy 22.86 63.5) (xy 22.86 66.04)
@@ -19751,13 +20043,40 @@
 		(uuid "aafb100b-f21c-5a8b-8ff6-09ee9b147f9b")
 	)
 	(wire
-		(pts (xy 307.34 177.8) (xy 307.34 180.34)
+		(pts (xy 304.8 176.53) (xy 304.8 179.07)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "79e65c12-2507-5d33-944b-78d947354084")
+		(uuid "a306fbdb-b3b7-5a2a-8acb-3dcd97fd70c7")
+	)
+	(wire
+		(pts (xy 309.88 166.37) (xy 307.34 166.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fe3b764b-5361-53f2-89df-8005995378dc")
+	)
+	(wire
+		(pts (xy 311.15 199.39) (xy 311.15 201.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a6beb844-f27b-591d-998d-a8690aedb59c")
+	)
+	(wire
+		(pts (xy 311.15 201.93) (xy 313.69 201.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2885a2d9-ae3b-5209-8e9b-effda9213dde")
 	)
 	(wire
 		(pts (xy 313.69 104.14) (xy 316.23 104.14)
@@ -19767,6 +20086,33 @@
 			(type default)
 		)
 		(uuid "cf528930-fec8-59ab-8cb9-8f1dbe8fd3a9")
+	)
+	(wire
+		(pts (xy 313.69 177.8) (xy 313.69 181.61)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "888975d6-c20b-58aa-9654-f66c7790f776")
+	)
+	(wire
+		(pts (xy 313.69 201.93) (xy 313.69 204.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "055dec70-4048-5b4d-b68b-b63f5c2de74b")
+	)
+	(wire
+		(pts (xy 313.69 201.93) (xy 316.23 201.93)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "512d501d-9b85-5c32-bc15-5060657efd72")
 	)
 	(wire
 		(pts (xy 314.96 111.76) (xy 314.96 116.84)
@@ -19796,13 +20142,22 @@
 		(uuid "fc92e86c-c363-5f0f-b989-2c1ec7f95a5b")
 	)
 	(wire
-		(pts (xy 316.23 167.64) (xy 313.69 167.64)
+		(pts (xy 316.23 201.93) (xy 316.23 199.39)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "4be21ca8-cb0d-521c-a786-f0ebd3e8dfe0")
+		(uuid "7d28cbc0-1de0-5461-aba9-c688c596991d")
+	)
+	(wire
+		(pts (xy 317.5 166.37) (xy 323.85 166.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "92399f41-1d19-5c05-bc04-1cc4f9d5d44d")
 	)
 	(wire
 		(pts (xy 322.58 27.94) (xy 330.2 27.94)
@@ -19814,67 +20169,40 @@
 		(uuid "510e795b-9e4e-5fb0-80c7-3ce40168c20e")
 	)
 	(wire
-		(pts (xy 322.58 196.85) (xy 322.58 200.66)
+		(pts (xy 323.85 166.37) (xy 323.85 177.8)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "fa9e1e2c-abe2-5611-945d-910937a58901")
+		(uuid "a2034045-3b61-5343-8b7e-11fa7d33642c")
 	)
 	(wire
-		(pts (xy 322.58 200.66) (xy 325.12 200.66)
+		(pts (xy 323.85 166.37) (xy 335.28 166.37)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "483e2b00-3398-5ce9-ade8-43ab3aaaf565")
+		(uuid "a18f1edd-ebc1-5f58-a106-b87f1344acb6")
 	)
 	(wire
-		(pts (xy 323.85 167.64) (xy 332.74 167.64)
+		(pts (xy 323.85 177.8) (xy 313.69 177.8)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "89a3a5e8-794b-5f4f-a914-5dfc58bb6b7a")
+		(uuid "e2770b52-cc42-516a-9ed3-269164ae9aac")
 	)
 	(wire
-		(pts (xy 325.12 175.26) (xy 325.12 179.07)
+		(pts (xy 323.85 190.5) (xy 334.01 190.5)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "54c044e4-d9e8-5d54-9a75-e414f88f50fc")
-	)
-	(wire
-		(pts (xy 325.12 200.66) (xy 325.12 203.2)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "15c2921e-055e-56d8-bdfa-0a3c4ad748ae")
-	)
-	(wire
-		(pts (xy 325.12 200.66) (xy 327.66 200.66)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1e478ea4-f690-5276-afac-5174447156e7")
-	)
-	(wire
-		(pts (xy 327.66 200.66) (xy 327.66 196.85)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "543e77a5-007b-5ff1-8782-4c9d1559deb7")
+		(uuid "6c31aeb8-eab5-5472-88f9-970bb49e0d29")
 	)
 	(wire
 		(pts (xy 330.2 27.94) (xy 330.2 33.02)
@@ -19895,67 +20223,40 @@
 		(uuid "b1e505ad-e6dc-5e0a-9f93-afcb167acad9")
 	)
 	(wire
-		(pts (xy 332.74 167.64) (xy 332.74 175.26)
+		(pts (xy 335.28 166.37) (xy 335.28 168.91)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "425db329-094e-5f79-8efd-470e7ec13dea")
+		(uuid "9ffc0abf-a650-581b-8ac2-153e9b703dd2")
 	)
 	(wire
-		(pts (xy 332.74 167.64) (xy 340.36 167.64)
+		(pts (xy 335.28 166.37) (xy 347.98 166.37)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "2425d828-ceaf-58c9-9710-10c48115b49e")
+		(uuid "2ad3f597-a29a-5faf-8389-0088078011fb")
 	)
 	(wire
-		(pts (xy 332.74 175.26) (xy 325.12 175.26)
+		(pts (xy 335.28 176.53) (xy 335.28 179.07)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "81f42365-42cd-5c9d-b88b-05736e9bf9d9")
+		(uuid "42d35f56-8215-5418-a711-fcb66823e029")
 	)
 	(wire
-		(pts (xy 335.28 187.96) (xy 349.25 187.96)
+		(pts (xy 341.63 190.5) (xy 347.98 190.5)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "d1158154-05f7-5b7c-9654-97b728dac05e")
-	)
-	(wire
-		(pts (xy 340.36 167.64) (xy 340.36 171.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "1edc465b-786f-5f4b-a284-1391e395d040")
-	)
-	(wire
-		(pts (xy 340.36 167.64) (xy 353.06 167.64)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "24347ca8-ac4e-5c14-8455-9873be65d3b3")
-	)
-	(wire
-		(pts (xy 340.36 179.07) (xy 340.36 181.61)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "89cdf5ab-b2dc-5227-b16f-4c41aef32b72")
+		(uuid "10b9b518-c15e-51de-a37a-8f08255aae41")
 	)
 	(wire
 		(pts (xy 347.98 25.4) (xy 358.14 25.4)
@@ -19965,6 +20266,51 @@
 			(type default)
 		)
 		(uuid "7fda7abd-934c-5cee-b004-8bef5b9ace57")
+	)
+	(wire
+		(pts (xy 347.98 166.37) (xy 347.98 168.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e93bd7d7-516d-5625-9a9f-569cb59a1ee7")
+	)
+	(wire
+		(pts (xy 347.98 176.53) (xy 347.98 179.07)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e33517e4-219b-5240-8b4c-aaf1868711ea")
+	)
+	(wire
+		(pts (xy 347.98 190.5) (xy 347.98 194.31)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f5cb1dcf-58d8-5327-bf97-929932ed6406")
+	)
+	(wire
+		(pts (xy 347.98 190.5) (xy 354.33 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c2be3f8c-5282-56c8-aad3-1a8e4bc1975c")
+	)
+	(wire
+		(pts (xy 347.98 201.93) (xy 347.98 204.47)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "070638cc-91a9-567b-b284-aa1689b292e5")
 	)
 	(wire
 		(pts (xy 350.52 104.14) (xy 364.49 104.14)
@@ -19983,33 +20329,6 @@
 			(type default)
 		)
 		(uuid "42d34c39-6060-54c4-ae2b-c7a887800266")
-	)
-	(wire
-		(pts (xy 353.06 167.64) (xy 353.06 171.45)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5e49dfb4-c3ed-54d1-9c78-d29a724e13fd")
-	)
-	(wire
-		(pts (xy 353.06 179.07) (xy 353.06 181.61)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "87b34030-c56c-55dd-b93d-9853c8fce00e")
-	)
-	(wire
-		(pts (xy 356.87 187.96) (xy 359.41 187.96)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "802cf280-868d-5153-950c-101a1b8bf77a")
 	)
 	(wire
 		(pts (xy 358.14 25.4) (xy 358.14 29.21)
@@ -20075,6 +20394,15 @@
 		(uuid "cb3ad983-2e84-5507-bb14-3ff56a2a1935")
 	)
 	(wire
+		(pts (xy 361.95 190.5) (xy 364.49 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f87be8a7-8482-5b97-aa66-592df93f576a")
+	)
+	(wire
 		(pts (xy 372.11 104.14) (xy 374.65 104.14)
 		)
 		(stroke
@@ -20120,49 +20448,49 @@
 		(uuid "01900fe1-5ace-56ed-9352-82ebfd6df482")
 	)
 	(wire
-		(pts (xy 375.92 172.72) (xy 375.92 170.18)
+		(pts (xy 378.46 171.45) (xy 378.46 168.91)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "93a8a2c2-3294-5195-a55a-bb2a4eb65f36")
+		(uuid "26072ee9-f4bc-5e8c-8026-5f7588ba43f3")
 	)
 	(wire
-		(pts (xy 375.92 180.34) (xy 375.92 185.42)
+		(pts (xy 378.46 179.07) (xy 378.46 184.15)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "3824ecdd-5007-54b2-9c05-5dff9f9c3b6c")
+		(uuid "14891eaa-69c7-5255-b6d3-fda4408ca3a4")
 	)
 	(wire
-		(pts (xy 375.92 185.42) (xy 375.92 190.5)
+		(pts (xy 378.46 184.15) (xy 378.46 189.23)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "92b41deb-4dc8-5a49-b175-bc8d3b36e293")
+		(uuid "f6b8a24c-c548-5b31-bff5-323da9e296c6")
 	)
 	(wire
-		(pts (xy 375.92 185.42) (xy 391.16 185.42)
+		(pts (xy 378.46 184.15) (xy 389.89 184.15)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "e95713ba-9468-5fc0-b0d6-09830069b752")
+		(uuid "547c34cf-cbca-5144-b8f0-44fa81b436a9")
 	)
 	(wire
-		(pts (xy 375.92 198.12) (xy 375.92 200.66)
+		(pts (xy 378.46 196.85) (xy 378.46 199.39)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "19c6c299-2f09-5578-9bc2-1691e2920c92")
+		(uuid "8e2d6257-c377-5378-afc5-a643cb7d8dcb")
 	)
 	(wire
 		(pts (xy 386.08 25.4) (xy 386.08 29.21)
@@ -20192,31 +20520,31 @@
 		(uuid "65598a1c-eb1a-5dc7-b656-8385775a0b90")
 	)
 	(wire
-		(pts (xy 391.16 185.42) (xy 391.16 190.5)
+		(pts (xy 389.89 184.15) (xy 389.89 189.23)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "7d1d503f-65d8-5e86-b9a2-48ba4bf150c3")
+		(uuid "49f1d6f5-dff4-59a3-b117-4afa229b2749")
 	)
 	(wire
-		(pts (xy 391.16 185.42) (xy 396.24 185.42)
+		(pts (xy 389.89 184.15) (xy 393.7 184.15)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "8d7a4cdf-0ae7-5f5d-a8aa-b43a3bed6ffa")
+		(uuid "1a165bac-8cf0-5378-941f-12acdd2d6c3a")
 	)
 	(wire
-		(pts (xy 391.16 198.12) (xy 391.16 200.66)
+		(pts (xy 389.89 196.85) (xy 389.89 199.39)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "5470ddb8-eea7-5fbb-bdd7-0c14c32c2b87")
+		(uuid "99a17fda-3227-5ba3-bb91-87fe93cbb5eb")
 	)
 	(junction
 		(at 68.58 114.3)
@@ -20357,28 +20685,34 @@
 		(uuid "79b34202-7e41-58f6-a10d-c7a4182c652d")
 	)
 	(junction
+		(at 313.69 201.93)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7b5da40d-6849-5980-bdfb-9141b30cba4a")
+	)
+	(junction
 		(at 314.96 111.76)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "53e13400-db89-5848-b85c-15b535a1c920")
 	)
 	(junction
-		(at 325.12 200.66)
+		(at 323.85 166.37)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "d6f45076-b903-5de5-9427-9a37122d67c7")
+		(uuid "863414eb-ecc6-5d8a-a34e-3f2eaef79e4a")
 	)
 	(junction
-		(at 332.74 167.64)
+		(at 335.28 166.37)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "1b41c45f-4bc7-5967-b2be-f9aef5d0062e")
+		(uuid "0b001925-100a-59ef-b917-075ce2f2bd49")
 	)
 	(junction
-		(at 340.36 167.64)
+		(at 347.98 190.5)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "e79ce881-ee4e-58b4-9a38-f3c56bf9920f")
+		(uuid "c439be19-3b63-503b-ac4a-fbd6037c9325")
 	)
 	(junction
 		(at 360.68 111.76)
@@ -20393,16 +20727,16 @@
 		(uuid "764db126-3f76-53bd-8034-656562dab4a7")
 	)
 	(junction
-		(at 375.92 185.42)
+		(at 378.46 184.15)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "fa1c0e65-fb78-58a0-b8b6-341d0d1c71a3")
+		(uuid "2314c93c-8796-5b2f-a79a-bba2982666ab")
 	)
 	(junction
-		(at 391.16 185.42)
+		(at 389.89 184.15)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "af9af5b7-8937-56c6-883a-7587a482cac5")
+		(uuid "522de5d9-3b95-588e-b232-e258442edb36")
 	)
 	(rectangle
 		(start 10.16 10.16)
@@ -20565,9 +20899,9 @@
 		(fill
 			(type none)
 		)
-		(uuid "30840bb9-6232-5f74-ad6b-226235209575")
+		(uuid "4761c614-6c80-5abd-b6d9-8b90d9bdaa6f")
 	)
-	(text "7. Tier 3: Top-Port Analog MEMS Mic (ZTS6216 -> OPAMP3 -> ADC2)"
+	(text "7. Tier 3: Analog MEMS Mic (ZTS6216 -> RC AA -> OPAMP3)"
 		(exclude_from_sim no)
 		(at 301.22 156.14 0)
 		(effects
@@ -20577,7 +20911,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "c86012f8-19c9-5641-9741-64fcf4e83c9a")
+		(uuid "e9a17af2-efd0-5ec1-81cd-fd37f3db168e")
 	)
 	(rectangle
 		(start 162.56 226.06)
@@ -20709,7 +21043,7 @@
 		)
 		(uuid "e276f05d-90de-5502-b69d-5e39abf36892")
 	)
-	(text "SPI1 (10 MHz): PA4=CS (+10k PU), PA5=SCK, PA6=MISO, PA7=MOSI.\nMode 1 SPI (DS13476 Table 2): SDx/SCx tied to GND; OCS_Aux/SDO_Aux NC.\nINT1 -> PF0 (EXTI0, <2 ms crash latch); INT2 -> PF1 (EXTI1, FIFO)."
+	(text "SPI1 (10 MHz, GPIO_SPEED_FREQ_MEDIUM): PA4=CS (+10k PU), PA5..7=SCK/MISO/MOSI.\nMode 1 SPI (DS13476 Table 2): SDx/SCx tied to GND; OCS_Aux/SDO_Aux NC.\nINT1 -> PF0 (EXTI0, 4.0 g DUR=2 <1 ms crash latch); INT2 -> PF1 (FIFO)."
 		(exclude_from_sim no)
 		(at 167.64 210.312 0)
 		(effects
@@ -20718,18 +21052,18 @@
 			)
 			(justify left top)
 		)
-		(uuid "6685dc9e-418c-5a04-9fec-8a9ca84a561f")
+		(uuid "ba8e6d4a-b830-515a-bc95-9b4d620c4b5d")
 	)
-	(text "RM0440 Fig. 85 & Fig. 177: OPAMP3 Inverting PGA (VM_SEL=10,\nPGA_GAIN=01011..01101 -> -15/-31/-63x, OPAINTOEN=1 -> ADC2_IN18).\nC19 (1u) blocks DC (f_HP=15.9 Hz into R1=10k) -> DC out locked\nat 1.65 V across all gains. Independent ADC2 DMA (zero ADC1 load)."
+	(text "R23 (1k) + C21 (10n) anti-alias LPF (f_LP ~14.1 kHz) blocks 21 kHz PWM & 8 MHz\nbrush arcs before OPAMP3 (-15/-31/-63x, OPAINTOEN=1 -> ADC2_IN18 @ 256 kSPS\n-> 129-tap 8x FIR -> 32 kHz). C19 (1u) AC-couples (f_HP ~15.9 Hz, DC = 1.65 V)."
 		(exclude_from_sim no)
-		(at 304.8 207.772 0)
+		(at 304.8 210.312 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left top)
 		)
-		(uuid "2fed65ff-658e-5eca-8efd-48ce09fc136b")
+		(uuid "9f21e227-f61e-5b60-b005-aac1b263ce5b")
 	)
 	(sheet_instances
 		(path "/"

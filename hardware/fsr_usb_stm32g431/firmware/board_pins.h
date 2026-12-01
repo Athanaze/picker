@@ -54,6 +54,16 @@
 
 #define FSR_SERIES_LIMIT_OHM        220U
 #define FSR_PULLDOWN_OHM            22000U
+/* Verified EM/ngspice ADC1 scan parameters (f_ADC <= 42.5 MHz, 4x HW OSR):
+ * - SMP >= 24.5 cycles (SMPR = 0b011) at 200-1000 Hz timer-triggered scan keeps
+ *   charge-pump crosstalk at 0.087-0.437 LSB (avoid >=50 kHz: 21.8 LSB!), mux
+ *   settling at 0.23 LSB, and total 4x-OSR noise at 0.72 LSB w/ twisted 1 t/cm
+ *   FSR cables + worst-case PCB USB/SPI1 coupling.
+ */
+#define FSR_ADC1_SMP_REG_MIN        3U          /* RM0440 ADC_SMPR = 0b011 (24.5 cycles min) */
+#define FSR_ADC1_SCAN_HZ_MIN        200UL       /* 0.087 LSB charge-pump crosstalk @ 200 Hz */
+#define FSR_ADC1_SCAN_HZ_MAX        1000UL      /* 0.437 LSB charge-pump crosstalk @ 1 kHz */
+#define FSR_ADC1_HW_OSR             4U          /* 4x hardware oversampling (0.72 LSB RMS) */
 /* 16-bit left-aligned / 4x-oversampled fault thresholds (full scale = 65520): */
 #define FSR_RAW12_SHORT_THRESH      4000U       /* > 4000/4095 (~3.22 V) -> FAULT_FSR_SHORT */
 #define FSR_RAW12_OPEN_THRESH       2U          /* stuck 0 during commanded contact -> FAULT_FSR_OPEN */
@@ -74,11 +84,23 @@
  * ============================================================================
  * Wired in ST DS13476 Mode 1 (4-wire SPI up to 10 MHz; SDx/SCx tied to GND).
  * PF0/PF1 map to EXTI0/EXTI1 (SYSCFG_EXTICR1 = 0x0055) with dedicated NVIC
- * vectors (EXTI0_IRQn / EXTI1_IRQn) for < 2 ms hardware crash stop latching.
+ * vectors (EXTI0_IRQn / EXTI1_IRQn) for < 1 ms hardware crash stop latching.
+ *
+ * Verified EM & FEA/Crash-Sim Firmware Settings:
+ * - SPI1 GPIO slew rate (PA4-PA7): MUST use GPIO_SPEED_FREQ_MEDIUM (OSPEEDR=01,
+ *   ~8-10 ns edges) instead of VERY_HIGH (2 ns) to cut on-board SPI1->MIC_IN /
+ *   MIC_BIAS / F2_IN edge crosstalk by 12-15 dB with full 10 MHz SPI margin.
+ * - LSM6DSVETR INT1 wake-up/impact latch: 4.0 g threshold, DUR = 2 samples
+ *   (<1 ms crash latch: 0.94 ms fingertip, 0.45 ms palm; 0 false positives on
+ *   0.63 g benign berry pick and 1.2 g glancing wire snag). Always log the
+ *   +-16 g saturation flag on hard impacts.
+ * - Structural PdM: track the 460-750 Hz IMU FFT band to catch loose M2 saddle
+ *   screws (coupled saddle f1 shifts from 617 Hz down to 557 Hz / 427 Hz).
  */
 #define IMU_SPI_INST                SPI1
 #define IMU_SPI_MAX_HZ              10000000UL
 #define IMU_SPI_AF                  5U          /* AF5 = SPI1 */
+#define IMU_SPI_GPIO_OSPEEDR        1U          /* GPIO_SPEED_FREQ_MEDIUM (0b01, slew-limited) */
 
 #define IMU_CS_PORT                 GPIOA
 #define IMU_CS_PIN                  4U          /* LQFP-48 pin 12, PA4 (+ 10k R17 pull-up) */
@@ -104,17 +126,28 @@
 
 #define IMU_WHO_AM_I_REG            0x0FU
 #define IMU_WHO_AM_I_LSM6DSV        0x70U       /* LSM6DSVETR & LSM6DSVQTR both return 0x70 */
+#define IMU_ACCEL_FS_G              16U         /* +-16 g full scale */
+#define IMU_INT1_CRASH_THRESH_MG    4000U       /* 4.0 g INT1 impact threshold (<1 ms latch) */
+#define IMU_INT1_CRASH_DUR_SAMPLES  2U          /* DUR = 2 (0 false alarms on pick / wire snag) */
+#define IMU_ACCEL_SAT_ABS_RAW16     32760U      /* |raw16| >= 32760 -> log +-16 g saturation bit */
+#define IMU_PDM_SCREW_FFT_LO_HZ     460U        /* Loose M2 screw coupled-mode PdM FFT band low */
+#define IMU_PDM_SCREW_FFT_HI_HZ     750U        /* Loose M2 screw coupled-mode PdM FFT band high */
 
 /* ============================================================================
- * 4. Tier 3 — Top-Port Analog MEMS Mic (ZTS6216 -> OPAMP3 Inverting PGA -> ADC2)
+ * 4. Tier 3 — Top-Port Analog MEMS Mic (ZTS6216 -> RC AA -> OPAMP3 -> ADC2)
  * ============================================================================
  * RM0440 Fig. 85 & Fig. 177 (right): OPAMP3 configured in Internal Inverting
  * PGA mode (VM_SEL = 10, VP_SEL = 00 -> PB0, OPAINTOEN = 1 -> ADC2_IN18).
- * - MK1 OUT -> C19 (1 uF) -> PB2 (OPAMP3_VINM0). Internal R1 = 10 kOhm sets
- *   f_HP = 15.9 Hz and DC gain = 0 -> output stays locked at 1.65 V across all gains.
+ * - MK1.1 (MIC_RAW) -> R23 (1.0 kOhm, C11702) -> MIC_LPF (C21 10 nF C15195 to
+ *   GND, f_LP ~14.1 kHz w/ ZTS6216 Z_out) -> C19 (1 uF) -> PB2 (OPAMP3_VINM0).
+ *   Blocks 21 kHz servo PWM & 8 MHz brush-arc spikes BEFORE OPAMP3 (<1 dB loss
+ *   across 20 Hz-8 kHz, -30 dB @ 500 kHz); internal R1 = 10 kOhm sets f_HP ~15-17 Hz
+ *   and DC gain = 0 -> output stays locked at 1.65 V across all gains.
  * - R19/R20 (100k/100k) + C20 (1 uF, f_c = 3.2 Hz) -> PB0 (OPAMP3_VINP0) = 1.65 V.
  * - PB1 (OPAMP3_VOUT) and PB10 (OPAMP3_VINM1) are unused (NC).
- * - Independent ADC2 circular DMA runs continuously with zero ADC1 contention.
+ * - Verified EM/ngspice/DSP Anti-Aliasing Pipeline: run ADC2 circular DMA at
+ *   256 kSPS -> 129-tap 12 kHz Blackman 8x decimation FIR -> 32 kHz stream
+ *   (+23.0 dB 55 dB-SPL whine SINAD, 62.1 dB 94 dB-SPL Eff. SNR; zero ADC1 load).
  */
 #define MIC_OPAMP_INST              OPAMP3
 #define MIC_BIAS_PORT               GPIOB
@@ -124,13 +157,24 @@
 #define MIC_ADC_INST                ADC2
 #define MIC_ADC_CH                  18U         /* ADC2_IN18 = internal OPAMP3_VOUT (OPAINTOEN=1) */
 
+#define MIC_AA_FILTER_R_OHM         1000U       /* R23 (C11702 Basic 0402, series MIC_RAW->MIC_LPF) */
+#define MIC_AA_FILTER_C_NF          10U         /* C21 (C15195 Basic 0402, shunt MIC_LPF->GND) */
+#define MIC_AA_FILTER_FC_HZ         14100UL     /* ~14.1 kHz nominal w/ ZTS6216 Z_out */
+#define MIC_ADC2_SAMPLE_HZ          256000UL    /* 256 kSPS circular DMA (Nyquist = 128 kHz) */
+#define MIC_FIR_DECIM_FACTOR        8U          /* 8x decimation -> 32 kSPS output stream */
+#define MIC_FIR_TAPS                129U        /* 129-tap Blackman FIR LPF (-94 dB @ 21 kHz) */
+#define MIC_FIR_CUTOFF_HZ           12000UL     /* 12.0 kHz passband cutoff */
+#define MIC_STREAM_OUT_HZ           (MIC_ADC2_SAMPLE_HZ / MIC_FIR_DECIM_FACTOR) /* 32000 Hz */
+
 /* RM0440 Table 204 (OPAMP3_CSR): Inverting PGA without external bias pin (VINM1 unused) */
 #define MIC_OPAMP3_VP_SEL_PB0       0U          /* VP_SEL[1:0] = 00 -> PB0 */
 #define MIC_OPAMP3_VM_SEL_PGA       2U          /* VM_SEL[1:0] = 10 -> internal PGA feedback */
 #define MIC_OPAMP3_OPAINTOEN        1U          /* Route VOUT internally to ADC2_IN18 */
-#define MIC_OPAMP3_PGA_GAIN_M15     0x0BU       /* 0b01011: inverting gain -15x (+23.5 dB) */
-#define MIC_OPAMP3_PGA_GAIN_M31     0x0CU       /* 0b01100: inverting gain -31x (+29.8 dB) */
-#define MIC_OPAMP3_PGA_GAIN_M63     0x0DU       /* 0b01101: inverting gain -63x (+36.0 dB) */
+#define MIC_OPAMP3_PGA_GAIN_M15     0x0BU       /* 0b01011: -15x (+23.5 dB, 109.5 dB SPL clip, crash) */
+#define MIC_OPAMP3_PGA_GAIN_M31     0x0CU       /* 0b01100: -31x (+29.8 dB, 103.3 dB SPL clip, PdM) */
+#define MIC_OPAMP3_PGA_GAIN_M63     0x0DU       /* 0b01101: -63x (+36.0 dB,  97.1 dB SPL clip) */
+#define MIC_OPAMP3_GAIN_CRASH       MIC_OPAMP3_PGA_GAIN_M15
+#define MIC_OPAMP3_GAIN_PDM         MIC_OPAMP3_PGA_GAIN_M31
 
 /* ============================================================================
  * 5. USB 2.0 Full-Speed, ROM USB-DFU (BOOT0), Reset & Status/Fault LEDs

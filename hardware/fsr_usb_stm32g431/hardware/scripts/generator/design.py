@@ -208,31 +208,38 @@ two("R17", "R", "10k", R0402, "C25744", "0402WGF1002TCE", (98, 70, 0), "+3V3", "
 two("C15", "C", "100n", C0402, "C1525", "CL05B104KO5NNNC", (105, 70, 0), "+3V3", "GND", note="at U3 pin 8 VDD")
 two("C16", "C", "100n", C0402, "C1525", "CL05B104KO5NNNC", (111, 70, 0), "+3V3", "GND", note="at U3 pin 5 VDD_IO")
 
-# ============================================================ 7. Tier 3: Top-Port Analog MEMS Mic (ZTS6216 -> OPAMP3 -> ADC2)   frame x 118..160, y 61..88
+# ============================================================ 7. Tier 3: Top-Port Analog MEMS Mic (ZTS6216 -> RC AA -> OPAMP3 -> ADC2)   frame x 118..160, y 61..88
 comp("MK1", "ZTS6216", "ZTS6216", "MEMS_Mic_ZillTek_ZTS6216_2.75x1.85mm", "C481302", "ZTS6216",
-     (128, 74, 0), {"4": "MIC_VDD", "1": "MIC_OUT", "2": "GND", "3": "GND"}, wired={"4", "1", "2", "3"},
+     (123.5, 75, 0), {"4": "MIC_VDD", "1": "MIC_RAW", "2": "GND", "3": "GND"}, wired={"4", "1", "2", "3"},
      rp=(-7.6, -8.5), vp=(0.0, -8.5))
-comp("R18", "R", "220R", R0603, "C22962", "0603WAF2200T5E", (126, 66, 90), {"1": "+3V3", "2": "MIC_VDD"},
+comp("R18", "R", "220R", R0603, "C22962", "0603WAF2200T5E", (123.5, 65.5, 90), {"1": "+3V3", "2": "MIC_VDD"},
      wired={"2"}, rp=(-1.6, -2.2), vp=(-1.6, 3.0), note="MIC_VDD RC supply filter")
-two("C18", "C", "1u", C0402, "C52923", "CL05A105KA5NQNC", (134, 69, 0), "MIC_VDD", "GND", wired={"1"})
-two("C17", "C", "100n", C0402, "C1525", "CL05B104KO5NNNC", (139, 69, 0), "MIC_VDD", "GND", wired={"1"})
-comp("C19", "C", "1u", C0402, "C52923", "CL05A105KA5NQNC", (139, 74, 90), {"1": "MIC_OUT", "2": "MIC_IN"},
-     wired={"1"}, rp=(-1.2, -3.2), vp=(-1.2, 3.8), note="AC-coupling into OPAMP3_VINM0 (PB2)")
-two("R19", "R", "100k", R0402, "C25741", "0402WGF1003TCE", (148, 69.5, 0), "+3V3", "MIC_BIAS", wired={"2"})
-two("R20", "R", "100k", R0402, "C25741", "0402WGF1003TCE", (148, 76.5, 0), "MIC_BIAS", "GND", wired={"1"})
-two("C20", "C", "1u", C0402, "C52923", "CL05A105KA5NQNC", (154, 76.5, 0), "MIC_BIAS", "GND", wired={"1"})
+two("C18", "C", "1u", C0402, "C52923", "CL05A105KA5NQNC", (132, 68, 0), "MIC_VDD", "GND", wired={"1"})
+two("C17", "C", "100n", C0402, "C1525", "CL05B104KO5NNNC", (137, 68, 0), "MIC_VDD", "GND", wired={"1"})
+comp("R23", "R", "1k", R0402, "C11702", "0402WGF1001TCE", (133, 75, 90), {"1": "MIC_RAW", "2": "MIC_LPF"},
+     wired=W2, rp=(-1.0, -2.4), vp=(-1.0, 3.2), note="Analog mic RC anti-aliasing filter series R (reuses C11702)")
+two("C21", "C", "10n", C0402, "C15195", "CL05B103KB5NNNC", (137, 78, 0), "MIC_LPF", "GND", wired={"1"},
+    note="Analog mic RC anti-aliasing filter shunt C (f_LP ~14.1 kHz w/ R23 + Z_out)")
+comp("C19", "C", "1u", C0402, "C52923", "CL05A105KA5NQNC", (141, 75, 90), {"1": "MIC_LPF", "2": "MIC_IN"},
+     wired={"1"}, rp=(-1.0, -3.2), vp=(-1.0, 3.8), note="AC-coupling into OPAMP3_VINM0 (PB2)")
+two("R19", "R", "100k", R0402, "C25741", "0402WGF1003TCE", (149, 69, 0), "+3V3", "MIC_BIAS", wired={"2"})
+two("R20", "R", "100k", R0402, "C25741", "0402WGF1003TCE", (149, 76, 0), "MIC_BIAS", "GND", wired={"1"})
+two("C20", "C", "1u", C0402, "C52923", "CL05A105KA5NQNC", (153.5, 76, 0), "MIC_BIAS", "GND", wired={"1"})
 WIRES += [
-    ["R18.2", (131, 66), (134, 66), "C18.1"],
-    [(134, 66), (139, 66), "C17.1"],
-    [(131, 66), (131, 69), (128, 69), "MK1.4"],
-    ["MK1.2", (127, 79), (129, 79), "MK1.3"], [(128, 79), (128, 80)],
-    ["MK1.1", "C19.1"],
-    ["R19.2", (148, 73), "R20.1"],
-    [(148, 73), (154, 73), "C20.1"],
-    [(154, 73), (156, 73)],
+    ["R18.2", (127.5, 65.5), (132, 65.5), "C18.1"],
+    [(132, 65.5), (137, 65.5), "C17.1"],
+    [(127.5, 65.5), (127.5, 70), (123.5, 70), "MK1.4"],
+    ["MK1.2", (122.5, 79.5), (124.5, 79.5), "MK1.3"], [(123.5, 79.5), (123.5, 80.5)],
+    ["MK1.1", "R23.1"],
+    ["R23.2", (137, 75), "C19.1"],
+    [(137, 75), "C21.1"],
+    ["R19.2", (149, 72.5), "R20.1"],
+    [(149, 72.5), (153.5, 72.5), "C20.1"],
+    [(153.5, 72.5), (155, 72.5)],
 ]
-POWER += [("GND", (128, 80), 270)]
-LABELS += [("MIC_VDD", (131, 66), 90), ("MIC_OUT", (133, 74), 0), ("MIC_BIAS", (156, 73), 0)]
+POWER += [("GND", (123.5, 80.5), 270)]
+LABELS += [("MIC_VDD", (126.2, 65.5), 0), ("MIC_RAW", (127.8, 75), 0), ("MIC_LPF", (135.2, 75), 0),
+           ("MIC_BIAS", (155, 72.5), 0)]
 
 # ============================================================ 8. Qwiic / STEMMA-QT I2C1 Expansion (DNP)   frame x 64..95, y 89..112
 comp("J6", "Conn_01x04_Qwiic", "Qwiic I2C (DNP)", "JST_SH_SM04B-SRSS-TB_1x04_P1.00mm_Horizontal_JLC",
@@ -273,7 +280,7 @@ for i in range(3):
          bom=False, rp=(2.4, -0.3), vp=(6.2, -0.3))
 
 # ============================================================ Power flags (ERC: nets driven by connectors / RC filter)
-PWR_FLAGS = [("VBUS", (50, 21)), ("GND", (56, 21)), ("MIC_VDD", (121, 70))]
+PWR_FLAGS = [("VBUS", (50, 21)), ("GND", (56, 21)), ("MIC_VDD", (120, 69.5))]
 
 # ============================================================ Frames and Engineering Notes
 FRAMES = [
@@ -283,7 +290,7 @@ FRAMES = [
     ("4. MCU: STM32G431CBT6 (LQFP-48, Crystal-less USB FS + CRS)", (4, 34, 62, 112)),
     ("5. Tier 1/4: 4x FSR400B Front End + 220R Short-Circuit Protection", (64, 34, 160, 59)),
     ("6. Tier 2: 6-Axis IMU (LSM6DSVETR, SPI1 + EXTI0/1)", (64, 61, 116, 88)),
-    ("7. Tier 3: Top-Port Analog MEMS Mic (ZTS6216 -> OPAMP3 -> ADC2)", (118, 61, 160, 88)),
+    ("7. Tier 3: Analog MEMS Mic (ZTS6216 -> RC AA -> OPAMP3)", (118, 61, 160, 88)),
     ("8. I2C1 Qwiic Expansion (DNP)", (64, 89, 95, 112)),
     ("9. Bottom Debug Pads (DNP)", (97, 89, 118, 112)),
     ("10. Mechanical & Tooling Holes (NPTH)", (120, 89, 160, 98)),
@@ -305,11 +312,10 @@ TEXTS = [
     ((66, 52.5), "Each finger +3V3 pin has a Basic 220R 0603 limiter: caps cable shorts at 15 mA (49.5 mW < 100 mW),\n"
                  "prevents USB brownout/crosstalk, shifts FSR divider <0.99% (22k/22.22k), enables FAULT_FSR_SHORT (>64k)\n"
                  "& FAULT_FSR_OPEN detection. 22k + 100n (0603, hand-swappable) -> fc >= 72 Hz on ADC1_IN1..IN4.", 1.27),
-    ((66, 82.8), "SPI1 (10 MHz): PA4=CS (+10k PU), PA5=SCK, PA6=MISO, PA7=MOSI.\n"
+    ((66, 82.8), "SPI1 (10 MHz, GPIO_SPEED_FREQ_MEDIUM): PA4=CS (+10k PU), PA5..7=SCK/MISO/MOSI.\n"
                  "Mode 1 SPI (DS13476 Table 2): SDx/SCx tied to GND; OCS_Aux/SDO_Aux NC.\n"
-                 "INT1 -> PF0 (EXTI0, <2 ms crash latch); INT2 -> PF1 (EXTI1, FIFO).", 1.27),
-    ((120, 81.8), "RM0440 Fig. 85 & Fig. 177: OPAMP3 Inverting PGA (VM_SEL=10,\n"
-                  "PGA_GAIN=01011..01101 -> -15/-31/-63x, OPAINTOEN=1 -> ADC2_IN18).\n"
-                  "C19 (1u) blocks DC (f_HP=15.9 Hz into R1=10k) -> DC out locked\n"
-                  "at 1.65 V across all gains. Independent ADC2 DMA (zero ADC1 load).", 1.27),
+                 "INT1 -> PF0 (EXTI0, 4.0 g DUR=2 <1 ms crash latch); INT2 -> PF1 (FIFO).", 1.27),
+    ((120, 82.8), "R23 (1k) + C21 (10n) anti-alias LPF (f_LP ~14.1 kHz) blocks 21 kHz PWM & 8 MHz\n"
+                  "brush arcs before OPAMP3 (-15/-31/-63x, OPAINTOEN=1 -> ADC2_IN18 @ 256 kSPS\n"
+                  "-> 129-tap 8x FIR -> 32 kHz). C19 (1u) AC-couples (f_HP ~15.9 Hz, DC = 1.65 V).", 1.27),
 ]

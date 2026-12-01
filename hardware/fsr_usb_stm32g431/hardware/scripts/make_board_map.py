@@ -35,7 +35,8 @@ OFFSET = {
     "R4": (-0.35, -0.4), "R3": (0.45, 0.4), "C11": (0, -0.55),
     "C10": (-0.2, -0.2), "C12": (-0.2, 0), "C13": (-0.2, 0.2),
     "R15": (0.35, -0.2), "R16": (0.35, 0), "C14": (0.35, 0.3),
-    "R18": (0, -0.55), "C18": (0, 0), "C17": (0, 0.45), "C19": (0.2, 0.45),
+    "R18": (0, -0.55), "C18": (0, 0), "C17": (0, 0.45),
+    "R23": (-0.15, 0.55), "C21": (0.0, -0.45), "C19": (0.2, 0.45),
     "R19": (-0.15, 0.2), "R20": (0.15, -0.2), "C20": (0.1, -0.55),
 }
 NAME = {
@@ -134,7 +135,7 @@ for x, y, ref, val, kind in labels:
             fontweight="bold" if kind in ("part", "swap", "dnp") else "normal", linespacing=0.95, bbox=bbox, zorder=5)
 
 fig.text(0.5, 0.008,
-         "brown: top SMD pads (55 placed parts, 100% Economic PT=0)    dashed blue: bottom SWD/UART test pads\n"
+         "brown: top SMD pads (57 placed parts, 100% Economic PT=0)    dashed blue: bottom SWD/UART test pads\n"
          "red boxes: FSR400B front ends (220R short limit + 22k + 100n, 0603)    red +: 220R-protected +3V3 pin    J6: DNP",
          ha="center", va="bottom", fontsize=6.2, color="#444", linespacing=1.4)
 fig.suptitle("fsr_usb_stm32g431 (Rev-B): 28 x 34 mm board map (top view)", fontsize=9.5, fontweight="bold", y=0.982)

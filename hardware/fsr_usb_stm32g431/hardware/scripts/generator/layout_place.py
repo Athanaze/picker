@@ -78,7 +78,9 @@ place("MK1", 2.2, 17.0, 270, ref_hide=True)          # ZTS6216 rot=270: pin 1 OU
 place("R18", 5.2, 15.8, 180, ref_hide=True)          # 220R MIC_VDD RC filter
 place("C18", 4.8, 17.1, 0, ref_hide=True)            # 1u MIC_VDD filter cap
 place("C17", 4.8, 18.2, 0, ref_hide=True)            # 100n MIC_VDD HF bypass
-place("C19", 6.8, 18.2, 0, ref_hide=True)            # 1u AC-coupling (MK1.1 -> U1.18 PB2 OPAMP3_VINM0)
+place("R23", 6.20, 17.90, 270, ref_hide=True)        # 1k anti-alias series R (MIC_RAW top -> MIC_LPF bot, reuses C11702)
+place("C21", 7.20, 17.90, 90, ref_hide=True)         # 10n anti-alias shunt C (MIC_LPF bot -> GND top + local GND via)
+place("C19", 8.25, 17.86, 90, ref_hide=True)         # 1u AC-coupling (MIC_LPF bot -> MIC_IN top -> U1.18 PB2 OPAMP3_VINM0)
 place("R19", 7.1, 16.0, 90, ref_hide=True)           # 100k MIC_BIAS top
 place("R20", 8.2, 16.0, 90, ref_hide=True)           # 100k MIC_BIAS bot
 place("C20", 8.5, 13.0, 90, ref_hide=True)           # 1u MIC_BIAS bypass
