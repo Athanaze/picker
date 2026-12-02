@@ -2,6 +2,7 @@
 
 **Target Hardware:** [`fsr_usb_stm32g431`](../../README.md) (Rev-B2) 4-Tier Hand Sensor PCB (`28.0 × 34.0 × 1.6 mm`, JLCPCB 2-layer `1.51 mm` FR-4 core `ε_r = 4.5, tan δ = 0.02`, `35 µm` 1 oz Cu, `100%` unbroken `B.Cu` GND plane `721–726 mm²`).
 **Source PCB:** [`../../hardware/fsr_usb_stm32g431.kicad_pcb`](../../hardware/fsr_usb_stm32g431.kicad_pcb)
+**Independent Solver Cross-Check:** Official upstream **`openEMS v0.37.0`** 3D EC-FDTD 12-port PCB S-parameters, 3D helical cable coupling & `2 g–10 N` FSR400B weak-signal validation ([`../openems/README.md`](../openems/README.md)).
 
 > **Design Closure Applied (Rev-B2):** The critical `ZTS6216 → OPAMP3` anti-aliasing finding caught by this suite (`R23 = 1.0 kΩ` `C11702` + `C21 = 10 nF` `C15195`, 0402 Basic, `$0` Extended fees) **has already been applied to the production Rev-B2 PCB** (57 placed parts), and all mandatory firmware settings (`ADC2` `256 kSPS` 129-tap `8×` FIR, `SPI1` `GPIO_SPEED_FREQ_MEDIUM`, `ADC1` `SMP ≥ 24.5` cycles @ `200–1000 Hz`) are codified in [`../../firmware/board_pins.h`](../../firmware/board_pins.h).
 

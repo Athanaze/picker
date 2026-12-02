@@ -1,0 +1,158 @@
+* Rev-B2 FSR400B Weak-Signal + openEMS PCB/Harness EMI ngspice-47 Co-Simulation
+* Operating point: Force = 20.0 g (0.20 N), R_FSR = 180000.0 Ohm, R_pd = 22000 Ohm
+* openEMS Model 2 Harness (12cm, D=5mm): Untw M=2.887nH, Tw17 M=0.086nH, Tw100 M=0.017nH, TwPig M=0.102nH
+* openEMS Model 1 PCB (worst F1..F4): USB=0.186 mV, SPI1_MED=0.230 mV, SPI1_VH=3.583 mV
+
+* 1) +3.3V XC6206P332MR LDO rail with realistic VBUS ripple + C2/C3/C13 (13.7 uF eff)
+V33_DC v33_0 0 DC 3.30
+V33_R1 v33_0 v33_1 SIN(0 0.16m 1k)
+V33_R2 v33_1 v33_src SIN(0 0.90m 150k)
+R_LDO  v33_src v33 0.15
+R_C23  v33 c23_n 0.015
+C_23   c23_n 0 13.7u IC=3.30
+I_MCU  v33 0 DC 35m
+
+* 2) Adjacent SCS0009 Servo Aggressor: 20 kHz 6V/0.5A PWM + 1 Mbps 5V UART + 8 MHz Brush Arc
+V_PWM  srv_pwm  0 PULSE(0 6.0 10u 100n 100n 24.9u 50u)
+V_UART srv_uart 0 PULSE(0 5.0 15u 25n 25n 475n 1.0u)
+V_ARC  srv_arc  0 SIN(0 0.90 8Meg 22u 1.25Meg)
+E_SRV_V srv_v 0 VALUE={v(srv_pwm) + 0.5*v(srv_uart) + v(srv_arc)}
+R_PWM_L srv_pwm srv_pi 12.0
+V_IM1   srv_pi 0 DC 0
+R_U_L   srv_uart srv_ui 100.0
+V_IM2   srv_ui 0 DC 0
+I_ARC   0 srv_ai SIN(0 0.25 8Meg 22u 1.25Meg)
+V_IM3   srv_ai 0 DC 0
+* Exact di/dt sense via L_AGG = 100 nH -> V(agg_i) = 100nH * dI_tot/dt
+B_ITOT  0 agg_i I = i(V_IM1) + i(V_IM2) + i(V_IM3)
+L_AGG   agg_i 0 100n
+R_AGGD  agg_i 0 100k
+
+* 3) openEMS Model 1 On-Board PCB EMI (bipolar zero-mean pulses at MCU ADC1 pin!)
+V_USB_P up 0 PULSE(0 0.1862m 6.00u 4n 4n 4n 166.67n)
+V_USB_N un 0 PULSE(0 -0.1862m 6.0833u 4n 4n 4n 166.67n)
+V_SPM_P spm 0 PULSE(0 0.2304m 6.02u 8n 8n 8n 100n)
+V_SPM_N snm 0 PULSE(0 -0.2304m 6.07u 8n 8n 8n 100n)
+V_SPV_P spv 0 PULSE(0 3.5833m 6.02u 2n 2n 3n 100n)
+V_SPV_N snv 0 PULSE(0 -3.5833m 6.07u 2n 2n 3n 100n)
+
+* --- Case 0: Quiet ratiometric baseline (identical 88nF cap, zero EMI) ---
+R_LIM0 v33 n0_v33 220.0
+R_FSR0 n0_v33 n0_in 180000.0
+R_PD0  n0_in 0 22000.0
+C_F0   n0_in 0 8.8e-08 IC=0.359015
+
+* --- Case 1: Untwisted 12cm (openEMS) + Rev-B2 100nF + openEMS PCB (USB + SPI1 MEDIUM) ---
+R_LIM1 v33 n1_v33 220.0
+E_IND1 n1_v33 n1_i VALUE={(2.88667/100.0)*v(agg_i)}
+R_FSR1 n1_i n1_c 180000.0
+C_M1   srv_v n1_c 0.0242p
+R_PD1  n1_c 0 22000.0
+L_C1   n1_c n1_e 0.8n
+R_C1   n1_e n1_k 0.05
+C_F1   n1_k 0 8.8e-08 IC=0.359015
+L_T1   n1_c n1_a 13n
+B_P1   n1_a n1_pin V = v(up) + v(un) + v(spm) + v(snm)
+C_P1   n1_pin 0 4p IC=0.359015
+
+* --- Case 2: Twisted ~15 tw/m (16.7 tw/m openEMS) + Rev-B2 100nF + openEMS PCB (MEDIUM) ---
+R_LIM2 v33 n2_v33 220.0
+E_IND2 n2_v33 n2_i VALUE={(0.08605/100.0)*v(agg_i)}
+R_FSR2 n2_i n2_c 180000.0
+C_M2   srv_v n2_c 0.0005p
+R_PD2  n2_c 0 22000.0
+L_C2   n2_c n2_e 0.8n
+R_C2   n2_e n2_k 0.05
+C_F2   n2_k 0 8.8e-08 IC=0.359015
+L_T2   n2_c n2_a 13n
+B_P2   n2_a n2_pin V = v(up) + v(un) + v(spm) + v(snm)
+C_P2   n2_pin 0 4p IC=0.359015
+
+* --- Case 3: Twisted 1 turn/cm (100 tw/m openEMS, Rev-B2 Production) + 100nF + PCB (MEDIUM) ---
+R_LIM3 v33 n3_v33 220.0
+E_IND3 n3_v33 n3_i VALUE={(0.01684/100.0)*v(agg_i)}
+R_FSR3 n3_i n3_c 180000.0
+C_M3   srv_v n3_c 0.0002p
+R_PD3  n3_c 0 22000.0
+L_C3   n3_c n3_e 0.8n
+R_C3   n3_e n3_k 0.05
+C_F3   n3_k 0 8.8e-08 IC=0.359015
+L_T3   n3_c n3_a 13n
+B_P3   n3_a n3_pin V = v(up) + v(un) + v(spm) + v(snm)
+C_P3   n3_pin 0 4p IC=0.359015
+
+* --- Case 4: Twisted 100 tw/m + 100nF + Worst-Case SPI1 VERY_HIGH (2ns) PCB ---
+R_LIM4 v33 n4_v33 220.0
+E_IND4 n4_v33 n4_i VALUE={(0.01684/100.0)*v(agg_i)}
+R_FSR4 n4_i n4_c 180000.0
+C_M4   srv_v n4_c 0.0002p
+R_PD4  n4_c 0 22000.0
+L_C4   n4_c n4_e 0.8n
+R_C4   n4_e n4_k 0.05
+C_F4   n4_k 0 8.8e-08 IC=0.359015
+L_T4   n4_c n4_a 13n
+B_P4   n4_a n4_pin V = v(up) + v(un) + v(spv) + v(snv)
+C_P4   n4_pin 0 4p IC=0.359015
+
+* --- Case 5: Loose 28cm Untwisted Loop + 100nF + PCB (MEDIUM) (Upper-Bound Harness Stress) ---
+R_LIM5 v33 n5_v33 220.0
+E_IND5 n5_v33 n5_i VALUE={(49.54000/100.0)*v(agg_i)}
+R_FSR5 n5_i n5_c 180000.0
+C_M5   srv_v n5_c 2.4100p
+R_PD5  n5_c 0 22000.0
+L_C5   n5_c n5_e 0.8n
+R_C5   n5_e n5_k 0.05
+C_F5   n5_k 0 8.8e-08 IC=0.359015
+L_T5   n5_c n5_a 13n
+B_P5   n5_a n5_pin V = v(up) + v(un) + v(spm) + v(snm)
+C_P5   n5_pin 0 4p IC=0.359015
+
+* --- Case 6: Untwisted 12cm NO 100nF Cap (why C5-C8 are mandatory!) ---
+R_LIM6 v33 n6_v33 220.0
+E_IND6 n6_v33 n6_i VALUE={(2.88667/100.0)*v(agg_i)}
+R_FSR6 n6_i n6_pin 180000.0
+C_M6   srv_v n6_pin 0.0242p
+R_PD6  n6_pin 0 22000.0
+C_P6   n6_pin 0 15p IC=0.359015
+
+.options method=gear maxord=2 reltol=1e-4
+.tran 4n 60u 8u 4n uic
+.control
+run
+let dv1 = v(n1_pin) - v(n0_in)
+let dv2 = v(n2_pin) - v(n0_in)
+let dv3 = v(n3_pin) - v(n0_in)
+let dv4 = v(n4_pin) - v(n0_in)
+let dv5 = v(n5_pin) - v(n0_in)
+let dv6 = v(n6_pin) - v(n0_in)
+let dl1 = 4095 * dv1 / v(v33)
+let dl2 = 4095 * dv2 / v(v33)
+let dl3 = 4095 * dv3 / v(v33)
+let dl4 = 4095 * dv4 / v(v33)
+let dl5 = 4095 * dv5 / v(v33)
+let dl6 = 4095 * dv6 / v(v33)
+let c0  = 4095 * v(n0_in) / v(v33)
+meas tran v0_avg avg v(n0_in) from=8u to=60u
+meas tran c0_avg avg c0 from=8u to=60u
+meas tran rms1 rms dv1 from=8u to=60u
+meas tran pp1  pp  dv1 from=8u to=60u
+meas tran lsb1 rms dl1 from=8u to=60u
+meas tran rms2 rms dv2 from=8u to=60u
+meas tran pp2  pp  dv2 from=8u to=60u
+meas tran lsb2 rms dl2 from=8u to=60u
+meas tran rms3 rms dv3 from=8u to=60u
+meas tran pp3  pp  dv3 from=8u to=60u
+meas tran lsb3 rms dl3 from=8u to=60u
+meas tran rms4 rms dv4 from=8u to=60u
+meas tran pp4  pp  dv4 from=8u to=60u
+meas tran lsb4 rms dl4 from=8u to=60u
+meas tran rms5 rms dv5 from=8u to=60u
+meas tran pp5  pp  dv5 from=8u to=60u
+meas tran lsb5 rms dl5 from=8u to=60u
+meas tran rms6 rms dv6 from=8u to=60u
+meas tran pp6  pp  dv6 from=8u to=60u
+meas tran lsb6 rms dl6 from=8u to=60u
+echo "FSR_RES $&v0_avg $&c0_avg $&rms1 $&pp1 $&lsb1 $&rms2 $&pp2 $&lsb2 $&rms3 $&pp3 $&lsb3 $&rms4 $&pp4 $&lsb4 $&rms5 $&pp5 $&lsb5 $&rms6 $&pp6 $&lsb6"
+quit
+.endc
+.end

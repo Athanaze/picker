@@ -1,0 +1,105 @@
+* Rev-B2 ZTS6216 Analog Mic Chain Driven by Actual openEMS PCB S-Parameter EMI
+* Path: MK1 (Zout=300R, 1 mV_rms @ 2kHz) -> R23 (1.0k) + C21 (10nF) -> C19 (0.85uF eff) -> OPAMP3 (-15x/-31x) -> ADC2
+
+.subckt OPAMP3_G4 vp vm vout vdd gnd
+R_IN vp vm 100Meg
+G_OL gnd n_ol vp vm 10m
+R_OL n_ol gnd 1Meg
+C_OL n_ol gnd 212.2066p
+E_BUF vout_i gnd n_ol gnd 1.0
+R_OUT vout_i vout 150
+.ends OPAMP3_G4
+
+V33 v33 0 DC 3.30
+VBIAS mic_bias 0 DC 1.65
+
+* Weak 1.0 mV_rms (1.414 mV_pk, ~72 dB SPL) 2.0 kHz acoustic signal at MK1.1
+V_SIG sig_1m 0 SIN(0.90 1.414m 2k)
+
+* openEMS PCB EMI bipolar edge spikes on MIC_RAW (before R23/C21) & MIC_IN (after C19, at PB2):
+*   USB 12 Mbps (4 ns edges every 83.33 ns) + SPI1 10 MHz (8 ns MEDIUM or 2 ns VERY_HIGH edges every 50 ns)
+V_RAW_UP  raw_up  0 PULSE(0  0.0029m 5.00u 4n 4n 4n 166.67n)
+V_RAW_UN  raw_un  0 PULSE(0 -0.0029m 5.0833u 4n 4n 4n 166.67n)
+V_RAW_SMP raw_smp 0 PULSE(0  0.0168m 10.00u 8n 8n 8n 100n)
+V_RAW_SMN raw_smn 0 PULSE(0 -0.0168m 10.05u 8n 8n 8n 100n)
+
+V_IN_UP   in_up   0 PULSE(0  0.2145m 5.00u 4n 4n 4n 166.67n)
+V_IN_UN   in_un   0 PULSE(0 -0.2145m 5.0833u 4n 4n 4n 166.67n)
+V_IN_SMP  in_smp  0 PULSE(0  1.5109m 10.00u 8n 8n 8n 100n)
+V_IN_SMN  in_smn  0 PULSE(0 -1.5109m 10.05u 8n 8n 8n 100n)
+V_IN_SVP  in_svp  0 PULSE(0  5.5070m 10.00u 2n 2n 3n 100n)
+V_IN_SVN  in_svn  0 PULSE(0 -5.5070m 10.05u 2n 2n 3n 100n)
+
+* --- Branch A: Rev-B2 Production (-31x, R23/C21 + SPI1 MEDIUM 8ns) ---
+B_MK_A mk_a 0 V = v(sig_1m) + v(raw_up) + v(raw_un) + v(raw_smp) + v(raw_smn)
+R_ZA   mk_a raw_a 300
+R23_A  raw_a lpf_a 1k
+C21_A  lpf_a 0 10n IC=0.90
+C19_A  lpf_a c19_a 0.85u IC=-0.75
+B_INJ_A c19_a pb2_a V = v(in_up) + v(in_un) + v(in_smp) + v(in_smn)
+R1_A   pb2_a vm_a 10k
+R2_A   vm_a vout_31_med 310k
+X_OPA  mic_bias vm_a vout_31_med v33 0 OPAMP3_G4
+C_ADC_A vout_31_med 0 5p IC=1.65
+
+* --- Branch B: Rev-B2 -15x (R23/C21 + SPI1 MEDIUM 8ns) ---
+B_MK_B mk_b 0 V = v(sig_1m) + v(raw_up) + v(raw_un) + v(raw_smp) + v(raw_smn)
+R_ZB   mk_b raw_b 300
+R23_B  raw_b lpf_b 1k
+C21_B  lpf_b 0 10n IC=0.90
+C19_B  lpf_b c19_b 0.85u IC=-0.75
+B_INJ_B c19_b pb2_b V = v(in_up) + v(in_un) + v(in_smp) + v(in_smn)
+R1_B   pb2_b vm_b 10k
+R2_B   vm_b vout_15_med 150k
+X_OPB  mic_bias vm_b vout_15_med v33 0 OPAMP3_G4
+C_ADC_B vout_15_med 0 5p IC=1.65
+
+* --- Branch C: Worst-Case SPI1 VERY_HIGH (2ns) (-31x, R23/C21) ---
+B_MK_C mk_c 0 V = v(sig_1m) + v(raw_up) + v(raw_un) + v(raw_smp) + v(raw_smn)
+R_ZC   mk_c raw_c 300
+R23_C  raw_c lpf_c 1k
+C21_C  lpf_c 0 10n IC=0.90
+C19_C  lpf_c c19_c 0.85u IC=-0.75
+B_INJ_C c19_c pb2_c V = v(in_up) + v(in_un) + v(in_svp) + v(in_svn)
+R1_C   pb2_c vm_c 10k
+R2_C   vm_c vout_31_vh 310k
+X_OPC  mic_bias vm_c vout_31_vh v33 0 OPAMP3_G4
+C_ADC_C vout_31_vh 0 5p IC=1.65
+
+* --- Branch D: Ideal Quiet Reference (-31x, zero EMI) ---
+R_ZD   sig_1m raw_d 300
+R23_D  raw_d lpf_d 1k
+C21_D  lpf_d 0 10n IC=0.90
+C19_D  lpf_d pb2_d 0.85u IC=-0.75
+R1_D   pb2_d vm_d 10k
+R2_D   vm_d vout_31_ref 310k
+X_OPD  mic_bias vm_d vout_31_ref v33 0 OPAMP3_G4
+C_ADC_D vout_31_ref 0 5p IC=1.65
+
+* --- Branch E: Ideal Quiet Reference (-15x, zero EMI) ---
+R_ZE   sig_1m raw_e 300
+R23_E  raw_e lpf_e 1k
+C21_E  lpf_e 0 10n IC=0.90
+C19_E  lpf_e pb2_e 0.85u IC=-0.75
+R1_E   pb2_e vm_e 10k
+R2_E   vm_e vout_15_ref 150k
+X_OPE  mic_bias vm_e vout_15_ref v33 0 OPAMP3_G4
+C_ADC_E vout_15_ref 0 5p IC=1.65
+
+.options method=gear maxord=2 reltol=1e-4
+* TSTEP = 39.0625 ns (25.6 MHz = exact 100x multiple of 256 kSPS ADC2, > 2x 10 MHz SPI1 Nyquist!)
+.tran 39.0625n 1.2m 0.2m 20n uic
+.control
+run
+let e31_m = v(vout_31_med) - v(vout_31_ref)
+let e31_v = v(vout_31_vh)  - v(vout_31_ref)
+let e15_m = v(vout_15_med) - v(vout_15_ref)
+meas tran e31_m_rms rms e31_m from=0.2m to=1.2m
+meas tran e31_v_rms rms e31_v from=0.2m to=1.2m
+meas tran e15_m_rms rms e15_m from=0.2m to=1.2m
+echo "MIC_RAW_RMS $&e31_m_rms $&e31_v_rms $&e15_m_rms"
+linearize v(vout_31_med) v(vout_15_med) v(vout_31_vh) v(vout_31_ref) v(vout_15_ref)
+wrdata tmp_mic_openems.txt v(vout_31_med) v(vout_15_med) v(vout_31_vh) v(vout_31_ref) v(vout_15_ref)
+quit
+.endc
+.end
