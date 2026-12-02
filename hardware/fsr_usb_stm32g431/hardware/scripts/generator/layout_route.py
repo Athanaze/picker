@@ -15,6 +15,21 @@ OUTL = [(M, M), (BW - M, M), (BW - M, BH - M), (M, BH - M)]
 Z(G, "F.Cu", OUTL, priority=0, clearance=0.20, min_thickness=0.20, name="gnd_top")
 Z(G, "B.Cu", OUTL, priority=0, clearance=0.20, min_thickness=0.20, name="gnd_bottom")
 
+# ============================================================ MEMS Keepouts (ST TN1383 & Top-Port Mic)
+# Zero vias & zero F.Cu copper pour under U3 (LSM6DSVETR 3.0x2.5 mm) and MK1 (ZTS6216 2.75x1.85 mm rot 270);
+# zero F.Cu tracks through either package's inner pad-free center (outward pad fan-out only; B.Cu GND stays solid).
+def _rect(x0, y0, x1, y1):
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+Z("", "F.Cu", _rect(10.0 - 1.55, 31.1 - 1.30, 10.0 + 1.55, 31.1 + 1.30), name="mems_u3_body_keepout",
+  keepout=dict(tracks="allowed", vias="not_allowed", pads="allowed", copperpour="not_allowed", footprints="allowed"))
+Z("", "F.Cu", _rect(9.15, 30.50, 10.85, 31.70), name="mems_u3_center_keepout",
+  keepout=dict(tracks="not_allowed", vias="not_allowed", pads="allowed", copperpour="not_allowed", footprints="allowed"))
+Z("", "F.Cu", _rect(2.2 - 1.45, 17.0 - 1.00, 2.2 + 1.45, 17.0 + 1.00), name="mems_mk1_body_keepout",
+  keepout=dict(tracks="allowed", vias="not_allowed", pads="allowed", copperpour="not_allowed", footprints="allowed"))
+Z("", "F.Cu", _rect(1.55, 16.05, 2.85, 17.95), name="mems_mk1_center_keepout",
+  keepout=dict(tracks="not_allowed", vias="not_allowed", pads="allowed", copperpour="not_allowed", footprints="allowed"))
+
 # ============================================================ Silkscreen (text >= 1.0 mm / 0.15 mm, JLC legend)
 def ST(t, x, y, size=1.0, angle=0, layer="F.SilkS", bold=False):
     X, Y = K(x, y)
@@ -91,7 +106,10 @@ while yy < BH - 1.0:
     while xx < BW - 1.0:
         # Keep USB D-/D+ B.Cu shadow 100% solid copper without any stitching holes inside it
         in_usb = (12.6 <= xx <= 16.5 and 5.3 <= yy <= 19.1)
-        ok = not in_usb
+        # Keep MEMS packages (U3 LSM6DSVETR & MK1 ZTS6216) 100% free of vias (+0.40 mm margin beyond body)
+        in_u3 = (10.0 - 1.95 <= xx <= 10.0 + 1.95 and 31.1 - 1.70 <= yy <= 31.1 + 1.70)
+        in_mk1 = (2.2 - 1.85 <= xx <= 2.2 + 1.85 and 17.0 - 1.85 <= yy <= 17.0 + 1.85)
+        ok = (not in_usb) and (not in_u3) and (not in_mk1)
         ok = ok and all(_dseg(xx, yy, s) > 0.30 + 0.30 for s in _S)
         ok = ok and all(_m.hypot(xx - px, yy - py) - r > 0.30 + 0.35 for px, py, r in _P)
         ok = ok and all(_m.hypot(xx - hx, yy - hy) > 2.85 + 0.45 for hx, hy in _HOLES)

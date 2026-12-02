@@ -116,7 +116,18 @@ Verified directly against ST **`AN2606` Rev 71** (§52.1 Pattern 15 & Table 116)
 - Both ST **`LSM6DSVETR`** (`C41785564`) and **`LSM6DSVQTR`** (`C17496470`) share the **exact same `2.5 × 3.0 mm` LGA-14L footprint** (`0.0001 mm` pad match), identical pinout (`DS13476` Table 2), and identical `WHO_AM_I = 0x70`.
 - `SDx` (pin 2) and `SCx` (pin 3) are tied directly to `GND` (Mode 1 4-wire SPI); `OCS_Aux` (10) and `SDO_Aux` (11) are soldered pads left electrically NC per ST datasheet.
 
-### 4.4 Verified Multiphysics Firmware & Assembly Checklist
+### 4.4 MEMS Keepout Hardening (ST `TN1383` & Top-Port Mic) & Live LDO Audit (`U2`)
+- **Zero Vias & Zero Stray Copper Under Both MEMS Packages (`U3 LSM6DSVETR` & `MK1 ZTS6216`):**
+  - Enforced by both KiCad DRC keepout zones (`mems_u3_body_keepout`, `mems_u3_center_keepout`, `mems_mk1_body_keepout`, `mems_mk1_center_keepout`) and independent audit [`hardware/scripts/verify_pinouts_and_polarity.py`](hardware/scripts/verify_pinouts_and_polarity.py): **0 vias** (copper-ring inclusive) inside `U3`'s full body (`±1.55 × ±1.30 mm`) and `MK1`'s full body (`±1.45 × ±1.00 mm` rotated / `±1.00 × ±1.45 mm` unrotated), **0 `F.Cu` tracks** and **0 `F.Cu` copper pour** inside either package center (outward pad fan-out traces only), and **0 `B.Cu` non-GND tracks** under either center, while maintaining **1 unbroken `B.Cu` ground plane (`707.9 / 952.0 mm² = 74.4%`)** and **`329/329 (100.0%)` continuous `B.Cu` ground under `USB_DP`/`USB_DM`**.
+  - All 14 mechanical coordinates (`28.0 × 34.0 mm` outline, `H1–H3`, `J1–J6`, `SW1`, `MK1`, `U3`, `D2`, `D3`) remain `0.0000 mm` unchanged (`0.0000 mm³` FreeCAD OCC B-rep interference against both PETG saddles and both `25°`/`45°` camera brackets).
+- **Live JLCPCB Basic 3.3 V LDO Audit (`U2`, `XC6206P332MR-G` `C5446` Kept):**
+  - Exhaustive query of JLCPCB's live SMT catalog (`Power Management (PMIC)` → `Voltage Regulators - Linear, Low Drop Out (LDO) Regulators`) found **only 6 Basic (`PT=0`, `$0` Extended fee) LDOs total** (3 at `3.3 V`) and **0 Preferred 3.3 V LDOs**:
+    - **`XC6206P332MR-G` (`C5446`, Basic, `PT=0`, stock `676,244`, SOT-23-3):** `V_IN_max = 6.0 V`, `I_out = 200 mA`, `V_drop ≈ 250 mV @ 100 mA` — **kept** (survives `4.5 V` USB sag with `> 0.95 V` headroom, `> 2×` worst-case `95 mA` all-4-finger-short budget, `$0` Extended fee, `0.0000 mm³` saddle clearance; protected against USB hot-plug/ESD transients on `VBUS` by `D1 SRV05-4` `C7420376` TVS `V_RWM = 5.0 V / 12 A` clamp on pin 5 + `C1 10 µF` MLCC right at `U2.3`).
+    - **`AMS1117-3.3` (`C6186`, Basic, stock `1,065,053`, SOT-223):** `V_IN_max = 15 V`, `1 A`, **rejected** — `1.1–1.3 V` dropout fails the `≤ 0.6 V @ 100 mA` USB `4.5 V` sag criterion and requires a much larger SOT-223 footprint.
+    - **`HT7533-1` (`C14289`, Basic, stock `282,463`, SOT-89-3):** `V_IN_max = 30 V`, **rejected** — `I_max = 100 mA` fails the `≥ 200 mA` requirement (near zero margin over `95 mA` fault budget and high dropout at `100 mA`).
+    - All other checked low-dropout / higher-`V_IN_max` parts (`HT7333-A` `C21583`, `UMW HT7333-A` `C347191`, `ME6206A33M3G` `C35259`, `ME6211C33M5G-N` `C82942`, `RT9193-33GB` `C15651`, `RT9013-33GB` `C47773`, `AP2112K-3.3` `C51118`, `SE8533K2/X2` `C115013`/`C115016`) are **`Extended` (`+$3.07` feeder fee)** (`C21584`/`C51003` not active in JLCPCB SMT).
+
+### 4.5 Verified Multiphysics Firmware & Assembly Checklist
 Derived from full-board 3D CUDA FDTD + 3D MoM/PEEC cable EMI + `ngspice-47`/DSP co-simulation ([`sim/em_spice/`](sim/em_spice/README.md)), independent official **`openEMS v0.37.0`** 3D EC-FDTD + FSR400B weak-signal (`2 g–10 N`) validation ([`sim/openems/`](sim/openems/README.md)), and coupled Q9-SRI Mindlin FEA / 32 kHz crash simulation ([`sim/mech_crash/`](sim/mech_crash/README.md)); all firmware constants are defined in [`firmware/board_pins.h`](firmware/board_pins.h):
 
 - **Firmware Configuration (Mandatory):**
@@ -148,9 +159,10 @@ Derived from full-board 3D CUDA FDTD + 3D MoM/PEEC cable EMI + `ngspice-47`/DSP 
 | **Schematic ERC** | `kicad-cli sch erc --severity-all` | **0 errors, 0 warnings** ([`erc_report.txt`](hardware/production/erc_report.txt)) |
 | **Netlist Cross-Check** | `scripts/generator/check_net.py` | **206 / 206 pins** verified 1:1 against `design.py` |
 | **PCB DRC + Parity** | `kicad-cli pcb drc --refill-zones --schematic-parity --all-track-errors --severity-all` | **0 violations, 0 unconnected pads, 0 schematic parity issues, 0 footprint errors** ([`drc_report.txt`](hardware/production/drc_report.txt)) |
-| **Copper Ground Continuity** | `scripts/generator/check_copper_continuity.py` | **1 unbroken `B.Cu` GND plane (`721.2 / 952.0 mm² = 75.8%`)**, **0 `B.Cu` cuts under USB**, **0 vias in USB shadow**, **329/329 (`100.0%`) continuous `B.Cu` ground beneath USB D+/D−** |
+| **Copper Ground Continuity** | `scripts/generator/check_copper_continuity.py` | **1 unbroken `B.Cu` GND plane (`707.9 / 952.0 mm² = 74.4%`)**, **0 `B.Cu` cuts under USB**, **0 vias in USB shadow**, **329/329 (`100.0%`) continuous `B.Cu` ground beneath USB D+/D−** |
+| **Pinout, Polarity & MEMS Audit** | `scripts/verify_pinouts_and_polarity.py` | **497 / 497 checks PASS** (`STM32G431` 48 pins, `LSM6DSV` 14 pins, `ZTS6216` 4 pins, `XC6206` 3 pins, `SRV05-4` 6 pins, USB-C separate `5.1 kΩ` CC1/CC2, 4× FSR `220 Ω`/`22 kΩ`/`100 nF`, Qwiic `1=GND..4=SCL`, BOOT0 divider, `D2/D3` EasyEDA CPL polarity, **`0` vias & `0` stray `F.Cu` copper under `U3` and `MK1`**, `0.0000 mm` mechanical lock) |
 | **CPL Rotation & Pad Match** | `scripts/generator/jlc_rot.py` + `cpl_check.py` | **All 58 placed parts `< 0.10 mm` max pad offset** (worst `0.0976 mm`; `U1 = 0.0001 mm`, `U3 = 0.0001 mm`, `MK1 = 0.0000 mm`, `J6 = 0.0001 mm`, `R23 = 0.0772 mm`, `C21 = 0.0599 mm`); `0 DNP` (`TP/H/TH` non-BOM pads/holes only) |
-| **Header Parity** | `firmware/board_pins.h` vs `design.py` | **24 / 24 active signal pins** exact 1:1 match |
+| **Header Parity** | `firmware/board_pins.h` vs schematic/PCB | **24 / 24 active signal pins** exact 1:1 match (checked by `verify_pinouts_and_polarity.py`) |
 
 ---
 
@@ -227,8 +239,11 @@ Audited via [`hardware/scripts/jlc_cost.py`](hardware/scripts/jlc_cost.py) again
 ## 9. Reproducing Everything From Source
 
 ```bash
-# Full deterministic rebuild (schematic -> ERC -> netlist -> layout -> DRC -> gerbers/BOM/CPL/STEP -> copper & CPL checks)
+# Full deterministic rebuild (schematic -> ERC -> netlist -> layout -> DRC -> gerbers/BOM/CPL/STEP -> copper, CPL & pinout/MEMS checks)
 bash hardware/scripts/generator/rebuild.sh
+
+# Standalone independent pin-by-pin datasheet, polarity & MEMS keepout audit
+python3 hardware/scripts/verify_pinouts_and_polarity.py
 
 # Live JLCPCB Economic-PCBA (PT=0) stock & USD/CHF cost audit
 python3 hardware/scripts/jlc_cost.py 2 5
