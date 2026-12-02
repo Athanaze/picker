@@ -22,7 +22,7 @@ OUT = os.path.join(HW, "production")
 GERB = os.path.join(OUT, "gerbers")
 
 # JLCPCB rotation offsets (JLC rotation = KiCad rotation + offset, mod 360), verified by
-# scripts/generator/jlc_rot.py (< 0.10 mm max pad error across all 21 BOM parts vs live EasyEDA footprints).
+# scripts/generator/jlc_rot.py (< 0.10 mm max pad error across all 23 BOM parts vs live EasyEDA footprints).
 ROT_OFFSET = {
     "SOT-23-3": 180,                        # XC6206P332MR-G (JLC SOT-23-3_..._BR)
     "SOT-23-6": 270,                        # SRV05-4 (JLC SOT-23-6_..._BL-1, pins in rows)

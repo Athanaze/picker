@@ -12,7 +12,7 @@ Remaining parts to order — plus the safe no-melt sensor connection guide — f
 
 | Bucket | Where | Key items | Approx. cost |
 |---|---|---|---:|
-| **1. Assembled PCB (Rev-B2)** | JLCPCB Economic PCBA (`PT=0`, `xrayFlag=False`) | **2 boards** (`$50.51` JLC / `~$60.51` landed = **`~51.4–53.3 CHF`**, safely below `CHF 61.73` Swiss VAT cliff!) or **5 boards** (`$78.81` JLC / `~$88.81` landed = **`~75.5–78.2 CHF`**) — `fsr_usb_stm32g431` Rev-B2 (`STM32G431CBT6` + `LSM6DSVETR` + `ZTS6216` + `R23 1 kΩ / C21 10 nF` AA filter), all 57 parts placed by JLC incl. `$0.45` placement check | **`$50.51` (2 pcs)** / `$78.81` (5 pcs) *(+ ~$10 shipping)* |
+| **1. Assembled PCB (Rev-B2)** | JLCPCB Economic PCBA (`PT=0`, `xrayFlag=False`) | **2 boards** (`$53.75` JLC / `~$63.75` landed = **`~54.2–56.1 CHF`**, safely below `CHF 61.73` Swiss VAT cliff!) or **5 boards** (`$81.94` JLC / `~$91.94` landed = **`~78.2–80.9 CHF`**) — `fsr_usb_stm32g431` Rev-B2 (`STM32G431CBT6` + `LSM6DSVETR` + `ZTS6216` + `R23 1 kΩ / C21 10 nF` AA filter + populated `J6` Qwiic I2C), all **58 parts (0 DNP)** placed by JLC (6 Extended) incl. `$0.45` placement check | **`$53.75` (2 pcs)** / `$81.94` (5 pcs) *(+ ~$10 shipping)* |
 | **2. Board cables** | AliExpress / drone shop | `10 ×` **JST GH 1.25 mm 2-pin** single-ended `300 mm` `28 AWG` cables (**raised top locking latch — NOT `MX1.25`!**) | `~$3–6` |
 | **3. No-melt connection & mounting supplies** | AliExpress / local electronics | `2.54 mm` female Dupont jumper wires (or pre-made GH1.25-to-Dupont 30 cm), plain non-adhesive `Ø 1.5 mm` & `Ø 3.5–4.0 mm` heat-shrink, Kapton tape, thin `≤ 0.1 mm` non-foam double-sided film tape *(optional Method 2 only: low-temp/leaded solder & alligator clips)* | `~$6–12` |
 
@@ -20,20 +20,20 @@ Remaining parts to order — plus the safe no-melt sensor connection guide — f
 
 ## 1. JLCPCB assembled board (`fsr_usb_stm32g431` Rev-B2)
 
-Every component on the `28.0 × 34.0 × 1.6 mm` board (`STM32G431CBT6` 170 MHz MCU, `LSM6DSVETR` 7.68 kHz 6-axis IMU, `ZTS6216` top-port analog MEMS mic + `R23 1.0 kΩ / C21 10 nF` anti-aliasing filter, 4× `220 Ω` per-finger short limiters, 4× `JST GH` connectors, `USB-C`) is **top-side SMD only** and placed by JLCPCB (`100%` Economic PCBA `PT=0`, `xrayFlag=False`) — you do **not** solder anything on the PCB.
+Every component on the `28.0 × 34.0 × 1.6 mm` board (`STM32G431CBT6` 170 MHz MCU, `LSM6DSVETR` 7.68 kHz 6-axis IMU, `ZTS6216` top-port analog MEMS mic + `R23 1.0 kΩ / C21 10 nF` anti-aliasing filter, 4× `220 Ω` per-finger short limiters, 4× `JST GH` connectors, populated `J6` `SH1.0mm-4P-WT` Qwiic I2C connector, `USB-C`) is **top-side SMD only** and placed by JLCPCB (`100%` Economic PCBA `PT=0`, `xrayFlag=False`, **0 DNP**) — you do **not** solder anything on the PCB.
 
 - **Production files to upload:** [`fsr_usb_stm32g431/hardware/production/`](fsr_usb_stm32g431/hardware/production/)
   - `fsr_usb_stm32g431_jlcpcb_gerbers.zip`
-  - `bom_jlcpcb.csv` (22 BOM lines, 57 placed parts, `J6` Qwiic DNP)
-  - `cpl_jlcpcb.csv` (all 57 parts `< 0.10 mm` pad match in JLCPCB rotation convention)
+  - `bom_jlcpcb.csv` (23 BOM lines, 58 placed parts, 6 Extended, 0 DNP — including populated `J6` Qwiic `C53055320`)
+  - `cpl_jlcpcb.csv` (all 58 parts `< 0.10 mm` pad match in JLCPCB rotation convention)
 - **Order quantity & Swiss VAT threshold (`CHF 61.73`):**
-  - **2 assembled boards** *(recommended for Swiss import — zero VAT/customs handling fee!)*: **`$50.51`** JLC subtotal (`~$60.51` landed w/ ~$10 Global Standard shipping = **`~51.4–53.3 CHF`** at 0.85–0.88 CHF/USD, safely below `CHF 61.73`).
-  - **5 assembled boards:** **`$78.81`** JLC subtotal (`~$88.81` landed = **`~75.5–78.2 CHF`**).
-  - *Drop-in budget IMU alternative:* swapping `U3` `C41785564` (`LSM6DSVETR`) → `C17496470` (`LSM6DSVQTR`, exact same `2.5 × 3.0 mm` LGA-14L footprint & rotation) lowers 2 boards to **`$47.35` JLC (`~48.8–50.5 CHF` landed)** and 5 boards to **`$70.92` JLC**.
+  - **2 assembled boards** *(recommended for Swiss import — zero VAT/customs handling fee!)*: **`$53.75`** JLC subtotal (`~$63.75` landed w/ ~$10 Global Standard shipping = **`~54.2–56.1 CHF`** at 0.85–0.88 CHF/USD, safely below `CHF 61.73`).
+  - **5 assembled boards:** **`$81.94`** JLC subtotal (`~$91.94` landed = **`~78.2–80.9 CHF`**).
+  - *Drop-in budget IMU alternative:* swapping `U3` `C41785564` (`LSM6DSVETR`) → `C17496470` (`LSM6DSVQTR`, exact same `2.5 × 3.0 mm` LGA-14L footprint & rotation) lowers 2 boards to **`$50.59` JLC (`~51.5–53.3 CHF` landed)** and 5 boards to **`$74.06` JLC**.
 - **Mandatory JLCPCB checkout settings** (full visual placement checklist in [`fsr_usb_stm32g431/README.md` §8](fsr_usb_stm32g431/README.md#8-jlcpcb-ordering--human-045-placement-preview-checklist)):
   - **PCB:** 2 layers, `28.0 × 34.0 mm`, `1.6 mm` FR-4, Green solder mask, HASL lead-free, 1 oz copper, single PCB (do **not** V-cut panelize).
   - **PCBA:** **Economic**, **Top side**, **2 pcs** (or 5 pcs), **Tooling Holes: `Added by Customer`** (`TH1–TH3` already in board).
-  - **Confirm parts placement:** **Yes (`$0.45`)** — inspect `U1`, `U3`, `MK1`, `D1`, `U2`, `J1–J4`, `J5`, `D2/D3`, and `SW1` orientation in JLCPCB's 3D placement preview before paying!
+  - **Confirm parts placement:** **Yes (`$0.45`)** — inspect `U1`, `U3`, `MK1`, `D1`, `U2`, `J1–J4`, `J5`, `J6`, `D2/D3`, and `SW1` orientation in JLCPCB's 3D placement preview before paying!
   - **Order remark:** `"J5 (TYPE-C 16PIN) 4 through-hole shell slots have paste apertures for pin-in-paste reflow; please confirm reflow soldering of J5 shell legs."`
 - **First-flash DFU note (ST AN2606 Pattern 15 — zero programmer needed):** Unlike STM32G0/L4, a brand-new blank `STM32G431CBT6` has **no automatic blank-flash `EMPTY` bootloader**. For **both first bring-up and subsequent reflashes**, **hold `SW1` (`BOOT`) while plugging in USB-C**, release once `0483:df11` appears in `lsusb`, and flash via `dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D <fw.bin>` ([details](fsr_usb_stm32g431/README.md#3-crystal-less-rom-usb-dfu-flashing-zero-programmer-needed)).
 
@@ -65,7 +65,7 @@ The board headers (`J1–J4`) are **Hong Cheng `HC-GH1.25-2PWT`** (LCSC `C531518
 |---|---:|---|---|
 | **JST GH (`GH1.25`, `GHR-02V-S`)** | **1.25 mm** | **Raised top locking latch tab** (press with fingernail to unclip, like a tiny Ethernet plug) + guide ribs on sides; often sold for Pixhawk / flight controllers | **YES — buy this** |
 | `MX1.25` / "Micro JST 1.25" / Molex PicoBlade | 1.25 mm | Smooth flat top, **no locking latch**, only tiny side friction bumps/ears | **NO — will NOT fit** |
-| `JST SH` (`SH1.0`) | 1.00 mm | Smaller pitch, no latch (Qwiic / STEMMA QT style; matches DNP `J6`) | **NO** |
+| `JST SH` (`SH1.0`) | 1.00 mm | Smaller pitch, no latch (Qwiic / STEMMA QT style; matches populated `J6`) | **NO** |
 | `JST ZH` (`ZH1.5`) / `JST PH` (`PH2.0`) | 1.50 / 2.00 mm | Larger pitch, no top latch | **NO** |
 
 #### Polarity & finger cut lengths

@@ -2,6 +2,7 @@ KiCad footprint,offset_deg,note
 C_0402_1005Metric,0,same orientation as the JLC library footprint
 C_0603_1608Metric,0,same orientation as the JLC library footprint
 JST_GH_SM02B-GHS-TB_1x02_P1.25mm_Horizontal_JLC,0,same orientation as the JLC library footprint
+JST_SH_SM04B-SRSS-TB_1x04_P1.00mm_Horizontal_JLC,0,same orientation as the JLC library footprint
 LED_0603_1608Metric,0,same orientation as the JLC library footprint
 LED_0805_2012Metric,0,same orientation as the JLC library footprint
 LQFP-48_7x7mm_P0.5mm,270,JLC pin 1 bottom-left vs KiCad top-left -> 270

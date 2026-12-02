@@ -284,8 +284,8 @@ sch = S(":kicad_sch", S(":version", 20260306), S(":generator", "eeschema"), S(":
         S(":uuid", ROOT_UUID), S(":paper", "A3"),
         S(":title_block", S(":title", "picker Rev-B hand sensor (STM32G431CBT6)"),
           S(":date", "2026-12-01"), S(":rev", "B"), S(":company", "picker (github.com/Athanaze/picker), MIT licence"),
-          S(":comment", 1, "JLCPCB Economic PCBA (PT=0), 5 Extended parts, top side only"),
-          S(":comment", 2, "4x FSR (220R limit) + LSM6DSVETR + ZTS6216 + VBUS/2")),
+          S(":comment", 1, "JLCPCB Economic PCBA (PT=0), 6 Extended parts, top side only"),
+          S(":comment", 2, "4x FSR (220R limit) + LSM6DSVETR + ZTS6216 + Qwiic + VBUS/2")),
         S(":lib_symbols", *libsyms), *items,
         S(":sheet_instances", S(":path", "/", S(":page", "1"))), S(":embedded_fonts", ":no"))
 sexp.save(sch, os.path.join(OUT, PROJ + ".kicad_sch"))

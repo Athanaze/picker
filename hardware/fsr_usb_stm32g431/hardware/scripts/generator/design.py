@@ -124,12 +124,12 @@ mcu = {
     "36": "+3V3",          # VDD
     "37": "SWDIO",         # PA13 / SWDIO
     "38": "SWCLK",         # PA14 / SWCLK
-    "39": "I2C1_SCL",      # PA15 / I2C1_SCL AF4 (Qwiic DNP)
+    "39": "I2C1_SCL",      # PA15 / I2C1_SCL AF4 (Qwiic J6)
     "40": "NC",            # PB3
     "41": "NC",            # PB4
     "42": "NC",            # PB5
     "43": "UART1_TX",      # PB6 / USART1_TX AF7 (bottom TP4)
-    "44": "I2C1_SDA",      # PB7 / I2C1_SDA AF4 (Qwiic DNP)
+    "44": "I2C1_SDA",      # PB7 / I2C1_SDA AF4 (Qwiic J6)
     "45": "BOOT0",         # PB8-BOOT0 (nSWBOOT0=1 factory default -> ROM USB-DFU)
     "46": "NC",            # PB9
     "47": "GND",           # VSS
@@ -241,12 +241,12 @@ POWER += [("GND", (123.5, 80.5), 270)]
 LABELS += [("MIC_VDD", (126.2, 65.5), 0), ("MIC_RAW", (127.8, 75), 0), ("MIC_LPF", (135.2, 75), 0),
            ("MIC_BIAS", (155, 72.5), 0)]
 
-# ============================================================ 8. Qwiic / STEMMA-QT I2C1 Expansion (DNP)   frame x 64..95, y 89..112
-comp("J6", "Conn_01x04_Qwiic", "Qwiic I2C (DNP)", "JST_SH_SM04B-SRSS-TB_1x04_P1.00mm_Horizontal_JLC",
+# ============================================================ 8. Qwiic / STEMMA-QT I2C1 Expansion   frame x 64..95, y 89..112
+comp("J6", "Conn_01x04_Qwiic", "Qwiic I2C", "JST_SH_SM04B-SRSS-TB_1x04_P1.00mm_Horizontal_JLC",
      "C53055320", "SH1.0mm-4P-WT", (69, 100, 0),
      {"1": "GND", "2": "+3V3", "3": "I2C1_SDA", "4": "I2C1_SCL", "5": "GND", "6": "GND"},
-     wired={"1", "2", "5", "6"}, bom=False, dnp=True, rp=(-6.35, -10.5), vp=(-6.35, 10.5),
-     note="DNP on Rev-B (saves 6th Extended fee); Basic 4.7k pull-ups populated")
+     wired={"1", "2", "5", "6"}, bom=True, dnp=False, rp=(-6.35, -10.5), vp=(-6.35, 10.5),
+     note="Populated by JLCPCB (SH1.0mm-4P-WT C53055320); Basic 4.7k pull-ups R21/R22")
 WIRES += [
     ["J6.2", (75, 99), (75, 95)],
     ["J6.1", (77, 98), (77, 105), "J6.5"], [(77, 105), "J6.6"], [(77, 105), (77, 107)],
@@ -291,7 +291,7 @@ FRAMES = [
     ("5. Tier 1/4: 4x FSR400B Front End + 220R Short-Circuit Protection", (64, 34, 160, 59)),
     ("6. Tier 2: 6-Axis IMU (LSM6DSVETR, SPI1 + EXTI0/1)", (64, 61, 116, 88)),
     ("7. Tier 3: Analog MEMS Mic (ZTS6216 -> RC AA -> OPAMP3)", (118, 61, 160, 88)),
-    ("8. I2C1 Qwiic Expansion (DNP)", (64, 89, 95, 112)),
+    ("8. I2C1 Qwiic Expansion", (64, 89, 95, 112)),
     ("9. Bottom Debug Pads (DNP)", (97, 89, 118, 112)),
     ("10. Mechanical & Tooling Holes (NPTH)", (120, 89, 160, 98)),
 ]

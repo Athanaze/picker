@@ -4200,7 +4200,7 @@
 		(layer "F.Cu")
 		(uuid "4a651f1e-607f-5e1d-9e01-dce29f6d75ea")
 		(at 116.8 103.4 180)
-		(descr "JST SH 1.0 mm 4-pin horizontal Qwiic/STEMMA-QT (SH1.0mm-4P-WT C53055320 / SM04B-SRSS-TB C160404; exact EasyEDA origin; DNP)")
+		(descr "JST SH 1.0 mm 4-pin horizontal Qwiic/STEMMA-QT (SH1.0mm-4P-WT C53055320; exact EasyEDA origin, offset 0 deg)")
 		(tags "JST SH 4P Qwiic STEMMA-QT I2C")
 		(property "Reference" "J6"
 			(at 0 -3.5 0)
@@ -4214,7 +4214,7 @@
 				)
 			)
 		)
-		(property "Value" "Qwiic I2C (DNP)"
+		(property "Value" "Qwiic I2C"
 			(at 0 3.6 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -4238,7 +4238,7 @@
 				)
 			)
 		)
-		(property "Description" "DNP on Rev-B (saves 6th Extended fee); Basic 4.7k pull-ups populated"
+		(property "Description" "Populated by JLCPCB (SH1.0mm-4P-WT C53055320); Basic 4.7k pull-ups R21/R22"
 			(at 0 0 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -4277,7 +4277,7 @@
 		(path "/230b83ae-5774-52ec-845a-121adfb079c2")
 		(sheetname "/")
 		(sheetfile "fsr_usb_stm32g431.kicad_sch")
-		(attr smd exclude_from_pos_files exclude_from_bom dnp)
+		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start 3.15 -1.55)
