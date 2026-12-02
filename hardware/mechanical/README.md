@@ -2,7 +2,7 @@
 
 3D-printable structural and mounting parts for the picker robot, generated parametrically in FreeCAD (`freecadcmd`) and verified with `trimesh` / `manifold3d` and PrusaSlicer.
 
-> **Ready to print?** See [`WEEKEND_PRINT_GUIDE.md`](WEEKEND_PRINT_GUIDE.md) for the complete **`23 / 23` verified STL** drag-and-drop weekend print queue (grouped by **TPU `85A–95A`** vs **PETG**, exact quantities, slicer settings, bed-fit checks, and filament/time budgets).
+> **Ready to print?** See [`WEEKEND_PRINT_GUIDE.md`](WEEKEND_PRINT_GUIDE.md) for the complete **`23 / 23` verified native `.step`** (with `.stl` fallback) drag-and-drop weekend print queue (grouped by **TPU `85A–95A`** vs **PETG**, exact quantities, slicer settings, bed-fit checks, and filament/time budgets).
 
 | Subfolder | Purpose | Key parts |
 |---|---|---|
