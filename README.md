@@ -7,8 +7,8 @@
 ## Start Here — Quick Links
 
 ### 1. Order, Build & Verify Hardware
-- **[Shopping List & No-Melt FSR400B Wiring Guide](hardware/SHOPPING_LIST.md)** — JLCPCB Rev-B2 PCBA (`$50.51` / `~51.4–53.3 CHF` landed for 2 pcs, safely under the `CHF 61.73` Swiss VAT cliff), exact `JST GH 1.25 mm` locking cables (`NOT MX1.25`), zero-heat Dupont sensor wiring, and the 3 mandatory multiphysics assembly rules · **[Finger Routing Guide](hardware/docs/fsr_wiring.md)**
-- **[`STM32G431CBT6` Rev-B2 4-Tier Sensor PCB & JLCPCB Production Files](hardware/fsr_usb_stm32g431/README.md)** — `28 × 34 mm` 100% Economic PCBA (`PT=0`, `xrayFlag=False`), `LSM6DSVETR` IMU, `ZTS6216` mic + `R23 1 kΩ / C21 10 nF` AA filter, AN2606 Pattern 15 ROM USB-DFU, and ready-to-upload [`production/`](hardware/fsr_usb_stm32g431/hardware/production/) Gerbers/BOM/CPL
+- **[Shopping List & No-Melt FSR400B Wiring Guide](hardware/SHOPPING_LIST.md)** — JLCPCB Rev-B2 PCBA (**58 placed parts, 0 DNP, zero hand soldering**; `$53.75` / `~54.2–56.1 CHF` landed for 2 pcs, safely under the `CHF 61.73` Swiss VAT cliff), exact `JST GH 1.25 mm` locking cables (`NOT MX1.25`), zero-heat Dupont sensor wiring, and the 3 mandatory multiphysics assembly rules · **[Finger Routing Guide](hardware/docs/fsr_wiring.md)**
+- **[`STM32G431CBT6` Rev-B2 4-Tier Sensor PCB & JLCPCB Production Files](hardware/fsr_usb_stm32g431/README.md)** — `28 × 34 mm` 100% Economic PCBA (`PT=0`, `xrayFlag=False`), `LSM6DSVETR` IMU, `ZTS6216` mic + `R23 1 kΩ / C21 10 nF` AA filter, JLCPCB-populated `J6` Qwiic I²C (`C53055320`), AN2606 Pattern 15 ROM USB-DFU, **[High-Level Component Guide](hardware/fsr_usb_stm32g431/media/top_annotated.png)**, and ready-to-upload [`production/`](hardware/fsr_usb_stm32g431/hardware/production/) Gerbers/BOM/CPL
 - **[Multiphysics Verification Suites](hardware/fsr_usb_stm32g431/sim/em_spice/README.md):**
   - **[3D FDTD EM, USB/Servo Cable EMI & `ngspice-47`/DSP Co-Simulation](hardware/fsr_usb_stm32g431/sim/em_spice/README.md)** — full-board CUDA Maxwell solver, FCC Class B cable antenna (`+11.4 dB` margin), `1 turn/cm` FSR twist (`-40 to -42 dB`), and `62.1 dB` anti-aliased acoustic SNR
   - **[Official `openEMS v0.37.0` 3D EC-FDTD & `2 g–10 N` FSR400B Weak-Signal Validation](hardware/fsr_usb_stm32g431/sim/openems/README.md)** — independent upstream `openEMS` 20-port (2-end) Rev-B2 PCB Touchstone S-parameters (`σ_max = 1.0007`), 3D helical twist harness (`-44.7 dB`, `-2.2%` vs exact Neumann), `R7–R10 = 22 kΩ` trade study, and `2 g` / `26 g` touch (`32.3 / 58.7 dB` @ `4× OSR`) & `ZTS6216` mic aliasing verification
@@ -30,13 +30,22 @@
 
 ## Visual Hardware & Multiphysics Showcase
 
+### High-Level Rev-B2 PCB Component Guide *(58 Placed Parts, 0 DNP, 100% JLCPCB Economic PCBA)*
+
+<p align="center">
+  <a href="hardware/fsr_usb_stm32g431/README.md">
+    <img src="hardware/fsr_usb_stm32g431/media/top_annotated.png" width="98%" alt="High-level annotated top-view component guide of the 28x34 mm STM32G431CBT6 Rev-B2 PCB showing the crystal-less MCU, LSM6DSVETR 6-axis IMU, ZTS6216 top-port mic + R23/C21 AA filter, 4x FSR400B connectors, USB-C, BOOT button, status/fault LEDs, and JLCPCB-populated J6 Qwiic I2C connector">
+  </a>
+</p>
+<p align="center"><sub><b>At-a-glance Rev-B2 component map:</b> crystal-less <code>STM32G431CBT6</code> (internal <code>48 MHz HSI48 + USB CRS</code>), <code>LSM6DSVETR</code> IMU, <code>ZTS6216</code> top-port acoustic mic + <code>R23/C21</code> AA filter, 4× <code>FSR400B</code> connectors with <code>220 Ω</code> limiters, <code>USB-C</code> + <code>SRV05-4</code> ESD, <code>SW1</code> DFU button, <code>D2/D3</code> LEDs, and JLCPCB-populated <code>J6</code> Qwiic I²C (<code>C53055320</code>) — <b>58/58 top-side SMD parts, zero hand soldering</b> (<a href="hardware/fsr_usb_stm32g431/README.md">Full PCB README &amp; BOM</a>).</sub></p>
+
 ### Final Unified Hardware Renders *(KiCad & Blender Cycles — Nothing Fabricated Yet)*
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <a href="hardware/fsr_usb_stm32g431/README.md"><img src="hardware/fsr_usb_stm32g431/media/3d.png" width="100%" alt="3D render of the 28x34 mm STM32G431CBT6 Rev-B2 4-tier sensor PCB"></a><br/>
-      <sub><b><code>STM32G431CBT6</code> Rev-B2 4-Tier PCB</b> — <code>28 × 34 mm</code>, 57 top-side parts, 100% JLCPCB Economic <code>PT=0</code>, unbroken <code>B.Cu</code> GND, <code>LSM6DSVETR</code> IMU + <code>ZTS6216</code> mic + <code>R23/C21</code> AA filter (<a href="hardware/fsr_usb_stm32g431/README.md">BOM &amp; Gerbers</a> · <a href="hardware/fsr_usb_stm32g431/media/copper_top_bottom.png">Copper</a>)</sub>
+      <a href="hardware/fsr_usb_stm32g431/README.md"><img src="hardware/fsr_usb_stm32g431/media/3d.png" width="100%" alt="3D render of the 28x34 mm STM32G431CBT6 Rev-B2 4-tier sensor PCB with populated J6 Qwiic connector"></a><br/>
+      <sub><b><code>STM32G431CBT6</code> Rev-B2 4-Tier PCB</b> — <code>28 × 34 mm</code>, 58 top-side parts (0 DNP), 100% JLCPCB Economic <code>PT=0</code>, unbroken <code>B.Cu</code> GND, <code>LSM6DSVETR</code> IMU + <code>ZTS6216</code> mic + <code>R23/C21</code> AA filter + populated <code>J6</code> Qwiic I²C (<a href="hardware/fsr_usb_stm32g431/README.md">BOM &amp; Gerbers</a> · <a href="hardware/fsr_usb_stm32g431/media/top_annotated.png">Component Guide</a> · <a href="hardware/fsr_usb_stm32g431/media/copper_top_bottom.png">Copper</a>)</sub>
     </td>
     <td width="50%" align="center">
       <a href="hardware/mechanical/hand_saddle/README.md"><img src="hardware/mechanical/hand_saddle/media/saddle_hero.png" width="100%" alt="Blender Cycles render of the Amazing Hand on SO-101 wrist with updated 28x34 mm dorsal saddle, STM32G431 Rev-B2 PCB, twisted FSR cables, and 25 degree hand-eye camera bracket"></a><br/>
@@ -136,9 +145,9 @@ The Three.js + Rapier simulator runs the SO-101 arm and Amazing Hand on a wheele
 
 ## Project Status
 
-| Subsystem | State (2026-12-01) | Where |
+| Subsystem | State (2026-12-02) | Where |
 |---|---|---|
-| **`STM32G431CBT6` Rev-B2 4-Tier PCB** | Complete & verified: 0 ERC / 0 DRC, `206/206` netlist parity, `100%` unbroken `B.Cu` GND under USB, all 57 CPL parts `< 0.10 mm`, `PT=0` Economic PCBA (`$50.51` / `~51.4–53.3 CHF` landed for 2 pcs). **Ready to order.** | [`hardware/fsr_usb_stm32g431/`](hardware/fsr_usb_stm32g431/README.md) |
+| **`STM32G431CBT6` Rev-B2 4-Tier PCB** | Complete & verified: 0 ERC / 0 DRC, `206/206` netlist parity, `100%` unbroken `B.Cu` GND under USB, **58/58 placed CPL parts `< 0.10 mm` (`0 DNP`, incl. populated `J6` Qwiic I²C `C53055320` at `0.0001 mm`)**, `PT=0` Economic PCBA (`$53.75` JLC / `~54.2–56.1 CHF` landed for 2 pcs, safely `< CHF 61.73` VAT cliff). **Ready to order.** | [`hardware/fsr_usb_stm32g431/`](hardware/fsr_usb_stm32g431/README.md) |
 | **Multiphysics EM + SPICE/DSP, `openEMS` & FEA/Crash Suites** | Analytically validated CUDA 3D FDTD, official upstream `openEMS v0.37.0` 20-port (2-end) PCB + `2 g–10 N` FSR weak-signal suite, 3D MoM/PEEC, `ngspice-47`, Q9-SRI Mindlin FEA, and 32 kHz SO-101 crash dynamics with Rev-B2 `R23/C21` AA filter applied. | [`sim/em_spice/`](hardware/fsr_usb_stm32g431/sim/em_spice/README.md) · [`sim/openems/`](hardware/fsr_usb_stm32g431/sim/openems/README.md) · [`sim/mech_crash/`](hardware/fsr_usb_stm32g431/sim/mech_crash/README.md) |
 | **`28 × 34 mm` Amazing Hand Dorsal Saddle** | `4/4` watertight zero-support PETG STLs (`original` + `enhanced`, `25°` + K1-trimmed `45°` brackets), `0.000 mm³` interference against PCB STEP & `0` failed fit criteria. **Ready to print.** | [`hardware/mechanical/hand_saddle/`](hardware/mechanical/hand_saddle/README.md) |
 | **3K CF Elevated SO-101 Rover Cage** | `6/6` watertight zero-support PETG STLs (`0.0 mm²` overhang `>45°`, `0.0 mm³` across 32 assembly + 16 4-way SO-101 checks; fits `250×210` & `350×350` beds). **Ready to print.** | [`hardware/mechanical/rover_cage/`](hardware/mechanical/rover_cage/README.md) |
@@ -166,7 +175,7 @@ Open the printed local URL and click **Run Demo Policy** in the harness controls
 
 ### Build & Bring Up the Rev-B2 Hardware
 
-1. **Order the remaining parts ([`hardware/SHOPPING_LIST.md`](hardware/SHOPPING_LIST.md)):** Upload [`fsr_usb_stm32g431/hardware/production/`](hardware/fsr_usb_stm32g431/hardware/production/) to JLCPCB Economic PCBA (**2 pcs = `$50.51` JLC / `~51.4–53.3 CHF` landed** under Swiss VAT; include the `$0.45` placement preview & `J5` pin-in-paste remark) and order `10 × JST GH 1.25 mm 2-pin` locking cables (`NOT MX1.25`) + no-melt Dupont supplies.
+1. **Order the remaining parts ([`hardware/SHOPPING_LIST.md`](hardware/SHOPPING_LIST.md)):** Upload [`fsr_usb_stm32g431/hardware/production/`](hardware/fsr_usb_stm32g431/hardware/production/) to JLCPCB Economic PCBA (**58 placed parts, 0 DNP, zero hand soldering; 2 pcs = `$53.75` JLC / `~54.2–56.1 CHF` landed** safely under the `CHF 61.73` Swiss VAT cliff; include the `$0.45` placement preview & `J5` pin-in-paste remark) and order `10 × JST GH 1.25 mm 2-pin` locking cables (`NOT MX1.25`) + no-melt Dupont supplies.
 2. **Print the mechanical kits & AprilTag PDF:** Print [`hand_saddle/`](hardware/mechanical/hand_saddle/README.md), [`rover_cage/`](hardware/mechanical/rover_cage/README.md), and [`camera_mast/`](hardware/mechanical/camera_mast/README.md) (`0.20 mm` PETG, zero supports), plus print [`apriltag_sheet_a4.pdf`](hardware/apriltags/apriltag_sheet_a4.pdf) at 100% scale.
 3. **Wire the four FSR400B fingertips cleanly:** Follow the [no-melt Dupont guide](hardware/SHOPPING_LIST.md#3-how-to-connect-fsr400b-sensors-to-the-gh125-cables-safely) & [finger routing guide](hardware/docs/fsr_wiring.md) — **twist every pair `1 turn/cm`**, use a **braided shielded USB-C cable**, and **zip-tie USB-C at the saddle `USB_ANCHOR`**.
 4. **Flash via crystal-less ST ROM USB-DFU (hold `SW1` while plugging USB-C, AN2606 Pattern 15) & test with `fsr-hand`:**
@@ -235,7 +244,7 @@ Confirm reported `Z` agrees within `±5–10 mm` and `Z_bumper = Z - d_bumper_mm
 | [`hardware/fsr_usb_stm32g431/`](hardware/fsr_usb_stm32g431/README.md) | **Rev-B2 `STM32G431CBT6` 4-Tier Sensor PCB:** |
 | └ [`hardware/`](hardware/fsr_usb_stm32g431/hardware/) | KiCad 10 schematic/PCB, local libraries, generator scripts & JLCPCB [`production/`](hardware/fsr_usb_stm32g431/hardware/production/) (Gerbers, BOM, CPL, STEP, PDF) |
 | └ [`firmware/board_pins.h`](hardware/fsr_usb_stm32g431/firmware/board_pins.h) | Verified 1:1 pinout, DMA map & multiphysics firmware settings (`ADC2` `256 kSPS` FIR, `SPI1` medium slew, `INT1` `4.0 g`) |
-| └ [`media/`](hardware/fsr_usb_stm32g431/media/) | 3D, top, bottom, filled-copper, schematic & component-map renders |
+| └ [`media/`](hardware/fsr_usb_stm32g431/media/) | High-level annotated component guide (`top_annotated.png`), 3D, top, bottom, filled-copper, schematic & board-map renders |
 | └ [`sim/em_spice/`](hardware/fsr_usb_stm32g431/sim/em_spice/README.md) | CUDA 3D FDTD solver, 3D MoM/PEEC cable EMI, 5 runnable `ngspice-47` `.cir` netlists, DSP pipeline & plots |
 | └ [`sim/openems/`](hardware/fsr_usb_stm32g431/sim/openems/README.md) | Official `openEMS v0.37.0` 20-port (2-end) PCB S-params (`.s20p`), 3D helical cable harness, `2 g–10 N` FSR400B weak-signal & mic `ngspice-47` co-sim |
 | └ [`sim/mech_crash/`](hardware/fsr_usb_stm32g431/sim/mech_crash/README.md) | Q9-SRI Mindlin PCB/saddle FEA, 32 kHz SO-101 arm crash & PdM solvers, static plots & synchronized `.mp4`/`.gif` animations |
