@@ -1,78 +1,34 @@
 # Hardware Shopping List & Sensor Connection Guide
 
-Remaining parts to order — plus the safe no-melt sensor connection guide — for putting **4-tier fingertip touch, `< 1 ms` IMU crash detection, `32 kHz` acoustic predictive maintenance, and per-finger short protection** onto one Pollen **Amazing Hand** using the **`STM32G431CBT6` Rev-B2** board ([`fsr_usb_stm32g431/`](fsr_usb_stm32g431/README.md)).
+Remaining unbought parts — plus the safe no-melt sensor connection guide — for putting **4-tier fingertip touch, `< 1 ms` IMU crash detection, `32 kHz` acoustic predictive maintenance, and per-finger short protection** onto one Pollen **Amazing Hand** using the **`STM32G431CBT6` Rev-B2** board ([`fsr_usb_stm32g431/`](fsr_usb_stm32g431/README.md)).
 
-*Excludes items already ordered/on hand (FSR400B sensors, cameras, M2/M3/M4 fasteners & brass heat-set inserts, zip ties, USB-C cable, PETG filament, carbon-fiber tubes, resistor kit, kitchen scale, multimeter — see [`mechanical/hand_saddle/README.md`](mechanical/hand_saddle/README.md#fasteners-cables--hardware-bom-one-hand) for print and fastener specs).*
+> **Already owned / ordered (not listed below):**
+> - **Ordered at JLCPCB:** Assembled **`fsr_usb_stm32g431` Rev-B2** sensor PCB (`STM32G431CBT6` + `LSM6DSVETR` + `J1–J6`). When the boards arrive, follow the one-stop **[Day-1 Bring-Up & Order Checklist](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)** and run **[`bringup_check.py`](fsr_usb_stm32g431/bringup_check.py)** (pre-power multimeter check, DFU flash, automated rail/sensor self-test, and 60-second kitchen-scale calibration).
+> - **Already on hand:** `FSR400B` sensors, cameras, `ESP32-CAM` modules, `M2`/`M3`/`M4` fasteners & brass heat-set inserts, zip ties, `USB-C` cable, `PETG` filament, `3K` carbon-fiber tubes, resistor kit, kitchen scale, and digital multimeter (see [`mechanical/hand_saddle/README.md`](mechanical/hand_saddle/README.md#fasteners-cables--hardware-bom-one-hand) for print and fastener specs).
 
-> **Quick navigation:** [Order overview](#order-overview-at-a-glance) · [1. JLCPCB assembled board (`fsr_usb_stm32g431` Rev-B2)](#1-jlcpcb-assembled-board-fsr_usb_stm32g431-rev-b2) · [JLCPCB remark & 6-point check](#jlcpcb-checkout-remark-copy-paste-verbatim) · [2.1 JST GH 1.25 mm cables](#21-pre-wired-jst-gh-125-mm-2-pin-cables) · [2.2 No-melt connection supplies](#22-no-melt-fsr400b-connection-and-fingertip-mounting-supplies) · [3. How to connect FSR400B safely (no-melt guide)](#3-how-to-connect-fsr400b-sensors-to-the-gh125-cables-safely) · [Day-1 Order & Bring-Up Checklist](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)
+> **Quick navigation:** [Remaining order overview](#remaining-order-overview-at-a-glance) · [1.1 JST GH 1.25 mm cables](#11-pre-wired-jst-gh-125-mm-2-pin-cables) · [1.2 No-melt connection supplies](#12-no-melt-fsr400b-connection-and-fingertip-mounting-supplies) · [2. Optional upgrades](#2-optional-upgrades-skip-if-already-owned) · [3. How to connect FSR400B safely (no-melt guide)](#3-how-to-connect-fsr400b-sensors-to-the-gh125-cables-safely) · [Day-1 Bring-Up Checklist](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)
 
 ---
 
-## Order overview (at a glance)
+## Remaining order overview (at a glance)
 
-| Bucket | Where | Key items | Approx. cost |
+| Priority & Bucket | Where | Remaining unbought items | Approx. cost (USD / CHF) |
 |---|---|---|---:|
-| **1. Assembled PCB (Rev-B2)** | JLCPCB Economic PCBA (`PT=0`, `xrayFlag=False`) | **2 boards** (`$53.75` JLC / `~$63.75` landed = **`~54.2–56.1 CHF`**, safely below `CHF 61.73` Swiss VAT cliff!) or **5 boards** (`$81.94` JLC / `~$91.94` landed = **`~78.2–80.9 CHF`**) — `fsr_usb_stm32g431` Rev-B2 (`STM32G431CBT6` + `LSM6DSVETR` + `ZTS6216` + `R23 1 kΩ / C21 10 nF` AA filter + populated `J6` Qwiic I2C), all **58 parts (0 DNP)** placed by JLC (6 Extended) incl. `$0.45` placement check | **`$53.75` (2 pcs)** / `$81.94` (5 pcs) *(+ ~$10 shipping)* |
-| **2. Board cables** | AliExpress / drone shop | `10 ×` **JST GH 1.25 mm 2-pin** single-ended `300 mm` `28 AWG` cables (**raised top locking latch — NOT `MX1.25`!**) | `~$3–6` |
-| **3. No-melt connection & mounting supplies** | AliExpress / local electronics | `2.54 mm` female Dupont jumper wires (or pre-made GH1.25-to-Dupont 30 cm), plain non-adhesive `Ø 1.5 mm` & `Ø 3.5–4.0 mm` heat-shrink, Kapton tape, thin `≤ 0.1 mm` non-foam double-sided film tape *(optional Method 2 only: low-temp/leaded solder & alligator clips)* | `~$6–12` |
+| **1.1 Required — Board cables** | AliExpress / drone shop | `10 ×` **JST GH 1.25 mm 2-pin** single-ended `300 mm` `28 AWG` cables (**raised top locking latch — NOT `MX1.25`!**) | `~$3–6` (`~CHF 3–5`) |
+| **1.2 Required — No-melt FSR supplies** | AliExpress / local electronics | `2.54 mm` female Dupont jumper wires (or pre-made GH1.25-to-Dupont 30 cm), plain non-adhesive `Ø 1.5 mm` & `Ø 3.5–4.0 mm` heat-shrink, narrow `5–10 mm` Kapton tape, thin `≤ 0.1 mm` non-foam double-sided film tape *(optional Method 2 only: low-temp/leaded solder & smooth-jaw alligator clips)* | `~$6–12` (`~CHF 5–11`) |
+| **Required subtotal (hand bring-up)** | — | **Everything still needed to wire & test the ordered PCB** | **`~$9–18` (`~CHF 8–16`)** |
+| **2.1 Optional — Rover crawler motor** | AliExpress / RC shop | `1 ×` **540-size `55T` or `80T` brushed crawler motor** for Absima Hot Shot *(confirm 2-wire brushed stock motor first; optional smaller steel pinion `~CHF 2–3`)* | `~$5–10` (`~CHF 4.50–8.50`) |
+| **2.2 Optional — Fingertip puck elastomer** | 3D-print / silicone shop *(skip if TPU owned)* | **Option A:** `TPU 85A–95A` (`1.75 mm`, only `~18 g` needed for 4 fingers) for [`fsr_fingertip_puck/`](mechanical/fsr_fingertip_puck/README.md) sleeves/pucks — **OR Option B:** two-part platinum-cure **`Shore 00-30 / 10A` silicone** trial kit for the PETG cast mold | `~$17–28` (`~CHF 15–25`, TPU) *or* `~$22–40` (`~CHF 20–35`, silicone) |
+
+*Totals at `~0.85–0.88 CHF/USD`: **Required only = `~CHF 8–16`** · **Required + `55T/80T` crawler motor = `~CHF 12.50–24.50`** · **Required + crawler motor + `TPU` spool = `~CHF 27.50–49.50`** (all well under the `CHF 61.73` Swiss import VAT cliff).*
 
 ---
 
-## 1. JLCPCB assembled board (`fsr_usb_stm32g431` Rev-B2)
+## 1. Required now: AliExpress board cables & no-melt FSR supplies
 
-Every component on the `28.0 × 34.0 × 1.6 mm` board (`STM32G431CBT6` 170 MHz MCU, `LSM6DSVETR` 7.68 kHz 6-axis IMU, `ZTS6216` top-port analog MEMS mic + `R23 1.0 kΩ / C21 10 nF` anti-aliasing filter, 4× `220 Ω` per-finger short limiters, 4× `JST GH` connectors, populated `J6` `SH1.0mm-4P-WT` Qwiic I2C connector, `USB-C`) is **top-side SMD only** and placed by JLCPCB (`100%` Economic PCBA `PT=0`, `xrayFlag=False`, **0 DNP**) — you do **not** solder anything on the PCB.
+Order these while the JLCPCB boards are in transit so you can plug in and calibrate all four fingers on Day 1.
 
-- **Production files to upload:** [`fsr_usb_stm32g431/hardware/production/`](fsr_usb_stm32g431/hardware/production/)
-  - `fsr_usb_stm32g431_jlcpcb_gerbers.zip`
-  - `bom_jlcpcb.csv` (23 BOM lines, 58 placed parts, 6 Extended, 0 DNP — including populated `J6` Qwiic `C53055320`)
-  - `cpl_jlcpcb.csv` (all 58 parts `< 0.10 mm` pad match in JLCPCB rotation convention)
-- **Order quantity & Swiss VAT threshold (`CHF 61.73`):**
-  - **2 assembled boards** *(recommended for Swiss import — zero VAT/customs handling fee!)*: **`$53.75`** JLC subtotal (`~$63.75` landed w/ ~$10 Global Standard shipping = **`~54.2–56.1 CHF`** at 0.85–0.88 CHF/USD, safely below `CHF 61.73`).
-  - **5 assembled boards:** **`$81.94`** JLC subtotal (`~$91.94` landed = **`~78.2–80.9 CHF`**).
-  - *Drop-in budget IMU alternative:* swapping `U3` `C41785564` (`LSM6DSVETR`) → `C17496470` (`LSM6DSVQTR`, exact same `2.5 × 3.0 mm` LGA-14L footprint & rotation) lowers 2 boards to **`$50.59` JLC (`~51.5–53.3 CHF` landed)** and 5 boards to **`$74.06` JLC**.
-- **Mandatory JLCPCB checkout settings** (step-by-step order & Day-1 bench bring-up guide: [`fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md`](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)):
-  - **PCB:** 2 layers, `28.0 × 34.0 mm`, `1.6 mm` FR-4, Green solder mask, HASL lead-free, 1 oz copper, single PCB (do **not** V-cut panelize).
-  - **PCBA:** **Economic**, **Top side**, **2 pcs** (or 5 pcs), **Tooling Holes: `Added by Customer`** (`TH1–TH3` already in board).
-  - **Confirm parts placement:** **Yes (`$0.45`)** — verify the 6 items in the visual checklist below before paying!
-  - **Order remark:** Paste the exact remark block below into JLCPCB's **"Remark"** box before checkout (covers **both** `J5` shell-leg soldering AND `MK1` top-port MEMS mic protection!).
-
-### JLCPCB Checkout Remark (Copy-Paste Verbatim)
-
-```text
-1) J5 (TYPE-C-16PIN-2MD-073, LCSC C2765186): please confirm paste-in-hole reflow or wave-solder on all 4 through-hole shell mounting legs (paste apertures are included on the 4 shell slots).
-2) MK1 (ZTS6216, LCSC C481302, top-port analog MEMS microphone): NO aqueous wash and NO ultrasonic cleaning — use no-clean solder paste only; please offset the pick-and-place vacuum nozzle off the top acoustic port hole so the MEMS diaphragm is not damaged.
-```
-
-> **Why both remarks are critical:** `J5`'s 4 through-hole shell legs carry 100% of USB-C plug shear and 360° cable-shield EMI grounding, while aqueous wash, ultrasonic cleaning, or vacuum suction directly over `MK1`'s open top acoustic port will permanently destroy the `ZTS6216` MEMS diaphragm.
-
-### 6-Point `$0.45` JLCPCB Placement Preview Visual Checklist (60 Seconds Before Paying)
-
-Open JLCPCB's **3D Placement Preview** (compare side-by-side against [`fsr_usb_stm32g431/media/top_annotated.png`](fsr_usb_stm32g431/media/top_annotated.png) and [`fsr_usb_stm32g431/media/board_map.png`](fsr_usb_stm32g431/media/board_map.png)):
-
-- [ ] **1. `U1` (`STM32G431CBT6`, LQFP-48) pin-1 dot:** Pin-1 circle sits at the **front-right corner** (nearest `C9` / `J6`), aligned with the white silkscreen dot.
-- [ ] **2. `U3` (`LSM6DSVETR`, LGA-14L) pin-1 dot:** Pin-1 mark sits at the **bottom-right corner** (facing `U1` / `C4`), aligned with the silkscreen dot.
-- [ ] **3. `MK1` (`ZTS6216`, top-port MEMS mic) port & orientation:** Circular acoustic port on the **top metal lid** faces upward (unobstructed), with pin-1 corner toward `R23`/`C21`/`C19` (top-right of `MK1`).
-- [ ] **4. `D1`, `D2`, `D3` polarity:**
-  - `D1` (`SRV05-4`, SOT-23-6): pin-1 dot at **top-left** (toward `SW1` / `USB_DM`), `VBUS` pin 5 at **middle-right**.
-  - `D2` (Green `STAT`, 0805) & `D3` (Red `FAULT`, 0603): cathode band/mark faces **left** (outer board edge, `GND`), anode faces right toward `R5`/`R6`.
-- [ ] **5. `J1–J4`, `J5`, `J6` openings facing outward:** `J1–J4` (GH1.25) cable mouths face **outward** off the left/right edges; `J5` USB-C mouth overhangs the **rear edge** (`y = 0`); `J6` Qwiic 4-pin JST-SH mouth faces the **front edge** (`+Y`, toward fingers) with pin 1 (`GND`) at the rear-right pad.
-- [ ] **6. `U2` (`XC6206P332MR-G`, SOT-23-3) pins:** Single pin 3 (`VIN` / `VBUS`) faces **right** (toward `C1`), while pins 1 (`GND`) and 2 (`VOUT` / `+3V3`) face **left**.
-
-> **First-flash DFU note (ST AN2606 Pattern 15 — zero programmer needed):** Unlike STM32G0/L4, a brand-new blank `STM32G431CBT6` has **no automatic blank-flash `EMPTY` bootloader**. For **both first bring-up and subsequent reflashes**, **hold `SW1` (`BOOT`) while plugging in USB-C**, release once `0483:df11` appears in `lsusb`, and run [`bringup_check.py`](fsr_usb_stm32g431/bringup_check.py) (`--check-dfu --flash`) or `dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D <fw.bin>` ([details](fsr_usb_stm32g431/README.md#3-crystal-less-rom-usb-dfu-flashing-zero-programmer-needed) · [one-stop Day-1 checklist](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)).
-
-### Three Mandatory Multiphysics Assembly Rules (Proven in 3D EM & FEA)
-
-1. **Twist all 4× `28 AWG` FSR pairs at `1 turn/cm`:** Cuts coplanar `SCS0009` servo PWM & brush-arc magnetic pickup by **`-40.3 to -42.2 dB`** (`M_eff: 49.5 → 0.39 nH`), dropping false contact alarms from `14.1%` to **`0.00%`** ([`em_spice` report](fsr_usb_stm32g431/sim/em_spice/README.md)).
-2. **Use a properly braided shielded USB-C cable** (bonded 360° to `J5`'s 4 THT shell legs): Achieves **`+11.4 dB` FCC Part 15 Class B / CISPR 32 radiated-EMI margin** (`34.6 dBµV/m @ 480 MHz`) vs **`-8.5 dB` FAIL** (`48.5 dBµV/m @ 85 MHz`) with an unshielded cable (an optional clip-on NiZn ferrite adds `+4.0 dB` → `+15.4 dB` margin).
-3. **Always zip-tie the USB-C cable into the dorsal saddle `USB_ANCHOR`:** Cuts `15 N` upward cable-peel PCB strain **`8.3×`** (`742.2 → 89.1 µε`), keeping continuous board & solder-joint strain safely below the `500 µε` IPC-9704 limit (`SF = 160×`, [`mech_crash` report](fsr_usb_stm32g431/sim/mech_crash/README.md)).
-
----
-
-## 2. AliExpress order: board cables and no-melt connection supplies
-
-Order these at the same time as the PCB so everything arrives together.
-
-### 2.1 Pre-wired JST GH 1.25 mm 2-pin cables
+### 1.1 Pre-wired JST GH 1.25 mm 2-pin cables
 
 | Qty | Item | Exact spec | Search terms / part numbers | Notes |
 |---:|---|---|---|---|
@@ -103,16 +59,38 @@ The board headers (`J1–J4`) are **Hong Cheng `HC-GH1.25-2PWT`** (LCSC `C531518
 | `F3` (`J3`) | Middle | Right, front | **210 mm** |
 | `F4` (`J4`) | Ring | Right, rear | **205 mm** |
 
-### 2.2 No-melt FSR400B connection and fingertip mounting supplies
+### 1.2 No-melt FSR400B connection and fingertip mounting supplies
 
 | Qty | Item | Exact spec | Needed for |
 |---:|---|---|---|
 | 1 pack (10–20 pcs) | **2.54 mm female Dupont jumper wires** (F-F, 10 cm, 28 AWG) | Standard 0.1" (2.54 mm) female crimp sockets (2-pin housings handy) | **Method 1** solderless-on-sensor adapter leads *(or buy pre-made `GH1.25 2P to Dupont 2P Female` 30 cm cables with the GH top locking latch)* |
 | 1 assortment | **Heat-shrink tubing (plain, NON-adhesive)** | Must include **Ø 1.5 mm** (individual pins/wires) and **Ø 3.5–4.0 mm** (pair over-sleeve) | Insulating both pins/joints without sealing the FSR air vent |
 | 1 roll | **Kapton (polyimide) tape** | 5–10 mm narrow width | Securing the sensor joint and insulating tight spots cleanly |
-| 1 roll / sheet | **Thin double-sided adhesive film tape** | Thin film/laminating tape (e.g., 3M 467MP, **≤ 0.1 mm**; **NOT thick foam tape**) | Mounting each FSR flat onto its Ø 8 mm rigid fingertip backing disc |
+| 1 roll / sheet | **Thin double-sided adhesive film tape** | Thin film/laminating tape (e.g., 3M 467MP, **≤ 0.1 mm**; **NOT thick foam tape**) | Mounting each FSR flat onto its Ø 8 mm rigid fingertip backing disc / PETG shim |
 | 1 spool *(optional — Method 2 soldering only)* | **Low-temp solder (`Sn42/Bi58`, 138 °C)** OR **leaded solder (`Sn63/Pb37`, 183 °C)** | 0.5–0.8 mm rosin-core wire | Only needed if choosing Method 2 tab soldering (or wire-to-wire splices in Method 1); **never use lead-free SAC305 on FSR tabs** |
 | 2 pcs *(optional — Method 2 soldering only)* | **Small alligator/crocodile clips** or reverse-action metal tweezers | Smooth/flat metal jaws | Only needed if choosing Method 2 — clamped on the metal pin between the PET film and solder spot as a heat sink |
+
+---
+
+## 2. Optional upgrades (skip if already owned)
+
+None of these block Day-1 PCB bring-up; buy only what you do not already have on hand.
+
+### 2.1 Absima Hot Shot `55T` / `80T` brushed crawler motor swap
+
+| Qty | Item | Exact spec | Approx. cost | Notes |
+|---:|---|---|---:|---|
+| 1 *(optional)* | **540-size brushed crawler motor (`55T` or `80T`)** | Standard 540 can, 3.175 mm shaft, 2-wire brushed (`55T` or `80T` winding) | `~CHF 4.50–8.50` (`~$5–10`) | **Check motor wires first** (2 wires = brushed `40A` ESC; 3 wires = brushless). Replaces the fast stock `15T` motor on the existing `40A` brushed ESC for `~4–5×` slower crawl & `~4–5×` higher torque per amp under SO-101 arm payload ([`corridor_buggy/README.md` §3](corridor_buggy/README.md#cheapest-upgrade-path-confirm-motor-type-then-swap-to-a-55t-or-80t-crawler-motor)). |
+| 1 *(optional)* | **Smaller steel pinion gear** | `3.175 mm` bore; **verify stock spur pitch (`48DP` vs `Mod 0.6`) before buying** | `~CHF 2–3` | Optional extra mechanical gear reduction alongside the `55T/80T` motor. |
+
+### 2.2 Fingertip actuator puck elastomer (`TPU 85A–95A` or `Shore 00-30 / 10A` silicone)
+
+For the zero-support Amazing Hand fingertip actuator pucks & strain-relief sleeves in [`mechanical/fsr_fingertip_puck/`](mechanical/fsr_fingertip_puck/README.md) (eliminates the bare `~20 g` `FSR400B` dead-zone → `0.016 g` preloaded touch resolution). **Pick Option A or Option B only if not already owned** — the companion backing shims and 2-cavity mold print in PETG (already owned).
+
+| Option | Item | Exact spec | Approx. cost | Notes |
+|---|---|---|---:|---|
+| **Option A** *(easiest)* | **Soft `TPU 85A–95A` filament** | `1.75 mm`, Shore `85A` (extra berry-gentle) or `95A` (easiest on direct-drive), `250 g`–`1 kg` spool | `~CHF 15–25` (`~$17–28`) | Prints all 4× `fingertip_fsr_sleeve.stl` caps + `fsr400b_dome_puck.stl` pucks (`~18 g` total for 4 fingers; supports OFF). Skip if you already own TPU! |
+| **Option B** *(cast silicone)* | **Two-part platinum-cure silicone (`Shore 00-30` or `10A`) + mold release** | Trial kit (e.g., Smooth-On Ecoflex `00-30` or Dragon Skin `10A`) | `~CHF 20–35` (`~$22–40`) | Casts ultra-soft berry-gentle domes in the PETG 2-cavity mold [`fsr400b_silicone_mold.stl`](mechanical/fsr_fingertip_puck/README.md#casting-ultra-soft-shore-00-30--10a-silicone-pucks-part-c-mold). |
 
 ---
 
@@ -176,6 +154,12 @@ If your sensors arrive with only flat silver ink printed on clear/white plastic 
 2. **Never use super glue (cyanoacrylate) or flux-remover solvents** near the sensor — they attack and crack the PET substrate.
 3. **Never crease or bend sharply at the head or crimp:** Keep tail bend radius **≥ 2.5 mm**; bend the flexible 28 AWG cable wires *behind* the heat-shrink, never the metal pins.
 4. **Leave zero bare metal exposed:** Even though Rev-B2's per-finger `220 Ω` limiters (`R11–R14`) cap dead shorts to `15.0 mA` and prevent USB brownout, an uninsulated wire touching ground or a servo body will still blind that finger (`0` counts) or trigger `FAULT_FSR_SHORT`. Cover every contact cleanly.
-5. **Mount flat on a tiny rigid backing disc:** The Amazing Hand fingertip shell is soft TPU. Stick a small rigid **Ø 8 mm flat disc** (thin 0.5–1 mm PET/PLA) onto the palmar pad first, then mount the FSR flat onto the disc with thin non-foam double-sided tape (no grit or trapped air bubbles, which preload the sensor). Check with a multimeter (`> 1 MΩ` untouched, few `kΩ` pressed) **before** plugging into the PCB.
+5. **Mount flat on a tiny rigid backing disc:** The Amazing Hand fingertip shell is soft TPU. Stick a small rigid **Ø 8 mm flat disc** (thin 0.5–1 mm PET/PLA, or the contoured PETG [`fsr400b_backing_shim.stl`](mechanical/fsr_fingertip_puck/README.md)) onto the palmar pad first, then mount the FSR flat onto the disc with thin non-foam double-sided tape (no grit or trapped air bubbles, which preload the sensor). Check with a multimeter (`> 1 MΩ` untouched, few `kΩ` pressed) **before** plugging into the PCB.
+
+### Three mandatory multiphysics harness & mounting rules
+
+1. **Twist all 4× `28 AWG` FSR pairs at `1 turn/cm`:** Cuts coplanar `SCS0009` servo PWM & brush-arc magnetic pickup by **`-40.3 to -42.2 dB`** (`M_eff: 49.5 → 0.39 nH`), dropping false contact alarms from `14.1%` to **`0.00%`** ([`em_spice` report](fsr_usb_stm32g431/sim/em_spice/README.md)).
+2. **Use a properly braided shielded USB-C cable** (bonded 360° to `J5`'s 4 THT shell legs): Achieves **`+11.4 dB` FCC Part 15 Class B / CISPR 32 radiated-EMI margin** (`34.6 dBµV/m @ 480 MHz`) vs **`-8.5 dB` FAIL** (`48.5 dBµV/m @ 85 MHz`) with an unshielded cable (an optional clip-on NiZn ferrite adds `+4.0 dB` → `+15.4 dB` margin).
+3. **Always zip-tie the USB-C cable into the dorsal saddle `USB_ANCHOR`:** Cuts `15 N` upward cable-peel PCB strain **`8.3×`** (`742.2 → 89.1 µε`), keeping continuous board & solder-joint strain safely below the `500 µε` IPC-9704 limit (`SF = 160×`, [`mech_crash` report](fsr_usb_stm32g431/sim/mech_crash/README.md)).
 
 Full finger routing, knuckle flat-U slack loops, and `fsr-hand` channel checks: [`docs/fsr_wiring.md`](docs/fsr_wiring.md).

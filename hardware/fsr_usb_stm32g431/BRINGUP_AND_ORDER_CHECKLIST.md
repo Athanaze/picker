@@ -24,7 +24,14 @@ Upload all 3 files from [`hardware/production/`](hardware/production/) to **JLCP
 - **Tooling Holes:** **`Added by Customer`** (`TH1–TH3` are already in the Gerbers)
 - **Confirm Parts Placement:** **`Yes ($0.45)`** — mandatory so you can visually check orientation in step 1.3 before paying!
 
-*(Full cost breakdown & drop-in budget IMU alternative `LSM6DSVQTR` `C17496470`: see [`README.md` §7](README.md#7-live-jlcpcb-economic-pcba-pt0-bom--cost-breakdown) and [`../SHOPPING_LIST.md`](../SHOPPING_LIST.md).)*
+*(Full cost breakdown & drop-in budget IMU alternative `LSM6DSVQTR` `C17496470`: see [`README.md` §7](README.md#7-live-jlcpcb-economic-pcba-pt0-bom--cost-breakdown). Remaining cables & sensor supplies to buy: [`../SHOPPING_LIST.md`](../SHOPPING_LIST.md).)*
+
+#### Future Reorder Notes (JLCPCB Economic PCBA — Docs Only)
+
+> [!IMPORTANT]
+> The repository's [`hardware/production/`](hardware/production/) Gerber/BOM/CPL files stay locked to the ordered board. Keep these two JLCPCB Economic PCBA tips handy for any future reorder:
+> 1. **JLCPCB `Surface Finish: OSP` default trap:** JLCPCB now auto-defaults 2-layer FR-4 orders to **`OSP`**, which grays out **`Economic PCBA`**. Switch **`Surface Finish`** to **`LeadFree HASL`** or **`HASL(with lead)`** to unlock `Economic PCBA`.
+> 2. **`MK1` Economic drop-in note:** `ZTS6216` (`C481302`) has `needAuditFlag=True` on JLCPCB Economic PCBA. For any future Economic reorder, **`C50275774`** (`Gettop NA-FFA381-A10-1`, `$0.50`, `PT=0`, `needAuditFlag=False`, `64 dBA`, `1.6–3.6 V`) is a verified **`0°`-rotation** drop-in top-port analog MEMS mic. *(If `MK1` was left unpopulated on the first Economic order, Tiers 1, 2 & 4 — 4× FSR, `LSM6DSVETR` IMU crash stop, USB-C, and `J6` Qwiic — still run 100% cleanly.)*
 
 ### 1.2 Copy-Paste JLCPCB Checkout Remark (Verbatim)
 
@@ -184,7 +191,7 @@ Both LEDs sit at the rear-left corner near `U2` (clearly visible from above and 
 | **`VBUS` WARN (`> 5.40 V`) or FAIL (`>= 5.75 V`)** | Non-standard/over-voltage charger or misbehaving USB port approaching **`U2 XC6206`'s `6.0 V` abs-max** | **Unplug immediately** if `>= 5.75 V` and move to a standard regulated `5.0 V` PC USB port. |
 | **`U3 IMU WHO_AM_I` FAIL (`!= 0x70`)** | `U3` rotated/unsoldered or `SPI1` CS `R17` issue | Inspect `U3` pin-1 corner (bottom-right facing `U1`/`C4`) and `R17` (`10 kΩ`) under magnification. |
 | **`U3 IMU |a|` or `Gyro Bias` FAIL** | Board moved/vibrated during boot POST | Place board flat and completely still on desk, reset or re-run `POST` via `--selftest`. |
-| **`MK1 Mic Acoustic Floor` FAIL (`0` or `>= 1500 LSB` / saturated)** | `MK1` damaged by aqueous wash/compressed air, or `OPAMP3` `1.65 V` bias (`R19/R20/C20`) fault | Verify `MK1` port is clean and was not washed; check `PB0` (`MIC_BIAS ≈ 1.65 V`) and `R23`/`C21`/`C19`. If only elevated ambient (`WARN`), re-test in a quieter room or switch firmware mic gain to `-15×`. |
+| **`MK1 Mic Acoustic Floor` FAIL (`0` or `>= 1500 LSB` / saturated)** | `MK1` intentionally unpopulated on first Economic order, damaged by aqueous wash/compressed air, or `OPAMP3` `1.65 V` bias (`R19/R20/C20`) fault | If `MK1` was left unpopulated on the first Economic order, this Tier 3 check is expected to report unpopulated while **Tiers 1, 2 & 4 (4× FSR, IMU crash stop, USB-C, Qwiic) run 100% cleanly** (see [Future Reorder Notes](#future-reorder-notes-jlcpcb-economic-pcba--docs-only) for `C50275774`). Otherwise verify `MK1` port is clean and was not washed; check `PB0` (`MIC_BIAS ≈ 1.65 V`) and `R23`/`C21`/`C19`. If only elevated ambient (`WARN`), re-test in a quieter room or switch firmware mic gain to `-15×`. |
 | **`J1–J4` `FAULT_FSR_SHORT` (`> 4000 LSB`)** | Pinched finger cable or touching bare Dupont contacts (`220 Ω` `R11–R14` keeps the board 100% safe at `15 mA`) | Unplug the named connector (`J1`–`J4`) to confirm the fault clears, then insulate the Dupont pins with Ø 1.5 mm heat-shrink / Kapton tape. |
 | **`J1–J4` Idle `>= 100 LSB` (untouched)** | Preload on fingertip sensor (trapped tape grit, bent tail, or tight TPU sleeve) | Ensure the FSR lies flat on its rigid Ø 8 mm backing disc with zero grit/bubbles and an open tail air vent. |
 | **Interactive Touch Check FAIL (no rise or wrong finger)** | Unseated `GH1.25` latch, swapped `J1–J4` plugs, or open FSR tail | Verify each plug clicked until its top latch locked (`J1=Thumb`, `J2=Index`, `J3=Middle`, `J4=Ring`), and check the FSR with a multimeter (`> 1 MΩ` untouched → few `kΩ` pressed). |

@@ -6,7 +6,7 @@ Complete electronics, multiphysics simulations, 3D-printable PETG / 3K carbon-fi
 
 ---
 
-## Visual Hardware Overview *(Renders — Nothing Fabricated Yet)*
+## Visual Hardware Overview *(KiCad & Blender Cycles Renders — Rev-B2 PCB Ordered)*
 
 <table>
   <tr>
@@ -107,7 +107,7 @@ Full design, schematic, pinout, and live JLCPCB `PT=0` BOM: **[`fsr_usb_stm32g43
 
 ## 3. Quick Start (Order → Print → Wire → Flash → Stream)
 
-1. **Order the remaining parts ([`SHOPPING_LIST.md`](SHOPPING_LIST.md) · [`BRINGUP_AND_ORDER_CHECKLIST.md`](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)):** Upload the 3 files in [`fsr_usb_stm32g431/hardware/production/`](fsr_usb_stm32g431/hardware/production/) to JLCPCB Economic PCBA (**58 placed parts, 6 Extended, 0 DNP, zero hand soldering**; **2 boards = `$53.75` JLC / `~54.2–56.1 CHF` landed** safely under the `CHF 61.73` Swiss VAT cliff; **5 boards = `$81.94` JLC**), enable `$0.45` placement preview + paste both the `J5` pin-in-paste and `MK1` no-wash/nozzle-offset remarks, and order `10 × JST GH 1.25 mm 2-pin` locking cables (`NOT MX1.25`) + no-melt Dupont supplies.
+1. **Order the remaining unbought parts ([`SHOPPING_LIST.md`](SHOPPING_LIST.md)):** The `fsr_usb_stm32g431` Rev-B2 PCB is **already ordered at JLCPCB** (see [`BRINGUP_AND_ORDER_CHECKLIST.md`](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) for Day-1 bench bring-up & future reorder notes); remaining required parts are `10 × JST GH 1.25 mm 2-pin` locking cables (`NOT MX1.25`) + no-melt Dupont/mounting supplies (`~CHF 8–16`), plus optional `55T/80T` crawler motor or `TPU` / silicone upgrades.
 2. **Print the PETG/TPU kits & AprilTag PDF:** Print [`hand_saddle/`](mechanical/hand_saddle/README.md), [`fsr_fingertip_puck/`](mechanical/fsr_fingertip_puck/README.md) (TPU `85A–95A` + PETG backing shim/mold), [`rover_cage/`](mechanical/rover_cage/README.md), and [`camera_mast/`](mechanical/camera_mast/README.md) (`0.20 mm`, zero supports), and print [`apriltags/apriltag_sheet_a4.pdf`](apriltags/apriltag_sheet_a4.pdf) at 100% scale.
 3. **Wire the 4× `FSR400B` fingertips without melting them:** Follow [`SHOPPING_LIST.md` §3](SHOPPING_LIST.md#3-how-to-connect-fsr400b-sensors-to-the-gh125-cables-safely) and [`docs/fsr_wiring.md`](docs/fsr_wiring.md) — **twist every FSR pair `1 turn/cm`**, use a **braided shielded USB-C cable**, and **zip-tie the USB-C cable at the saddle `USB_ANCHOR`**.
 4. **Build, flash & self-test Rev-B2 on Day 1 ([`firmware/README.md`](fsr_usb_stm32g431/firmware/README.md) · [`bringup_check.py`](fsr_usb_stm32g431/bringup_check.py)):** Hold **`SW1` (`BOOT`)** while plugging in USB-C (ST AN2606 Pattern 15 — required on brand-new blank boards too), release once `0483:df11` appears, and run:
@@ -135,7 +135,7 @@ Full design, schematic, pinout, and live JLCPCB `PT=0` BOM: **[`fsr_usb_stm32g43
 ```text
 hardware/
   README.md                 this hardware overview
-  SHOPPING_LIST.md          remaining parts to buy, JLCPCB Rev-B2 checkout & no-melt FSR400B guide
+  SHOPPING_LIST.md          remaining parts to buy (GH1.25 cables, no-melt supplies, optional upgrades) & FSR400B guide
   THIRD_PARTY.md            third-party KiCad, CAD & test-vector licence inventory
   fsr_usb_stm32g431/        Rev-B2 STM32G431CBT6 4-tier sensor PCB:
     BRINGUP_AND_ORDER_CHECKLIST.md  one-stop JLCPCB order, 6-point check & Day-1 bench bring-up guide

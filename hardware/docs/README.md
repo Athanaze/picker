@@ -8,7 +8,7 @@ Reference guides and design records for the **picker** robot hardware. Start wit
 |---|---|
 | [`decisions.md`](decisions.md) | Final hardware architecture & engineering decisions across the Rev-B2 `STM32G431` PCB, multiphysics fixes, dorsal saddle, CF rover cage, camera mast, AprilTags & corridor buggy |
 | [`fsr_wiring.md`](fsr_wiring.md) | Connecting `FSR400B` Short Tail sensors to `JST GH 1.25 mm` cables, mandatory `1 turn/cm` twisting, dorsal knuckle slack loops, Rev-B2 `220 Ω` short protection & bench verification |
-| [`../SHOPPING_LIST.md`](../SHOPPING_LIST.md) | Remaining parts to order (JLCPCB Rev-B2 PCBA, `JST GH 1.25 mm` locking cables, zero-heat Dupont/mounting supplies) & no-melt FSR connection methods |
+| [`../SHOPPING_LIST.md`](../SHOPPING_LIST.md) | Remaining unbought parts (`JST GH 1.25 mm` locking cables, zero-heat Dupont/mounting supplies, optional upgrades) & no-melt FSR connection methods *(Rev-B2 PCB already ordered)* |
 | [`../fsr_usb_stm32g431/README.md`](../fsr_usb_stm32g431/README.md) | Rev-B2 `STM32G431CBT6` 4-tier sensor PCB: schematic, pinout, AN2606 Pattern 15 DFU flashing, live JLCPCB `PT=0` BOM/cost & placement checklist |
 | [`../fsr_usb_stm32g431/sim/em_spice/README.md`](../fsr_usb_stm32g431/sim/em_spice/README.md) | Full-board CUDA 3D FDTD, 3D MoM/PEEC cable EMI, `ngspice-47` & DSP co-simulation report |
 | [`../fsr_usb_stm32g431/sim/mech_crash/README.md`](../fsr_usb_stm32g431/sim/mech_crash/README.md) | Q9-SRI Mindlin PCB/saddle FEA, loose-screw modal shifts & 32 kHz SO-101 arm crash multiphysics animations & report |

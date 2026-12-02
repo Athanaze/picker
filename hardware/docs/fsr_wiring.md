@@ -15,7 +15,7 @@ This guide covers the only hand-assembly step on the hand sensor harness: connec
 | Item | Notes |
 |---|---|
 | 4 × `FSR400B` Short Tail (+ spares) | 4 mounted on fingertips, 2 spares |
-| 5+ × pre-crimped **JST GH 1.25 mm** 2-pin cables, single-ended, `300 mm`, `28 AWG`, **with top locking latch** | Mates with `HC-GH1.25-2PWT` (`J1–J4`). **Do NOT buy `MX1.25` / "Micro JST 1.25 mm" (Molex PicoBlade)** — it has no latch and will not fit! See [`SHOPPING_LIST.md` §2.1](../SHOPPING_LIST.md#21-pre-wired-jst-gh-125-mm-2-pin-cables). |
+| 5+ × pre-crimped **JST GH 1.25 mm** 2-pin cables, single-ended, `300 mm`, `28 AWG`, **with top locking latch** | Mates with `HC-GH1.25-2PWT` (`J1–J4`). **Do NOT buy `MX1.25` / "Micro JST 1.25 mm" (Molex PicoBlade)** — it has no latch and will not fit! See [`SHOPPING_LIST.md` §1.1](../SHOPPING_LIST.md#11-pre-wired-jst-gh-125-mm-2-pin-cables). |
 | `2.54 mm` female Dupont pigtails *(Recommended Method 1)* | Zero-heat plug-in onto crimped FSR pins — zero melt risk and 30-second sensor swaps ([no-melt guide](../SHOPPING_LIST.md#3-how-to-connect-fsr400b-sensors-to-the-gh125-cables-safely)) |
 | Plain (NON-adhesive) heat-shrink tubing | `Ø 1.5 mm` for individual pins/wires, `Ø 3.5–4.0 mm` over-sleeve. Never use adhesive-lined tubing at the tail edge (blocks the air vent). |
 | Kapton tape & thin `≤ 0.1 mm` non-foam double-sided film tape + `Ø 8 mm` rigid backing discs | Mounts the FSR flat on the soft TPU fingertip shell |
