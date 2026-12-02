@@ -1,0 +1,329 @@
+{
+  "prusaslicer_version": "PrusaSlicer-2.9.6+arch5 based on Slic3r (with GUI support)",
+  "amazing_hand_commit": "3e8241074df3436a3044ced4881e3bb2133aa725",
+  "parts": {
+    "fsr400b_dome_puck": {
+      "description": "Part A \u2014 Standalone TPU 85A\u201395A Actuator Dome Puck",
+      "profile": "TPU",
+      "stl_bytes": 152784,
+      "step_bytes": 14226,
+      "watertight": true,
+      "is_volume": true,
+      "components": 1,
+      "facets": 3054,
+      "volume_mm3": 142.49,
+      "zmin_mm": 0.0,
+      "size_xyz_mm": [
+        9.0,
+        9.0,
+        3.55
+      ],
+      "prusaslicer_manifold": true,
+      "prusaslicer_repaired_facets": 0,
+      "prusaslicer_info": {
+        "size_x": "9.000000",
+        "size_y": "8.998802",
+        "size_z": "3.550000",
+        "min_x": "-4.500000",
+        "min_y": "-4.499401",
+        "min_z": "0.000000",
+        "max_x": "4.500000",
+        "max_y": "4.499401",
+        "max_z": "3.550000",
+        "number_of_facets": "3054",
+        "manifold": "yes",
+        "number_of_parts": "1",
+        "volume": "142.488007"
+      },
+      "slice_no_support": {
+        "filament used [mm]": "61.00",
+        "filament used [cm3]": "0.15",
+        "filament used [g]": "0.18",
+        "total filament used [g]": "0.18",
+        "estimated printing time (normal mode)": "2m 5s",
+        "layers": 18,
+        "extruded_mm": 7155.46,
+        "support_extruded_mm": 0.0
+      },
+      "slice_auto_support_45": {
+        "exit": 0,
+        "support_extruded_mm": 0.0
+      },
+      "overhang_analysis": {
+        "overhang_steeper_than_45deg_mm2": 0.0,
+        "horizontal_ceiling_mm2": 0.0,
+        "overhang_at_45deg_mm2": 0.0,
+        "unsupported_total_mm2": 0.0,
+        "worst_facets_(z_mm,deg_from_vert,area_mm2)": []
+      },
+      "pass": true
+    },
+    "fingertip_fsr_sleeve": {
+      "description": "Part B \u2014 Slip-On TPU 85A\u201395A Amazing Hand Fingertip Sleeve",
+      "profile": "TPU",
+      "stl_bytes": 879584,
+      "step_bytes": 1968619,
+      "watertight": true,
+      "is_volume": true,
+      "components": 1,
+      "facets": 17590,
+      "volume_mm3": 3624.17,
+      "zmin_mm": 0.0,
+      "size_xyz_mm": [
+        26.77,
+        27.41,
+        30.8
+      ],
+      "prusaslicer_manifold": true,
+      "prusaslicer_repaired_facets": 0,
+      "prusaslicer_info": {
+        "size_x": "26.770914",
+        "size_y": "27.407217",
+        "size_z": "30.799999",
+        "min_x": "-12.866567",
+        "min_y": "-13.566810",
+        "min_z": "-0.000000",
+        "max_x": "13.904347",
+        "max_y": "13.840407",
+        "max_z": "30.799999",
+        "number_of_facets": "17590",
+        "manifold": "yes",
+        "number_of_parts": "1",
+        "volume": "3624.152832"
+      },
+      "slice_no_support": {
+        "filament used [mm]": "1486.37",
+        "filament used [cm3]": "3.58",
+        "filament used [g]": "4.33",
+        "total filament used [g]": "4.33",
+        "estimated printing time (normal mode)": "37m 35s",
+        "layers": 154,
+        "extruded_mm": 279025.57,
+        "support_extruded_mm": 0.0
+      },
+      "slice_auto_support_45": {
+        "exit": 0,
+        "support_extruded_mm": 0.0
+      },
+      "overhang_analysis": {
+        "overhang_steeper_than_45deg_mm2": 0.0,
+        "horizontal_ceiling_mm2": 0.0,
+        "overhang_at_45deg_mm2": 0.0,
+        "unsupported_total_mm2": 0.0,
+        "worst_facets_(z_mm,deg_from_vert,area_mm2)": []
+      },
+      "pass": true
+    },
+    "fsr400b_silicone_mold": {
+      "description": "Part C \u2014 2-Cavity PETG Silicone Casting Mold Plate",
+      "profile": "PETG",
+      "stl_bytes": 566084,
+      "step_bytes": 69512,
+      "watertight": true,
+      "is_volume": true,
+      "components": 2,
+      "facets": 11320,
+      "volume_mm3": 12549.75,
+      "zmin_mm": 0.0,
+      "size_xyz_mm": [
+        46.0,
+        50.0,
+        9.2
+      ],
+      "prusaslicer_manifold": true,
+      "prusaslicer_repaired_facets": 0,
+      "prusaslicer_info": {
+        "size_x": "46.000000",
+        "size_y": "50.000000",
+        "size_z": "9.200000",
+        "min_x": "-23.000000",
+        "min_y": "-11.000000",
+        "min_z": "0.000000",
+        "max_x": "23.000000",
+        "max_y": "39.000000",
+        "max_z": "9.200000",
+        "number_of_facets": "11320",
+        "manifold": "yes",
+        "number_of_parts": "2",
+        "volume": "12549.768555"
+      },
+      "slice_no_support": {
+        "filament used [mm]": "3082.91",
+        "filament used [cm3]": "7.42",
+        "filament used [g]": "9.42",
+        "total filament used [g]": "9.42",
+        "estimated printing time (normal mode)": "50m 26s",
+        "layers": 46,
+        "extruded_mm": 370083.82,
+        "support_extruded_mm": 0.0
+      },
+      "slice_auto_support_45": {
+        "exit": 0,
+        "support_extruded_mm": 0.0
+      },
+      "overhang_analysis": {
+        "overhang_steeper_than_45deg_mm2": 0.0,
+        "horizontal_ceiling_mm2": 0.0,
+        "overhang_at_45deg_mm2": 0.0,
+        "unsupported_total_mm2": 0.0,
+        "worst_facets_(z_mm,deg_from_vert,area_mm2)": []
+      },
+      "pass": true
+    },
+    "fsr400b_backing_shim": {
+      "description": "Companion \u2014 Contoured Rigid PETG Backing Shim",
+      "profile": "PETG",
+      "stl_bytes": 43884,
+      "step_bytes": 332702,
+      "watertight": true,
+      "is_volume": true,
+      "components": 1,
+      "facets": 876,
+      "volume_mm3": 39.17,
+      "zmin_mm": 0.0,
+      "size_xyz_mm": [
+        8.4,
+        8.4,
+        1.31
+      ],
+      "prusaslicer_manifold": true,
+      "prusaslicer_repaired_facets": 0,
+      "prusaslicer_info": {
+        "size_x": "8.400000",
+        "size_y": "8.399313",
+        "size_z": "1.310067",
+        "min_x": "-4.200000",
+        "min_y": "-4.199421",
+        "min_z": "-0.000000",
+        "max_x": "4.200000",
+        "max_y": "4.199892",
+        "max_z": "1.310067",
+        "number_of_facets": "876",
+        "manifold": "yes",
+        "number_of_parts": "1",
+        "volume": "39.173805"
+      },
+      "slice_no_support": {
+        "filament used [mm]": "18.19",
+        "filament used [cm3]": "0.04",
+        "filament used [g]": "0.06",
+        "total filament used [g]": "0.06",
+        "estimated printing time (normal mode)": "42s",
+        "layers": 6,
+        "extruded_mm": 2312.65,
+        "support_extruded_mm": 0.0
+      },
+      "slice_auto_support_45": {
+        "exit": 0,
+        "support_extruded_mm": 0.0
+      },
+      "overhang_analysis": {
+        "overhang_steeper_than_45deg_mm2": 0.0,
+        "horizontal_ceiling_mm2": 0.0,
+        "overhang_at_45deg_mm2": 0.0,
+        "unsupported_total_mm2": 0.0,
+        "worst_facets_(z_mm,deg_from_vert,area_mm2)": []
+      },
+      "pass": true
+    }
+  },
+  "interferences": {
+    "sleeve_vs_distal_shell": {
+      "a": "sleeve_asm",
+      "b": "distal_shell_ref",
+      "intersection_volume_mm3": 0.0,
+      "min_distance_mm": 0.0157,
+      "pass": true
+    },
+    "sleeve_vs_distal_bone": {
+      "a": "sleeve_asm",
+      "b": "distal_bone_ref",
+      "intersection_volume_mm3": 0.0,
+      "min_distance_mm": 1.312,
+      "pass": true
+    },
+    "sleeve_vs_fsr400b_full": {
+      "a": "sleeve_asm",
+      "b": "fsr_all_ref",
+      "intersection_volume_mm3": 0.0,
+      "min_distance_mm": 0.05,
+      "pass": true
+    },
+    "sleeve_vs_backing_shim": {
+      "a": "sleeve_asm",
+      "b": "backing_shim_asm",
+      "intersection_volume_mm3": 0.0,
+      "min_distance_mm": 0.0835,
+      "pass": true
+    },
+    "backing_shim_vs_distal_shell": {
+      "a": "backing_shim_asm",
+      "b": "distal_shell_ref",
+      "intersection_volume_mm3": 0.0,
+      "min_distance_mm": 0.0649,
+      "pass": true
+    },
+    "backing_shim_vs_fsr400b": {
+      "a": "backing_shim_asm",
+      "b": "fsr_all_ref",
+      "intersection_volume_mm3": 0.0,
+      "min_distance_mm": 0.0392,
+      "pass": true
+    },
+    "fsr400b_vs_distal_shell": {
+      "a": "fsr_all_ref",
+      "b": "distal_shell_ref",
+      "intersection_volume_mm3": 0.0,
+      "min_distance_mm": 0.2942,
+      "pass": true
+    },
+    "puck_a_vs_fsr400b_full": {
+      "a": "puck_a_asm",
+      "b": "fsr_all_ref",
+      "intersection_volume_mm3": 0.0,
+      "min_distance_mm": 0.05,
+      "pass": true
+    },
+    "puck_a_vs_backing_shim": {
+      "a": "puck_a_asm",
+      "b": "backing_shim_asm",
+      "intersection_volume_mm3": 0.0,
+      "min_distance_mm": 0.05,
+      "pass": true
+    },
+    "mold_base_vs_lid_mated": {
+      "a": "mold_base_mated",
+      "b": "mold_lid_mated",
+      "intersection_volume_mm3": 0.0,
+      "min_distance_mm": 0.05,
+      "pass": true
+    }
+  },
+  "boss_and_tail_audit": {
+    "part_a_dome_puck": {
+      "boss_center_offset_mm": 0.0,
+      "boss_diameter_mm": 4.4,
+      "fsr_active_diameter_mm": 5.08,
+      "radial_margin_to_spacer_ring_mm": 0.34,
+      "margin_pass_ge_0_30mm": true,
+      "annular_spacer_relief_mm": 0.35,
+      "alignment_skirt_id_mm": 7.9,
+      "alignment_skirt_recess_mm": 0.35,
+      "outer_pad_diameter_mm": 9.0
+    },
+    "part_b_fingertip_sleeve": {
+      "boss_center_offset_mm": 0.0005,
+      "boss_diameter_mm": 4.4,
+      "boss_frustum_root_diameter_mm": 5.04,
+      "fsr_active_diameter_mm": 5.08,
+      "radial_margin_to_spacer_ring_mm": 0.34,
+      "margin_pass_ge_0_30mm": true,
+      "root_inside_active_circle": true,
+      "boss_nominal_axial_gap_mm": 0.05,
+      "min_spacer_ring_air_gap_mm": 0.37,
+      "tail_inner_bend_radius_mm": 7.2,
+      "tail_bend_pass_ge_4mm": true
+    }
+  },
+  "all_checks_pass": true
+}
