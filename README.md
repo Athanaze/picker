@@ -19,8 +19,8 @@
 - **[Amazing Hand Dorsal Saddle & `25°` / `45°` Hand-Eye Camera Brackets (STLs / STEP)](hardware/mechanical/hand_saddle/README.md)** — updated `28 × 34 mm` zero-support PETG saddle (`original` `17.2 mm` & `enhanced` `22.2 mm` wrists), open `MK1` `60°` acoustic cone & `SW1` DFU access, K1-trimmed `45°` bracket
 - **[3K Carbon-Fiber Elevated Rover Cage for SO-101 (STLs / STEP)](hardware/mechanical/rover_cage/README.md)** — zero-support PETG truss clamps, 4-way SO-101 deck (`~373 mm` elevation), dual-braced rear mast collar, and universal Absima Hot Shot lower deck (`14 × 12 mm` tubes)
 - **[Modular 3K Carbon-Fiber Camera Mast Kit (STLs / STEP)](hardware/mechanical/camera_mast/README.md)** — split-pinch couplers, gusseted base, rigid `48.4°` & adjustable `0°–60°` tilt heads, fit gauge, and cable clips
-- **[Printable 5-Page A4 AprilTag Pack (PDF)](hardware/apriltags/apriltag_sheet_a4.pdf)** & **[Calibration Guide](hardware/apriltags/README.md)** — 27 verified `tag36h11` / `tag25h9` tags (robot/bin/hand + FRONT & REAR corridor `136 mm` singles and rigid `2×2` `56 mm` boards)
-- **[Workbench Corridor Buggy & Dual `ESP32-CAM` End-Stop Guide](hardware/corridor_buggy/README.md)** — Absima "Hot Shot" 1:10 architecture, dual `OV2640` MJPEG setup, `150–200 ms` hardware-watchdog ESC PWM, `55T/80T` crawler motor swap, and physical end-chock safety
+- **[Printable 6-Page A4 AprilTag & Checkerboard Pack (PDF)](hardware/apriltags/apriltag_sheet_a4.pdf)** & **[Calibration Guide](hardware/apriltags/README.md)** — 27 verified `tag36h11` / `tag25h9` tags (robot/bin/hand + FRONT & REAR corridor `136 mm` singles and rigid `2×2` `56 mm` boards) + **Page 6 `9×6` (`25.0 mm`) camera calibration checkerboard**
+- **[Workbench Corridor Buggy & Dual `ESP32-CAM` End-Stop Guide](hardware/corridor_buggy/README.md)** — Absima "Hot Shot" 1:10 architecture, dual `OV2640` MJPEG setup, turnkey [`calibrate_esp32cam.py`](hardware/corridor_buggy/calibrate_esp32cam.py) + standalone [`checkerboard_a4_25mm.pdf`](hardware/corridor_buggy/checkerboard_a4_25mm.pdf), `150–200 ms` hardware-watchdog ESC PWM, `55T/80T` crawler motor swap, and physical end-chock safety
 
 ### 3. 3D Browser Harvest Simulator
 - **[Simulator Quickstart, Controls & Engine Details](simulator/README.md)** — run the Three.js + Rapier simulator locally in your browser (`npm ci && npm run dev`)
@@ -143,8 +143,8 @@ The Three.js + Rapier simulator runs the SO-101 arm and Amazing Hand on a wheele
 | **`28 × 34 mm` Amazing Hand Dorsal Saddle** | `4/4` watertight zero-support PETG STLs (`original` + `enhanced`, `25°` + K1-trimmed `45°` brackets), `0.000 mm³` interference against PCB STEP & `0` failed fit criteria. **Ready to print.** | [`hardware/mechanical/hand_saddle/`](hardware/mechanical/hand_saddle/README.md) |
 | **3K CF Elevated SO-101 Rover Cage** | `6/6` watertight zero-support PETG STLs (`0.0 mm²` overhang `>45°`, `0.0 mm³` across 32 assembly + 16 4-way SO-101 checks; fits `250×210` & `350×350` beds). **Ready to print.** | [`hardware/mechanical/rover_cage/`](hardware/mechanical/rover_cage/README.md) |
 | **3K CF Overhead Camera Mast Kit** | `8/8` watertight zero-support PETG STLs with `0.0 mm³` interference (`48.4°` rigid + `0°–60°` tilt heads). **Ready to print.** | [`hardware/mechanical/camera_mast/`](hardware/mechanical/camera_mast/README.md) |
-| **5-Page A4 AprilTag Calibration Pack** | Pure-vector 5-page A4 PDF (`27/27` tags verified at 300 DPI: robot/bin/hand + FRONT/REAR corridor end-stops) + multi-tag PnP guide. | [`hardware/apriltags/`](hardware/apriltags/README.md) |
-| **Workbench Corridor Buggy Guide** | Absima "Hot Shot" 1:10 + dual `ESP32-CAM` (`OV2640`) end-stop architecture, `150–200 ms` watchdog, GPIO & `55T/80T` crawler motor guide. | [`hardware/corridor_buggy/`](hardware/corridor_buggy/README.md) |
+| **6-Page A4 AprilTag & Checkerboard Pack** | Pure-vector 6-page Portrait A4 PDF (`27/27` tags on Pages 1–5 + `9×6` `25.0 mm` calibration checkerboard on Page 6/6, all verified at 300 DPI) + multi-tag PnP guide. | [`hardware/apriltags/`](hardware/apriltags/README.md) |
+| **Workbench Corridor Buggy & `ESP32-CAM` Calibration** | Absima "Hot Shot" 1:10 + dual `ESP32-CAM` (`OV2640`) end-stop architecture, turnkey [`calibrate_esp32cam.py`](hardware/corridor_buggy/calibrate_esp32cam.py) (zero-reprint `2×2`, checkerboard, quick-focal & tape-verify), standalone [`checkerboard_a4_25mm.pdf`](hardware/corridor_buggy/checkerboard_a4_25mm.pdf), `150–200 ms` watchdog, GPIO & `55T/80T` crawler motor guide. | [`hardware/corridor_buggy/`](hardware/corridor_buggy/README.md) |
 | **Host Package `fsr_hand`** | 240+ offline unit tests passing (protocol, drift/stall-tolerant `ClockSync`, scale calibration, CLI). | [`hardware/host/`](hardware/host/README.md) |
 | **3D Browser Harvest Simulator** | Verified integrated physics (`1,941` gate PASS, `0` hard-gate failures, `≤ 0.80 mm` moving-bin foam containment, `41/41` sensor unit tests, `0.745–0.974×` faster CPU), recording proxy, MCP server & re-shot showcase clips. | [`simulator/`](simulator/README.md) |
 
@@ -185,6 +185,45 @@ fsr-hand stream --units kohm       # press F1..F4 in turn (or try --fake without
 fsr-hand plot                      # live plot of the four fingers
 ```
 
+### Calibrating the Buggy's Front & Rear `ESP32-CAM`s (No Datasheet Focal Length Needed)
+
+You do **not** need to know your `OV2640` lens focal length beforehand — [`hardware/corridor_buggy/calibrate_esp32cam.py`](hardware/corridor_buggy/calibrate_esp32cam.py) measures each camera's real focal length (`fx`, `fy`), optical center (`cx`, `cy`), and lens distortion once from a ruler-verified flat target, then converts AprilTag pixel width directly into exact millimeter distance (`Z = f_px × tag_size_mm / tag_width_px`).
+
+> [!TIP]
+> **Already printed the 5-page `apriltag_sheet_a4.pdf`? Use Page 3 or Page 5 right now — zero extra printing needed!**
+> Run `--calibrate-from-2x2` directly against your already-printed **Page 3 (FRONT `2×2`)** or **Page 5 (REAR `2×2`)** board (`16` exact coplanar corners). Printing fresh? The updated 6-page [`apriltag_sheet_a4.pdf`](hardware/apriltags/apriltag_sheet_a4.pdf) includes the `9×6` checkerboard as **Page 6/6**, or print only [`hardware/corridor_buggy/checkerboard_a4_25mm.pdf`](hardware/corridor_buggy/checkerboard_a4_25mm.pdf) at **`100% Actual Size`**.
+
+1. **Lock resolution & focus first:** Set both `ESP32-CAM`s to your final streaming resolution (`640×480` VGA or `800×600` SVGA), focus sharply at `~1.0 m`, lock the lens ring, and verify your printed `100.0 mm` ruler bar.
+2. **Calibrate Front and Rear separately (`~2 min` each):**
+
+```bash
+pip install opencv-contrib-python numpy matplotlib
+cd hardware/corridor_buggy
+
+# Option A1 (Zero reprint!): calibrate directly from already-printed Page 3 / Page 5 2x2 board (~1-2 mm accuracy):
+python3 calibrate_esp32cam.py --calibrate-from-2x2 --board front \
+  --source http://192.168.1.50:81/stream --out cam_front.json --bumper-offset-mm 45
+python3 calibrate_esp32cam.py --calibrate-from-2x2 --board rear \
+  --source http://192.168.1.51:81/stream --out cam_rear.json  --bumper-offset-mm 45
+
+# Option A2 (Checkerboard): use Page 6 of apriltag_sheet_a4.pdf or checkerboard_a4_25mm.pdf (~1-2 mm accuracy):
+python3 calibrate_esp32cam.py --calibrate \
+  --source http://192.168.1.50:81/stream --out cam_front.json --bumper-offset-mm 45
+
+# Option B (30-second starter): single tape-measured 136 mm tag at 1000 mm (~1-2 cm accuracy):
+python3 calibrate_esp32cam.py --quick-focal \
+  --source http://192.168.1.50/capture --known-distance-mm 1000 --tag-size-mm 136.0 --tag-id 20 --out cam_front.json
+```
+
+3. **Verify against a tape measure (`0.50 m`, `1.00 m`, `1.50 m`) & check bumper clearance:**
+
+```bash
+python3 calibrate_esp32cam.py --verify-tag \
+  --calib cam_front.json --source http://192.168.1.50:81/stream --known-distance-mm 1000
+```
+
+Confirm reported `Z` agrees within `±5–10 mm` and `Z_bumper = Z - d_bumper_mm` leaves clean margin before the clamped end-chocks. See the full **[Front & Rear `ESP32-CAM` Distance Calibration Guide](hardware/corridor_buggy/README.md#gotcha-4--2-minute-opencv-checkerboard-calibration)** (4 golden rules, capture tips, RMS targets, and troubleshooting table) · **[Standalone Checkerboard PDF](hardware/corridor_buggy/checkerboard_a4_25mm.pdf)** · **[Calibration Script](hardware/corridor_buggy/calibrate_esp32cam.py)**.
+
 ---
 
 ## Repository Map
@@ -204,8 +243,8 @@ fsr-hand plot                      # live plot of the four fingers
 | └ [`hand_saddle/`](hardware/mechanical/hand_saddle/README.md) | `28 × 34 mm` Amazing Hand dorsal saddle (`original` & `enhanced`), `25°` / K1-trimmed `45°` camera brackets, STLs/STEP, fit report & renders |
 | └ [`rover_cage/`](hardware/mechanical/rover_cage/README.md) | `14 × 12 mm` 3K CF elevated SO-101 rover cage (`~373 mm` height) for Absima Hot Shot, 6 STLs/STEP & renders |
 | └ [`camera_mast/`](hardware/mechanical/camera_mast/README.md) | Modular `14 × 12 mm` 3K CF overhead camera mast (`48.4°` rigid & `0°–60°` tilt heads), 8 STLs/STEP & renders |
-| [`hardware/apriltags/`](hardware/apriltags/README.md) | Print-once 5-page A4 AprilTag PDF ([`apriltag_sheet_a4.pdf`](hardware/apriltags/apriltag_sheet_a4.pdf)), previews, pole-camera POV study & PnP guide |
-| [`hardware/corridor_buggy/`](hardware/corridor_buggy/README.md) | Absima "Hot Shot" 1:10 workbench-corridor rover guide: dual `ESP32-CAM` (`OV2640`) end-stops, `150–200 ms` watchdog, crawler motor swap & safety |
+| [`hardware/apriltags/`](hardware/apriltags/README.md) | Print-once 6-page A4 AprilTag + checkerboard PDF ([`apriltag_sheet_a4.pdf`](hardware/apriltags/apriltag_sheet_a4.pdf)), previews, pole-camera POV study & PnP guide |
+| [`hardware/corridor_buggy/`](hardware/corridor_buggy/README.md) | Absima "Hot Shot" 1:10 workbench-corridor rover guide: dual `ESP32-CAM` (`OV2640`) end-stops, [`calibrate_esp32cam.py`](hardware/corridor_buggy/calibrate_esp32cam.py), [`checkerboard_a4_25mm.pdf`](hardware/corridor_buggy/checkerboard_a4_25mm.pdf), `150–200 ms` watchdog, crawler motor swap & safety |
 | [`hardware/host/`](hardware/host/README.md) | Shared `fsr_hand` Python package, `fsr-hand` CLI, udev rule (`70-fsr-hand.rules`), and 240+ offline tests |
 | [`hardware/docs/`](hardware/docs/README.md) | Engineering decisions ([`decisions.md`](hardware/docs/decisions.md)), FSR wiring guide ([`fsr_wiring.md`](hardware/docs/fsr_wiring.md)), and FSR force-curve figures |
 | [`hardware/THIRD_PARTY.md`](hardware/THIRD_PARTY.md) | Third-party KiCad library, CAD & test-vector licence inventory |

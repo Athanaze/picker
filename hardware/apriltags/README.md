@@ -1,10 +1,12 @@
 # Printable AprilTag Pack, Corridor End-Stops & Pole-Camera Calibration Guide
 
-Ready-to-print **5-page print-once A4 pure-vector PDF** containing **27 authentic OpenCV 5 AprilTags** (`21× tag36h11` and `6× tag25h9`, zero overlapping IDs) — combining all robot/bin/hand/mast-camera tags with **both** workbench corridor end-stops (FRONT & REAR, each with a giant `136.0 mm` long-range single tag and a rigid `2×2` `56.0 mm` close-range docking board) in **one single PDF**.
+Ready-to-print **6-page print-once A4 pure-vector PDF** containing **27 authentic OpenCV 5 AprilTags** (`21× tag36h11` and `6× tag25h9`, zero overlapping IDs) on **Pages 1–5** plus a **true-scale `9×6` (`25.0 mm`) camera calibration checkerboard** on **Page 6/6** — combining all robot/bin/hand/mast-camera tags, **both** workbench corridor end-stops (FRONT & REAR), and camera calibration in **one single PDF**.
 
-Sized and verified directly against the picker robot's pole-camera geometry ([`../mechanical/camera_mast/`](../mechanical/camera_mast/README.md)), live simulator optics ([`../../simulator/`](../../simulator/README.md)), and the [Absima 1:10 workbench-corridor buggy + dual `ESP32-CAM` (`OV2640`) end-stop rig](../corridor_buggy/README.md).
+Sized and verified directly against the picker robot's pole-camera geometry ([`../mechanical/camera_mast/`](../mechanical/camera_mast/README.md)), live simulator optics ([`../../simulator/`](../../simulator/README.md)), and the [Absima 1:10 workbench-corridor buggy + dual `ESP32-CAM` (`OV2640`) end-stop & calibration rig](../corridor_buggy/README.md).
 
-> **Download & Print Once:** [**`apriltag_sheet_a4.pdf`**](apriltag_sheet_a4.pdf) (`210.0 × 297.0 mm` exact A4 5-page pure-vector PDF, `67 KB`, **27/27** round-trip decoded at 300 DPI with OpenCV 5 `ArucoDetector`, `0` false positives, max width error `0.057 mm`, max `2×2` pitch error `0.038 mm` on Page 1 and `0.011 mm` on Pages 3 & 5).
+> **Download & Print Once:** [**`apriltag_sheet_a4.pdf`**](apriltag_sheet_a4.pdf) (`210.0 × 297.0 mm` exact Portrait A4 **6-page** pure-vector PDF, `75 KB`, **27/27** AprilTags round-trip decoded at 300 DPI with OpenCV `ArucoDetector`, `0` false positives, max width error `0.057 mm`, max `2×2` pitch error `0.038 mm` on Page 1 and `0.011 mm` on Pages 3 & 5, plus **Page 6/6 `9×6` checkerboard** verified at 300 DPI: `54/54` corners detected, mean pitch `25.008 × 24.994 mm`, `100.0 mm` ruler `99.991 mm`).
+>
+> **Already printed the earlier 5-page version?** You do **not** need to reprint! Use your already-printed **Page 3 (FRONT `2×2`)** or **Page 5 (REAR `2×2`)** directly with [`../corridor_buggy/calibrate_esp32cam.py`](../corridor_buggy/calibrate_esp32cam.py) `--calibrate-from-2x2` (zero extra printing), or print only the standalone 1-page [`../corridor_buggy/checkerboard_a4_25mm.pdf`](../corridor_buggy/checkerboard_a4_25mm.pdf).
 
 <p align="center">
   <a href="apriltag_sheet_a4.pdf">
@@ -12,34 +14,35 @@ Sized and verified directly against the picker robot's pole-camera geometry ([`.
   </a>
   <img src="pole_cam_pov_annotated.png" width="52%" alt="Live simulator pole-camera view with green OpenCV 5 AprilTag decode overlays across the chassis deck, harvest bin, and rigid 2x2 mini-board.">
 </p>
-<p align="center"><sub>Left: Page 1/5 of <a href="apriltag_sheet_a4.pdf"><code>apriltag_sheet_a4.pdf</code></a> (17 robot, bin, hand &amp; mast-camera tags). Right: live pole-camera POV verified with OpenCV 5 <code>ArucoDetector</code> (8 simultaneous decodes at 1280×960).</sub></p>
+<p align="center"><sub>Left: Page 1/6 of <a href="apriltag_sheet_a4.pdf"><code>apriltag_sheet_a4.pdf</code></a> (17 robot, bin, hand &amp; mast-camera tags). Right: live pole-camera POV verified with OpenCV 5 <code>ArucoDetector</code> (8 simultaneous decodes at 1280×960).</sub></p>
 
 <p align="center">
   <a href="apriltag_sheet_a4.pdf">
-    <img src="apriltag_corridor_pages_preview.png" width="98%" alt="Four-page overview of Pages 2/5 to 5/5 of apriltag_sheet_a4.pdf: FRONT 136 mm single tag36h11 ID 20, FRONT rigid 2x2 56 mm board IDs 21-24 (72 mm pitch), REAR 136 mm single tag36h11 ID 30, and REAR rigid 2x2 56 mm board IDs 31-34 (72 mm pitch).">
+    <img src="apriltag_corridor_pages_preview.png" width="98%" alt="Four-page overview of Pages 2/6 to 5/6 of apriltag_sheet_a4.pdf: FRONT 136 mm single tag36h11 ID 20, FRONT rigid 2x2 56 mm board IDs 21-24 (72 mm pitch), REAR 136 mm single tag36h11 ID 30, and REAR rigid 2x2 56 mm board IDs 31-34 (72 mm pitch).">
   </a>
 </p>
-<p align="center"><sub>Pages 2/5–5/5 of <a href="apriltag_sheet_a4.pdf"><code>apriltag_sheet_a4.pdf</code></a>: Workbench Corridor <b>FRONT</b> end-stop (navy: Page 2 giant <code>136 mm</code> ID <code>20</code> + Page 3 rigid <code>2×2</code> <code>56 mm</code> IDs <code>21–24</code>) and <b>REAR</b> end-stop (burgundy: Page 4 giant <code>136 mm</code> ID <code>30</code> + Page 5 rigid <code>2×2</code> <code>56 mm</code> IDs <code>31–34</code>).</sub></p>
+<p align="center"><sub>Pages 2/6–5/6 of <a href="apriltag_sheet_a4.pdf"><code>apriltag_sheet_a4.pdf</code></a>: Workbench Corridor <b>FRONT</b> end-stop (navy: Page 2 giant <code>136 mm</code> ID <code>20</code> + Page 3 rigid <code>2×2</code> <code>56 mm</code> IDs <code>21–24</code>) and <b>REAR</b> end-stop (burgundy: Page 4 giant <code>136 mm</code> ID <code>30</code> + Page 5 rigid <code>2×2</code> <code>56 mm</code> IDs <code>31–34</code>). <b>Page 6/6</b> adds the true-scale <code>9×6</code> (<code>25.0 mm</code>) OpenCV camera calibration checkerboard.</sub></p>
 
 ---
 
 ## 1. Printing Instructions (Print Once, Read Before Cutting)
 
-1. **Print all 5 pages at `100%` / `Actual Size`** on **Portrait A4 (`210 × 297 mm`)** paper. Turn **OFF** *"Fit to page"*, *"Shrink to fit"*, or *"Auto-scale"*.
+1. **Print all 6 pages at `100%` / `Actual Size`** on **Portrait A4 (`210 × 297 mm`)** paper. Turn **OFF** *"Fit to page"*, *"Shrink to fit"*, or *"Auto-scale"*. (All 6 pages share uniform Portrait A4 dimensions so no mixed-orientation scaling occurs.)
 2. **Use matte uncoated paper** (never glossy photo paper or shiny lamination — specular glare and highlight blooming shrink thin black tag borders by `0.5–1.0 px`).
 3. **Verify the scale immediately after printing** using the calibration bar at the top of every page:
    - Measure the **`0–100 mm` horizontal ruler** (`100.0 ± 0.3 mm`, with `50 mm` callout exact).
    - Measure the **`10.0 mm` vertical aspect parity bar** to confirm zero X/Y stretch.
 4. **Keep every white quiet zone intact:** Every tag includes a `≥ 1.5`-cell pure white border inside the dashed cut box (`1.50c = 25.5 mm` on the `136 mm` singles; `2.00c = 14.0 mm` outer / `2.29c = 16.0 mm` inner on the `56 mm` corridor boards). Cutting inside the white margin breaks detection.
-5. **Tape corridor sheets uncut or mount rigid `2×2` boards whole:**
+5. **Tape corridor sheets uncut or mount rigid `2×2` boards & Page 6 checkerboard whole:**
    - **Pages 2–5 (corridor end-stops):** You can tape each uncut A4 page straight onto the FRONT/REAR workbench end-stop wall (keep tape strictly outside the white quiet zone!), or cut along the dashed outer border and spray-mount flat onto rigid foamcore/cardboard.
-   - **Never cut apart any `2×2` board** — Page 1 (`83.6 × 91.0 mm`, `38.00 mm` pitch, IDs `10–13`), Page 3 (`156.0 × 187.0 mm`, `72.00 mm` pitch, FRONT IDs `21–24`), and Page 5 (`156.0 × 187.0 mm`, `72.00 mm` pitch, REAR IDs `31–34`). Printer-locked `< 0.05 mm` inter-tag spacing eliminates `±1.5 mm` hand-measurement ruler bias in multi-tag PnP.
+   - **Never cut apart any `2×2` board** — Page 1 (`83.6 × 91.0 mm`, `38.00 mm` pitch, IDs `10–13`), Page 3 (`156.0 × 187.0 mm`, `72.00 mm` pitch, FRONT IDs `21–24`), and Page 5 (`156.0 × 187.0 mm`, `72.00 mm` pitch, REAR IDs `31–34`). Printer-locked `< 0.05 mm` inter-tag spacing eliminates `±1.5 mm` hand-measurement ruler bias in multi-tag PnP — and also lets you calibrate `ESP32-CAM` intrinsics directly from Page 3 or Page 5 via `--calibrate-from-2x2`!
+   - **Page 6/6 (`9×6` calibration checkerboard):** Tape flat onto stiff cardboard/clipboard before running [`../corridor_buggy/calibrate_esp32cam.py`](../corridor_buggy/calibrate_esp32cam.py) `--calibrate` ([step-by-step camera calibration guide](../corridor_buggy/README.md#gotcha-4--2-minute-opencv-checkerboard-calibration)).
 
 ---
 
-## 2. Complete 5-Page Tag Inventory (`27 / 27` Verified at 300 DPI, Zero ID Overlap)
+## 2. Complete 6-Page Inventory (`27 / 27` Tags + `9×6` Checkerboard Verified at 300 DPI)
 
-### Page 1/5 — Picker Robot: Deck, Bin, Hand & Mast-Camera Tags (`17` tags)
+### Page 1/6 — Picker Robot: Deck, Bin, Hand & Mast-Camera Tags (`17` tags)
 
 | Group | Family | ID(s) | Black Size | Quiet Zone | 300 DPI Measured | Pole Cam `512px` (`0.58 m` / `0.45 m`) | Pole Cam `1280px` (`0.58 m` / `0.45 m`) | Recommended Placement |
 |---|---|---:|---:|---:|---:|---|---|---|
@@ -54,14 +57,20 @@ Sized and verified directly against the picker robot's pole-camera geometry ([`.
 | Small Wrist (thick) | `tag25h9` | **3, 4** | **25.0 mm** | `5.5 mm` (`1.5c`) | `25.02–25.06 mm` | `13.2 / 17.1 px` | **`33.1 / 42.7 px`** | [Amazing Hand dorsal saddle](../mechanical/hand_saddle/README.md) (HD) |
 | Micro Wrist | `tag25h9` | **5** | **20.0 mm** | `4.5 mm` (`1.6c`) | `20.02 mm` | `10.6 / 13.7 px` | **`26.5 / 34.1 px`** | Ultra-compact saddle test (`1080p` / PIXY 2K webcam) |
 
-### Pages 2/5–5/5 — Workbench Corridor FRONT & REAR End-Stops (`10` tags, `tag36h11`)
+### Pages 2/6–5/6 — Workbench Corridor FRONT & REAR End-Stops (`10` tags, `tag36h11`)
 
 | Page | Corridor End | Target Type | Family | ID(s) | Black Size | Pitch / Quiet Zone | 300 DPI Measured | Recommended Role |
 |---:|---|---|---|---:|---:|---|---:|---|
-| **2/5** | **FRONT** | Single Giant | `tag36h11` | **20** | **136.0 mm** | Quiet `25.5 mm` (`1.50c`), cell `17.0 mm` | `135.95 mm` | Far acquisition (`0.3–3.0+ m`), uncut wall sheet or `187×215.5 mm` card |
-| **3/5** | **FRONT** | **Rigid `2×2` Board** | `tag36h11` | **21, 22, 23, 24** | **56.0 mm** | Pitch **`72.00 mm`** (`±36.00 mm` from `+`), gap `16.0 mm` (`2.29c`), quiet `14.0 mm` (`2.00c`) | `55.96–56.04 mm` (pitch `71.99×72.01 mm`) | Close-range sub-mm 6-DOF docking PnP (`0.25–2.0 m`), uncut `156×187 mm` rigid board |
-| **4/5** | **REAR** | Single Giant | `tag36h11` | **30** | **136.0 mm** | Quiet `25.5 mm` (`1.50c`), cell `17.0 mm` | `135.95 mm` | Far acquisition (`0.3–3.0+ m`), exact twin of Page 2 with distinct ID |
-| **5/5** | **REAR** | **Rigid `2×2` Board** | `tag36h11` | **31, 32, 33, 34** | **56.0 mm** | Pitch **`72.00 mm`** (`±36.00 mm` from `+`), gap `16.0 mm` (`2.29c`), quiet `14.0 mm` (`2.00c`) | `55.96–56.04 mm` (pitch `71.99×72.01 mm`) | Close-range sub-mm 6-DOF docking PnP (`0.25–2.0 m`), exact twin of Page 3 with distinct IDs |
+| **2/6** | **FRONT** | Single Giant | `tag36h11` | **20** | **136.0 mm** | Quiet `25.5 mm` (`1.50c`), cell `17.0 mm` | `135.95 mm` | Far acquisition (`0.3–3.0+ m`), uncut wall sheet or `187×215.5 mm` card |
+| **3/6** | **FRONT** | **Rigid `2×2` Board** | `tag36h11` | **21, 22, 23, 24** | **56.0 mm** | Pitch **`72.00 mm`** (`±36.00 mm` from `+`), gap `16.0 mm` (`2.29c`), quiet `14.0 mm` (`2.00c`) | `55.96–56.04 mm` (pitch `71.99×72.01 mm`) | Close-range sub-mm 6-DOF docking PnP (`0.25–2.0 m`) + **zero-reprint camera calibration (`--calibrate-from-2x2`)** |
+| **4/6** | **REAR** | Single Giant | `tag36h11` | **30** | **136.0 mm** | Quiet `25.5 mm` (`1.50c`), cell `17.0 mm` | `135.95 mm` | Far acquisition (`0.3–3.0+ m`), exact twin of Page 2 with distinct ID |
+| **5/6** | **REAR** | **Rigid `2×2` Board** | `tag36h11` | **31, 32, 33, 34** | **56.0 mm** | Pitch **`72.00 mm`** (`±36.00 mm` from `+`), gap `16.0 mm` (`2.29c`), quiet `14.0 mm` (`2.00c`) | `55.96–56.04 mm` (pitch `71.99×72.01 mm`) | Close-range sub-mm 6-DOF docking PnP (`0.25–2.0 m`) + **zero-reprint camera calibration (`--calibrate-from-2x2`)** |
+
+### Page 6/6 — OpenCV Camera Calibration Checkerboard (`9×6` Inner Corners, `25.0 mm`)
+
+| Page | Pattern | Squares | Square Size | Total Grid | Scale Checks | 300 DPI Measured | Recommended Role |
+|---:|---|---|---:|---|---|---|---|
+| **6/6** | **`9×6` inner corners** | `10×7` (`7×10` Portrait A4) | **`25.00 mm`** | `175.0 × 250.0 mm` | `0–100 mm` ruler + `10.0 mm` Y-check | `54/54` corners (`25.008 × 24.994 mm` mean pitch; ruler `99.991 mm`) | Full `ESP32-CAM` & webcam intrinsic + lens-distortion calibration (`calibrate_esp32cam.py --calibrate`; standalone 1-page copy in [`../corridor_buggy/checkerboard_a4_25mm.pdf`](../corridor_buggy/checkerboard_a4_25mm.pdf)) |
 
 **Family choice (`tag36h11` vs `tag25h9`):**
 - **`tag36h11`** (`8×8` cells incl. border, 587 IDs, Hamming distance 11): Default choice across the robot and **mandatory** for both workbench corridor end-stops (`IDs 20–24` FRONT, `30–34` REAR); near-zero false positives in cluttered shop or foliage scenes.

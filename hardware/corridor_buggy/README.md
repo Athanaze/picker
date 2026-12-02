@@ -2,7 +2,7 @@
 
 Practical hardware, vision, and safety guide for running an **Absima "Hot Shot" 1:10 4WD RC buggy** along a **1-axis workbench corridor (`2–3 m`)** using **front and rear AI-Thinker `ESP32-CAM` (`OV2640`) cameras** watching the printable AprilTag end-stops from [`../apriltags/apriltag_sheet_a4.pdf`](../apriltags/apriltag_sheet_a4.pdf) ([full tag & PnP guide](../apriltags/README.md)).
 
-> **Quick links:** [Printable 5-Page A4 AprilTag Pack (`apriltag_sheet_a4.pdf`)](../apriltags/apriltag_sheet_a4.pdf) · [Corridor Range Table & Multi-Tag PnP Rules](../apriltags/README.md#3-workbench-corridor-viewing-range-03-m--30-m) · [Hardware Overview](../README.md) · [Repository Root](../../README.md)
+> **Quick links:** [Printable 6-Page A4 AprilTag + Checkerboard Pack (`apriltag_sheet_a4.pdf`)](../apriltags/apriltag_sheet_a4.pdf) · [Standalone `9×6` Checkerboard PDF (`checkerboard_a4_25mm.pdf`)](checkerboard_a4_25mm.pdf) · [Turnkey Calibration Script (`calibrate_esp32cam.py`)](calibrate_esp32cam.py) · [Front & Rear Camera Calibration Guide](#gotcha-4--2-minute-opencv-checkerboard-calibration) · [Corridor Range Table & Multi-Tag PnP Rules](../apriltags/README.md#3-workbench-corridor-viewing-range-03-m--30-m) · [Hardware Overview](../README.md) · [Repository Root](../../README.md)
 
 ---
 
@@ -137,12 +137,134 @@ If you generate ESC + steering PWM directly from one of the `ESP32-CAM` boards (
 
 ### Gotcha 4 — 2-Minute OpenCV Checkerboard Calibration
 
-Clone `OV2640` modules ship with **`±10%` focal-length (`fx`, `fy`) tolerance** and off-center optical axes `(cx, cy)`. An uncalibrated `±10%` focal error becomes a **`±20–30 cm` depth error at `2–3 m`**, and varies between your front and rear cameras:
+Clone `OV2640` modules ship with **`±10%` focal-length (`fx`, `fy`) tolerance**, off-center optical axes `(cx, cy)`, and subtle radial lens distortion (`k1 ≈ -0.10` to `-0.20`). An uncalibrated `±10%` focal error becomes a **`±20–30 cm` depth error at `2–3 m`**, and differs between your front and rear cameras.
 
-1. Print a standard checkerboard (e.g. `9×6` inner corners, measured exact square size in meters) on flat matte paper.
-2. Capture **`15–20` frames** at varied tilts and corners of the image **at the exact streaming resolution** (`640×480` or `800×600`) for **each** `ESP32-CAM` separately.
-3. Run `cv2.calibrateCamera()` once per camera and save `cam_front.yaml` and `cam_rear.yaml` (`camera_matrix`, `dist_coeffs`).
-4. Verify on the workbench: place the buggy at measured `0.50 m` and `1.50 m` from the `2×2` board and confirm `solvePnP` `Z` agrees within `~1–2 cm`.
+> [!TIP]
+> **Already printed the 5-page `apriltag_sheet_a4.pdf`? Zero extra printing needed!**
+> Your already-printed **Page 3 (FRONT `2×2`, IDs `21–24`)** or **Page 5 (REAR `2×2`, IDs `31–34`)** gives 16 exact coplanar corners (`4 tags × 4 corners`, `72.00 mm` pitch) and calibrates full `fx, fy, cx, cy` + lens distortion directly via **`calibrate_esp32cam.py --calibrate-from-2x2`** ([Method A1](#method-a1--zero-reprint-2-minute-calibration-using-page-3-or-page-5-22-board)). Printing fresh? The updated 6-page [`../apriltags/apriltag_sheet_a4.pdf`](../apriltags/apriltag_sheet_a4.pdf) now includes the `9×6` checkerboard as **Page 6/6**, or print the standalone 1-page [`checkerboard_a4_25mm.pdf`](checkerboard_a4_25mm.pdf).
+
+#### How Does It Know the Distance If I Don't Know the Focal Length?
+
+Every pinhole camera follows one simple equation:
+
+```text
+Z_mm = (f_px × tag_size_mm) / tag_width_px
+```
+
+- **`tag_size_mm`** is the physical black square width of your printed sticker (which **you** verify directly with a ruler: `136.0 mm` for the giant singles, `56.0 mm` for the `2×2` boards).
+- **`tag_width_px`** is how wide the sticker appears in the camera image in pixels.
+- **`f_px`** is the camera's true focal length in pixels — **you never need to look up or trust the `OV2640` datasheet!** During a 2-minute calibration, [`calibrate_esp32cam.py`](calibrate_esp32cam.py) watches a known flat target (your already-printed `2×2` board or the `25.0 mm` checkerboard) tilted at 15–25 angles, solves for that exact module's real `fx`, `fy`, optical center `(cx, cy)`, and lens distortion `dist_coeffs`, and saves them to `cam_front.json` / `cam_rear.json`.
+
+#### 4 Golden Rules Before Calibrating (So Calibration Never Drifts)
+
+1. **Calibrate Front (`cam_front.json`) and Rear (`cam_rear.json`) separately:** Clone `OV2640` lenses vary by `±10%` module-to-module — never copy one camera's calibration onto the other.
+2. **Lock your exact streaming resolution first:** Pick either **`VGA 640×480`** or **`SVGA 800×600`** in your `ESP32-CAM` firmware and keep it identical during calibration and driving. (Switching from VGA to SVGA shifts `fx` by `1.25×` and breaks distance readings.)
+3. **Focus sharply at `~1.0 m` and lock the lens ring:** Twist the tiny threaded `OV2640` lens until an AprilTag at `1.0 m` looks razor-sharp, then put a tiny dab of nail polish or hot glue on the threads so vibration never shifts focus (moving the lens even `0.1 mm` changes `f_px`).
+4. **Verify your printed target with a physical ruler:** Check the **`100.0 mm` scale bar** on every sheet (`100.0 ± 0.3 mm`), and verify `136.0 mm` (single tags), `56.0 mm` / `72.00 mm` pitch (`2×2` boards), or `25.0 mm` squares (`4 squares = 100.0 mm`). **Never use "Fit to Page" or "Shrink to Fit"!**
+
+#### Setup (One-Time on Linux PC)
+
+```bash
+pip install opencv-contrib-python numpy matplotlib
+cd hardware/corridor_buggy
+```
+
+*(Compatible with both OpenCV 4.x and OpenCV 5.x `cv2.aruco.ArucoDetector`. `--source` accepts live `ESP32-CAM` MJPEG URLs like `http://192.168.1.50:81/stream`, single-snapshot URLs like `http://192.168.1.50/capture`, webcam indices like `0`, or a local folder/glob of saved JPEGs for headless runs.)*
+
+#### Method A1 — Zero-Reprint 2-Minute Calibration Using Page 3 or Page 5 `2×2` Board
+
+If you already printed [`../apriltags/apriltag_sheet_a4.pdf`](../apriltags/apriltag_sheet_a4.pdf), tape **Page 3 (FRONT IDs `21–24`)** or **Page 5 (REAR IDs `31–34`)** flat onto rigid cardboard/foamcore — no checkerboard print needed! All 4 tags (`16` exact coplanar corners, `56.0 mm` tags on `72.00 mm` pitch) solve full `fx, fy, cx, cy` + lens distortion with `~1–2 mm` accuracy:
+
+```bash
+# FRONT ESP32-CAM (using already-printed Page 3 FRONT 2x2 board; press SPACE or pass --auto-capture):
+python3 calibrate_esp32cam.py --calibrate-from-2x2 --board front \
+  --source http://192.168.1.50:81/stream --out cam_front.json --bumper-offset-mm 45
+
+# REAR ESP32-CAM (using Page 5 REAR 2x2 board, or --board auto for either):
+python3 calibrate_esp32cam.py --calibrate-from-2x2 --board rear \
+  --source http://192.168.1.51:81/stream --out cam_rear.json --bumper-offset-mm 45
+```
+
+- **Capture 15–25 diverse views** at `0.25–0.70 m` from the lens: center, all 4 frame corners, and `±20–35°` left/right/up/down tilts so all 4 tags stay crisp inside the frame.
+- **Headless / saved photos:** Save 15–25 sharp JPEGs to `./front_2x2/` and pass `--source ./front_2x2/`. Add `--yaml cam_front.yaml` if your C++/Python stack prefers OpenCV FileStorage YAML.
+
+#### Method A2 — Full 2-Minute Checkerboard Calibration (Recommended When Printing Fresh, `~1–2 mm` Accuracy)
+
+1. **Print at `100% / Actual Size`** on matte uncoated paper: either **Page 6/6** of [`../apriltags/apriltag_sheet_a4.pdf`](../apriltags/apriltag_sheet_a4.pdf) or the standalone 1-page [`checkerboard_a4_25mm.pdf`](checkerboard_a4_25mm.pdf) (you can also regenerate it anytime via `python3 calibrate_esp32cam.py --make-checkerboard checkerboard_a4_25mm.pdf`).
+2. **Verify scale with a ruler:** Confirm the `100.0 mm` bar measures `100.0 ± 0.3 mm` (`4 squares = 100.0 mm`, `1 square = 25.0 mm`), then tape or glue the sheet completely flat onto a rigid clipboard, acrylic plate, or stiff cardboard.
+3. **Capture 15–25 diverse views per camera** (`0.35–0.85 m` away, covering the center, all 4 corners/edges, and `±20–35°` pitch/yaw/roll tilts; hold still for a split second at each pose to prevent rolling-shutter blur):
+
+```bash
+# FRONT ESP32-CAM (live MJPEG stream; add --auto-capture for hands-free snapping):
+python3 calibrate_esp32cam.py --calibrate \
+  --source http://192.168.1.50:81/stream --out cam_front.json \
+  --cols 9 --rows 6 --square-mm 25.0 --bumper-offset-mm 45
+
+# REAR ESP32-CAM (separate calibration file!):
+python3 calibrate_esp32cam.py --calibrate \
+  --source http://192.168.1.51:81/stream --out cam_rear.json \
+  --cols 9 --rows 6 --square-mm 25.0 --bumper-offset-mm 45
+
+# Headless alternative (from a folder or glob of saved JPEGs, plus optional OpenCV YAML):
+python3 calibrate_esp32cam.py --calibrate \
+  --source ./front_frames/ --out cam_front.json --yaml cam_front.yaml --bumper-offset-mm 45
+```
+
+- **What good numbers look like:**
+  - **RMS reprojection error `< 0.5 px`** = **PASS / EXCELLENT** (`0.5–1.0 px` = acceptable; `> 1.0 px` = recapture sharper views on a stiffer board).
+  - **Standard `~66°` `OV2640` sanity check:** Expect `HFOV ≈ 50–58°`, `DFOV ≈ 62–70°`, `fx ≈ 560–670 px` at `640×480` VGA (`700–840 px` at `800×600` SVGA). If the script flags `DFOV > 95°`, you accidentally have a fisheye lens ([Gotcha 1](#gotcha-1--standard-66-lens-only-never-120160-fisheye)).
+
+#### Method B — 30-Second Tape-Measure Quick Calibration (`--quick-focal`, `~1–2 cm` Accuracy)
+
+Want to sanity-check distance in 30 seconds before doing a full multi-angle calibration? Place your camera squarely facing the mounted **`136.0 mm` AprilTag** (FRONT ID `20` or REAR ID `30`) at an exact tape-measured **`1000 mm` (`1.00 m`)**, centered in the frame and parallel to the wall:
+
+```bash
+# FRONT starter calibration (uses f_px = w_px * Z_mm / S_mm, zero distortion):
+python3 calibrate_esp32cam.py --quick-focal \
+  --source http://192.168.1.50/capture --known-distance-mm 1000 \
+  --tag-size-mm 136.0 --tag-id 20 --bumper-offset-mm 45 --out cam_front.json
+
+# REAR starter calibration:
+python3 calibrate_esp32cam.py --quick-focal \
+  --source http://192.168.1.51/capture --known-distance-mm 1000 \
+  --tag-size-mm 136.0 --tag-id 30 --bumper-offset-mm 45 --out cam_rear.json
+```
+
+> [!NOTE]
+> `--quick-focal` flags the JSON as `"method": "quick_focal_zero_distortion"` (zero lens-curvature correction: `~1–2 cm` accuracy near the frame center, drifting near the frame edges). Always upgrade to **Method A1 (`--calibrate-from-2x2`)** or **Method A2 (`--calibrate`)** for `~1–2 mm` full-frame accuracy before tightening `D_stop`.
+
+#### Mandatory Tape-Measure Verification & Bumper Offset (`d_bumper_mm`)
+
+Never trust a calibration blindly — verify **both** cameras against a physical tape measure at **`0.50 m` (`500 mm`), `1.00 m` (`1000 mm`), and `1.50 m` (`1500 mm`)** from each end-stop wall:
+
+```bash
+# Repeat at 500, 1000, and 1500 mm (works with both the 136 mm single AND 2x2 x 56 mm board):
+python3 calibrate_esp32cam.py --verify-tag \
+  --calib cam_front.json --source http://192.168.1.50:81/stream --known-distance-mm 1000
+
+python3 calibrate_esp32cam.py --verify-tag \
+  --calib cam_rear.json  --source http://192.168.1.51:81/stream --known-distance-mm 1000
+```
+
+- **Pass criterion:** `Z` agrees with the tape measure within **`±5–10 mm`** across `0.50 m`, `1.00 m`, and `1.50 m` (and the `136 mm` single tag and `2×2 × 56 mm` board agree with each other).
+- **Measure your bumper offset (`d_bumper_mm`):** `solvePnP` measures distance `Z` to the **camera lens**, NOT the nose/tail of the buggy! Measure the horizontal distance from the front face of each `ESP32-CAM` lens forward to the outermost edge of that bumper (`d_bumper_mm`, typically `30–70 mm` on the Absima Hot Shot) and store it via `--bumper-offset-mm <mm>`. Your stopping check then uses:
+
+  ```text
+  Z_bumper = Z - d_bumper_mm     (stop when Z_bumper <= D_stop_clearance)
+  ```
+
+  So `D_stop` always stops the **bumper** cleanly in front of the clamped end-chocks!
+
+#### Calibration Troubleshooting Table
+
+| Symptom During `--verify-tag` | Most Likely Root Cause | Exact Fix |
+|---|---|---|
+| **Reads consistently `+5%` to `+10%` too far** (e.g. `1080 mm` at true `1000 mm`) | Printer scaled the tag down ("Fit to Page" shrunk `136 mm → 126 mm`), or wrong `fx` / swapped front & rear JSON | Measure the printed `100.0 mm` bar & black tag width with a ruler; reprint at `100% Actual Size` (or pass true measured `--single-size-mm` / `--board-tag-mm` & recalibrate) |
+| **Off by `~25%` everywhere** (e.g. `1250 mm` or `800 mm` at true `1000 mm`) | **Resolution mismatch** (`cam_front.json` calibrated at `640×480` VGA but stream changed to `800×600` SVGA, or vice versa) | Lock `ESP32-CAM` resolution to match `resolution` inside `cam_front.json` (script prints a `RESOLUTION MISMATCH` warning), or recalibrate at the new resolution |
+| **Accurate at center, error grows sharply near frame edges** | Unmodeled barrel distortion (`--quick-focal` zero-distortion starter, or accidental `120°–160°` fisheye lens) | Run full `--calibrate-from-2x2` or `--calibrate` covering all 4 frame corners; confirm `DFOV ≈ 66°` (replace lens if `DFOV > 95°`) |
+| **RMS reprojection error `> 1.0 px`** | Floppy/curved paper, rolling-shutter motion blur (`aec=1`), blurry focus, or wrong `--square-mm` | Tape sheet flat onto rigid cardboard, focus sharply at `~1.0 m`, set short manual exposure (`aec=0`), and recapture still poses |
+| **Front camera dead-on, Rear camera off by `8–12%`** | Reused `cam_front.json` on the rear `ESP32-CAM` | Calibrate the rear camera separately into `cam_rear.json` (clone `OV2640` focal lengths vary `±10%`) |
+| **Distance right, but buggy bumps chock slightly early/late** | `d_bumper_mm` omitted or measured to wheel axle instead of outermost bumper edge | Measure lens front → outermost bumper edge in mm and pass `--bumper-offset-mm <mm>` |
 
 ---
 
@@ -193,10 +315,10 @@ Even if Linux crashes, Wi-Fi drops, a camera unplugs, or an ESC MOSFET shorts fu
 
 ## 4. Quick Bench Bring-Up Checklist
 
-1. **Print & verify Pages 2–5** of [`../apriltags/apriltag_sheet_a4.pdf`](../apriltags/apriltag_sheet_a4.pdf) at `100%` scale on matte paper; verify the `100 mm` ruler check and mount **FRONT** (`ID 20` + `21–24`) and **REAR** (`ID 30` + `31–34`) flat at camera height.
+1. **Print & verify Pages 2–5** (plus **Page 6/6** checkerboard if calibrating fresh) of [`../apriltags/apriltag_sheet_a4.pdf`](../apriltags/apriltag_sheet_a4.pdf) at `100%` scale on matte paper; verify the `100 mm` ruler check and mount **FRONT** (`ID 20` + `21–24`) and **REAR** (`ID 30` + `31–34`) flat at camera height.
 2. **Clamp physical end-chocks** securely to both ends of the workbench.
 3. **Verify lenses & power:** Confirm both `ESP32-CAM` boards have standard `~66°` lenses (not fisheye), clean dedicated `5 V` power (NOT the ESC BEC), and common `GND` only (ESC red `+5 V` wire disconnected).
-4. **Calibrate both cameras (`2 min`):** Save separate intrinsics (`cam_front.yaml`, `cam_rear.yaml`) at your exact VGA/SVGA streaming resolution; lock short manual exposure (`aec=0`) and JPEG quality `12–15`.
+4. **Calibrate & tape-verify both cameras (`2 min`):** Run [`calibrate_esp32cam.py`](calibrate_esp32cam.py) separately for Front and Rear (`--calibrate-from-2x2` using already-printed Page 3/5, or `--calibrate` using Page 6 / [`checkerboard_a4_25mm.pdf`](checkerboard_a4_25mm.pdf)) at your locked VGA/SVGA resolution with short manual exposure (`aec=0`) and JPEG quality `12–15`; save `cam_front.json` & `cam_rear.json` (plus optional `--yaml`) with your measured `--bumper-offset-mm`, and confirm `--verify-tag` agrees within `±5–10 mm` at `0.50 m / 1.00 m / 1.50 m`.
 5. **Wheels-off-bench safety check:** Prop the buggy up on a block so all 4 tires spin freely; verify `GPIO 14` (ESC) and `GPIO 13` (steering) arm cleanly at `1500 µs`, kill the Linux script mid-throttle and confirm the ESP32 watchdog snaps back to `1500 µs` within `200 ms`, and block the front tag with your hand to verify forward throttle locks out immediately.
 6. **Verify sign conventions:** Check `X`, `θ`, and reverse steering trim signs (`steer = -k_x·X - k_θ·θ`, flipped in reverse) with wheels up before placing the buggy on the bench.
 7. **First corridor crawl:** Start with conservative `D_stop` (`≥ 0.40–0.50 m` in front of the clamped end-chocks) and tiny throttle limits; tighten `D_stop` only after confirming repeatable stops.
