@@ -2,7 +2,7 @@
 
 Complete electronics, multiphysics simulations, 3D-printable PETG / 3K carbon-fiber mechanical kits, printable AprilTag calibration targets, corridor buggy guide, and host CLI for the **picker** raspberry-harvesting robot (SO-101 arm + Pollen Robotics [Amazing Hand](https://github.com/pollen-robotics/AmazingHand) on an Absima "Hot Shot" 1:10 4WD rover).
 
-> **Quick links:** [Shopping List & No-Melt FSR Guide](SHOPPING_LIST.md) · [`STM32G431` Rev-B2 PCB & JLCPCB Files](fsr_usb_stm32g431/README.md) · [3D EM + `ngspice`/DSP Sim](fsr_usb_stm32g431/sim/em_spice/README.md) · [PCB FEA & 32 kHz Crash Sim](fsr_usb_stm32g431/sim/mech_crash/README.md) · [Amazing Hand Saddle (STLs)](mechanical/hand_saddle/README.md) · [3K CF Rover Cage (STLs)](mechanical/rover_cage/README.md) · [3K CF Camera Mast (STLs)](mechanical/camera_mast/README.md) · [5-Page AprilTag Pack](apriltags/README.md) · [Corridor Buggy & `ESP32-CAM` Guide](corridor_buggy/README.md) · [`fsr-hand` Host CLI](host/README.md)
+> **Quick links:** [Shopping List & No-Melt FSR Guide](SHOPPING_LIST.md) · [`STM32G431` Rev-B2 PCB & JLCPCB Files](fsr_usb_stm32g431/README.md) · [Order & Day-1 Bring-Up Checklist](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) · [Bare-Metal Firmware](fsr_usb_stm32g431/firmware/README.md) · [3D EM + `ngspice`/DSP Sim](fsr_usb_stm32g431/sim/em_spice/README.md) · [PCB FEA & 32 kHz Crash Sim](fsr_usb_stm32g431/sim/mech_crash/README.md) · [Amazing Hand Saddle (STLs)](mechanical/hand_saddle/README.md) · [TPU Fingertip FSR Puck (STLs)](mechanical/fsr_fingertip_puck/README.md) · [3K CF Rover Cage (STLs)](mechanical/rover_cage/README.md) · [3K CF Camera Mast (STLs)](mechanical/camera_mast/README.md) · [6-Page AprilTag Pack](apriltags/README.md) · [Corridor Buggy & `ESP32-CAM` Guide](corridor_buggy/README.md) · [`fsr-hand` Host CLI](host/README.md)
 
 ---
 
@@ -68,7 +68,7 @@ flowchart LR
 
 ## 1. Rev-B2 `STM32G431CBT6` 4-Tier Sensor PCB & Multiphysics Verification
 
-Full design, schematic, pinout, and live JLCPCB `PT=0` BOM: **[`fsr_usb_stm32g431/README.md`](fsr_usb_stm32g431/README.md)**.
+Full design, schematic, pinout, and live JLCPCB `PT=0` BOM: **[`fsr_usb_stm32g431/README.md`](fsr_usb_stm32g431/README.md)** · **[Pinout/Polarity & MEMS Keepout Audit (`497/497` PASS, `0` vias under `U3`/`MK1`)](fsr_usb_stm32g431/hardware/scripts/verify_pinouts_and_polarity.py)** · **[Bare-Metal `STM32G431` Firmware (`22.6 KB` Flash, `196/196` tests)](fsr_usb_stm32g431/firmware/README.md)** · **[Day-1 Order & Bring-Up Checklist](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)** · **[`bringup_check.py`](fsr_usb_stm32g431/bringup_check.py)**.
 
 | Tier / Subsystem | Hardware on Rev-B2 | Verified Multiphysics Performance |
 |---|---|---|
@@ -97,6 +97,7 @@ Full design, schematic, pinout, and live JLCPCB `PT=0` BOM: **[`fsr_usb_stm32g43
 ## 2. Mechanical CAD, Vision Targets & Corridor Buggy
 
 - **[`mechanical/hand_saddle/`](mechanical/hand_saddle/README.md):** Zero-support PETG dorsal saddles (`original` `17.2 mm` / `enhanced` `22.2 mm` wrist) + `25°` & K1-trimmed `45°` `32 × 32 mm` hand-eye camera brackets, verified `0.000 mm³` interference against `fsr_usb_stm32g431.step`.
+- **[`mechanical/fsr_fingertip_puck/`](mechanical/fsr_fingertip_puck/README.md):** Zero-support TPU `85A–95A` Amazing Hand fingertip `FSR400B` actuator puck (`Ø 4.40 mm` concentric boss inside `Ø 5.08 mm` active zone), slip-on fingertip cap with `R = 7.20 mm` flex-tail strain-relief channel & zip-tie anchor, contoured PETG backing shim, and 2-cavity PETG silicone mold (`4/4` watertight STLs, `0.000 mm³` interference).
 - **[`mechanical/rover_cage/`](mechanical/rover_cage/README.md):** Zero-support PETG + `14 × 12 mm` 3K carbon-fiber elevated SO-101 truss cage (`~373 mm` arm base, 4-way SO-101 M4 arc-slots, dual-point `229 mm` rear camera mast collar, universal Absima Hot Shot lower deck with dual `ESP32-CAM` tabs).
 - **[`mechanical/camera_mast/`](mechanical/camera_mast/README.md):** Modular `14 × 12 × 500 mm` 3K carbon-fiber overhead camera mast (`48.4°` rigid + `0°–60°` adjustable tilt heads, split-pinch couplers, base, cable clips, fit gauge).
 - **[`apriltags/`](apriltags/README.md):** Print-once **5-page pure-vector A4 PDF** ([`apriltag_sheet_a4.pdf`](apriltags/apriltag_sheet_a4.pdf), 27 verified `tag36h11` / `tag25h9` tags: robot/bin/hand sheet + FRONT & REAR `136 mm` singles and rigid `2×2` `56 mm` boards) + multi-tag PnP anti-pollution guide.
@@ -106,12 +107,15 @@ Full design, schematic, pinout, and live JLCPCB `PT=0` BOM: **[`fsr_usb_stm32g43
 
 ## 3. Quick Start (Order → Print → Wire → Flash → Stream)
 
-1. **Order the remaining parts ([`SHOPPING_LIST.md`](SHOPPING_LIST.md)):** Upload the 3 files in [`fsr_usb_stm32g431/hardware/production/`](fsr_usb_stm32g431/hardware/production/) to JLCPCB Economic PCBA (**58 placed parts, 6 Extended, 0 DNP, zero hand soldering**; **2 boards = `$53.75` JLC / `~54.2–56.1 CHF` landed** safely under the `CHF 61.73` Swiss VAT cliff; **5 boards = `$81.94` JLC**), enable `$0.45` placement preview + include the `J5` pin-in-paste remark, and order `10 × JST GH 1.25 mm 2-pin` locking cables (`NOT MX1.25`) + no-melt Dupont supplies.
-2. **Print the PETG kits & AprilTag PDF:** Print [`hand_saddle/`](mechanical/hand_saddle/README.md), [`rover_cage/`](mechanical/rover_cage/README.md), and [`camera_mast/`](mechanical/camera_mast/README.md) (`0.20 mm` PETG, zero supports), and print [`apriltags/apriltag_sheet_a4.pdf`](apriltags/apriltag_sheet_a4.pdf) at 100% scale.
+1. **Order the remaining parts ([`SHOPPING_LIST.md`](SHOPPING_LIST.md) · [`BRINGUP_AND_ORDER_CHECKLIST.md`](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)):** Upload the 3 files in [`fsr_usb_stm32g431/hardware/production/`](fsr_usb_stm32g431/hardware/production/) to JLCPCB Economic PCBA (**58 placed parts, 6 Extended, 0 DNP, zero hand soldering**; **2 boards = `$53.75` JLC / `~54.2–56.1 CHF` landed** safely under the `CHF 61.73` Swiss VAT cliff; **5 boards = `$81.94` JLC**), enable `$0.45` placement preview + paste both the `J5` pin-in-paste and `MK1` no-wash/nozzle-offset remarks, and order `10 × JST GH 1.25 mm 2-pin` locking cables (`NOT MX1.25`) + no-melt Dupont supplies.
+2. **Print the PETG/TPU kits & AprilTag PDF:** Print [`hand_saddle/`](mechanical/hand_saddle/README.md), [`fsr_fingertip_puck/`](mechanical/fsr_fingertip_puck/README.md) (TPU `85A–95A` + PETG backing shim/mold), [`rover_cage/`](mechanical/rover_cage/README.md), and [`camera_mast/`](mechanical/camera_mast/README.md) (`0.20 mm`, zero supports), and print [`apriltags/apriltag_sheet_a4.pdf`](apriltags/apriltag_sheet_a4.pdf) at 100% scale.
 3. **Wire the 4× `FSR400B` fingertips without melting them:** Follow [`SHOPPING_LIST.md` §3](SHOPPING_LIST.md#3-how-to-connect-fsr400b-sensors-to-the-gh125-cables-safely) and [`docs/fsr_wiring.md`](docs/fsr_wiring.md) — **twist every FSR pair `1 turn/cm`**, use a **braided shielded USB-C cable**, and **zip-tie the USB-C cable at the saddle `USB_ANCHOR`**.
-4. **Flash Rev-B2 via crystal-less ST ROM USB-DFU (no programmer needed):** Hold **`SW1` (`BOOT`)** while plugging in USB-C (ST AN2606 Pattern 15 — required on brand-new blank boards too), release once `0483:df11` appears in `lsusb`, and run:
+4. **Build, flash & self-test Rev-B2 on Day 1 ([`firmware/README.md`](fsr_usb_stm32g431/firmware/README.md) · [`bringup_check.py`](fsr_usb_stm32g431/bringup_check.py)):** Hold **`SW1` (`BOOT`)** while plugging in USB-C (ST AN2606 Pattern 15 — required on brand-new blank boards too), release once `0483:df11` appears, and run:
    ```bash
-   dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D build/picker_revb.bin
+   make -C hardware/fsr_usb_stm32g431/firmware
+   python3 hardware/fsr_usb_stm32g431/bringup_check.py --check-dfu --flash hardware/fsr_usb_stm32g431/firmware/build/picker_revb.bin
+   python3 hardware/fsr_usb_stm32g431/bringup_check.py --selftest --port /dev/ttyACM0
+   python3 hardware/fsr_usb_stm32g431/bringup_check.py --calibrate-scale --port /dev/ttyACM0 --out fsr_cal.json
    ```
 5. **Install the `fsr_hand` host CLI & calibrate each finger ([`host/README.md`](host/README.md)):**
    ```bash
@@ -134,16 +138,20 @@ hardware/
   SHOPPING_LIST.md          remaining parts to buy, JLCPCB Rev-B2 checkout & no-melt FSR400B guide
   THIRD_PARTY.md            third-party KiCad, CAD & test-vector licence inventory
   fsr_usb_stm32g431/        Rev-B2 STM32G431CBT6 4-tier sensor PCB:
-    hardware/               KiCad 10 schematic/PCB, local libraries, generators & JLCPCB production/
-    firmware/               verified board_pins.h (pinout, DMA map & multiphysics firmware constants)
-    media/                  3D/top/bottom/copper/schematic/board-map renders
+    BRINGUP_AND_ORDER_CHECKLIST.md  one-stop JLCPCB order, 6-point check & Day-1 bench bring-up guide
+    bringup_check.py        turnkey DFU flasher, rail/sensor POST self-tester & kitchen-scale calibrator
+    hardware/               KiCad 10 schematic/PCB, local libraries, generators, pinout/MEMS verifier & production/
+    firmware/               bare-metal STM32G431CBT6 4-tier firmware (clang/gcc, board_pins.h, 196 host tests)
+    media/                  3D/top/bottom/copper/schematic/board-map/top_annotated renders
     sim/em_spice/           CUDA 3D Yee FDTD, 3D MoM/PEEC cable EMI, ngspice-47 netlists & DSP co-sim
+    sim/openems/            official openEMS v0.37.0 20-port PCB & 2 g-10 N FSR weak-signal suite
     sim/mech_crash/         Q9-SRI Mindlin FEA, loose-screw PdM & 32 kHz crash animations (.mp4/.gif)
-  mechanical/               3D-printable zero-support PETG CAD kits (STLs, STEP, FreeCAD src, renders):
+  mechanical/               3D-printable zero-support PETG/TPU CAD kits (STLs, STEP, FreeCAD src, renders):
     hand_saddle/            28x34 mm Amazing Hand dorsal saddle (original/enhanced) & 25°/45° cam brackets
+    fsr_fingertip_puck/     TPU Amazing Hand FSR400B actuator puck, R=7.2 mm tail sleeve, shim & silicone mold
     rover_cage/             3K CF elevated SO-101 rover cage for Absima Hot Shot (~373 mm arm height)
     camera_mast/            modular 14x12 mm 3K CF overhead camera mast (48.4° rigid & 0-60° tilt heads)
-  apriltags/                5-page print-once A4 AprilTag PDF (27 tags: robot + FRONT/REAR end-stops)
+  apriltags/                6-page print-once A4 AprilTag & Page 6 checkerboard PDF (27 tags + 9x6 board)
   corridor_buggy/           Absima 1:10 corridor buggy + dual ESP32-CAM end-stop, watchdog & motor guide
   host/                     fsr_hand Python package, fsr-hand CLI, udev rule & 240+ offline tests
   docs/                     engineering decisions (decisions.md), FSR wiring guide (fsr_wiring.md) & plots

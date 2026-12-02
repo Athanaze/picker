@@ -53,7 +53,7 @@ Open JLCPCB's **3D Placement Preview** (compare side-by-side against [`fsr_usb_s
 - [ ] **2. `U3` (`LSM6DSVETR`, LGA-14L) pin-1 dot:** Pin-1 mark sits at the **bottom-right corner** (facing `U1` / `C4`), aligned with the silkscreen dot.
 - [ ] **3. `MK1` (`ZTS6216`, top-port MEMS mic) port & orientation:** Circular acoustic port on the **top metal lid** faces upward (unobstructed), with pin-1 corner toward `R23`/`C21`/`C19` (top-right of `MK1`).
 - [ ] **4. `D1`, `D2`, `D3` polarity:**
-  - `D1` (`SRV05-4`, SOT-23-6): pin-1 dot at **top-left** (toward `SW1` / `USB_DM`), `VBUS` pin 5 at bottom-right.
+  - `D1` (`SRV05-4`, SOT-23-6): pin-1 dot at **top-left** (toward `SW1` / `USB_DM`), `VBUS` pin 5 at **middle-right**.
   - `D2` (Green `STAT`, 0805) & `D3` (Red `FAULT`, 0603): cathode band/mark faces **left** (outer board edge, `GND`), anode faces right toward `R5`/`R6`.
 - [ ] **5. `J1–J4`, `J5`, `J6` openings facing outward:** `J1–J4` (GH1.25) cable mouths face **outward** off the left/right edges; `J5` USB-C mouth overhangs the **rear edge** (`y = 0`); `J6` Qwiic 4-pin JST-SH mouth faces the **front edge** (`+Y`, toward fingers) with pin 1 (`GND`) at the rear-right pad.
 - [ ] **6. `U2` (`XC6206P332MR-G`, SOT-23-3) pins:** Single pin 3 (`VIN` / `VBUS`) faces **right** (toward `C1`), while pins 1 (`GND`) and 2 (`VOUT` / `+3V3`) face **left**.

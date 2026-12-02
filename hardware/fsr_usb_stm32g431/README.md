@@ -4,6 +4,8 @@ Hand-mounted 2-layer USB-C sensor PCB (`28.0 × 34.0 × 1.6 mm`, **100% JLCPCB E
 
 Implements **all 4 tiers** of robotic crash detection and predictive maintenance — plus a **JLCPCB-populated `J6` Qwiic / STEMMA-QT I2C expansion port** (`SH1.0mm-4P-WT`, `C53055320`) — on one affordable dorsal-saddle board (**`54.19 / 56.10 CHF`** landed for 2 assembled boards with `LSM6DSVETR`, or **`51.50 / 53.32 CHF`** landed with drop-in `LSM6DSVQTR` — safely below the `CHF 61.73` Swiss VAT cliff).
 
+> **Turnkey Day-1 Stack:** [JLCPCB Order & Bring-Up Checklist](BRINGUP_AND_ORDER_CHECKLIST.md) · [Automated Bring-Up & Scale Cal CLI (`bringup_check.py`)](bringup_check.py) · [Bare-Metal `STM32G431` Firmware (`22.6 KB` Flash, `196/196` tests)](firmware/README.md) · [Pinout/Polarity & MEMS Keepout Audit (`497/497` PASS)](hardware/scripts/verify_pinouts_and_polarity.py) · [TPU Amazing Hand Fingertip FSR Puck & Sleeve](../mechanical/fsr_fingertip_puck/README.md)
+
 <p align="center">
   <img src="media/top_annotated.png" width="98%" alt="High-level annotated top-view component guide of fsr_usb_stm32g431 Rev-B2 showing all 58 populated top-side SMD parts including J6 Qwiic">
 </p>
@@ -145,7 +147,7 @@ Derived from full-board 3D CUDA FDTD + 3D MoM/PEEC cable EMI + `ngspice-47`/DSP 
 ## 5. Mechanical & Dorsal-Saddle Compatibility
 
 - **Board size:** `28.0 × 34.0 × 1.6 mm` (`0.8 mm` corner radii, 2-layer FR4).
-- **Purpose-fit Amazing Hand dorsal saddle ([`../mechanical/hand_saddle/`](../mechanical/hand_saddle/README.md)):**
+- **Purpose-fit Amazing Hand dorsal saddle ([`../mechanical/hand_saddle/`](../mechanical/hand_saddle/README.md)) & TPU fingertip FSR puck ([`../mechanical/fsr_fingertip_puck/`](../mechanical/fsr_fingertip_puck/README.md)):**
   - Dedicated PETG dorsal saddles (`fsr_saddle_original.stl` for `17.2 mm` wrist, `fsr_saddle_enhanced.stl` for `22.2 mm` wrist) and `25°` / K1-trimmed `45°` hand-eye camera brackets are verified directly against `hardware/production/fsr_usb_stm32g431.step` (**`0.000 mm³` interference across all 205 OCC B-rep solids including populated `J6`**).
   - **Exact M2 mounting-hole pattern:** `18.0 × 26.0 mm` (`H1 = (5.0, 30.0)`, `H2 = (23.0, 30.0)`, `H3 = (23.0, 4.0)`, `2.2 mm` NPTH + `r = 2.8 mm` copper keep-out) aligned with the wrist-roll centerline (`board x = 14.0 mm` → `hand X = 24.5 mm`), with `-1.0 mm` Y-shifted `USB_LEG_RELIEF` pockets, open `MK1` (`ZTS6216`) `60°` upward acoustic cone, unobstructed `SW1` DFU access, and `≥ 2.72 mm` (`25°`) / `3.00 mm` (`45°`) board-to-bracket clearance (**`J6` front-face clearance: `3.814 mm` to `25°` bracket, `3.740 mm` to `45°` bracket**, `1.300 mm` to `H2` M2 screw head).
 - **JLCPCB Tooling Holes (`TH1–TH3`):** `1.152 mm` NPTH at `(1.3, 32.7)`, `(26.7, 32.7)`, `(26.7, 1.3)` — completely clear of `H1–H3`.
@@ -160,7 +162,7 @@ Derived from full-board 3D CUDA FDTD + 3D MoM/PEEC cable EMI + `ngspice-47`/DSP 
 | **Netlist Cross-Check** | `scripts/generator/check_net.py` | **206 / 206 pins** verified 1:1 against `design.py` |
 | **PCB DRC + Parity** | `kicad-cli pcb drc --refill-zones --schematic-parity --all-track-errors --severity-all` | **0 violations, 0 unconnected pads, 0 schematic parity issues, 0 footprint errors** ([`drc_report.txt`](hardware/production/drc_report.txt)) |
 | **Copper Ground Continuity** | `scripts/generator/check_copper_continuity.py` | **1 unbroken `B.Cu` GND plane (`707.9 / 952.0 mm² = 74.4%`)**, **0 `B.Cu` cuts under USB**, **0 vias in USB shadow**, **329/329 (`100.0%`) continuous `B.Cu` ground beneath USB D+/D−** |
-| **Pinout, Polarity & MEMS Audit** | `scripts/verify_pinouts_and_polarity.py` | **497 / 497 checks PASS** (`STM32G431` 48 pins, `LSM6DSV` 14 pins, `ZTS6216` 4 pins, `XC6206` 3 pins, `SRV05-4` 6 pins, USB-C separate `5.1 kΩ` CC1/CC2, 4× FSR `220 Ω`/`22 kΩ`/`100 nF`, Qwiic `1=GND..4=SCL`, BOOT0 divider, `D2/D3` EasyEDA CPL polarity, **`0` vias & `0` stray `F.Cu` copper under `U3` and `MK1`**, `0.0000 mm` mechanical lock) |
+| **Pinout, Polarity & MEMS Audit** | [`hardware/scripts/verify_pinouts_and_polarity.py`](hardware/scripts/verify_pinouts_and_polarity.py) | **497 / 497 checks PASS** (`STM32G431` 48 pins, `LSM6DSV` 14 pins, `ZTS6216` 4 pins, `XC6206` 3 pins, `SRV05-4` 6 pins, USB-C separate `5.1 kΩ` CC1/CC2, 4× FSR `220 Ω`/`22 kΩ`/`100 nF`, Qwiic `1=GND..4=SCL`, BOOT0 divider, `D2/D3` EasyEDA CPL polarity, **`0` vias & `0` stray `F.Cu` copper under `U3` and `MK1`**, `0.0000 mm` mechanical lock) |
 | **CPL Rotation & Pad Match** | `scripts/generator/jlc_rot.py` + `cpl_check.py` | **All 58 placed parts `< 0.10 mm` max pad offset** (worst `0.0976 mm`; `U1 = 0.0001 mm`, `U3 = 0.0001 mm`, `MK1 = 0.0000 mm`, `J6 = 0.0001 mm`, `R23 = 0.0772 mm`, `C21 = 0.0599 mm`); `0 DNP` (`TP/H/TH` non-BOM pads/holes only) |
 | **Header Parity** | `firmware/board_pins.h` vs schematic/PCB | **24 / 24 active signal pins** exact 1:1 match (checked by `verify_pinouts_and_polarity.py`) |
 
@@ -223,12 +225,12 @@ Audited via [`hardware/scripts/jlc_cost.py`](hardware/scripts/jlc_cost.py) again
    - Gerbers: [`fsr_usb_stm32g431_jlcpcb_gerbers.zip`](hardware/production/fsr_usb_stm32g431_jlcpcb_gerbers.zip) (`2 layers`, `1.6 mm`, `HASL lead-free`, `Green`).
    - PCBA: **Economic**, **Top Side**, **2 pcs** (or 5 pcs), **`Confirm Parts Placement = Yes ($0.45)`**, tooling holes `Added by Customer`.
    - BOM: [`bom_jlcpcb.csv`](hardware/production/bom_jlcpcb.csv) · CPL: [`cpl_jlcpcb.csv`](hardware/production/cpl_jlcpcb.csv).
-   - Order remark: `"J5 (TYPE-C 16PIN) 4 through-hole shell slots have paste apertures for pin-in-paste reflow; please confirm reflow soldering of J5 shell legs."`
+   - Order remarks (verbatim copy-paste box in [`BRINGUP_AND_ORDER_CHECKLIST.md`](BRINGUP_AND_ORDER_CHECKLIST.md#12-copy-paste-jlcpcb-checkout-remark-verbatim) & [`../SHOPPING_LIST.md`](../SHOPPING_LIST.md#jlcpcb-checkout-remark-copy-paste-verbatim)): confirm paste-in-hole / wave-solder on `J5`'s 4 through-hole shell mounting legs **AND** for `MK1` (`ZTS6216`, `C481302`) specify **no aqueous wash / no ultrasonic cleaning** (no-clean solder paste only) + pick-and-place vacuum nozzle offset off the top acoustic port.
 2. **Mandatory Human Verification in JLCPCB 3D Placement Preview before paying:**
    - [ ] **`U1` (`STM32G431CBT6`, LQFP-48):** Pin-1 circle at **front-right corner** (nearest `C9` / `J6`, facing the silkscreen dot).
    - [ ] **`U3` (`LSM6DSVETR`, LGA-14L):** Pin-1 dot at **bottom-right corner** (facing `U1` / `C4`, matching the silkscreen dot).
    - [ ] **`MK1` (`ZTS6216`, MEMS Mic):** Circular acoustic port on **top metal lid** facing upward, pin-1 corner toward `R23`/`C21`/`C19` (right-top).
-   - [ ] **`D1` (`SRV05-4`, SOT-23-6):** Pin-1 dot at **top-left** (toward `SW1` / `USB_DM`), `VBUS` pin 5 on bottom-right.
+   - [ ] **`D1` (`SRV05-4`, SOT-23-6):** Pin-1 dot at **top-left** (toward `SW1` / `USB_DM`), `VBUS` pin 5 on **middle-right**.
    - [ ] **`U2` (`XC6206P332MR`, SOT-23-3):** Single pin 3 (`VBUS`) facing **right** (toward `C1`), pins 1/2 facing left.
    - [ ] **`D2` (Green `STAT`, 0805) & `D3` (Red `FAULT`, 0603):** Cathode mark facing **left** (board outer edge, `GND`), anode facing right toward `R5`/`R6`.
    - [ ] **`J1–J4` (`HC-GH1.25-2PWT`):** Cable openings facing **outward** off left/right board edges; `J5` USB-C mouth overhanging rear edge (`y = 0`).

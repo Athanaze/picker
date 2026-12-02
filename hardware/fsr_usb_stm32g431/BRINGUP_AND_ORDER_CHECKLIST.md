@@ -47,7 +47,7 @@ Open JLCPCB's 3D Placement Preview and verify these **6 items** side-by-side aga
 - [ ] **2. `U3` (`LSM6DSVETR`, LGA-14L) pin-1 dot:** Pin-1 dot is at the **bottom-right corner** (facing `U1` / `C4`), aligned with the silkscreen dot.
 - [ ] **3. `MK1` (`ZTS6216`, top-port MEMS mic) port & orientation:** Circular acoustic port on the **top metal lid** faces upward cleanly, pin-1 corner toward `R23`/`C21`/`C19` (top-right of `MK1`).
 - [ ] **4. `D1`, `D2`, `D3` polarity:**
-  - `D1` (`SRV05-4`, SOT-23-6): pin-1 dot at **top-left** (toward `SW1` / `USB_DM`), `VBUS` pin 5 at bottom-right.
+  - `D1` (`SRV05-4`, SOT-23-6): pin-1 dot at **top-left** (toward `SW1` / `USB_DM`), `VBUS` pin 5 at **middle-right**.
   - `D2` (Green `STAT`, 0805) & `D3` (Red `FAULT`, 0603): cathode band faces **left** (board outer edge, `GND`), anode faces right toward `R5`/`R6`.
 - [ ] **5. `J1–J4`, `J5`, `J6` openings facing outward:** `J1–J4` (`GH1.25`) mouths face **outward** off the left/right edges; `J5` USB-C mouth overhangs the **rear edge** (`y = 0`); `J6` Qwiic 4-pin JST-SH mouth faces the **front edge** (`+Y` toward fingers) with pin 1 (`GND`) at the rear-right pad.
 - [ ] **6. `U2` (`XC6206P332MR-G`, SOT-23-3) pins:** Single pin 3 (`VIN` / `VBUS`) faces **right** (toward `C1`); pins 1 (`GND`) and 2 (`VOUT` / `+3V3`) face **left**.
@@ -109,7 +109,7 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 python3 hardware/fsr_usb_stm32g431/bringup_check.py --smoke-test-demo
 ```
 
-*(Need to build `picker_revb.bin` first? Run `make` inside [`firmware/`](firmware/) — see [`firmware/board_pins.h`](firmware/board_pins.h) and [`README.md` §3](README.md#3-crystal-less-rom-usb-dfu-flashing-zero-programmer-needed).)*
+*(Need to build `picker_revb.bin` first? Run `make` inside [`firmware/`](firmware/README.md) — see [`firmware/README.md`](firmware/README.md), [`firmware/board_pins.h`](firmware/board_pins.h), and [`README.md` §3](README.md#3-crystal-less-rom-usb-dfu-flashing-zero-programmer-needed).)*
 
 ### 3.2 Three Copy-Paste Day-1 Commands
 
@@ -158,17 +158,19 @@ python3 hardware/fsr_usb_stm32g431/bringup_check.py \
 
 ## LED Blink Codes (`D2` Green `STAT` / `D3` Red `FAULT`)
 
-Both LEDs sit at the rear-left corner near `U2` (clearly visible from above and behind on the dorsal saddle):
+Both LEDs sit at the rear-left corner near `U2` (clearly visible from above and behind on the dorsal saddle; matches [`firmware/README.md` §3](firmware/README.md#3-led-blink-codes-d2-green-stat--d3-red-fault)):
 
 | `D2` Green (`STAT`, `PB13`) | `D3` Red (`FAULT`, `PB12`) | Board State | Action |
 |---|---|---|---|
 | **Off** | **Off** | Unpowered, blank Flash (no firmware yet), or inside **ST ROM USB-DFU** (`0483:df11`) | Normal while holding `SW1` for DFU — run Step 1 (`--check-dfu --flash`) |
-| **Fast blink** (~5 Hz, ~1 s) | **Off** | **Power-On Self-Test (POST)** + 1 s stationary IMU bias calibration in progress | Hold the board still on the bench for 1 second |
-| **Slow heartbeat** (~1 Hz) | **Off** | **POST PASS** — healthy idle, USB CDC ready | Ready for `--selftest`, `--calibrate-scale`, or streaming |
-| **Rapid activity flicker** | **Off** | **Active telemetry streaming** over USB CDC | Normal during grasp / logging |
-| **Slow heartbeat** | **Double-blink** (repeating) | **`FAULT_FSR_SHORT`** (`> 4000 LSB` on one or more fingers; `220 Ω` `R11–R14` limits short to `15 mA`) | Run `--selftest` to see which finger (`J1–J4`) is pinched/shorted |
-| **Slow heartbeat** | **Solid ON** (latched) | **`< 1 ms` Hardware IMU Crash Latch** (`U3 INT1 >= 4.0 g`, `DUR = 2` on `PF0 EXTI0`) | Inspect hand/arm for collision; query `STATUS` and send `CLEAR` over USB CDC (or power-cycle) |
-| **Off** (or slow) | **Fast continuous blink** | **POST FAIL** (rail out of spec, `U3` IMU `WHO_AM_I != 0x70`, or dead/railed `MK1` / `I2C1` fault) | Run `--selftest --port /dev/ttyACM0` to read the exact failing check |
+| **3 fast flashes** on boot, then **1 Hz slow heartbeat** | **Off** | **POST PASS** — healthy idle, USB CDC ready (`/dev/ttyACM0`) | Ready for `--selftest`, `--calibrate-scale`, or streaming |
+| **5 Hz fast flicker** | **Off** | **Active telemetry streaming** (`CSV`, `BIN`, or `FULL`) over USB CDC | Normal high-rate grasp / logging transmission |
+| **1 Hz heartbeat** | **Solid ON** (latched in `< 5 µs`) | **`< 1 ms` Hardware IMU Crash Latch** (`U3 INT1 >= 4.0 g`, `DUR = 2`) or **`FAULT_FSR_SHORT`** (`> 4000 LSB`) | Inspect hand/arm or finger cable; run `--selftest` and send `CLEAR` over USB CDC to reset latch |
+| **Off** | **1 blink** on boot | **POST FAIL — Supply rail** (`+3V3` outside `3.15–3.45 V` or `VBUS` outside `4.60–5.40 V`) | Check USB port/cable voltage and `U2` (`XC6206`) |
+| **Off** | **2 blinks** on boot | **POST FAIL — IMU** (`U3` `WHO_AM_I != 0x70`, `|a|` outside `0.9–1.1 g`, or board moved during 1 s cal) | Keep board still during boot or inspect `U3` `SPI1` solder joints |
+| **Off** | **3 blinks** on boot | **POST FAIL — FSR short** (`raw12 > 4000` on `J1–J4`) | Unplug finger cables one by one to isolate pinched wire |
+| **Off** | **4 blinks** on boot | **POST FAIL — Mic / `OPAMP3`** (`MK1 ZTS6216` dead or railed) | Check `MK1` port & `R19`–`R20` bias (`PB0 ≈ 1.65 V`) |
+| **Off** | **5 blinks** on boot | **POST FAIL — `J6` Qwiic `I2C1` bus stuck LOW** | Unplug external Qwiic device and check `R21`/`R22` (`4.7 kΩ`) pull-ups |
 
 ---
 

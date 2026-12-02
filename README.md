@@ -7,8 +7,9 @@
 ## Start Here — Quick Links
 
 ### 1. Order, Build & Verify Hardware
-- **[Shopping List & No-Melt FSR400B Wiring Guide](hardware/SHOPPING_LIST.md)** — JLCPCB Rev-B2 PCBA (**58 placed parts, 0 DNP, zero hand soldering**; `$53.75` / `~54.2–56.1 CHF` landed for 2 pcs, safely under the `CHF 61.73` Swiss VAT cliff), exact `JST GH 1.25 mm` locking cables (`NOT MX1.25`), zero-heat Dupont sensor wiring, and the 3 mandatory multiphysics assembly rules · **[Finger Routing Guide](hardware/docs/fsr_wiring.md)**
-- **[`STM32G431CBT6` Rev-B2 4-Tier Sensor PCB & JLCPCB Production Files](hardware/fsr_usb_stm32g431/README.md)** — `28 × 34 mm` 100% Economic PCBA (`PT=0`, `xrayFlag=False`), `LSM6DSVETR` IMU, `ZTS6216` mic + `R23 1 kΩ / C21 10 nF` AA filter, JLCPCB-populated `J6` Qwiic I²C (`C53055320`), AN2606 Pattern 15 ROM USB-DFU, **[High-Level Component Guide](hardware/fsr_usb_stm32g431/media/top_annotated.png)**, and ready-to-upload [`production/`](hardware/fsr_usb_stm32g431/hardware/production/) Gerbers/BOM/CPL
+- **[Shopping List & No-Melt FSR400B Wiring Guide](hardware/SHOPPING_LIST.md)** · **[One-Stop JLCPCB Order & Day-1 Bring-Up Checklist](hardware/fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)** — JLCPCB Rev-B2 PCBA (**58 placed parts, 0 DNP, zero hand soldering**; `$53.75` / `~54.2–56.1 CHF` landed for 2 pcs, safely under the `CHF 61.73` Swiss VAT cliff), verbatim `J5` + `MK1` checkout remarks, 6-point `$0.45` placement preview, `JST GH 1.25 mm` locking cables (`NOT MX1.25`), zero-heat Dupont sensor wiring, and the 3 mandatory multiphysics assembly rules · **[Finger Routing Guide](hardware/docs/fsr_wiring.md)**
+- **[`STM32G431CBT6` Rev-B2 4-Tier Sensor PCB & JLCPCB Production Files](hardware/fsr_usb_stm32g431/README.md)** — `28 × 34 mm` MEMS-hardened Economic PCBA (`PT=0`, `xrayFlag=False`, **`0` vias / `0` stray copper under `U3` IMU & `MK1` mic**, **[`497/497` pinout & polarity audit](hardware/fsr_usb_stm32g431/hardware/scripts/verify_pinouts_and_polarity.py)**), `LSM6DSVETR` IMU, `ZTS6216` mic + `R23 1 kΩ / C21 10 nF` AA filter, JLCPCB-populated `J6` Qwiic I²C (`C53055320`), AN2606 Pattern 15 ROM USB-DFU, **[High-Level Component Guide](hardware/fsr_usb_stm32g431/media/top_annotated.png)**, and ready-to-upload [`production/`](hardware/fsr_usb_stm32g431/hardware/production/) Gerbers/BOM/CPL
+- **[Bare-Metal `STM32G431` 4-Tier Bring-Up & Production Firmware](hardware/fsr_usb_stm32g431/firmware/README.md)** & **[Day-1 Bring-Up / Scale Calibration CLI (`bringup_check.py`)](hardware/fsr_usb_stm32g431/bringup_check.py)** — zero-SDK C11 Cortex-M4F firmware (`22.6 KB` Flash, `196/196` host unit tests, `< 1 ms` `INT1` crash latch, `256 → 32 kSPS` 129-tap FIR, USB CDC `POST`/`STATUS`) + automated DFU flasher, rail/sensor self-test, and 60-second kitchen-scale LUT calibrator (`37/37` tests)
 - **[Multiphysics Verification Suites](hardware/fsr_usb_stm32g431/sim/em_spice/README.md):**
   - **[3D FDTD EM, USB/Servo Cable EMI & `ngspice-47`/DSP Co-Simulation](hardware/fsr_usb_stm32g431/sim/em_spice/README.md)** — full-board CUDA Maxwell solver, FCC Class B cable antenna (`+11.4 dB` margin), `1 turn/cm` FSR twist (`-40 to -42 dB`), and `62.1 dB` anti-aliased acoustic SNR
   - **[Official `openEMS v0.37.0` 3D EC-FDTD & `2 g–10 N` FSR400B Weak-Signal Validation](hardware/fsr_usb_stm32g431/sim/openems/README.md)** — independent upstream `openEMS` 20-port (2-end) Rev-B2 PCB Touchstone S-parameters (`σ_max = 1.0007`), 3D helical twist harness (`-44.7 dB`, `-2.2%` vs exact Neumann), `R7–R10 = 22 kΩ` trade study, and `2 g` / `26 g` touch (`32.3 / 58.7 dB` @ `4× OSR`) & `ZTS6216` mic aliasing verification
@@ -17,6 +18,7 @@
 
 ### 2. 3D-Printed CAD Kits & Corridor Vision
 - **[Amazing Hand Dorsal Saddle & `25°` / `45°` Hand-Eye Camera Brackets (STLs / STEP)](hardware/mechanical/hand_saddle/README.md)** — updated `28 × 34 mm` zero-support PETG saddle (`original` `17.2 mm` & `enhanced` `22.2 mm` wrists), open `MK1` `60°` acoustic cone & `SW1` DFU access, K1-trimmed `45°` bracket
+- **[TPU Amazing Hand Fingertip `FSR400B` Actuator Puck & Flex-Tail Sleeve (STLs / STEP)](hardware/mechanical/fsr_fingertip_puck/README.md)** — `4/4` watertight zero-support TPU/PETG parts (`Ø 4.40 mm` concentric boss inside `Ø 5.08 mm` active zone, eliminates bare `~20 g` dead-zone → `0.016 g` preloaded resolution, `R = 7.20 mm` flex-tail strain-relief channel, 2-cavity `Shore 00-30 / 10A` silicone mold, `0.000 mm³` interference)
 - **[3K Carbon-Fiber Elevated Rover Cage for SO-101 (STLs / STEP)](hardware/mechanical/rover_cage/README.md)** — zero-support PETG truss clamps, 4-way SO-101 deck (`~373 mm` elevation), dual-braced rear mast collar, and universal Absima Hot Shot lower deck (`14 × 12 mm` tubes)
 - **[Modular 3K Carbon-Fiber Camera Mast Kit (STLs / STEP)](hardware/mechanical/camera_mast/README.md)** — split-pinch couplers, gusseted base, rigid `48.4°` & adjustable `0°–60°` tilt heads, fit gauge, and cable clips
 - **[Printable 6-Page A4 AprilTag & Checkerboard Pack (PDF)](hardware/apriltags/apriltag_sheet_a4.pdf)** & **[Calibration Guide](hardware/apriltags/README.md)** — 27 verified `tag36h11` / `tag25h9` tags (robot/bin/hand + FRONT & REAR corridor `136 mm` singles and rigid `2×2` `56 mm` boards) + **Page 6 `9×6` (`25.0 mm`) camera calibration checkerboard**
@@ -60,6 +62,12 @@
     <td width="50%" align="center">
       <a href="hardware/mechanical/camera_mast/README.md"><img src="hardware/mechanical/camera_mast/media/mast_assembly_hero.png" width="100%" alt="Blender Cycles render of the modular 3K carbon-fiber camera mast kit with split-pinch couplers and rigid and tilt camera heads"></a><br/>
       <sub><b>Modular 3K CF Camera Mast Kit</b> — full-circumference split-pinch couplers, gusseted base, rigid <code>48.4°</code> &amp; <code>0°–60°</code> tilt heads, fit gauge &amp; cable clips (<a href="hardware/mechanical/camera_mast/README.md">8 STLs</a>)</sub>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" align="center">
+      <a href="hardware/mechanical/fsr_fingertip_puck/README.md"><img src="hardware/mechanical/fsr_fingertip_puck/media/puck_assembly_hero.png" width="94%" alt="Blender Cycles render of the 3D-printable TPU Amazing Hand fingertip FSR400B actuator puck and slip-on strain-relief sleeve with R=7.20 mm tail channel"></a><br/>
+      <sub><b>TPU Amazing Hand Fingertip <code>FSR400B</code> Actuator Puck &amp; Strain-Relief Sleeve</b> — concentric <code>Ø 4.40 mm</code> boss (<code>0.34 mm</code> margin inside <code>Ø 5.08 mm</code> active circle, eliminates bare <code>~20 g</code> dead-zone → <code>0.016 g</code> preloaded resolution), <code>R = 7.20 mm</code> flex-tail channel, PETG backing shim &amp; 2-cavity <code>Shore 00-30 / 10A</code> silicone mold, <code>0.000 mm³</code> interference (<a href="hardware/mechanical/fsr_fingertip_puck/README.md">4 zero-support STLs</a> · <a href="hardware/mechanical/fsr_fingertip_puck/media/puck_cross_section_and_print.png">Cross-Section &amp; Print Bed</a>; Amazing Hand CAD <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</sub>
     </td>
   </tr>
 </table>
@@ -147,9 +155,11 @@ The Three.js + Rapier simulator runs the SO-101 arm and Amazing Hand on a wheele
 
 | Subsystem | State (2026-12-02) | Where |
 |---|---|---|
-| **`STM32G431CBT6` Rev-B2 4-Tier PCB** | Complete & verified: 0 ERC / 0 DRC, `206/206` netlist parity, `100%` unbroken `B.Cu` GND under USB, **58/58 placed CPL parts `< 0.10 mm` (`0 DNP`, incl. populated `J6` Qwiic I²C `C53055320` at `0.0001 mm`)**, `PT=0` Economic PCBA (`$53.75` JLC / `~54.2–56.1 CHF` landed for 2 pcs, safely `< CHF 61.73` VAT cliff). **Ready to order.** | [`hardware/fsr_usb_stm32g431/`](hardware/fsr_usb_stm32g431/README.md) |
+| **`STM32G431CBT6` Rev-B2 4-Tier PCB (MEMS-Hardened)** | Complete & verified: 0 ERC / 0 DRC, `206/206` netlist parity, **`497/497` pinout/polarity & MEMS keepout audit (`0` vias & `0` stray copper under `U3` IMU / `MK1` mic)**, `100%` unbroken `B.Cu` GND under USB, **58/58 placed CPL parts `< 0.10 mm` (`0 DNP`, incl. populated `J6` Qwiic I²C `C53055320` at `0.0001 mm`)**, `PT=0` Economic PCBA (`$53.75` JLC / `~54.2–56.1 CHF` landed for 2 pcs, safely `< CHF 61.73` VAT cliff). **Ready to order.** | [`hardware/fsr_usb_stm32g431/`](hardware/fsr_usb_stm32g431/README.md) · [`BRINGUP_AND_ORDER_CHECKLIST.md`](hardware/fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) |
+| **Bare-Metal `STM32G431` Firmware & Day-1 `bringup_check.py`** | Cross-compiled zero-SDK C11 firmware (`22.6 KB` Flash = `17.2%`, `2.9 KB` static SRAM, **`196/196` host unit tests PASS**, `< 1 ms` `INT1` crash latch, `256 → 32 kSPS` 129-tap FIR, USB CDC `POST`/`STATUS`) + turnkey Day-1 DFU flasher, self-test & kitchen-scale LUT calibrator (**`37/37` `pytest` PASS**). | [`firmware/`](hardware/fsr_usb_stm32g431/firmware/README.md) · [`bringup_check.py`](hardware/fsr_usb_stm32g431/bringup_check.py) |
 | **Multiphysics EM + SPICE/DSP, `openEMS` & FEA/Crash Suites** | Analytically validated CUDA 3D FDTD, official upstream `openEMS v0.37.0` 20-port (2-end) PCB + `2 g–10 N` FSR weak-signal suite, 3D MoM/PEEC, `ngspice-47`, Q9-SRI Mindlin FEA, and 32 kHz SO-101 crash dynamics with Rev-B2 `R23/C21` AA filter applied. | [`sim/em_spice/`](hardware/fsr_usb_stm32g431/sim/em_spice/README.md) · [`sim/openems/`](hardware/fsr_usb_stm32g431/sim/openems/README.md) · [`sim/mech_crash/`](hardware/fsr_usb_stm32g431/sim/mech_crash/README.md) |
 | **`28 × 34 mm` Amazing Hand Dorsal Saddle** | `4/4` watertight zero-support PETG STLs (`original` + `enhanced`, `25°` + K1-trimmed `45°` brackets), `0.000 mm³` interference against PCB STEP & `0` failed fit criteria. **Ready to print.** | [`hardware/mechanical/hand_saddle/`](hardware/mechanical/hand_saddle/README.md) |
+| **TPU Amazing Hand Fingertip `FSR400B` Puck & Sleeve** | `4/4` watertight zero-support TPU/PETG STLs (standalone dome puck, slip-on fingertip cap w/ `Ø 4.40 mm` boss & `R = 7.20 mm` tail relief, 2-cavity silicone mold, contoured backing shim), `10/10` pairs **`0.000 mm³`** interference. **Ready to print.** | [`hardware/mechanical/fsr_fingertip_puck/`](hardware/mechanical/fsr_fingertip_puck/README.md) |
 | **3K CF Elevated SO-101 Rover Cage** | `6/6` watertight zero-support PETG STLs (`0.0 mm²` overhang `>45°`, `0.0 mm³` across 32 assembly + 16 4-way SO-101 checks; fits `250×210` & `350×350` beds). **Ready to print.** | [`hardware/mechanical/rover_cage/`](hardware/mechanical/rover_cage/README.md) |
 | **3K CF Overhead Camera Mast Kit** | `8/8` watertight zero-support PETG STLs with `0.0 mm³` interference (`48.4°` rigid + `0°–60°` tilt heads). **Ready to print.** | [`hardware/mechanical/camera_mast/`](hardware/mechanical/camera_mast/README.md) |
 | **6-Page A4 AprilTag & Checkerboard Pack** | Pure-vector 6-page Portrait A4 PDF (`27/27` tags on Pages 1–5 + `9×6` `25.0 mm` calibration checkerboard on Page 6/6, all verified at 300 DPI) + multi-tag PnP guide. | [`hardware/apriltags/`](hardware/apriltags/README.md) |
@@ -175,16 +185,21 @@ Open the printed local URL and click **Run Demo Policy** in the harness controls
 
 ### Build & Bring Up the Rev-B2 Hardware
 
-1. **Order the remaining parts ([`hardware/SHOPPING_LIST.md`](hardware/SHOPPING_LIST.md)):** Upload [`fsr_usb_stm32g431/hardware/production/`](hardware/fsr_usb_stm32g431/hardware/production/) to JLCPCB Economic PCBA (**58 placed parts, 0 DNP, zero hand soldering; 2 pcs = `$53.75` JLC / `~54.2–56.1 CHF` landed** safely under the `CHF 61.73` Swiss VAT cliff; include the `$0.45` placement preview & `J5` pin-in-paste remark) and order `10 × JST GH 1.25 mm 2-pin` locking cables (`NOT MX1.25`) + no-melt Dupont supplies.
-2. **Print the mechanical kits & AprilTag PDF:** Print [`hand_saddle/`](hardware/mechanical/hand_saddle/README.md), [`rover_cage/`](hardware/mechanical/rover_cage/README.md), and [`camera_mast/`](hardware/mechanical/camera_mast/README.md) (`0.20 mm` PETG, zero supports), plus print [`apriltag_sheet_a4.pdf`](hardware/apriltags/apriltag_sheet_a4.pdf) at 100% scale.
+1. **Order the remaining parts ([`hardware/SHOPPING_LIST.md`](hardware/SHOPPING_LIST.md) · [`BRINGUP_AND_ORDER_CHECKLIST.md`](hardware/fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)):** Upload [`fsr_usb_stm32g431/hardware/production/`](hardware/fsr_usb_stm32g431/hardware/production/) to JLCPCB Economic PCBA (**58 placed parts, 0 DNP, zero hand soldering; 2 pcs = `$53.75` JLC / `~54.2–56.1 CHF` landed** safely under the `CHF 61.73` Swiss VAT cliff; enable `$0.45` placement preview & paste both the `J5` pin-in-paste and `MK1` no-wash/nozzle-offset remarks) and order `10 × JST GH 1.25 mm 2-pin` locking cables (`NOT MX1.25`) + no-melt Dupont supplies.
+2. **Print the mechanical kits & AprilTag PDF:** Print [`hand_saddle/`](hardware/mechanical/hand_saddle/README.md), [`fsr_fingertip_puck/`](hardware/mechanical/fsr_fingertip_puck/README.md) (TPU `85A–95A` + PETG shim/mold), [`rover_cage/`](hardware/mechanical/rover_cage/README.md), and [`camera_mast/`](hardware/mechanical/camera_mast/README.md) (`0.20 mm`, zero supports), plus print [`apriltag_sheet_a4.pdf`](hardware/apriltags/apriltag_sheet_a4.pdf) at 100% scale.
 3. **Wire the four FSR400B fingertips cleanly:** Follow the [no-melt Dupont guide](hardware/SHOPPING_LIST.md#3-how-to-connect-fsr400b-sensors-to-the-gh125-cables-safely) & [finger routing guide](hardware/docs/fsr_wiring.md) — **twist every pair `1 turn/cm`**, use a **braided shielded USB-C cable**, and **zip-tie USB-C at the saddle `USB_ANCHOR`**.
-4. **Flash via crystal-less ST ROM USB-DFU (hold `SW1` while plugging USB-C, AN2606 Pattern 15) & test with `fsr-hand`:**
+4. **Build firmware, flash via ST ROM USB-DFU (hold `SW1` while plugging USB-C, AN2606 Pattern 15) & run automated Day-1 bring-up:**
 
 ```bash
-# Flash Rev-B2 over USB-C (no external programmer required):
-dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D build/picker_revb.bin
+# Build bare-metal STM32G431 firmware (clang/ld.lld or TOOLCHAIN=gcc) & flash via USB-DFU:
+make -C hardware/fsr_usb_stm32g431/firmware
+python3 hardware/fsr_usb_stm32g431/bringup_check.py --check-dfu --flash hardware/fsr_usb_stm32g431/firmware/build/picker_revb.bin
 
-# Install host CLI & stream/calibrate:
+# Run full rail/IMU/mic/FSR/I2C self-test & 60-second kitchen-scale calibration:
+python3 hardware/fsr_usb_stm32g431/bringup_check.py --selftest --port /dev/ttyACM0
+python3 hardware/fsr_usb_stm32g431/bringup_check.py --calibrate-scale --port /dev/ttyACM0 --out fsr_cal.json
+
+# Install host CLI & stream/plot:
 python3 -m venv ~/.venvs/fsr
 ~/.venvs/fsr/bin/pip install -e 'hardware/host[plot]'
 source ~/.venvs/fsr/bin/activate
@@ -241,15 +256,18 @@ Confirm reported `Z` agrees within `±5–10 mm` and `Z_bumper = Z - d_bumper_mm
 |---|---|
 | [`hardware/`](hardware/README.md) | Hardware landing page, 4-tier architecture overview, visual gallery & quick start |
 | [`hardware/SHOPPING_LIST.md`](hardware/SHOPPING_LIST.md) | Remaining parts to order (JLCPCB Rev-B2 PCBA, `JST GH 1.25 mm` cables, no-melt supplies) & zero-heat FSR400B wiring guide |
-| [`hardware/fsr_usb_stm32g431/`](hardware/fsr_usb_stm32g431/README.md) | **Rev-B2 `STM32G431CBT6` 4-Tier Sensor PCB:** |
-| └ [`hardware/`](hardware/fsr_usb_stm32g431/hardware/) | KiCad 10 schematic/PCB, local libraries, generator scripts & JLCPCB [`production/`](hardware/fsr_usb_stm32g431/hardware/production/) (Gerbers, BOM, CPL, STEP, PDF) |
-| └ [`firmware/board_pins.h`](hardware/fsr_usb_stm32g431/firmware/board_pins.h) | Verified 1:1 pinout, DMA map & multiphysics firmware settings (`ADC2` `256 kSPS` FIR, `SPI1` medium slew, `INT1` `4.0 g`) |
+| [`hardware/fsr_usb_stm32g431/`](hardware/fsr_usb_stm32g431/README.md) | **Rev-B2 `STM32G431CBT6` 4-Tier Sensor PCB (MEMS-Hardened):** |
+| └ [`BRINGUP_AND_ORDER_CHECKLIST.md`](hardware/fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) | One-stop JLCPCB order remarks (`J5` + `MK1`), 6-point preview, pre-power multimeter check & Day-1 bring-up guide |
+| └ [`bringup_check.py`](hardware/fsr_usb_stm32g431/bringup_check.py) | Turnkey Day-1 USB-DFU flasher, rail/sensor self-test & kitchen-scale monotone LUT calibrator (`37/37` `pytest` tests) |
+| └ [`hardware/`](hardware/fsr_usb_stm32g431/hardware/) | KiCad 10 schematic/PCB, local libraries, generators, [`verify_pinouts_and_polarity.py`](hardware/fsr_usb_stm32g431/hardware/scripts/verify_pinouts_and_polarity.py) (`497/497`) & JLCPCB [`production/`](hardware/fsr_usb_stm32g431/hardware/production/) |
+| └ [`firmware/`](hardware/fsr_usb_stm32g431/firmware/README.md) | Zero-SDK bare-metal `STM32G431CBT6` 4-tier firmware (`22.6 KB` Flash, `196/196` host tests, [`board_pins.h`](hardware/fsr_usb_stm32g431/firmware/board_pins.h)) |
 | └ [`media/`](hardware/fsr_usb_stm32g431/media/) | High-level annotated component guide (`top_annotated.png`), 3D, top, bottom, filled-copper, schematic & board-map renders |
 | └ [`sim/em_spice/`](hardware/fsr_usb_stm32g431/sim/em_spice/README.md) | CUDA 3D FDTD solver, 3D MoM/PEEC cable EMI, 5 runnable `ngspice-47` `.cir` netlists, DSP pipeline & plots |
 | └ [`sim/openems/`](hardware/fsr_usb_stm32g431/sim/openems/README.md) | Official `openEMS v0.37.0` 20-port (2-end) PCB S-params (`.s20p`), 3D helical cable harness, `2 g–10 N` FSR400B weak-signal & mic `ngspice-47` co-sim |
 | └ [`sim/mech_crash/`](hardware/fsr_usb_stm32g431/sim/mech_crash/README.md) | Q9-SRI Mindlin PCB/saddle FEA, 32 kHz SO-101 arm crash & PdM solvers, static plots & synchronized `.mp4`/`.gif` animations |
-| [`hardware/mechanical/`](hardware/mechanical/README.md) | **3D-Printable Zero-Support PETG CAD Kits:** |
+| [`hardware/mechanical/`](hardware/mechanical/README.md) | **3D-Printable Zero-Support PETG / TPU CAD Kits:** |
 | └ [`hand_saddle/`](hardware/mechanical/hand_saddle/README.md) | `28 × 34 mm` Amazing Hand dorsal saddle (`original` & `enhanced`), `25°` / K1-trimmed `45°` camera brackets, STLs/STEP, fit report & renders |
+| └ [`fsr_fingertip_puck/`](hardware/mechanical/fsr_fingertip_puck/README.md) | TPU Amazing Hand `FSR400B` actuator puck, slip-on `R = 7.20 mm` tail-relief fingertip sleeve, 2-cavity silicone mold & backing shim (`4` STLs/STEP, Cycles renders) |
 | └ [`rover_cage/`](hardware/mechanical/rover_cage/README.md) | `14 × 12 mm` 3K CF elevated SO-101 rover cage (`~373 mm` height) for Absima Hot Shot, 6 STLs/STEP & renders |
 | └ [`camera_mast/`](hardware/mechanical/camera_mast/README.md) | Modular `14 × 12 mm` 3K CF overhead camera mast (`48.4°` rigid & `0°–60°` tilt heads), 8 STLs/STEP & renders |
 | [`hardware/apriltags/`](hardware/apriltags/README.md) | Print-once 6-page A4 AprilTag + checkerboard PDF ([`apriltag_sheet_a4.pdf`](hardware/apriltags/apriltag_sheet_a4.pdf)), previews, pole-camera POV study & PnP guide |
