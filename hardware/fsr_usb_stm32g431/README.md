@@ -1,12 +1,15 @@
 # `fsr_usb_stm32g431` (Rev-B) — 4-Tier Hand-Mounted Crash Detection & Predictive Maintenance PCB
 
-Hand-mounted 2-layer USB-C sensor PCB (`28.0 × 34.0 × 1.6 mm`, **100% JLCPCB Economic PCBA `PT=0`**, top-side SMD only, **no external programmer required**) built around the **`STM32G431CBT6`** (`LQFP-48`, 170 MHz Cortex-M4F, crystal-less USB 2.0 FS + ROM USB-DFU).
+Hand-mounted 2-layer USB-C sensor PCB (`28.0 × 34.0 × 1.6 mm`, **100% JLCPCB Economic PCBA `PT=0`**, **58 placed top-side SMD parts, 0 DNP, zero hand soldering**, **no external programmer required**) built around the **`STM32G431CBT6`** (`LQFP-48`, 170 MHz Cortex-M4F, crystal-less USB 2.0 FS + ROM USB-DFU).
 
-Implements **all 4 tiers** of robotic crash detection and predictive maintenance on one affordable dorsal-saddle board (~**51.43 CHF** landed for 2 assembled boards with `LSM6DSVETR`, or **48.75 CHF** landed with drop-in `LSM6DSVQTR` — safely below the CHF 61.73 Swiss VAT cliff).
+Implements **all 4 tiers** of robotic crash detection and predictive maintenance — plus a **JLCPCB-populated `J6` Qwiic / STEMMA-QT I2C expansion port** (`SH1.0mm-4P-WT`, `C53055320`) — on one affordable dorsal-saddle board (**`54.19 / 56.10 CHF`** landed for 2 assembled boards with `LSM6DSVETR`, or **`51.50 / 53.32 CHF`** landed with drop-in `LSM6DSVQTR` — safely below the `CHF 61.73` Swiss VAT cliff).
 
 <p align="center">
-  <img src="media/3d.png" width="54%" alt="3D assembled render of fsr_usb_stm32g431 Rev-B">
-  <img src="media/top.png" width="38%" alt="Top render of fsr_usb_stm32g431 Rev-B">
+  <img src="media/top_annotated.png" width="98%" alt="High-level annotated top-view component guide of fsr_usb_stm32g431 Rev-B2 showing all 58 populated top-side SMD parts including J6 Qwiic">
+</p>
+<p align="center">
+  <img src="media/3d.png" width="54%" alt="3D assembled render of fsr_usb_stm32g431 Rev-B with populated J6 Qwiic connector">
+  <img src="media/top.png" width="38%" alt="Top render of fsr_usb_stm32g431 Rev-B with populated J6 Qwiic connector">
 </p>
 <p align="center">
   <img src="media/copper_top_bottom.png" width="94%" alt="Matching-scale F.Cu and B.Cu filled copper showing 100% unbroken B.Cu ground under USB D+/D-">
@@ -26,7 +29,7 @@ Implements **all 4 tiers** of robotic crash detection and predictive maintenance
 | **Tier 2** | **6-Axis High-Bandwidth IMU** | ST **`LSM6DSVETR`** (`C41785564`, LGA-14L `2.5×3.0 mm`, ±16g / ±4000 dps, up to 7.68 kHz ODR; drop-in budget alt **`LSM6DSVQTR`** `C17496470`) on dedicated `SPI1` (10 MHz, `GPIO_SPEED_FREQ_MEDIUM`) + `PF0/PF1` (`EXTI0/1`) | **`< 1 ms` hardware crash/impact interrupt stop latch** (`INT1` `4.0 g`, `DUR = 2`), structural vibration FFT (`460–750 Hz` loose-M2-screw band + bearing/gearbox wear), and quasi-static arm-sag gravity tilt |
 | **Tier 3** | **Top-Port Acoustic Monitoring** | ZillTek **`ZTS6216`** (`C481302`, 65 dBA SNR, top acoustic port, **zero PCB acoustic hole**) → **`R23 1.0 kΩ` + `C21 10 nF`** RC anti-aliasing LPF (`f_LP ≈ 14.1 kHz`) → AC-coupled `C19 1 µF` → internal **`OPAMP3` Inverting PGA** (`-15×/-31×/-63×`) → independent **`ADC2_IN18`** circular DMA (`256 kSPS` → 129-tap `8×` FIR → `32 kHz`) | Continuous anti-aliased acoustic signature capture (`62.1 dB` Eff. SNR, `+23.0 dB` `55 dB SPL` whine SINAD) for gear-tooth chipping, dry-bearing whine, and cable scrape with **zero ADC1 contention** |
 | **Tier 4** | **Electrical Protection & Self-Diagnostics** | `R11–R14` `220 Ω` 0603 per-finger `+3V3` short-circuit limiters + `R15/R16/C14` `VBUS/2` divider (`PB11`, `FT_a` 5V-tolerant `ADC1_IN14`) + MCU internal `VREFINT` (`ADC1_IN18`) & die temp `V_TS` (`ADC1_IN16`) + `D2` Green `STAT` / `D3` Red `FAULT` | Caps pinched finger-cable shorts at `15.0 mA` (zero USB brownout or inter-finger crosstalk), detects `FAULT_FSR_SHORT` & `FAULT_FSR_OPEN`, monitors USB sag & thermal drift |
-| **Expansion** | **Qwiic / STEMMA-QT I2C1** | `J6` (`SH1.0mm-4P-WT`, **DNP** in BOM to save a 6th Extended fee) on `PA15` (`I2C1_SCL`) + `PB7` (`I2C1_SDA`) with Basic `4.7 kΩ` pull-ups `R21/R22` populated | Hand-solderable I2C expansion (e.g. ToF rangefinder or gripper sensor) without a board respin |
+| **Expansion** | **Qwiic / STEMMA-QT I2C1** | `J6` (`SH1.0mm-4P-WT`, `C53055320`, **populated by JLCPCB**, `PT=0` Economic) on `PA15` (`I2C1_SCL`) + `PB7` (`I2C1_SDA`) with Basic `4.7 kΩ` pull-ups `R21/R22` populated | Plug-and-play I2C expansion (e.g. ToF rangefinder or gripper sensor) with **zero hand soldering** |
 
 ---
 
@@ -60,9 +63,9 @@ Full PDF reference: [`hardware/production/fsr_usb_stm32g431_schematic.pdf`](hard
 | 33 | `PA11` | `USB_DM` | USB 2.0 FS `D−` (crystal-less `HSI48 + CRS`, `SRV05-4` ESD `D1.1`) |
 | 34 | `PA12` | `USB_DP` | USB 2.0 FS `D+` (internal `1.5 kΩ` pull-up, `SRV05-4` ESD `D1.6`) |
 | 37, 38 | `PA13`, `PA14` | `SWDIO`, `SWCLK` | Bottom test pads `TP1`, `TP2` (optional SWD debugging) |
-| 39 | `PA15` | `I2C1_SCL` | `AF4 = I2C1_SCL` → `J6.4` Qwiic (DNP) + `R21 4.7 kΩ` pull-up *(Note: `PB6` does NOT support `I2C1_SCL` on STM32G431!)* |
+| 39 | `PA15` | `I2C1_SCL` | `AF4 = I2C1_SCL` → `J6.4` Qwiic + `R21 4.7 kΩ` pull-up *(Note: `PB6` does NOT support `I2C1_SCL` on STM32G431!)* |
 | 43 | `PB6` | `UART1_TX` | `AF7 = USART1_TX` → bottom test pad `TP4` |
-| 44 | `PB7` | `I2C1_SDA` | `AF4 = I2C1_SDA` → `J6.3` Qwiic (DNP) + `R22 4.7 kΩ` pull-up |
+| 44 | `PB7` | `I2C1_SDA` | `AF4 = I2C1_SDA` → `J6.3` Qwiic + `R22 4.7 kΩ` pull-up |
 | 45 | `PB8-BOOT0` | `BOOT0` | `SW1` → `R4 1 kΩ` → `BOOT0` → `R3 10 kΩ` → `GND` (ROM USB-DFU) |
 | 1, 24, 36, 48 | `VBAT`, `VDD×3` | `+3V3` | Dedicated `100 nF` (`C9–C11`) `< 2.1 mm` from each pin + `10 µF` bulk (`C3`) |
 | 19, 23, 35, 47 | `VSSA`, `VSS×3` | `GND` | Direct local ties to decoupling cap GND pads + vias into unbroken `B.Cu` plane |
@@ -132,8 +135,8 @@ Derived from full-board 3D CUDA FDTD + 3D MoM/PEEC cable EMI + `ngspice-47`/DSP 
 
 - **Board size:** `28.0 × 34.0 × 1.6 mm` (`0.8 mm` corner radii, 2-layer FR4).
 - **Purpose-fit Amazing Hand dorsal saddle ([`../mechanical/hand_saddle/`](../mechanical/hand_saddle/README.md)):**
-  - Dedicated PETG dorsal saddles (`fsr_saddle_original.stl` for `17.2 mm` wrist, `fsr_saddle_enhanced.stl` for `22.2 mm` wrist) and `25°` / K1-trimmed `45°` hand-eye camera brackets are verified directly against `hardware/production/fsr_usb_stm32g431.step` (`0.000 mm³` interference across all 196 OCC B-rep solids and 17 watertight component meshes).
-  - **Exact M2 mounting-hole pattern:** `18.0 × 26.0 mm` (`H1 = (5.0, 30.0)`, `H2 = (23.0, 30.0)`, `H3 = (23.0, 4.0)`, `2.2 mm` NPTH + `r = 2.8 mm` copper keep-out) aligned with the wrist-roll centerline (`board x = 14.0 mm` → `hand X = 24.5 mm`), with `-1.0 mm` Y-shifted `USB_LEG_RELIEF` pockets, open `MK1` (`ZTS6216`) `60°` upward acoustic cone, unobstructed `SW1` DFU access, and `≥ 2.72 mm` (`25°`) / `3.00 mm` (`45°`) camera-bracket clearance.
+  - Dedicated PETG dorsal saddles (`fsr_saddle_original.stl` for `17.2 mm` wrist, `fsr_saddle_enhanced.stl` for `22.2 mm` wrist) and `25°` / K1-trimmed `45°` hand-eye camera brackets are verified directly against `hardware/production/fsr_usb_stm32g431.step` (**`0.000 mm³` interference across all 205 OCC B-rep solids including populated `J6`**).
+  - **Exact M2 mounting-hole pattern:** `18.0 × 26.0 mm` (`H1 = (5.0, 30.0)`, `H2 = (23.0, 30.0)`, `H3 = (23.0, 4.0)`, `2.2 mm` NPTH + `r = 2.8 mm` copper keep-out) aligned with the wrist-roll centerline (`board x = 14.0 mm` → `hand X = 24.5 mm`), with `-1.0 mm` Y-shifted `USB_LEG_RELIEF` pockets, open `MK1` (`ZTS6216`) `60°` upward acoustic cone, unobstructed `SW1` DFU access, and `≥ 2.72 mm` (`25°`) / `3.00 mm` (`45°`) board-to-bracket clearance (**`J6` front-face clearance: `3.814 mm` to `25°` bracket, `3.740 mm` to `45°` bracket**, `1.300 mm` to `H2` M2 screw head).
 - **JLCPCB Tooling Holes (`TH1–TH3`):** `1.152 mm` NPTH at `(1.3, 32.7)`, `(26.7, 32.7)`, `(26.7, 1.3)` — completely clear of `H1–H3`.
 
 ---
@@ -146,59 +149,59 @@ Derived from full-board 3D CUDA FDTD + 3D MoM/PEEC cable EMI + `ngspice-47`/DSP 
 | **Netlist Cross-Check** | `scripts/generator/check_net.py` | **206 / 206 pins** verified 1:1 against `design.py` |
 | **PCB DRC + Parity** | `kicad-cli pcb drc --refill-zones --schematic-parity --all-track-errors --severity-all` | **0 violations, 0 unconnected pads, 0 schematic parity issues, 0 footprint errors** ([`drc_report.txt`](hardware/production/drc_report.txt)) |
 | **Copper Ground Continuity** | `scripts/generator/check_copper_continuity.py` | **1 unbroken `B.Cu` GND plane (`721.2 / 952.0 mm² = 75.8%`)**, **0 `B.Cu` cuts under USB**, **0 vias in USB shadow**, **329/329 (`100.0%`) continuous `B.Cu` ground beneath USB D+/D−** |
-| **CPL Rotation & Pad Match** | `scripts/generator/jlc_rot.py` + `cpl_check.py` | **All 57 placed parts `< 0.10 mm` max pad offset** (worst `0.0976 mm`; `U1 = 0.0001 mm`, `U3 = 0.0001 mm`, `MK1 = 0.0000 mm`, `R23 = 0.0772 mm`, `C21 = 0.0599 mm`); DNP `J6` & `TP/H/TH` excluded |
+| **CPL Rotation & Pad Match** | `scripts/generator/jlc_rot.py` + `cpl_check.py` | **All 58 placed parts `< 0.10 mm` max pad offset** (worst `0.0976 mm`; `U1 = 0.0001 mm`, `U3 = 0.0001 mm`, `MK1 = 0.0000 mm`, `J6 = 0.0001 mm`, `R23 = 0.0772 mm`, `C21 = 0.0599 mm`); `0 DNP` (`TP/H/TH` non-BOM pads/holes only) |
 | **Header Parity** | `firmware/board_pins.h` vs `design.py` | **24 / 24 active signal pins** exact 1:1 match |
 
 ---
 
 ## 7. Live JLCPCB Economic-PCBA (`PT=0`) BOM & Cost Breakdown
 
-Audited via [`hardware/scripts/jlc_cost.py`](hardware/scripts/jlc_cost.py) against JLCPCB's live SMT catalog API (**2026-12-01**): **22 BOM lines, 57 placed parts, 203 solder joints (4 THT pin-in-paste USB-C shell legs), 100% `PT=0` Economic PCBA, `xrayFlag=False`, all 22 SKUs in stock (min stock 1,538 pcs)**.
+Audited via [`hardware/scripts/jlc_cost.py`](hardware/scripts/jlc_cost.py) against JLCPCB's live SMT catalog API (**2026-12-02**): **23 BOM lines, 58 placed parts (0 DNP, zero hand soldering), 6 Extended parts, 209 solder joints (4 THT pin-in-paste USB-C shell legs), 100% `PT=0` Economic PCBA, `xrayFlag=False`, all 23 SKUs in stock (min stock 1,428 pcs)**.
 
 ### 7.1 Complete BOM (`hardware/production/bom_jlcpcb.csv`)
 
 | Designators | Qty | Comment / MPN | Footprint | LCSC | Type | PT | Stock |
 |---|---:|---|---|---|---|---:|---:|
-| `U1` | 1 | `STM32G431CBT6` | `LQFP-48_7x7mm_P0.5mm` | `C529355` | **Extended** | 0 | 5,921 |
-| `U3` | 1 | `LSM6DSVETR` *(drop-in alt: `LSM6DSVQTR` `C17496470`)* | `ST_LGA-14L_2.5x3.0mm_P0.5mm` | `C41785564` | **Extended** | 0 | 1,538 |
-| `MK1` | 1 | `ZTS6216` (top-port analog MEMS mic) | `MEMS_Mic_ZillTek_ZTS6216_2.75x1.85mm` | `C481302` | **Extended** | 0 | 12,697 |
-| `J5` | 1 | `USB-C 16P TYPE-C 16PIN 2MD(073)` | `USB_C_Receptacle_ShouHan_TYPE-C-16PIN-2MD-073` | `C2765186` | **Extended** | 0 | 1,125,906 |
-| `J1–J4` | 4 | `HC-GH1.25-2PWT` (4× FSR connectors) | `JST_GH_SM02B-GHS-TB_1x02_P1.25mm_Horizontal_JLC` | `C53151897` | **Extended** | 0 | 8,091 |
-| `D1` | 1 | `SRV05-4` (USB ESD TVS) | `SOT-23-6` | `C7420376` | Preferred | 0 | 525,104 |
-| `U2` | 1 | `XC6206P332MR-G` (3.3 V LDO) | `SOT-23-3` | `C5446` | Basic | 0 | 682,561 |
-| `SW1` | 1 | `BOOT TS-1187A-B-A-B` | `SW_Push_1P1T_XKB_TS-1187A` | `C318884` | Basic | 0 | 557,685 |
-| `D2` | 1 | `green, STAT KT-0805G` | `LED_0805_2012Metric` | `C2297` | Basic | 0 | 2,724,421 |
-| `D3` | 1 | `red, FAULT KT-0603R` | `LED_0603_1608Metric` | `C2286` | Basic | 0 | 8,125,514 |
-| `C1–C3` | 3 | `10u CL10A106KP8NNNC` | `C_0603_1608Metric` | `C19702` | Basic | 0 | 11.6M |
-| `C5–C8` | 4 | `100n CC0603KRX7R9BB104` (FSR filter) | `C_0603_1608Metric` | `C14663` | Basic | 0 | 36.3M |
-| `C4,C9–C12,C14–C17` | 9 | `100n CL05B104KO5NNNC` | `C_0402_1005Metric` | `C1525` | Basic | 0 | 37.1M |
-| `C13,C18–C20` | 4 | `1u CL05A105KA5NQNC` | `C_0402_1005Metric` | `C52923` | Basic | 0 | 10.3M |
-| `C21` | 1 | `10n CL05B103KB5NNNC` (mic RC AA LPF) | `C_0402_1005Metric` | `C15195` | Basic | 0 | 4.4M |
-| `R1,R2` | 2 | `5.1k 0402WGF5101TCE` (USB-C CC) | `R_0402_1005Metric` | `C25905` | Basic | 0 | 4.6M |
-| `R3,R15–R17` | 4 | `10k 0402WGF1002TCE` | `R_0402_1005Metric` | `C25744` | Basic | 0 | 28.4M |
-| `R4,R6,R23` | 3 | `1k 0402WGF1001TCE` (BOOT0 + FAULT + mic AA) | `R_0402_1005Metric` | `C11702` | Basic | 0 | 26.5M |
-| `R5,R11–R14,R18` | 6 | `220R 0603WAF2200T5E` (FSR limits + LED + mic RC) | `R_0603_1608Metric` | `C22962` | Basic | 0 | 2.5M |
-| `R7–R10` | 4 | `22k 0603WAF2202T5E` (FSR pull-downs) | `R_0603_1608Metric` | `C31850` | Basic | 0 | 1.8M |
-| `R19,R20` | 2 | `100k 0402WGF1003TCE` (mic bias) | `R_0402_1005Metric` | `C25741` | Basic | 0 | 10.4M |
-| `R21,R22` | 2 | `4.7k 0402WGF4701TCE` (I2C1 pull-ups) | `R_0402_1005Metric` | `C25900` | Basic | 0 | 14.6M |
-| *`J6` (DNP)* | *(1)* | *`SH1.0mm-4P-WT` (`C53055320`)* | *Excluded from BOM/CPL* | *DNP* | *—* | *—* | *—* |
+| `U1` | 1 | `STM32G431CBT6` | `LQFP-48_7x7mm_P0.5mm` | `C529355` | **Extended** | 0 | 5,644 |
+| `U3` | 1 | `LSM6DSVETR` *(drop-in alt: `LSM6DSVQTR` `C17496470`)* | `ST_LGA-14L_2.5x3.0mm_P0.5mm` | `C41785564` | **Extended** | 0 | 1,428 |
+| `MK1` | 1 | `ZTS6216` (top-port analog MEMS mic) | `MEMS_Mic_ZillTek_ZTS6216_2.75x1.85mm` | `C481302` | **Extended** | 0 | 12,223 |
+| `J5` | 1 | `USB-C 16P TYPE-C 16PIN 2MD(073)` | `USB_C_Receptacle_ShouHan_TYPE-C-16PIN-2MD-073` | `C2765186` | **Extended** | 0 | 1,108,517 |
+| `J1–J4` | 4 | `HC-GH1.25-2PWT` (4× FSR connectors) | `JST_GH_SM02B-GHS-TB_1x02_P1.25mm_Horizontal_JLC` | `C53151897` | **Extended** | 0 | 8,041 |
+| `J6` | 1 | `Qwiic I2C SH1.0mm-4P-WT` (I2C1 expansion) | `JST_SH_SM04B-SRSS-TB_1x04_P1.00mm_Horizontal_JLC` | `C53055320` | **Extended** | 0 | 10,851 |
+| `D1` | 1 | `SRV05-4` (USB ESD TVS) | `SOT-23-6` | `C7420376` | Preferred | 0 | 524,386 |
+| `U2` | 1 | `XC6206P332MR-G` (3.3 V LDO) | `SOT-23-3` | `C5446` | Basic | 0 | 676,244 |
+| `SW1` | 1 | `BOOT TS-1187A-B-A-B` | `SW_Push_1P1T_XKB_TS-1187A` | `C318884` | Basic | 0 | 543,532 |
+| `D2` | 1 | `green, STAT KT-0805G` | `LED_0805_2012Metric` | `C2297` | Basic | 0 | 2,679,085 |
+| `D3` | 1 | `red, FAULT KT-0603R` | `LED_0603_1608Metric` | `C2286` | Basic | 0 | 8,017,225 |
+| `C1–C3` | 3 | `10u CL10A106KP8NNNC` | `C_0603_1608Metric` | `C19702` | Basic | 0 | 11.1M |
+| `C5–C8` | 4 | `100n CC0603KRX7R9BB104` (FSR filter) | `C_0603_1608Metric` | `C14663` | Basic | 0 | 34.6M |
+| `C4,C9–C12,C14–C17` | 9 | `100n CL05B104KO5NNNC` | `C_0402_1005Metric` | `C1525` | Basic | 0 | 36.1M |
+| `C13,C18–C20` | 4 | `1u CL05A105KA5NQNC` | `C_0402_1005Metric` | `C52923` | Basic | 0 | 9.8M |
+| `C21` | 1 | `10n CL05B103KB5NNNC` (mic RC AA LPF) | `C_0402_1005Metric` | `C15195` | Basic | 0 | 7.3M |
+| `R1,R2` | 2 | `5.1k 0402WGF5101TCE` (USB-C CC) | `R_0402_1005Metric` | `C25905` | Basic | 0 | 4.5M |
+| `R3,R15–R17` | 4 | `10k 0402WGF1002TCE` | `R_0402_1005Metric` | `C25744` | Basic | 0 | 27.3M |
+| `R4,R6,R23` | 3 | `1k 0402WGF1001TCE` (BOOT0 + FAULT + mic AA) | `R_0402_1005Metric` | `C11702` | Basic | 0 | 25.8M |
+| `R5,R11–R14,R18` | 6 | `220R 0603WAF2200T5E` (FSR limits + LED + mic RC) | `R_0603_1608Metric` | `C22962` | Basic | 0 | 3.8M |
+| `R7–R10` | 4 | `22k 0603WAF2202T5E` (FSR pull-downs) | `R_0603_1608Metric` | `C31850` | Basic | 0 | 1.7M |
+| `R19,R20` | 2 | `100k 0402WGF1003TCE` (mic bias) | `R_0402_1005Metric` | `C25741` | Basic | 0 | 10.1M |
+| `R21,R22` | 2 | `4.7k 0402WGF4701TCE` (I2C1 pull-ups) | `R_0402_1005Metric` | `C25900` | Basic | 0 | 14.3M |
 
 ### 7.2 Itemized 2-Board & 5-Board Order Totals (USD & CHF)
 
-| Cost Line | Primary (`LSM6DSVETR` `C41785564`) — **2 boards** | Primary — **5 boards** | Drop-in Budget Alt (`LSM6DSVQTR` `C17496470`, 11,993 stk) — **2 boards** | Drop-in Alt — **5 boards** |
+| Cost Line | Primary (`LSM6DSVETR` `C41785564`) — **2 boards** | Primary — **5 boards** | Drop-in Budget Alt (`LSM6DSVQTR` `C17496470`, 11,971 stk) — **2 boards** | Drop-in Alt — **5 boards** |
 |---|---:|---:|---:|---:|
 | PCB (5 pcs, 2-layer, `28×34 mm`, green HASL) | `$2.00` | `$2.00` | `$2.00` | `$2.00` |
 | Economic PCBA setup + Stencil | `$9.71` | `$9.71` | `$9.71` | `$9.71` |
-| Extended feeder fees (`5 × $3.07`) | `$15.35` | `$15.35` | `$15.35` | `$15.35` |
-| Solder joints (`203 × N × $0.0016`) | `$0.65` | `$1.62` | `$0.65` | `$1.62` |
-| Components (live tier pricing + attrition) | `$22.35` | `$49.68` | `$19.19` | `$41.79` |
+| Extended feeder fees (`6 × $3.07`) | `$18.42` | `$18.42` | `$18.42` | `$18.42` |
+| Solder joints (`209 × N × $0.0016`) | `$0.67` | `$1.67` | `$0.67` | `$1.67` |
+| Components (live tier pricing + attrition) | `$22.50` | `$49.69` | `$19.34` | `$41.81` |
 | Placement confirmation check | `$0.45` | `$0.45` | `$0.45` | `$0.45` |
-| **JLCPCB Order Subtotal** | **`$50.51`** | **`$78.81`** | **`$47.35`** | **`$70.92`** |
+| **JLCPCB Order Subtotal** | **`$53.75`** | **`$81.94`** | **`$50.59`** | **`$74.06`** |
 | Estimated Shipping (Global Standard) | `$10.00` | `$10.00` | `$10.00` | `$10.00` |
-| **Total Landed (USD)** | **`$60.51`** | **`$88.81`** | **`$57.35`** | **`$80.92`** |
-| **Total Landed (CHF @ 0.85 / 0.88)** | **`51.43 / 53.25 CHF`** | **`75.49 / 78.15 CHF`** | **`48.75 / 50.47 CHF`** | **`68.78 / 71.21 CHF`** |
+| **Total Landed (USD)** | **`$63.75`** | **`$91.94`** | **`$60.59`** | **`$84.06`** |
+| **Total Landed (CHF @ 0.85 / 0.88)** | **`54.19 / 56.10 CHF`** | **`78.15 / 80.91 CHF`** | **`51.50 / 53.32 CHF`** | **`71.45 / 73.97 CHF`** |
 
-> **Swiss VAT note:** At 2 assembled boards, **both** primary (`51.43–53.25 CHF`) and drop-in `LSM6DSVQTR` (`48.75–50.47 CHF`) sit safely below the **CHF 61.73** Swiss import VAT threshold (even if JLCPCB adds optional `+$0.13` pre-reflow paste-in-hole or `+$3.28` X-ray). Swapping `C41785564 → C17496470` in `bom_jlcpcb.csv` requires **zero PCB or CPL changes** (exact same `ST_LGA-14L` footprint and rotation).
+> **Swiss VAT note:** At 2 assembled boards (with **all 58 parts including `J6` Qwiic populated**), **both** primary (`54.19–56.10 CHF`) and drop-in `LSM6DSVQTR` (`51.50–53.32 CHF`) sit safely below the **CHF 61.73** Swiss import VAT threshold (even if JLCPCB adds optional `+$0.13` pre-reflow paste-in-hole). Swapping `C41785564 → C17496470` in `bom_jlcpcb.csv` requires **zero PCB or CPL changes** (exact same `ST_LGA-14L` footprint and rotation).
 
 ---
 
@@ -217,7 +220,7 @@ Audited via [`hardware/scripts/jlc_cost.py`](hardware/scripts/jlc_cost.py) again
    - [ ] **`U2` (`XC6206P332MR`, SOT-23-3):** Single pin 3 (`VBUS`) facing **right** (toward `C1`), pins 1/2 facing left.
    - [ ] **`D2` (Green `STAT`, 0805) & `D3` (Red `FAULT`, 0603):** Cathode mark facing **left** (board outer edge, `GND`), anode facing right toward `R5`/`R6`.
    - [ ] **`J1–J4` (`HC-GH1.25-2PWT`):** Cable openings facing **outward** off left/right board edges; `J5` USB-C mouth overhanging rear edge (`y = 0`).
-   - [ ] **`J6` (Qwiic):** Unpopulated (`DNP`) — bare pads visible with crisp `QWIIC` silkscreen.
+   - [ ] **`J6` (`SH1.0mm-4P-WT`, Qwiic):** White 4-pin JST-SH housing populated in the front-right slot, **mating opening facing the front edge (`+Y` toward fingers)** and **pin 1 (`GND`) at the rear-right pad** (matching the silkscreen dot).
 
 ---
 
@@ -230,6 +233,6 @@ bash hardware/scripts/generator/rebuild.sh
 # Live JLCPCB Economic-PCBA (PT=0) stock & USD/CHF cost audit
 python3 hardware/scripts/jlc_cost.py 2 5
 
-# Regenerate all visual previews under media/
+# Regenerate all visual previews under media/ (incl. high-level top_annotated.png)
 bash hardware/scripts/make_renders.sh
 ```

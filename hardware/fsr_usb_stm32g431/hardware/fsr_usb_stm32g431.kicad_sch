@@ -9,8 +9,8 @@
 		(date "2026-12-01")
 		(rev "B")
 		(company "picker (github.com/Athanaze/picker), MIT licence")
-		(comment 1 "JLCPCB Economic PCBA (PT=0), 5 Extended parts, top side only")
-		(comment 2 "4x FSR (220R limit) + LSM6DSVETR + ZTS6216 + VBUS/2")
+		(comment 1 "JLCPCB Economic PCBA (PT=0), 6 Extended parts, top side only")
+		(comment 2 "4x FSR (220R limit) + LSM6DSVETR + ZTS6216 + Qwiic + VBUS/2")
 	)
 	(lib_symbols
 		(symbol "fsr_usb_stm32g431:+3V3"
@@ -513,7 +513,7 @@
 					)
 				)
 			)
-			(property "Description" "JST SH 1.0 mm 4-pin Qwiic/STEMMA-QT I2C expansion connector (DNP on Rev-B)"
+			(property "Description" "JST SH 1.0 mm 4-pin Qwiic/STEMMA-QT I2C expansion connector (SH1.0mm-4P-WT C53055320)"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -15033,10 +15033,10 @@
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
-		(in_pos_files no)
-		(dnp yes)
+		(in_pos_files yes)
+		(dnp no)
 		(uuid "230b83ae-5774-52ec-845a-121adfb079c2")
 		(property "Reference" "J6"
 			(at 168.91 243.5 0)
@@ -15049,7 +15049,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Qwiic I2C (DNP)"
+		(property "Value" "Qwiic I2C"
 			(at 168.91 264.5 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15082,7 +15082,7 @@
 				)
 			)
 		)
-		(property "Description" "DNP on Rev-B (saves 6th Extended fee); Basic 4.7k pull-ups populated"
+		(property "Description" "Populated by JLCPCB (SH1.0mm-4P-WT C53055320); Basic 4.7k pull-ups R21/R22"
 			(at 175.26 254 0)
 			(hide yes)
 			(show_name no)
@@ -20924,9 +20924,9 @@
 		(fill
 			(type none)
 		)
-		(uuid "dcdf10c9-01a8-5ebf-8398-a99af6dc1ef6")
+		(uuid "42af5433-4591-5261-a6f7-8d342a8bf4f4")
 	)
-	(text "8. I2C1 Qwiic Expansion (DNP)"
+	(text "8. I2C1 Qwiic Expansion"
 		(exclude_from_sim no)
 		(at 164.06 227.26 0)
 		(effects
@@ -20936,7 +20936,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "16ab9c40-9b68-5d94-bcd8-c5068d2b4ec8")
+		(uuid "c5eb7c3a-3e07-58a7-950d-8e2f9ce26996")
 	)
 	(rectangle
 		(start 246.38 226.06)

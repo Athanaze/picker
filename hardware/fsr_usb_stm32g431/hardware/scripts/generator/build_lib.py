@@ -227,7 +227,7 @@ qwiic_sym = S(":symbol", "Conn_01x04_Qwiic", S(":pin_names", S(":offset", 1.016)
               sprop("Value", "Qwiic_I2C", -QW, -(QH + 1.27), justify="left"),
               sprop("Footprint", LIB + ":JST_SH_SM04B-SRSS-TB_1x04_P1.00mm_Horizontal_JLC", 0, 0, hide=True),
               sprop("Datasheet", "", 0, 0, hide=True),
-              sprop("Description", "JST SH 1.0 mm 4-pin Qwiic/STEMMA-QT I2C expansion connector (DNP on Rev-B)", 0, 0, hide=True),
+              sprop("Description", "JST SH 1.0 mm 4-pin Qwiic/STEMMA-QT I2C expansion connector (SH1.0mm-4P-WT C53055320)", 0, 0, hide=True),
               S(":symbol", "Conn_01x04_Qwiic_0_1",
                 S(":rectangle", S(":start", -QW, QH), S(":end", QW, -QH),
                   S(":stroke", S(":width", 0.254), S(":type", ":default")), S(":fill", S(":type", ":background")))),
@@ -449,16 +449,16 @@ led0805 = S(":footprint", "LED_0805_2012Metric", S(":version", 20260206), S(":ge
             S(":embedded_fonts", ":no"))
 save_fp(led0805, "LED_0805_2012Metric")
 
-# 2h) JST_SH_SM04B-SRSS-TB_1x04_P1.00mm_Horizontal_JLC (C53055320 / C160404 — exact EasyEDA origin, DNP on Rev-B)
+# 2h) JST_SH_SM04B-SRSS-TB_1x04_P1.00mm_Horizontal_JLC (C53055320 — exact EasyEDA origin, offset 0 deg)
 sh4 = S(":footprint", "JST_SH_SM04B-SRSS-TB_1x04_P1.00mm_Horizontal_JLC", S(":version", 20260206), S(":generator", GEN),
         S(":generator_version", "10.0"), S(":layer", "F.Cu"),
-        S(":descr", "JST SH 1.0 mm 4-pin horizontal Qwiic/STEMMA-QT (SH1.0mm-4P-WT C53055320 / SM04B-SRSS-TB C160404; exact EasyEDA origin; DNP)"),
+        S(":descr", "JST SH 1.0 mm 4-pin horizontal Qwiic/STEMMA-QT (SH1.0mm-4P-WT C53055320; exact EasyEDA origin, offset 0 deg)"),
         S(":tags", "JST SH 4P Qwiic STEMMA-QT I2C"),
         fprop("Reference", "J**", 0, -3.5, "F.SilkS"),
         fprop("Value", "JST_SH_SM04B-SRSS-TB_1x04_P1.00mm_Horizontal_JLC", 0, 3.6, "F.Fab"),
         fprop("Datasheet", "", 0, 0, "F.Fab", hide=True),
         fprop("Description", "", 0, 0, "F.Fab", hide=True),
-        S(":attr", ":smd", ":dnp", ":exclude_from_bom", ":exclude_from_pos_files"),
+        S(":attr", ":smd"),
         S(":duplicate_pad_numbers_are_jumpers", ":no"),
         fp_rect(-3.00, -1.60, 3.00, 2.70, "F.Fab", 0.1),
         fp_line(-3.15, -1.55, -2.10, -1.55, "F.SilkS"),

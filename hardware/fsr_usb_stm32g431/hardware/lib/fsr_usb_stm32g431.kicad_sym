@@ -1486,7 +1486,7 @@
 				)
 			)
 		)
-		(property "Description" "JST SH 1.0 mm 4-pin Qwiic/STEMMA-QT I2C expansion connector (DNP on Rev-B)"
+		(property "Description" "JST SH 1.0 mm 4-pin Qwiic/STEMMA-QT I2C expansion connector (SH1.0mm-4P-WT C53055320)"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

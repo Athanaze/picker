@@ -85,7 +85,7 @@ place("R19", 7.1, 16.0, 90, ref_hide=True)           # 100k MIC_BIAS top
 place("R20", 8.2, 16.0, 90, ref_hide=True)           # 100k MIC_BIAS bot
 place("C20", 8.5, 13.0, 90, ref_hide=True)           # 1u MIC_BIAS bypass
 
-# ============================================================ 7. Qwiic I2C1 Expansion (J6 DNP, front-right-center)
+# ============================================================ 7. Qwiic I2C1 Expansion (J6 populated, front-right-center)
 place("J6", 16.8, 30.6, 180, ref_hide=True)          # Mating face inside front edge, pads >= 0.43 mm from edge!
 place("R21", 19.7, 20.6, 270, ref_hide=True)         # 4.7k I2C1_SCL pull-up (rot=270: +3V3 pad 1 faces R22.1 directly!)
 place("R22", 19.7, 22.8, 90, ref_hide=True)          # 4.7k I2C1_SDA pull-up (pad 1 +3V3 faces R21.1 directly, clear of C9!)

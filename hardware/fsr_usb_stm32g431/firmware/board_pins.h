@@ -202,7 +202,7 @@
 #define LED_FAULT_PIN               12U         /* LQFP-48 pin 26, PB12 (D3 Red KT-0603R, R6 1k, active-HIGH) */
 
 /* ============================================================================
- * 6. I2C1 Qwiic Expansion (J6 DNP) & Bottom Debug Pads (SWD + USART1_TX)
+ * 6. I2C1 Qwiic Expansion (J6 SH1.0mm-4P-WT populated) & Bottom Debug Pads (SWD + USART1_TX)
  * ============================================================================
  * Note: STM32G431 does NOT map I2C1_SCL on PB6; PA15 (AF4) + PB7 (AF4) is used.
  * PA9/PA10 (UCPD1_DBCC1/2) are intentionally NC so dead-battery 5.1k pull-downs

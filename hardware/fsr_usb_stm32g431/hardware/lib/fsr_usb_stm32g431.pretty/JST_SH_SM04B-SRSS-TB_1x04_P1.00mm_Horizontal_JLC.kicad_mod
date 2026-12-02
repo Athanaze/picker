@@ -3,7 +3,7 @@
 	(generator "fsr_usb_stm32g431_build_lib")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "JST SH 1.0 mm 4-pin horizontal Qwiic/STEMMA-QT (SH1.0mm-4P-WT C53055320 / SM04B-SRSS-TB C160404; exact EasyEDA origin; DNP)")
+	(descr "JST SH 1.0 mm 4-pin horizontal Qwiic/STEMMA-QT (SH1.0mm-4P-WT C53055320; exact EasyEDA origin, offset 0 deg)")
 	(tags "JST SH 4P Qwiic STEMMA-QT I2C")
 	(property "Reference" "J**"
 		(at 0 -3.5 0)
@@ -47,7 +47,7 @@
 			)
 		)
 	)
-	(attr smd dnp exclude_from_bom exclude_from_pos_files)
+	(attr smd)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_rect
 		(start -3 -1.6)
