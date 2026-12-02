@@ -1,0 +1,205 @@
+# Weekend 3D Print Pack Guide (PETG + TPU)
+
+Drag-and-drop print manifest covering **all 4 mechanical kits** (`fsr_fingertip_puck/`, `hand_saddle/`, `camera_mast/`, `rover_cage/`). Every single printable `.stl` (**`23 / 23` STLs**) has been independently audited with `trimesh` + **PrusaSlicer 2.9.6**:
+
+- **`23 / 23` watertight & manifold** (`is_watertight=True`, `is_volume=True`, PrusaSlicer `manifold=yes`, **`0` repaired facets**)
+- **`23 / 23` exported in exact print orientation (`ZMin = 0.000 mm`)** — drop straight onto the build plate, do not rotate!
+- **`23 / 23` zero-support printable** (**Supports OFF** across the entire build; `21 / 23` have `0.0 mm²` overhang `> 45°`, and the 2 camera mast heads use tiny self-bridging `1.8 mm` pilot rims / `3.5 mm` arc ceiling verified at `0.0 mm` supports)
+- **Single-spool PETG + tiny TPU sample:** The entire PETG build (even with every optional variant!) uses **`< 880 g` PETG** (fits on **1 × 1 kg spool**), and the 4-finger TPU sleeve set uses only **`17.3 g` TPU** (`26.7 g` with spares + standalone dome pucks).
+
+---
+
+## Filament & Weekend Time Summary
+
+Times show **PrusaSlicer 2.9.6 conservative baseline** (`25 mm/s` PETG / `20 mm/s` TPU external perimeters, `1250 / 800 mm/s²` accel) alongside realistic **modern input-shaper** speed (`~2.8×` faster on Prusa MK4 / Bambu P1·X1·A1 / Voron / Klipper).
+
+| Batch / Scope | Material | Piece Count | Total Mass | Conservative Time | Modern Printer (~2.8×) |
+|---|---|---:|---:|---:|---:|
+| **Batch 1 — TPU Core** (`3×` std + `1×` mirror fingertip sleeves) | **TPU `85A–95A`** | `4` | **`17.31 g`** | `2h 31m` | `~55 min` |
+| *Batch 1 — TPU Full (+1 spare each sleeve + `4×` Part A pucks)* | **TPU `85A–95A`** | `10` | **`26.68 g`** | `3h 55m` | `~1h 25m` |
+| **Batch 2A — Hand & FSR Core** (1 saddle + **both** `25°`/`45°` cams + `6×` shims) | **PETG** (`3p / 20%`) | `9` | **`35.11 g`**¹ | `4h 30m` | `~1h 35m` |
+| **Batch 2B — Camera Mast Core** (fit gauge + base + coupler + `48.4°` head + `4×` clips) | **PETG** (`4p / 25%`) | `8` | **`126.60 g`** | `10h 53m` | `~3h 55m` |
+| **Batch 2C — Rover Cage Core** (Config A: `2` decks + `4` feet + `4` tops + `6` clevises) | **PETG** (`4p / 25%`) | `16` | **`627.65 g`** | `50h 21m` | `~18h 00m` |
+| **GRAND TOTAL — Core Build (Both `25°`+`45°` Cams)** | **TPU + PETG** | **`37`** | **`17.31 g` TPU + `789.36 g` PETG** | **`68h 16m`** | **`~24h 25m`** |
+| *GRAND TOTAL — Everything (+ TPU spares/pucks, mold, spigot, tilt clevis, 4 brace clips)* | **TPU + PETG** | `51` | `26.68 g` TPU + `878.82 g` PETG | `77h 15m` | `~27h 35m` |
+| *Benchtop-Only Subset (Hand + Mast, skip Rover Cage)* | **TPU + PETG** | `21` | `17.31 g` TPU + `161.71 g` PETG | `17h 55m` | `~6h 25m` |
+
+¹ `35.11 g` with `fsr_saddle_original.stl` (`17.2 mm` wrist); `34.96 g` with `fsr_saddle_enhanced.stl` (`22.2 mm` wrist).
+
+---
+
+## 3 Quick Checks Before Hitting Print
+
+### 1. Measure Your Amazing Hand Wrist Interface (Pick One Saddle)
+Measure the wrist interface thickness along the arm axis before slicing the dorsal saddle:
+- **`17.2 mm` deep (Original Amazing Hand, SCS0009)** → print [`hand_saddle/fsr_saddle_original.stl`](hand_saddle/fsr_saddle_original.stl) (`22.63 g`, `3h 06m`)
+- **`22.2 mm` deep (Amazing Hand Enhanced, STS3032)** → print [`hand_saddle/fsr_saddle_enhanced.stl`](hand_saddle/fsr_saddle_enhanced.stl) (`22.48 g`, `3h 05m`)
+- *Fingertip sleeves are identical across both!* Verified directly on Pollen Robotics' `AmazingHand` (`3e82410`) and `AmazingHand-Enhanced` (`31bfc54`) CAD & MuJoCo assemblies: all 4 fingers (`Thumb / Index / Middle / Ring`) share the exact same X-symmetric `Distal_Shell` and `Distal` bone.
+
+### 2. Hand-Eye Camera Angle (`25°` vs `45°`) — Print Both!
+- [`camera_bracket_32mm_25deg.stl`](hand_saddle/camera_bracket_32mm_25deg.stl) (`5.99 g`, `39m 43s`) — wider approach view ahead of open fingers.
+- [`camera_bracket_32mm_45deg.stl`](hand_saddle/camera_bracket_32mm_45deg.stl) (`6.13 g`, `40m 42s`) — steeper close-grasp view keeping fingertips framed through half-closure.
+- Both bolt to the exact same `C1/C2` `M3` inserts and take only `12.1 g` / `~30 min` modern combined, so printing both lets you A/B test on the bench.
+
+### 3. Printer Bed Size & Carbon-Tube Fit Test
+- **Print [`camera_mast/cf_mast_fit_gauge.stl`](camera_mast/cf_mast_fit_gauge.stl) FIRST** (`10.85 g`, `~15–20 min` on a modern printer) and slide your real `Ø 14 × 12 mm` 3K carbon-fiber tubes through the `+05 / +15 / +25 / +35` bores before running the large cage/mast plates. Nominal clamps use `+0.20 mm` (`Ø 14.20 mm`).
+- **Bed fit across all 23 STLs:**
+  - **`250 × 210 mm`** (Prusa MK3/MK4), **`256 × 256 mm`** (Bambu P1/X1/A1), **`235 × 235 mm`** (Ender-3 physical bed), **`350 × 350 mm`**: **ALL `23 / 23` STLs fit** straight on the bed (no split rover deck needed — `3` plates on `250 × 210 mm`, `2` plates on `350 × 350 mm`).
+  - **Strict `220 × 220 mm` bed:** **`22 / 23` STLs fit.** `cage_top_deck.stl` (`220.0 × 190.0 × 38.0 mm`) fits at `0°` with **Skirt OFF**; **`cage_bottom_deck.stl` (`224.0 × 160.0 × 6.0 mm`)** is `4.0 mm` wider than `220 mm` due to its front/rear `ESP32-CAM` tabs (needs `≥ 225 mm` bed, or shorten the tabs by `2.5 mm`/end in `rover_cage/src/params.py`).
+  - **`180 × 180 mm` mini bed:** **`21 / 23` STLs fit** (everything except `cage_top_deck.stl` and `cage_bottom_deck.stl`).
+
+---
+
+## Copy-Paste Slicer Settings
+
+Every `.stl` is pre-oriented with **`ZMin = 0.000 mm`** and **Supports OFF**.
+
+### Batch 1 — Soft TPU `85A–95A` (Fingertip Sleeves & Dome Pucks)
+> **Dry your TPU first!** Bake at `50 °C` for `4 h` before printing to prevent stringing inside the `Ø 4.40 mm` concentric actuator boss relief. On smooth PEI sheets, apply a thin layer of PVA glue stick as a **release agent** (textured PEI releases cleanly).
+
+```ini
+Nozzle:                 0.4 mm
+Layer height:           0.20 mm (first layer 0.20 mm)
+Perimeters / walls:     2–3 (verified at 3 perimeters)
+Top / bottom layers:    4 top / 4 bottom
+Infill:                 15–20% Gyroid (verified at 20%)
+Supports:               OFF (0.0 mm² overhang > 45°)
+Brim:                   OFF (skirt 1 loop only)
+Temperatures:           225 °C nozzle / 50 °C bed (check spool label)
+Print speed:            20–30 mm/s (20 mm/s outer wall, 25 mm/s inner, 15 mm/s first layer)
+Retraction:             Low or zero — 0.4–0.8 mm @ 20 mm/s direct-drive (0 mm for ultra-soft 85A/Bowden)
+Part cooling fan:       50–80% after layer 2
+```
+
+### Batch 2 — Rigid PETG (Hand Saddle, Brackets, Shims, Mast & Rover Cage)
+
+```ini
+Nozzle:                 0.4 mm
+Layer height:           0.20 mm (first layer 0.20 mm)
+Perimeters / walls:     3 perimeters (Hand Saddle, Brackets, Shims, Mold)
+                        4 perimeters (Rover Cage & Camera Mast — makes 3.2–3.6 mm CF clamp sleeves 100% solid hoop rings!)
+Top / bottom layers:    5 top / 4 bottom
+Infill:                 20% Gyroid (Hand & FSR) / 25% Gyroid (Rover Cage & Camera Mast)
+Supports:               OFF for every part! (Optional: automatic support on 45° camera bracket adds +0.2 g for extra-clean base underside)
+Brim:                   OFF (optional 5 mm brim on tall narrow cf_mast_coupler.stl if bed adhesion is marginal)
+Temperatures:           240 °C nozzle / 85 °C textured PEI (check spool label)
+Cooling:                30–50% normal, 70–100% bridges
+```
+
+---
+
+## Batch 1: TPU `85A–95A` Print Manifest
+
+### Amazing Hand 4-Finger Routing Assignment (Right Hand)
+`Distal_Shell` is identical and `X`-symmetric (`≤ 0.005 mm`) on all 4 fingers. Mixing **Standard (`+X` right-exit)** and **Mirrored (`-X` left-exit)** sleeves keeps **every outer flank (`Thumb`, `Index`, `Ring`)** carrying its flex-tail fairing outward and leaves the **Index–Middle pinch gap 100% clear of wires and pin bays**:
+
+| Finger | Saddle Jack | Sleeve STL | Exit Side |
+|---|---|---|---|
+| **`F1` Thumb** | `J1` (left-rear thumb arm) | `fingertip_fsr_sleeve.stl` (`+X`) | Outer radial-dorsal (`7.1 mm` closer to thumb arm, away from palm) |
+| **`F2` Index** | `J2` (left-front) | `fingertip_fsr_sleeve_mirror.stl` (`-X`) | Outer radial left (away from Middle, straight to `J2`) |
+| **`F3` Middle** | `J3` (right-front) | `fingertip_fsr_sleeve.stl` (`+X`) | Right flank toward `J3` (smooth blank wall faces Index) |
+| **`F4` Ring** | `J4` (right-rear) | `fingertip_fsr_sleeve.stl` (`+X`) | Outer ulnar right straight to `J4` (smooth blank wall faces Middle) |
+
+*(For a **Left Amazing Hand**, invert sleeve counts: `3×` mirrored + `1×` standard.)*
+
+### TPU Parts Table
+
+| Priority | STL File | Qty | Size `X×Y×Z` (`mm`) | Unit Mass & Time | Total Mass & Time | Notes |
+|---|---|---:|---|---:|---:|---|
+| **MUST-PRINT CORE** | [`fsr_fingertip_puck/fingertip_fsr_sleeve.stl`](fsr_fingertip_puck/fingertip_fsr_sleeve.stl) | **3** *(+1 spare)* | `26.8 × 27.4 × 30.8` | `4.33 g` · `37m 35s` | **`12.99 g` · `1h 53m`** | `+X` right-exit tip-down (`F1` Thumb, `F3` Middle, `F4` Ring) |
+| **MUST-PRINT CORE** | [`fsr_fingertip_puck/fingertip_fsr_sleeve_mirror.stl`](fsr_fingertip_puck/fingertip_fsr_sleeve_mirror.stl) | **1** *(+1 spare)* | `26.8 × 27.4 × 30.8` | `4.32 g` · `38m 27s` | **`4.32 g` · `38m 27s`** | `-X` left-exit tip-down (`F2` Index on Right Hand) |
+| *Optional retrofit* | [`fsr_fingertip_puck/fsr400b_dome_puck.stl`](fsr_fingertip_puck/fsr400b_dome_puck.stl) | *4* | `9.0 × 9.0 × 3.5` | `0.18 g` · `2m 5s` | *`0.72 g` · `8m 20s`* | Standalone Part A puck (only if skipping slip-on sleeves; rotate `180°` for `-X`) |
+
+---
+
+## Batch 2: PETG Print Manifest
+
+### 2A. Hand Saddle & FSR Tactile Parts (`3` perimeters, `20%` gyroid, Supports OFF)
+
+| Priority | STL File | Qty | Size `X×Y×Z` (`mm`) | Unit Mass & Time | Total Mass & Time | Notes |
+|---|---|---:|---|---:|---:|---|
+| **MUST-PRINT CORE** | [`fsr_fingertip_puck/fsr400b_backing_shim.stl`](fsr_fingertip_puck/fsr400b_backing_shim.stl) | **4** *(print **6**)* | `8.4 × 8.4 × 1.3` | `0.06 g` · `42s` | **`0.36 g` · `4m 12s`** *(6×)* | Contoured flat pedestal for all 4 fingers (`X`-symmetric; tiny — print 2 spares!) |
+| **PICK ONE (17.2 mm)** | [`hand_saddle/fsr_saddle_original.stl`](hand_saddle/fsr_saddle_original.stl) | **1** | `78.7 × 99.5 × 60.0` | `22.63 g` · `3h 06m` | **`22.63 g` · `3h 06m`** | **Original** Amazing Hand (`17.2 mm` wrist) + `STM32G431` Rev-B2 PCB |
+| **PICK ONE (22.2 mm)** | [`hand_saddle/fsr_saddle_enhanced.stl`](hand_saddle/fsr_saddle_enhanced.stl) | **1** | `79.2 × 99.5 × 60.0` | `22.48 g` · `3h 05m` | **`22.48 g` · `3h 05m`** | **Enhanced** Amazing Hand (`22.2 mm` wrist) + `STM32G431` Rev-B2 PCB |
+| **PICK ONE / BOTH** | [`hand_saddle/camera_bracket_32mm_25deg.stl`](hand_saddle/camera_bracket_32mm_25deg.stl) | **1** | `33.0 × 42.9 × 22.9` | `5.99 g` · `39m 43s` | **`5.99 g` · `39m 43s`** | `32 × 32 mm` hand-eye camera, `25°` approach view |
+| **PICK ONE / BOTH** | [`hand_saddle/camera_bracket_32mm_45deg.stl`](hand_saddle/camera_bracket_32mm_45deg.stl) | **1** | `33.0 × 48.3 × 19.7` | `6.13 g` · `40m 42s` | **`6.13 g` · `40m 42s`** | `32 × 32 mm` hand-eye camera, `45°` close grasp view (K1-trimmed `3.0 mm` clear) |
+| *Optional silicone cast* | [`fsr_fingertip_puck/fsr400b_silicone_mold.stl`](fsr_fingertip_puck/fsr400b_silicone_mold.stl) | *1* | `46.0 × 50.0 × 9.2` | `9.42 g` · `50m 26s` | *`9.42 g` · `50m 26s`* | 2-cavity mold plate for ultra-soft `Shore 00-30 / 10A` cast silicone pucks |
+
+### 2B. Overhead Carbon-Fiber Camera Mast (`4` perimeters, `25%` gyroid, Supports OFF)
+
+| Priority | STL File | Qty | Size `X×Y×Z` (`mm`) | Unit Mass & Time | Total Mass & Time | Notes |
+|---|---|---:|---|---:|---:|---|
+| **PRINT FIRST!** | [`camera_mast/cf_mast_fit_gauge.stl`](camera_mast/cf_mast_fit_gauge.stl) | **1** | `116.0 × 24.0 × 11.0` | `10.85 g` · `1h 06m` | **`10.85 g` · `1h 06m`** | Test real `14 × 12 mm` CF tubes first (`~15–20 min` modern)! |
+| **MUST-PRINT CORE** | [`camera_mast/cf_mast_base.stl`](camera_mast/cf_mast_base.stl) | **1** | `62.0 × 62.0 × 58.0` | `39.94 g` · `3h 25m` | **`39.94 g` · `3h 25m`** | Bolts coaxially onto `cage_bottom_deck` or workbench (`44 × 44 mm` M4) |
+| **MUST-PRINT CORE** | [`camera_mast/cf_mast_coupler.stl`](camera_mast/cf_mast_coupler.stl) | **1** *(2 for 3-tube)* | `29.8 × 20.6 × 84.0` | `29.31 g` · `2h 22m` | **`29.31 g` · `2h 22m`** | Dual-pinch inline joiner for 2-tube (`1,012 mm`) mast |
+| **PICK ONE (Fixed)** | [`camera_mast/cf_mast_camera_head.stl`](camera_mast/cf_mast_camera_head.stl) | **1** | `75.0 × 38.0 × 40.0` | `36.78 g` · `2h 57m` | **`36.78 g` · `2h 57m`** | Rigid zero-droop `48.4°` simulator-matched head (`1/4"-20` + `27 mm` M2) |
+| **MUST-PRINT CORE** | [`camera_mast/cf_mast_cable_clip.stl`](camera_mast/cf_mast_cable_clip.stl) | **4** | `26.5 × 18.9 × 12.0` | `2.43 g` · `16m 08s` | **`9.72 g` · `1h 05m`** | Snap-on `Ø 14 mm` USB cable clips along the mast |
+| *Optional alt head* | [`camera_mast/cf_mast_camera_tilt_clamp.stl`](camera_mast/cf_mast_camera_tilt_clamp.stl) | *1* | `56.1 × 23.0 × 36.0` | `23.82 g` · `1h 59m` | *`23.82 g` · `1h 59m`* | Adjustable `0°–60°` dual-M3 tilt clevis clamp (ideal for `0°` PIXY 2K gimbal) |
+| *Optional alt head* | [`camera_mast/cf_mast_camera_tilt_plate.stl`](camera_mast/cf_mast_camera_tilt_plate.stl) | *1* | `55.0 × 38.0 × 31.3` | `11.87 g` · `1h 08m` | *`11.87 g` · `1h 08m`* | Matching camera plate for `cf_mast_camera_tilt_clamp.stl` |
+| *Optional stiffener* | [`camera_mast/cf_mast_spigot.stl`](camera_mast/cf_mast_spigot.stl) | *1* | `64.0 × 11.6 × 9.8` | `6.07 g` · `26m 11s` | *`6.07 g` · `26m 11s`* | Horizontal cross-ply internal tube core inside coupler |
+
+### 2C. 3K Carbon-Fiber Elevated Rover Cage (`4` perimeters, `25%` gyroid, Supports OFF)
+
+| Priority | STL File | Qty | Size `X×Y×Z` (`mm`) | Unit Mass & Time | Total Mass & Time | Bed Fit & Notes |
+|---|---|---:|---|---:|---:|---|
+| **MUST-PRINT CORE** | [`rover_cage/cage_top_deck.stl`](rover_cage/cage_top_deck.stl) | **1** | `220.0 × 190.0 × 38.0` | `209.13 g` · `15h 40m` | **`209.13 g` · `15h 40m`** | `250×210` YES · `220×220` YES (`skirt=0`). Already inverted (`Z=0` PEI top)! |
+| **MUST-PRINT CORE** | [`rover_cage/cage_bottom_deck.stl`](rover_cage/cage_bottom_deck.stl) | **1** | `224.0 × 160.0 × 6.0` | `131.98 g` · `10h 06m` | **`131.98 g` · `10h 06m`** | **`250×210` / `235×235` / `256×256` YES · strict `220×220` NO (`+4 mm` tabs)** |
+| **MUST-PRINT CORE** | [`rover_cage/cage_corner_foot.stl`](rover_cage/cage_corner_foot.stl) | **4** | `45.5 × 45.5 × 46.0` | `26.94 g` · `2h 13m` | **`107.76 g` · `8h 52m`** | `+45°` symmetric — 1 STL fits all 4 corners! |
+| **MUST-PRINT CORE** | [`rover_cage/cage_corner_top.stl`](rover_cage/cage_corner_top.stl) | **4** | `45.5 × 45.5 × 44.0` | `26.20 g` · `2h 11m` | **`104.80 g` · `8h 42m`** | Already inverted with upward captive DIN 934 M3 hex traps |
+| **MUST-PRINT CORE** | [`rover_cage/cage_tube_clevis.stl`](rover_cage/cage_tube_clevis.stl) | **6** *(4 for Config B)* | `29.8 × 20.6 × 45.0` | `12.33 g` · `1h 10m` | **`73.98 g` · `7h 02m`** | Axial CF strut clevises (`2×` per diagonal tube; `6×` = 3-diagonal Config A) |
+| *Optional extra bracing* | [`rover_cage/cage_diag_brace_clip.stl`](rover_cage/cage_diag_brace_clip.stl) | *2–4* | `42.0 × 20.6 × 22.0` | `9.57 g` · `47m 41s` | *`38.28 g` · `3h 11m`* *(4×)* | Mid-pillar clamp-on clevis lug for paracord / M3-rod X-ties |
+
+---
+
+## Suggested Weekend Print Queue (Modern MK4 / Bambu / Klipper Schedule)
+
+1. **Friday Evening (Warm-up & Calibration — ~2.5 h PETG):**
+   - **Plate 1:** `cf_mast_fit_gauge.stl` (`~18 min`) — test-fit your `14 × 12 mm` carbon tubes immediately!
+   - **Plate 2:** Chosen `fsr_saddle_*.stl` + both `camera_bracket_32mm_25deg.stl` & `45deg.stl` + `6× fsr400b_backing_shim.stl` (`35.1 g`, `~1h 35m`).
+2. **Friday Overnight (PETG — ~5.5 h):**
+   - **Plate 3:** `cage_top_deck.stl` (`209.1 g`, `~5h 35m`).
+3. **Saturday Morning (Quick Spool Swap → TPU `85A–95A` — ~1.5 h):**
+   - **Plate 4 (TPU):** `3× fingertip_fsr_sleeve.stl` + `1× fingertip_fsr_sleeve_mirror.stl` (+ optional `1×` spare each + `4× fsr400b_dome_puck.stl`: `17.3–26.7 g`, `~55 min – 1h 25m`).
+4. **Saturday Afternoon (Back to PETG — ~4 h):**
+   - **Plate 5:** Camera mast core (`cf_mast_base` + `cf_mast_coupler` + `cf_mast_camera_head` + `4× cf_mast_cable_clip`, `115.8 g`, `~3h 35m`).
+5. **Saturday Overnight (PETG — ~8.8 h):**
+   - **Plate 6:** All `14` Rover Cage nodes (`4× cage_corner_foot` + `4× cage_corner_top` + `6× cage_tube_clevis`, `286.5 g`, `~8h 45m` — fits on one `250 × 210 mm` bed!).
+6. **Sunday Morning (PETG — ~3.6 h):**
+   - **Plate 7:** `cage_bottom_deck.stl` (`132.0 g`, `~3h 35m`) — plus any optional extras (tilt clevis, silicone mold, brace clips, spigot).
+
+---
+
+## Complete Automated 23 / 23 STL Verification Table
+
+Audited directly across all 4 kits using `trimesh` + **PrusaSlicer 2.9.6** (Supports OFF, kit-specific TPU/PETG profiles):
+
+| # | Kit | STL | Profile | Size `X×Y×Z` (`mm`) | `ZMin` | Watertight / Repaired | Overhang `> 45°` | Mass (`g`) | Time (Conserv.) | `220×220` | `250×210` | Verdict |
+|---:|---|---|---|---|---:|---|---:|---:|---:|---|---|---|
+| 1 | `fsr_fingertip_puck` | `fingertip_fsr_sleeve.stl` | TPU | `26.8×27.4×30.8` | `0.000` | Yes / `0` | `0.0 mm²` | `4.33` | `37m 35s` | Yes | Yes | **PASS** |
+| 2 | `fsr_fingertip_puck` | `fingertip_fsr_sleeve_mirror.stl` | TPU | `26.8×27.4×30.8` | `0.000` | Yes / `0` | `0.0 mm²` | `4.32` | `38m 27s` | Yes | Yes | **PASS** |
+| 3 | `fsr_fingertip_puck` | `fsr400b_dome_puck.stl` | TPU | `9.0×9.0×3.5` | `0.000` | Yes / `0` | `0.0 mm²` | `0.18` | `2m 05s` | Yes | Yes | **PASS** |
+| 4 | `fsr_fingertip_puck` | `fsr400b_backing_shim.stl` | PETG 3p | `8.4×8.4×1.3` | `0.000` | Yes / `0` | `0.0 mm²` | `0.06` | `42s` | Yes | Yes | **PASS** |
+| 5 | `fsr_fingertip_puck` | `fsr400b_silicone_mold.stl` | PETG 3p | `46.0×50.0×9.2` | `0.000` | Yes / `0` | `0.0 mm²` | `9.42` | `50m 26s` | Yes | Yes | **PASS** |
+| 6 | `hand_saddle` | `fsr_saddle_original.stl` | PETG 3p | `78.7×99.5×60.0` | `0.000` | Yes / `0` | `0.0 mm²` | `22.63` | `3h 06m 08s` | Yes | Yes | **PASS** |
+| 7 | `hand_saddle` | `fsr_saddle_enhanced.stl` | PETG 3p | `79.2×99.5×60.0` | `0.000` | Yes / `0` | `0.0 mm²` | `22.48` | `3h 04m 48s` | Yes | Yes | **PASS** |
+| 8 | `hand_saddle` | `camera_bracket_32mm_25deg.stl` | PETG 3p | `33.0×42.9×22.9` | `0.000` | Yes / `0` | `0.0 mm²` | `5.99` | `39m 43s` | Yes | Yes | **PASS** |
+| 9 | `hand_saddle` | `camera_bracket_32mm_45deg.stl` | PETG 3p | `33.0×48.3×19.7` | `0.000` | Yes / `0` | `0.0 mm²` | `6.13` | `40m 42s` | Yes | Yes | **PASS** |
+| 10 | `camera_mast` | `cf_mast_fit_gauge.stl` | PETG 4p | `116.0×24.0×11.0` | `0.000` | Yes / `0` | `0.0 mm²` | `10.85` | `1h 05m 49s` | Yes | Yes | **PASS** |
+| 11 | `camera_mast` | `cf_mast_base.stl` | PETG 4p | `62.0×62.0×58.0` | `0.000` | Yes / `0` | `0.0 mm²` | `39.94` | `3h 24m 38s` | Yes | Yes | **PASS** |
+| 12 | `camera_mast` | `cf_mast_coupler.stl` | PETG 4p | `29.8×20.6×84.0` | `0.000` | Yes / `0` | `0.0 mm²` | `29.31` | `2h 21m 42s` | Yes | Yes | **PASS** |
+| 13 | `camera_mast` | `cf_mast_spigot.stl` | PETG 4p | `64.0×11.6×9.8` | `0.000` | Yes / `0` | `0.0 mm²` | `6.07` | `26m 11s` | Yes | Yes | **PASS** |
+| 14 | `camera_mast` | `cf_mast_camera_head.stl` | PETG 4p | `75.0×38.0×40.0` | `0.000` | Yes / `0` | `14.1 mm²`¹ | `36.78` | `2h 57m 14s` | Yes | Yes | **PASS** |
+| 15 | `camera_mast` | `cf_mast_camera_tilt_clamp.stl` | PETG 4p | `56.1×23.0×36.0` | `0.000` | Yes / `0` | `88.1 mm²`² | `23.82` | `1h 59m 22s` | Yes | Yes | **PASS** |
+| 16 | `camera_mast` | `cf_mast_camera_tilt_plate.stl` | PETG 4p | `55.0×38.0×31.3` | `0.000` | Yes / `0` | `0.0 mm²` | `11.87` | `1h 08m 15s` | Yes | Yes | **PASS** |
+| 17 | `camera_mast` | `cf_mast_cable_clip.stl` | PETG 4p | `26.5×18.9×12.0` | `0.000` | Yes / `0` | `0.0 mm²` | `2.43` | `16m 08s` | Yes | Yes | **PASS** |
+| 18 | `rover_cage` | `cage_top_deck.stl` | PETG 4p | `220.0×190.0×38.0` | `0.000` | Yes / `0` | `0.0 mm²` | `209.13` | `15h 39m 32s` | Yes³ | Yes | **PASS** |
+| 19 | `rover_cage` | `cage_bottom_deck.stl` | PETG 4p | `224.0×160.0×6.0` | `0.000` | Yes / `0` | `0.0 mm²` | `131.98` | `10h 06m 08s` | **No**⁴ | Yes | **PASS** |
+| 20 | `rover_cage` | `cage_corner_foot.stl` | PETG 4p | `45.5×45.5×46.0` | `0.000` | Yes / `0` | `0.0 mm²` | `26.94` | `2h 12m 57s` | Yes | Yes | **PASS** |
+| 21 | `rover_cage` | `cage_corner_top.stl` | PETG 4p | `45.5×45.5×44.0` | `0.000` | Yes / `0` | `0.0 mm²` | `26.20` | `2h 10m 32s` | Yes | Yes | **PASS** |
+| 22 | `rover_cage` | `cage_tube_clevis.stl` | PETG 4p | `29.8×20.6×45.0` | `0.000` | Yes / `0` | `0.0 mm²` | `12.33` | `1h 10m 15s` | Yes | Yes | **PASS** |
+| 23 | `rover_cage` | `cage_diag_brace_clip.stl` | PETG 4p | `42.0×20.6×22.0` | `0.000` | Yes / `0` | `0.0 mm²` | `9.57` | `47m 41s` | Yes | Yes | **PASS** |
+
+¹ `Ø 1.8 mm` self-tapping M2 camera pilot hole rims on the `48.4°` face (prints cleanly with supports OFF).
+² `3.5 mm`-wide curved M3 arc-lock slot ceiling (prints as a short self-supporting bridge with supports OFF).
+³ Fits a `220 × 220 mm` bed at `0°` with **Skirt OFF**; generous margin on `235×235`, `250×210`, and `256×256 mm` beds.
+⁴ Exceeds a strict `220 × 220 mm` bed by `4.0 mm` along X due to front/rear `ESP32-CAM` tabs; fits `235×235`, `250×210`, `256×256`, and `350×350 mm` beds straight.

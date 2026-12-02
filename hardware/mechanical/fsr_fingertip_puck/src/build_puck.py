@@ -1,10 +1,11 @@
 """Parametric FreeCAD builder for the Amazing Hand FSR400B fingertip actuator system.
 
 Generates watertight, zero-support STEP + STL files in exact print orientation (ZMin = 0.000 mm):
-  1. fsr400b_dome_puck.stl / .step      (Part A: standalone TPU 85A-95A actuator puck)
-  2. fingertip_fsr_sleeve.stl / .step   (Part B: slip-on TPU 85A-95A fingertip cap + boss + R=7.2 mm tail channel + zip-tie anchor)
-  3. fsr400b_silicone_mold.stl / .step  (Part C: 2-cavity PETG mold plate for Shore 00-30 / 10A silicone pucks)
-  4. fsr400b_backing_shim.stl / .step   (Companion contoured rigid PETG backing shim for flat FSR seating)
+  1. fsr400b_dome_puck.stl / .step         (Part A: standalone TPU 85A-95A actuator puck)
+  2. fingertip_fsr_sleeve.stl / .step      (Part B: slip-on TPU 85A-95A fingertip cap, +X right-exit tail channel)
+  3. fingertip_fsr_sleeve_mirror.stl/.step (Part B-Mirror: mirrored -X left-exit sleeve for clean 4-finger routing)
+  4. fsr400b_silicone_mold.stl / .step     (Part C: 2-cavity PETG mold plate for Shore 00-30 / 10A silicone pucks)
+  5. fsr400b_backing_shim.stl / .step      (Companion contoured rigid PETG backing shim for flat FSR seating)
 
 Also exports hand-frame assembly & reference STLs into $WORK for automated fit verification
 (check_fit.py) and Blender Cycles rendering (render_puck.py).
@@ -788,11 +789,16 @@ def main():
     log("Extracting exact polar envelope from Distal_Shell.step...")
     thetas, r_shell_map = sample_distal_shell_envelope(shell, y_sample, n_ang=72)
 
-    # Reference FSR400B Short Tail
+    # Reference FSR400B Short Tail (+X standard & -X mirrored for left-exit finger check)
     log("Building Interlink FSR400B Short Tail reference CAD model...")
     fsr = build_fsr400b_reference()
     for k, sh in fsr.items():
         export_stl_only(sh, os.path.join(WORK, f"{k}_ref.stl"), lin_def=0.015, ang_def=0.10)
+    for k in ("fsr_all", "fsr_tail"):
+        sh_mir = fsr[k].mirror(V(0, 0, 0), V(1, 0, 0))
+        if sh_mir.Volume < 0:
+            sh_mir.reverse()
+        export_stl_only(sh_mir, os.path.join(WORK, f"{k}_mirror_ref.stl"), lin_def=0.015, ang_def=0.10)
 
     # Companion Backing Shim
     log("Building contoured PETG backing shim (fsr400b_backing_shim)...")
@@ -806,11 +812,25 @@ def main():
     export_part(puck_print, "fsr400b_dome_puck", OUT, lin_def=0.015, ang_def=0.10)
     export_stl_only(puck_asm, os.path.join(WORK, "puck_a_asm.stl"), lin_def=0.015, ang_def=0.10)
 
-    # Part B: Slip-On TPU Amazing Hand Fingertip Sleeve
+    # Part B: Slip-On TPU Amazing Hand Fingertip Sleeve (+X right-exit)
     log("Building Part B: fingertip_fsr_sleeve...")
     sleeve_print, sleeve_hand = build_part_b_sleeve(shell, y_sample, thetas, r_shell_map)
     export_part(sleeve_print, "fingertip_fsr_sleeve", OUT, lin_def=0.02, ang_def=0.12)
     export_stl_only(sleeve_hand, os.path.join(WORK, "sleeve_asm.stl"), lin_def=0.02, ang_def=0.12)
+
+    # Part B-Mirror: Mirrored Slip-On TPU Fingertip Sleeve (-X left-exit for Index F2 / Left Hand)
+    # Distal_Shell.step is X-symmetric (<= 0.005 mm), so reflecting across X=0 gives exact fit with -X tail exit.
+    log("Building Part B-Mirror: fingertip_fsr_sleeve_mirror (-X left-exit)...")
+    sleeve_mirror_hand = sleeve_hand.mirror(V(0, 0, 0), V(1, 0, 0))
+    if sleeve_mirror_hand.Volume < 0:
+        sleeve_mirror_hand.reverse()
+    sleeve_mirror_print = sleeve_mirror_hand.copy()
+    sleeve_mirror_print.rotate(V(0, 0, 0), V(1, 0, 0), -90.0)
+    sleeve_mirror_print.translate(V(0, 0, P.SLEEVE_Y_TIP_OUTER))
+    if abs(sleeve_mirror_print.BoundBox.ZMin) > 1e-6:
+        sleeve_mirror_print.translate(V(0, 0, -sleeve_mirror_print.BoundBox.ZMin))
+    export_part(sleeve_mirror_print, "fingertip_fsr_sleeve_mirror", OUT, lin_def=0.02, ang_def=0.12)
+    export_stl_only(sleeve_mirror_hand, os.path.join(WORK, "sleeve_mirror_asm.stl"), lin_def=0.02, ang_def=0.12)
 
     # Exact B-rep Y=PAD_Y (81.0 mm) cutaways of every assembly layer for razor-crisp Blender cross-section render!
     cut_box = Part.makeBox(80, 50, 80, V(-40, P.PAD_Y, -40))
