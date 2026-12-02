@@ -4,7 +4,7 @@ Remaining parts to order — plus the safe no-melt sensor connection guide — f
 
 *Excludes items already ordered/on hand (FSR400B sensors, cameras, M2/M3/M4 fasteners & brass heat-set inserts, zip ties, USB-C cable, PETG filament, carbon-fiber tubes, resistor kit, kitchen scale, multimeter — see [`mechanical/hand_saddle/README.md`](mechanical/hand_saddle/README.md#fasteners-cables--hardware-bom-one-hand) for print and fastener specs).*
 
-> **Quick navigation:** [Order overview](#order-overview-at-a-glance) · [1. JLCPCB assembled board (`fsr_usb_stm32g431` Rev-B2)](#1-jlcpcb-assembled-board-fsr_usb_stm32g431-rev-b2) · [2.1 JST GH 1.25 mm cables](#21-pre-wired-jst-gh-125-mm-2-pin-cables) · [2.2 No-melt connection supplies](#22-no-melt-fsr400b-connection-and-fingertip-mounting-supplies) · [3. How to connect FSR400B safely (no-melt guide)](#3-how-to-connect-fsr400b-sensors-to-the-gh125-cables-safely)
+> **Quick navigation:** [Order overview](#order-overview-at-a-glance) · [1. JLCPCB assembled board (`fsr_usb_stm32g431` Rev-B2)](#1-jlcpcb-assembled-board-fsr_usb_stm32g431-rev-b2) · [JLCPCB remark & 6-point check](#jlcpcb-checkout-remark-copy-paste-verbatim) · [2.1 JST GH 1.25 mm cables](#21-pre-wired-jst-gh-125-mm-2-pin-cables) · [2.2 No-melt connection supplies](#22-no-melt-fsr400b-connection-and-fingertip-mounting-supplies) · [3. How to connect FSR400B safely (no-melt guide)](#3-how-to-connect-fsr400b-sensors-to-the-gh125-cables-safely) · [Day-1 Order & Bring-Up Checklist](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)
 
 ---
 
@@ -30,12 +30,35 @@ Every component on the `28.0 × 34.0 × 1.6 mm` board (`STM32G431CBT6` 170 MHz M
   - **2 assembled boards** *(recommended for Swiss import — zero VAT/customs handling fee!)*: **`$53.75`** JLC subtotal (`~$63.75` landed w/ ~$10 Global Standard shipping = **`~54.2–56.1 CHF`** at 0.85–0.88 CHF/USD, safely below `CHF 61.73`).
   - **5 assembled boards:** **`$81.94`** JLC subtotal (`~$91.94` landed = **`~78.2–80.9 CHF`**).
   - *Drop-in budget IMU alternative:* swapping `U3` `C41785564` (`LSM6DSVETR`) → `C17496470` (`LSM6DSVQTR`, exact same `2.5 × 3.0 mm` LGA-14L footprint & rotation) lowers 2 boards to **`$50.59` JLC (`~51.5–53.3 CHF` landed)** and 5 boards to **`$74.06` JLC**.
-- **Mandatory JLCPCB checkout settings** (full visual placement checklist in [`fsr_usb_stm32g431/README.md` §8](fsr_usb_stm32g431/README.md#8-jlcpcb-ordering--human-045-placement-preview-checklist)):
+- **Mandatory JLCPCB checkout settings** (step-by-step order & Day-1 bench bring-up guide: [`fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md`](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)):
   - **PCB:** 2 layers, `28.0 × 34.0 mm`, `1.6 mm` FR-4, Green solder mask, HASL lead-free, 1 oz copper, single PCB (do **not** V-cut panelize).
   - **PCBA:** **Economic**, **Top side**, **2 pcs** (or 5 pcs), **Tooling Holes: `Added by Customer`** (`TH1–TH3` already in board).
-  - **Confirm parts placement:** **Yes (`$0.45`)** — inspect `U1`, `U3`, `MK1`, `D1`, `U2`, `J1–J4`, `J5`, `J6`, `D2/D3`, and `SW1` orientation in JLCPCB's 3D placement preview before paying!
-  - **Order remark:** `"J5 (TYPE-C 16PIN) 4 through-hole shell slots have paste apertures for pin-in-paste reflow; please confirm reflow soldering of J5 shell legs."`
-- **First-flash DFU note (ST AN2606 Pattern 15 — zero programmer needed):** Unlike STM32G0/L4, a brand-new blank `STM32G431CBT6` has **no automatic blank-flash `EMPTY` bootloader**. For **both first bring-up and subsequent reflashes**, **hold `SW1` (`BOOT`) while plugging in USB-C**, release once `0483:df11` appears in `lsusb`, and flash via `dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D <fw.bin>` ([details](fsr_usb_stm32g431/README.md#3-crystal-less-rom-usb-dfu-flashing-zero-programmer-needed)).
+  - **Confirm parts placement:** **Yes (`$0.45`)** — verify the 6 items in the visual checklist below before paying!
+  - **Order remark:** Paste the exact remark block below into JLCPCB's **"Remark"** box before checkout (covers **both** `J5` shell-leg soldering AND `MK1` top-port MEMS mic protection!).
+
+### JLCPCB Checkout Remark (Copy-Paste Verbatim)
+
+```text
+1) J5 (TYPE-C-16PIN-2MD-073, LCSC C2765186): please confirm paste-in-hole reflow or wave-solder on all 4 through-hole shell mounting legs (paste apertures are included on the 4 shell slots).
+2) MK1 (ZTS6216, LCSC C481302, top-port analog MEMS microphone): NO aqueous wash and NO ultrasonic cleaning — use no-clean solder paste only; please offset the pick-and-place vacuum nozzle off the top acoustic port hole so the MEMS diaphragm is not damaged.
+```
+
+> **Why both remarks are critical:** `J5`'s 4 through-hole shell legs carry 100% of USB-C plug shear and 360° cable-shield EMI grounding, while aqueous wash, ultrasonic cleaning, or vacuum suction directly over `MK1`'s open top acoustic port will permanently destroy the `ZTS6216` MEMS diaphragm.
+
+### 6-Point `$0.45` JLCPCB Placement Preview Visual Checklist (60 Seconds Before Paying)
+
+Open JLCPCB's **3D Placement Preview** (compare side-by-side against [`fsr_usb_stm32g431/media/top_annotated.png`](fsr_usb_stm32g431/media/top_annotated.png) and [`fsr_usb_stm32g431/media/board_map.png`](fsr_usb_stm32g431/media/board_map.png)):
+
+- [ ] **1. `U1` (`STM32G431CBT6`, LQFP-48) pin-1 dot:** Pin-1 circle sits at the **front-right corner** (nearest `C9` / `J6`), aligned with the white silkscreen dot.
+- [ ] **2. `U3` (`LSM6DSVETR`, LGA-14L) pin-1 dot:** Pin-1 mark sits at the **bottom-right corner** (facing `U1` / `C4`), aligned with the silkscreen dot.
+- [ ] **3. `MK1` (`ZTS6216`, top-port MEMS mic) port & orientation:** Circular acoustic port on the **top metal lid** faces upward (unobstructed), with pin-1 corner toward `R23`/`C21`/`C19` (top-right of `MK1`).
+- [ ] **4. `D1`, `D2`, `D3` polarity:**
+  - `D1` (`SRV05-4`, SOT-23-6): pin-1 dot at **top-left** (toward `SW1` / `USB_DM`), `VBUS` pin 5 at bottom-right.
+  - `D2` (Green `STAT`, 0805) & `D3` (Red `FAULT`, 0603): cathode band/mark faces **left** (outer board edge, `GND`), anode faces right toward `R5`/`R6`.
+- [ ] **5. `J1–J4`, `J5`, `J6` openings facing outward:** `J1–J4` (GH1.25) cable mouths face **outward** off the left/right edges; `J5` USB-C mouth overhangs the **rear edge** (`y = 0`); `J6` Qwiic 4-pin JST-SH mouth faces the **front edge** (`+Y`, toward fingers) with pin 1 (`GND`) at the rear-right pad.
+- [ ] **6. `U2` (`XC6206P332MR-G`, SOT-23-3) pins:** Single pin 3 (`VIN` / `VBUS`) faces **right** (toward `C1`), while pins 1 (`GND`) and 2 (`VOUT` / `+3V3`) face **left**.
+
+> **First-flash DFU note (ST AN2606 Pattern 15 — zero programmer needed):** Unlike STM32G0/L4, a brand-new blank `STM32G431CBT6` has **no automatic blank-flash `EMPTY` bootloader**. For **both first bring-up and subsequent reflashes**, **hold `SW1` (`BOOT`) while plugging in USB-C**, release once `0483:df11` appears in `lsusb`, and run [`bringup_check.py`](fsr_usb_stm32g431/bringup_check.py) (`--check-dfu --flash`) or `dfu-util -d 0483:df11 -a 0 -s 0x08000000:leave -D <fw.bin>` ([details](fsr_usb_stm32g431/README.md#3-crystal-less-rom-usb-dfu-flashing-zero-programmer-needed) · [one-stop Day-1 checklist](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)).
 
 ### Three Mandatory Multiphysics Assembly Rules (Proven in 3D EM & FEA)
 
