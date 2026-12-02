@@ -149,7 +149,7 @@ def main():
     fig.suptitle(f"fsr_usb_stm32g431 (Rev-B) — Matching-Scale Filled Copper (28 x 34 mm, 1 Unbroken B.Cu GND Plane, {bcu_fill_pct:.1f}% Fill)",
                  color="white", fontsize=10.5, fontweight="bold", y=0.975)
     fig.text(0.5, 0.015,
-             "Cyan dashed box: USB D+/D- corridor (same X/Y on both panels)  |  Orange: +3V3 / VBUS  |  Red/Blue fill: F.Cu / B.Cu GND zones  |  0 DRC, 0 unconnected, 329/329 USB GND samples",
+             "Cyan box: USB D+/D- corridor (both panels)  |  Orange: +3V3 / VBUS  |  0 DRC, 0 unconnected, 329/329 USB GND, 0 vias & 0 F.Cu pour under U3/MK1",
              ha="center", color="#ccc", fontsize=7.2)
     plt.tight_layout(rect=[0.01, 0.035, 0.99, 0.94])
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
