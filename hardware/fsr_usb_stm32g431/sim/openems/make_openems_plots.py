@@ -56,13 +56,13 @@ def plot_1_validation_and_sparam():
         m0 = json.load(f)
     with open(SIM_DIR / "openems_pcb_results.json") as f:
         m1 = json.load(f)
-    ntw12 = rf.Network(str(SIM_DIR / "revb2_pcb_12port.s12p"))
+    ntw20 = rf.Network(str(SIM_DIR / "revb2_pcb_20port.s20p"))
 
     fig, axes = plt.subplots(2, 2, figsize=(14.5, 10.2), dpi=180)
     fig.subplots_adjust(left=0.065, right=0.96, top=0.92, bottom=0.075, wspace=0.25, hspace=0.30)
     fig.suptitle(
-        "Official openEMS v0.37.0 EC-FDTD: Textbook Validation & Real Rev-B2 PCB 12-Port S-Parameters",
-        fontsize=13, fontweight="bold", y=0.97
+        "Official openEMS v0.37.0 EC-FDTD: Textbook Validation & Real Rev-B2 PCB 20-Port (2-End) S-Parameters",
+        fontsize=12.8, fontweight="bold", y=0.97
     )
 
     # --- Panel A: Model 0a 50 Ohm Microstrip S11/S21 & Z0 vs Hammerstad-Jensen ---
@@ -146,32 +146,38 @@ def plot_1_validation_and_sparam():
         f"Rev-B2 Unbroken vs Rev-A Slotted B.Cu GND:\n"
         f"  USB_diff→F4_IN @ 100 MHz: {d_f4:+.1f} dB (CM: {d_f4_cm:+.1f} dB)\n"
         f"  $L_{{cm}}$: {m1['usb_revb']['L_cm_nH']:.2f} → {m1['usb_reva_slotted']['L_cm_nH']:.2f} nH (Δ={m1['usb_reva_slotted']['delta_L_cm_nH']:+.2f} nH)\n"
-        f"  12-Port Passivity $\\sigma_{{max}}(S)$ = {m1['passivity_sigma_max']:.4f}",
+        f"  20-Port Passivity $\\sigma_{{max}}(S)$ = {m1['passivity_sigma_max']:.4f}",
         transform=ax.transAxes, ha="left", va="top", fontsize=7.6,
         bbox=dict(boxstyle="round,pad=0.35", facecolor="#fff5f0", edgecolor="#d62728", alpha=0.95)
     )
 
-    # --- Panel D: Model 1 Full 12x12 |S| Matrix Heatmap @ 100 MHz ---
+    # --- Panel D: Model 1 Full 20x20 (2-End) |S| Matrix Heatmap @ 100 MHz ---
     ax = axes[1, 1]
-    idx100 = int(np.argmin(np.abs(ntw12.f - 100e6)))
-    S_db = 20.0 * np.log10(np.maximum(np.abs(ntw12.s[idx100]), 1e-6))
-    short_names = ["DP_U1", "DM_U1", "DP_J5", "DM_J5", "SCK", "MOSI", "F1", "F2", "F3", "F4", "MIC_R", "MIC_I"]
+    idx100 = int(np.argmin(np.abs(ntw20.f - 100e6)))
+    S_db = 20.0 * np.log10(np.maximum(np.abs(ntw20.s[idx100]), 1e-6))
+    short_names = [
+        "DP_U1", "DM_U1", "DP_J5", "DM_J5",
+        "SCK_1", "MOS_1", "SCK_3", "MOS_3",
+        "F1_U1", "F2_U1", "F3_U1", "F4_U1",
+        "F1_C5", "F2_C6", "F3_C7", "F4_C8",
+        "MR_MK", "MR_R2", "MI_U1", "MI_C1"
+    ]
     im = ax.imshow(S_db, cmap="viridis", vmin=-95, vmax=0, aspect="auto")
     cbar = fig.colorbar(im, ax=ax, fraction=0.046, pad=0.03)
     cbar.set_label("$|S_{ij}|$ @ 100 MHz (dB)")
-    ax.set_xticks(range(12))
-    ax.set_yticks(range(12))
-    ax.set_xticklabels(short_names, rotation=45, ha="right", fontsize=7.8)
-    ax.set_yticklabels(short_names, fontsize=7.8)
-    # Highlight the 4x4 Inter-FSR block (indices 6..9)
-    ax.add_patch(Rectangle((5.5, 5.5), 4.0, 4.0, fill=False, edgecolor="#ff3333", lw=2.0, ls="-"))
-    for i in range(12):
-        for j in range(12):
+    ax.set_xticks(range(20))
+    ax.set_yticks(range(20))
+    ax.set_xticklabels(short_names, rotation=55, ha="right", fontsize=6.4)
+    ax.set_yticklabels(short_names, fontsize=6.4)
+    # Highlight the 4x4 Inter-FSR MCU block (indices 8..11)
+    ax.add_patch(Rectangle((7.5, 7.5), 4.0, 4.0, fill=False, edgecolor="#ff3333", lw=1.8, ls="-"))
+    for i in range(20):
+        for j in range(20):
             v = S_db[i, j]
-            if (i == j) or (v > -55.0) or (6 <= i <= 9 and 6 <= j <= 9):
+            if (8 <= i <= 11 and 8 <= j <= 11) or (v > -20.0):
                 col = "black" if v > -38 else "white"
-                ax.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=6.4, color=col, fontweight="bold")
-    ax.set_title("D. Model 1: Full 12×12 Rev-B2 PCB $|S_{ij}|$ @ 100 MHz (Red = FSR Block)")
+                ax.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=5.3, color=col, fontweight="bold")
+    ax.set_title("D. Model 1: Full 20×20 (2-End) Rev-B2 PCB $|S_{ij}|$ @ 100 MHz")
     ax.grid(False)
 
     out_png = SIM_DIR / "openems_validation_and_sparam.png"
@@ -248,7 +254,7 @@ def plot_2_pcb_fields_and_cable():
     ax.set_aspect("equal")
     ax.set_xlabel("Board X (mm)")
     ax.set_ylabel("Board Y (mm)")
-    ax.set_title("A. openEMS HDF5 $|E|$ on F.Cu (Rev-B2 Diff USB @ 240 MHz)")
+    ax.set_title("A. openEMS HDF5 $|E|$ on F.Cu (Rev-B2 Diff USB @ 240 MHz)", pad=10)
     ax.grid(False)
 
     # --- Panel B: Rev-B2 Unbroken B.Cu |J_s| @ 240 MHz ---
@@ -262,7 +268,7 @@ def plot_2_pcb_fields_and_cable():
     ax.set_aspect("equal")
     ax.set_xlabel("Board X (mm)")
     ax.set_ylabel("Board Y (mm)")
-    ax.set_title("B. Rev-B2 Unbroken B.Cu Return Current $|J_s|$ @ 240 MHz")
+    ax.set_title("B. Rev-B2 Unbroken B.Cu Return Current $|J_s|$ @ 240 MHz", pad=10)
     ax.grid(False)
 
     # --- Panel C: Rev-A Slotted B.Cu |J_s| @ 240 MHz ---
@@ -277,7 +283,7 @@ def plot_2_pcb_fields_and_cable():
     ax.set_aspect("equal")
     ax.set_xlabel("Board X (mm)")
     ax.set_ylabel("Board Y (mm)")
-    ax.set_title("C. Rev-A Counterfactual Slotted B.Cu Return Current $|J_s|$")
+    ax.set_title("C. Rev-A Slotted B.Cu Return Current $|J_s|$ @ 240 MHz", pad=10)
     ax.text(
         0.97, 0.97,
         f"Slot-End Crowding: {m1['usb_reva_slotted']['js_crowding_delta_db']:+.1f} dB\n"
@@ -312,11 +318,11 @@ def plot_2_pcb_fields_and_cable():
     ax.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.94, fontsize=7.4)
     ax.text(
         0.03, 0.96,
-        f"3D openEMS FDTD vs Overnight 3D PEEC/MoM:\n"
-        f"  Untwisted M = {cases['untwisted']['M_eff_nH']:.2f} nH (Neumann exact: 2.89 nH)\n"
+        f"3D openEMS FDTD (Z-Matrix Loop) vs Exact 3D Neumann & PEEC:\n"
+        f"  Untwisted M = {cases['untwisted']['M_eff_nH']:.3f} nH (Exact Neumann: {m2['neumann_exact_nH']:.3f} nH, {m2['untwisted_err_vs_neumann_pct']:+.1f}%)\n"
         f"  16.7 tw/m (~15 tw/m): {cases['twisted_17tpm']['M_reduction_dB']:.1f} dB\n"
         f"  100 tw/m (1 t/cm):    {cases['twisted_100tpm']['M_reduction_dB']:.1f} dB (PEEC: -40.3 to -42.2 dB)",
-        transform=ax.transAxes, ha="left", va="top", fontsize=7.6,
+        transform=ax.transAxes, ha="left", va="top", fontsize=7.4,
         bbox=dict(boxstyle="round,pad=0.35", facecolor="#f4fbf4", edgecolor="#2ca02c", alpha=0.95)
     )
 
@@ -348,37 +354,47 @@ def plot_3_fsr_weak_signal_snr():
     fg = np.array([r["force_g"] for r in act])
     v_bare = np.array([r["delta_v_mV"] for r in act])
 
-    # Preload incremental curve
-    pre = [r for r in def22["tpu_20g_preload_sweep"] if r["delta_force_g"] > 0]
+    # Preload incremental curve (26 g exact GRAPH_RF preload -> 100% inside datasheet!)
+    pre = [r for r in def22["tpu_preload_sweep"] if r["delta_force_g"] > 0]
     fg_pre = np.array([r["delta_force_g"] for r in pre])
     v_pre = np.array([r["delta_v_mV"] for r in pre])
+    preload_g = def22["tpu_preload_g"]
 
-    # --- Panel A: FSR400B Signal Voltage vs openEMS+ngspice Noise Floors ---
+    # Distinguish sub-actuation extrapolated (<26 g) vs exact GRAPH_RF datasheet anchors (>=26 g)
+    fg_sub = np.array([r["force_g"] for r in act if not r["is_datasheet_anchor"]])
+    v_sub = np.array([r["delta_v_mV"] for r in act if not r["is_datasheet_anchor"]])
+    fg_ds = np.array([r["force_g"] for r in act if r["is_datasheet_anchor"]])
+    v_ds = np.array([r["delta_v_mV"] for r in act if r["is_datasheet_anchor"]])
+
+    # --- Panel A: FSR400B Signal Voltage vs 20-Port openEMS+ngspice Noise Floors ---
     ax = axes[0, 0]
-    ax.loglog(fg, v_bare, "o-", color="#1f77b4", lw=2.3, ms=6, label="Bare FSR400B $\\Delta V_{out}$ (22 kΩ)")
-    ax.loglog(fg_pre, v_pre, "s--", color="#2ca02c", lw=2.0, ms=5.5, label="Mild 20 g TPU-Preload $\\Delta V_{out}$")
+    ax.loglog(fg, v_bare, "-", color="#1f77b4", lw=2.1)
+    ax.loglog(fg_sub, v_sub, "o", color="#1f77b4", mfc="white", mew=1.8, ms=6.2, label="Bare FSR400B $\\Delta V$ (sub-20 g extrap.)")
+    ax.loglog(fg_ds, v_ds, "o", color="#1f77b4", ms=6.5, label="Bare FSR400B $\\Delta V$ (exact GRAPH_RF)")
+    ax.loglog(fg_pre, v_pre, "s--", color="#2ca02c", lw=2.0, ms=5.5, label=f"{preload_g:.0f} g TPU-Preload $\\Delta V$ (100% GRAPH_RF)")
 
     n_nocap = np.array([r["cases"]["untw_12cm_nocap"]["tot_1x_uV"] * 1e-3 for r in act])
     n_tw_1x = np.array([r["cases"]["tw100_12cm_100n"]["tot_1x_uV"] * 1e-3 for r in act])
     n_tw_4x = np.array([r["cases"]["tw100_12cm_100n"]["tot_4x_uV"] * 1e-3 for r in act])
     n_tw_16x = np.array([r["cases"]["tw100_12cm_100n"]["tot_16x_uV"] * 1e-3 for r in act])
 
-    ax.loglog(fg, n_nocap, "^:", color="#d62728", lw=1.8, label="Noise: Untwisted, NO 100 nF (1×)")
-    ax.loglog(fg, n_tw_1x, "-", color="#ff7f0e", lw=1.7, label="Rev-B2 Total Noise (Twisted+100nF, 1×)")
-    ax.loglog(fg, n_tw_4x, "--", color="#9467bd", lw=1.7, label="Rev-B2 Total Noise (4× HW OSR)")
-    ax.loglog(fg, n_tw_16x, "-.", color="#17becf", lw=1.7, label="Rev-B2 Total Noise (16× HW OSR)")
+    ax.loglog(fg, n_nocap, "^:", color="#d62728", lw=1.8, label="Noise: Untwisted + PCB, NO 100 nF (1×)")
+    ax.loglog(fg, n_tw_1x, "-", color="#ff7f0e", lw=1.7, label=f"Rev-B2 Worst Ch ({def22['worst_pcb_med_channel']}) 1×")
+    ax.loglog(fg, n_tw_4x, "--", color="#9467bd", lw=1.7, label="Rev-B2 Worst Ch (4× HW OSR)")
+    ax.loglog(fg, n_tw_16x, "-.", color="#17becf", lw=1.7, label="Rev-B2 Worst Ch (16× HW OSR)")
+    ax.axvline(20.0, color="#666666", ls=":", lw=1.1)
     ax.axvspan(20, 200, color="#2ca02c", alpha=0.09, label="Ripe Raspberry Grasp (20–200 g)")
     ax.set_xlabel("Applied Fingertip Force (g)  [100 g ≈ 0.98 N]")
     ax.set_ylabel("Signal / RMS Noise Voltage at ADC1 (mV)")
     ax.set_xlim(1.0, 1200)
-    ax.set_ylim(0.05, 5000)
-    ax.set_title("A. FSR400B Signal vs Rev-B2 Total Noise Floor (openEMS + ngspice-47)")
-    ax.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.93, fontsize=7.3)
+    ax.set_ylim(0.08, 6000)
+    ax.set_title("A. FSR400B Signal vs 20-Port openEMS + ngspice-47 Noise Floor")
+    ax.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.93, fontsize=6.9)
     ax.annotate(
-        f"2 g Bare: {v_bare[0]:.1f} mV\n({act[0]['cases']['tw100_12cm_100n']['margin_sigma_4x']:.0f}σ @ 4× OSR!)",
-        xy=(2.0, v_bare[0]), xytext=(3.8, 3.0),
+        f"2 g (extrap.): {v_bare[0]:.1f} mV\n({act[0]['cases']['tw100_12cm_100n']['margin_sigma_4x']:.0f}σ @ 4× OSR)",
+        xy=(2.0, v_bare[0]), xytext=(3.6, 4.5),
         arrowprops=dict(arrowstyle="->", color="#1f77b4", lw=1.3),
-        fontsize=7.8, fontweight="bold", color="#1f77b4",
+        fontsize=7.4, fontweight="bold", color="#1f77b4",
         bbox=dict(boxstyle="round,pad=0.25", facecolor="#eef6ff", edgecolor="#1f77b4")
     )
 
@@ -391,35 +407,34 @@ def plot_3_fsr_weak_signal_snr():
     snr_tw100_16x = [r["cases"]["tw100_12cm_100n"]["snr_db_16x"] for r in act]
     snr_pre_4x = [r["snr_4x_db"] for r in pre]
 
-    ax.semilogx(fg, snr_tw100_16x, "d-", color="#17becf", lw=2.1, label="Rev-B2 Twisted 1 t/cm + 100nF (16× OSR)")
-    ax.semilogx(fg, snr_tw100_4x, "o-", color="#2ca02c", lw=2.3, label="Rev-B2 Twisted 1 t/cm + 100nF (4× OSR)")
-    ax.semilogx(fg, snr_tw100_1x, "s--", color="#1f77b4", lw=1.8, label="Rev-B2 Twisted 1 t/cm + 100nF (1×)")
-    ax.semilogx(fg, snr_spivh_1x, "^:", color="#ff7f0e", lw=1.8, label="Twisted + 100nF w/ SPI1 VERY_HIGH 2ns (1×)")
-    ax.semilogx(fg, snr_nocap, "x-", color="#d62728", lw=1.9, label="Untwisted 12 cm, NO 100nF (1×)")
-    ax.semilogx(fg_pre, snr_pre_4x, "P-.", color="#9467bd", lw=1.9, label="20 g TPU Preload + Rev-B2 (4× OSR)")
+    ax.semilogx(fg, snr_tw100_16x, "d-", color="#17becf", lw=2.1, label="Rev-B2 Worst Ch + 100nF (16× OSR)")
+    ax.semilogx(fg, snr_tw100_4x, "o-", color="#2ca02c", lw=2.3, label="Rev-B2 Worst Ch + 100nF (4× OSR)")
+    ax.semilogx(fg, snr_tw100_1x, "s--", color="#1f77b4", lw=1.8, label="Rev-B2 Worst Ch + 100nF (1×)")
+    ax.semilogx(fg, snr_spivh_1x, "^:", color="#ff7f0e", lw=1.8, label=f"SPI1 VERY_HIGH 2ns ({def22['worst_pcb_vh_channel']}, 1×)")
+    ax.semilogx(fg, snr_nocap, "x-", color="#d62728", lw=1.9, label="Untwisted 12 cm + PCB, NO 100nF (1×)")
+    ax.semilogx(fg_pre, snr_pre_4x, "P-.", color="#9467bd", lw=1.9, label=f"{preload_g:.0f} g TPU Preload + Rev-B2 (4× OSR)")
     ax.axhline(14.0, color="#333333", ls="--", lw=1.3, label="5σ Reliable Detection Limit (14.0 dB)")
     ax.axvspan(20, 200, color="#2ca02c", alpha=0.08)
     ax.set_xlabel("Applied Fingertip Force (g)")
     ax.set_ylabel("Signal-to-Noise Ratio — SNR (dB)")
     ax.set_xlim(1.0, 1200)
-    ax.set_ylim(-5, 112)
+    ax.set_ylim(-18, 112)
     ax.set_title("B. FSR400B Detection SNR Across Harness & Oversampling Modes")
-    ax.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.93, fontsize=7.2)
+    ax.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.93, fontsize=7.0)
     md_tw = def22["min_detectable_force_5sigma"]["tw100_12cm_100n"]
     ax.text(
         0.03, 0.96,
-        f"5σ Electrical Min Detectable Force (Rev-B2 22 kΩ):\n"
-        f"  Bare FSR:  {md_tw['1x']['min_force_bare_g']:.2f} g (1×) / {md_tw['4x']['min_force_bare_g']:.2f} g (4×) / {md_tw['16x']['min_force_bare_g']:.2f} g (16×)\n"
-        f"  20g Preload: {md_tw['4x']['min_force_preloaded_g']:.2f} g ({md_tw['4x']['min_force_preloaded_mN']:.1f} mN) @ 4× OSR\n"
+        f"5σ Electrical Min Detectable Force (Worst Ch {def22['worst_pcb_med_channel']}, 22 kΩ):\n"
+        f"  Bare extrap.: {md_tw['1x']['min_force_bare_g']:.2f} g (1×) / {md_tw['4x']['min_force_bare_g']:.2f} g (4×) / {md_tw['16x']['min_force_bare_g']:.2f} g (16×)\n"
+        f"  {preload_g:.0f} g Preload: {md_tw['4x']['min_force_preloaded_g']:.3f} g ({md_tw['4x']['min_force_preloaded_mN']:.2f} mN) @ 4× OSR\n"
         f"  (Physical floor for bare FSR = ~20 g spacer break-over)",
-        transform=ax.transAxes, ha="left", va="top", fontsize=7.4,
+        transform=ax.transAxes, ha="left", va="top", fontsize=7.2,
         bbox=dict(boxstyle="round,pad=0.32", facecolor="#f4fbf4", edgecolor="#2ca02c", alpha=0.95)
     )
 
     # --- Panel C: Hand-Swappable 0603 R7-R10 Pull-Down Trade Study ---
     ax = axes[1, 0]
     f_cont = np.geomspace(2.0, 1000.0, 200)
-    # Match exact monotone curve from sim_fsr_weak_signal
     from sim_fsr_weak_signal import r_fsr_bare, VDD, R_LIM
     r_curve = np.array([r_fsr_bare(x) for x in f_cont])
     colors_r = {10.0: "#7f7f7f", 22.0: "#2ca02c", 47.0: "#1f77b4", 100.0: "#d62728"}
@@ -432,69 +447,71 @@ def plot_3_fsr_weak_signal_snr():
         tag = " [Rev-B2 DEFAULT]" if abs(rk - 22.0) < 0.1 else ""
         ax.semilogx(
             f_cont, v_c, color=colors_r[rk], lw=lw, ls=ls,
-            label=f"R={rk:.0f} kΩ{tag}: span={t['span_20_500_pct']:.0f}%, t90={t['rc_t90_ms']:.1f}ms, CP={t['charge_pump_1khz_lsb']:.2f}LSB"
+            label=f"R={rk:.0f} kΩ{tag}: span={t['span_26_500_pct']:.0f}%, t90={t['rc_t90_ms']:.1f}ms, CP={t['charge_pump_1khz_lsb']:.2f}LSB"
         )
-    ax.axvspan(20, 500, color="#2ca02c", alpha=0.09)
+    ax.axvspan(26, 500, color="#2ca02c", alpha=0.09)
     ax.set_xlabel("Applied Fingertip Force (g)")
     ax.set_ylabel("ADC1 Node Voltage $V_{out}$ (V)")
     ax.set_xlim(2.0, 1000.0)
     ax.set_ylim(0, 3.85)
     ax.set_title("C. Hand-Swappable 0603 Pull-Down $R_7–R_{10}$ Trade Study (10k–100k)")
-    ax.legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.94, fontsize=7.3)
+    ax.legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.94, fontsize=7.2)
     t22 = [t for t in trade if abs(t["r_pd_kohm"] - 22.0) < 0.1][0]
     ax.text(
         0.97, 0.04,
         f"Verdict: 22 kΩ is OPTIMAL default\n"
-        f"• Best 20–500 g span ({t22['span_20_500_pct']:.0f}% FS)\n"
+        f"• Best 26–500 g span ({t22['span_26_500_pct']:.1f}% FS)\n"
         f"• Fast {t22['rc_t90_ms']:.1f} ms $t_{{90\\%}}$ ({t22['rc_fc_hz']:.0f} Hz) for slip\n"
         f"• {t22['limiter_220r_err_pct']:.2f}% limiter err & {t22['charge_pump_1khz_lsb']:.2f} LSB CP@1kHz\n"
         f"• 47 kΩ option: +6 dB @ 2 g, 2× slower",
-        transform=ax.transAxes, ha="right", va="bottom", fontsize=7.5,
+        transform=ax.transAxes, ha="right", va="bottom", fontsize=7.4,
         bbox=dict(boxstyle="round,pad=0.35", facecolor="#eef6ff", edgecolor="#2ca02c", alpha=0.95)
     )
 
-    # --- Panel D: ZTS6216 Weak-Signal Analog Mic (1-10 mV) Driven by openEMS PCB EMI ---
+    # --- Panel D: ZTS6216 Weak-Signal Mic (20-Port 5 pF openEMS + TMAX=1ns + Honest Aliasing) ---
     ax = axes[1, 1]
+    mr_real = mic["stm32_10p625MHz_prbs_usb"]
+    mr_alias = mic["worst_inband_alias_10p244MHz"]
     labels = [
-        "1 mV AC\n(-15×, MED)",
-        "1 mV AC\n(-31×, MED)",
-        "1 mV AC\n(-31×, VH 2ns)",
-        "10 mV AC\n(-15×, MED)",
-        "10 mV AC\n(-31×, MED)",
+        "1 mV AC\n(-15×, 10.6M)",
+        "1 mV AC\n(-31×, 10.6M)",
+        "1 mV AC\n(-31×, Alias\n10.244M)",
+        "1 mV AC\n(-31×, VH 2ns\nAlias)",
+        "10 mV AC\n(-31×, 10.6M)",
     ]
     snrs = [
-        mic["gain_15x_med_1mV"]["snr_db"],
-        mic["gain_31x_med_1mV"]["snr_db"],
-        mic["gain_31x_vh_1mV"]["snr_db"],
-        mic["gain_15x_med_10mV"]["snr_db"],
-        mic["gain_31x_med_10mV"]["snr_db"],
+        mr_real["gain_15x_med_1mV"]["snr_db"],
+        mr_real["gain_31x_med_1mV"]["snr_db"],
+        mr_alias["gain_31x_med_1mV"]["snr_db"],
+        mr_alias["gain_31x_vh_1mV"]["snr_db"],
+        mr_real["gain_31x_med_10mV"]["snr_db"],
     ]
     emis_in = [
-        mic["gain_15x_med_1mV"]["emi_in_ref_uV"],
-        mic["gain_31x_med_1mV"]["emi_in_ref_uV"],
-        mic["gain_31x_vh_1mV"]["emi_in_ref_uV"],
-        mic["gain_15x_med_10mV"]["emi_in_ref_uV"],
-        mic["gain_31x_med_10mV"]["emi_in_ref_uV"],
+        mr_real["gain_15x_med_1mV"]["emi_in_ref_uV"],
+        mr_real["gain_31x_med_1mV"]["emi_in_ref_uV"],
+        mr_alias["gain_31x_med_1mV"]["emi_in_ref_uV"],
+        mr_alias["gain_31x_vh_1mV"]["emi_in_ref_uV"],
+        mr_real["gain_31x_med_10mV"]["emi_in_ref_uV"],
     ]
-    cols_b = ["#1f77b4", "#2ca02c", "#ff7f0e", "#17becf", "#2ca02c"]
+    cols_b = ["#1f77b4", "#2ca02c", "#17becf", "#ff7f0e", "#2ca02c"]
     x = np.arange(len(labels))
     bars = ax.bar(x, snrs, width=0.58, color=cols_b, edgecolor="#222222", lw=0.8)
     for b, sv, ev in zip(bars, snrs, emis_in):
-        ax.text(b.get_x() + b.get_width() / 2, sv + 1.2, f"{sv:.1f} dB\n(EMI {ev:.1f} µV)",
-                ha="center", va="bottom", fontsize=7.6, fontweight="bold")
+        ax.text(b.get_x() + b.get_width() / 2, sv + 1.2, f"{sv:.1f} dB\n(EMI {ev:.2f} µV)",
+                ha="center", va="bottom", fontsize=7.3, fontweight="bold")
     ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=8.0)
+    ax.set_xticklabels(labels, fontsize=7.6)
     ax.set_ylabel("Post-256kSPS FIR Audio SNR (dB)")
     ax.set_ylim(0, 88)
-    ax.set_title("D. Tier-3 ZTS6216 Mic (1–10 mV AC) Under openEMS USB+SPI1 EMI")
-    pc = mic["openems_pcb_coupling_mV"]
+    ax.set_title("D. Tier-3 ZTS6216 Mic (20-Port 5 pF openEMS + TMAX=1ns Aliasing)")
+    pc = mic["openems_20port_5pf_coupling_mV"]
     ax.text(
         0.03, 0.96,
-        f"openEMS PCB Pickup (R23 1k/C21 10n + 256kSPS 129-tap FIR):\n"
-        f"  MIC_RAW (pre-RC): USB={pc['mic_raw_usb']:.3f} mV, SPI1_MED={pc['mic_raw_spi_med']:.3f} mV\n"
-        f"  MIC_IN  (PB2):    USB={pc['mic_in_usb']:.3f} mV, SPI1_MED={pc['mic_in_spi_med']:.3f} mV (VH: {pc['mic_in_spi_vh']:.3f} mV)\n"
-        f"  ZTS6216 intrinsic floor = 7.1 µV_rms → PCB EMI completely submerged!",
-        transform=ax.transAxes, ha="left", va="top", fontsize=7.4,
+        f"20-Port 5 pF CMOS openEMS + PRBS-7 USB + Honest In-Band Aliasing:\n"
+        f"  MIC_RAW (300Ω): USB={pc['mic_raw_usb']:.3f} mV, SPI_MED={pc['mic_raw_spi_med']:.3f} mV\n"
+        f"  MIC_IN  (PB2):  USB={pc['mic_in_usb']:.3f} mV, SPI_MED={pc['mic_in_spi_med']:.3f} mV (VH: {pc['mic_in_spi_vh']:.2f} mV)\n"
+        f"  Even at worst 10.244 MHz in-band alias, EMI << 7.1 µV mic floor!",
+        transform=ax.transAxes, ha="left", va="top", fontsize=7.2,
         bbox=dict(boxstyle="round,pad=0.35", facecolor="#fffaf0", edgecolor="#ff7f0e", alpha=0.95)
     )
 

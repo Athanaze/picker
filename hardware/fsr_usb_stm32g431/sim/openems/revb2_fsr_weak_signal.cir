@@ -1,7 +1,7 @@
-* Rev-B2 FSR400B Weak-Signal + openEMS PCB/Harness EMI ngspice-47 Co-Simulation
-* Operating point: Force = 20.0 g (0.20 N), R_FSR = 180000.0 Ohm, R_pd = 22000 Ohm
-* openEMS Model 2 Harness (12cm, D=5mm): Untw M=2.887nH, Tw17 M=0.086nH, Tw100 M=0.017nH, TwPig M=0.102nH
-* openEMS Model 1 PCB (worst F1..F4): USB=0.186 mV, SPI1_MED=0.230 mV, SPI1_VH=3.583 mV
+* Rev-B2 FSR400B Weak-Signal + Exact 20-Port openEMS PCB & 3D Harness ngspice-47 Co-Simulation
+* Operating point: Force = 26.0 g (0.255 N), R_FSR = 180000.0 Ohm, R_pd = 22000 Ohm
+* openEMS Model 2 Harness (12cm, D=5mm): Untw M=3.006nH (Cm_se=0.98pF), Tw17 M=0.090nH, Tw100 M=0.017nH (Cm_se=0.71pF)
+* openEMS Model 1 20-Port Y-Matrix PCB (worst MED=F1_IN, worst VH=F1_IN): exact loaded PWL impulse waveforms!
 
 * 1) +3.3V XC6206P332MR LDO rail with realistic VBUS ripple + C2/C3/C13 (13.7 uF eff)
 V33_DC v33_0 0 DC 3.30
@@ -23,18 +23,17 @@ R_U_L   srv_uart srv_ui 100.0
 V_IM2   srv_ui 0 DC 0
 I_ARC   0 srv_ai SIN(0 0.25 8Meg 22u 1.25Meg)
 V_IM3   srv_ai 0 DC 0
-* Exact di/dt sense via L_AGG = 100 nH -> V(agg_i) = 100nH * dI_tot/dt
 B_ITOT  0 agg_i I = i(V_IM1) + i(V_IM2) + i(V_IM3)
 L_AGG   agg_i 0 100n
 R_AGGD  agg_i 0 100k
 
-* 3) openEMS Model 1 On-Board PCB EMI (bipolar zero-mean pulses at MCU ADC1 pin!)
-V_USB_P up 0 PULSE(0 0.1862m 6.00u 4n 4n 4n 166.67n)
-V_USB_N un 0 PULSE(0 -0.1862m 6.0833u 4n 4n 4n 166.67n)
-V_SPM_P spm 0 PULSE(0 0.2304m 6.02u 8n 8n 8n 100n)
-V_SPM_N snm 0 PULSE(0 -0.2304m 6.07u 8n 8n 8n 100n)
-V_SPV_P spv 0 PULSE(0 3.5833m 6.02u 2n 2n 3n 100n)
-V_SPV_N snv 0 PULSE(0 -3.5833m 6.07u 2n 2n 3n 100n)
+* 3) Exact 20-Port openEMS Loaded PCB Transient Waveforms (impulse-matched PWL, 6.6 V USB + 5 pF SPI1!)
+V_PCB_USB pcb_usb 0 PWL(0.000000e+00 0.000000e+00 9.000000e-09 1.084815e-04 9.875000e-09 -9.717930e-06 1.062500e-08 -5.011408e-04 1.125000e-08 -1.342106e-03 1.250000e-08 -3.511203e-03 1.287500e-08 -3.893898e-03 1.325000e-08 -4.009452e-03 1.350000e-08 -3.930314e-03 1.387500e-08 -3.603833e-03 1.525000e-08 -1.535511e-03 1.587500e-08 -8.225079e-04 1.650000e-08 -4.038221e-04 1.737500e-08 -1.591156e-04 4.387500e-08 0.000000e+00 8.333333e-08 0.000000e+00 9.233333e-08 -1.084815e-04 9.320833e-08 9.717930e-06 9.395833e-08 5.011408e-04 9.458333e-08 1.342106e-03 9.583333e-08 3.511203e-03 9.620833e-08 3.893898e-03 9.658333e-08 4.009452e-03 9.683333e-08 3.930314e-03 9.720833e-08 3.603833e-03 9.858333e-08 1.535511e-03 9.920833e-08 8.225079e-04 9.983333e-08 4.038221e-04 1.007083e-07 1.591156e-04 1.272083e-07 -0.000000e+00 1.666667e-07 0.000000e+00) r=0 td=6.000000e-06
+V_PCB_SPM pcb_spm 0 PWL(0.000000e+00 0.000000e+00 4.125000e-09 -2.330001e-05 7.750000e-09 -1.011400e-04 8.750000e-09 -1.116302e-04 9.625000e-09 -1.026392e-04 1.037500e-08 -7.904507e-05 1.275000e-08 5.163641e-05 1.362500e-08 9.067441e-05 1.425000e-08 1.072403e-04 1.500000e-08 1.135168e-04 1.612500e-08 1.000291e-04 1.912500e-08 3.017844e-05 2.137500e-08 9.043382e-06 4.375000e-08 6.014640e-06 4.387500e-08 0.000000e+00 4.705882e-08 0.000000e+00 5.118382e-08 2.330001e-05 5.480882e-08 1.011400e-04 5.580882e-08 1.116302e-04 5.668382e-08 1.026392e-04 5.743382e-08 7.904507e-05 5.980882e-08 -5.163641e-05 6.068382e-08 -9.067441e-05 6.130882e-08 -1.072403e-04 6.205882e-08 -1.135168e-04 6.318382e-08 -1.000291e-04 6.618382e-08 -3.017844e-05 6.843382e-08 -9.043382e-06 9.080882e-08 -6.014640e-06 9.093382e-08 -0.000000e+00 9.411765e-08 0.000000e+00) r=0 td=6.030000e-06
+V_PCB_UVH pcb_uvh 0 PWL(0.000000e+00 0.000000e+00 9.000000e-09 1.084815e-04 9.875000e-09 -9.717930e-06 1.062500e-08 -5.011408e-04 1.125000e-08 -1.342106e-03 1.250000e-08 -3.511203e-03 1.287500e-08 -3.893898e-03 1.325000e-08 -4.009452e-03 1.350000e-08 -3.930314e-03 1.387500e-08 -3.603833e-03 1.525000e-08 -1.535511e-03 1.587500e-08 -8.225079e-04 1.650000e-08 -4.038221e-04 1.737500e-08 -1.591156e-04 4.387500e-08 0.000000e+00 8.333333e-08 0.000000e+00 9.233333e-08 -1.084815e-04 9.320833e-08 9.717930e-06 9.395833e-08 5.011408e-04 9.458333e-08 1.342106e-03 9.583333e-08 3.511203e-03 9.620833e-08 3.893898e-03 9.658333e-08 4.009452e-03 9.683333e-08 3.930314e-03 9.720833e-08 3.603833e-03 9.858333e-08 1.535511e-03 9.920833e-08 8.225079e-04 9.983333e-08 4.038221e-04 1.007083e-07 1.591156e-04 1.272083e-07 -0.000000e+00 1.666667e-07 0.000000e+00) r=0 td=6.000000e-06
+V_PCB_SPV pcb_spv 0 PWL(0.000000e+00 0.000000e+00 9.875000e-09 -7.909118e-05 1.150000e-08 -2.195635e-03 1.275000e-08 3.679049e-03 1.387500e-08 -2.201741e-03 1.475000e-08 1.922541e-03 1.562500e-08 -1.742360e-03 1.662500e-08 1.328424e-03 1.750000e-08 -1.186037e-03 1.837500e-08 8.589348e-04 1.937500e-08 -7.617616e-04 2.875000e-08 8.424125e-04 2.962500e-08 -9.697726e-04 3.050000e-08 8.725982e-04 4.387500e-08 0.000000e+00 4.705882e-08 0.000000e+00 5.693382e-08 7.909118e-05 5.855882e-08 2.195635e-03 5.980882e-08 -3.679049e-03 6.093382e-08 2.201741e-03 6.180882e-08 -1.922541e-03 6.268382e-08 1.742360e-03 6.368382e-08 -1.328424e-03 6.455882e-08 1.186037e-03 6.543382e-08 -8.589348e-04 6.643382e-08 7.617616e-04 7.580882e-08 -8.424125e-04 7.668382e-08 9.697726e-04 7.755882e-08 -8.725982e-04 9.093382e-08 -0.000000e+00 9.411765e-08 0.000000e+00) r=0 td=6.030000e-06
+V_PCB_UNC pcb_unc 0 PWL(0.000000e+00 0.000000e+00 9.750000e-09 -8.464549e-04 1.037500e-08 -1.144994e-03 1.087500e-08 -1.564642e-03 1.262500e-08 -3.732437e-03 1.337500e-08 -4.049808e-03 1.400000e-08 -3.768699e-03 1.550000e-08 -2.283206e-03 1.625000e-08 -1.747236e-03 1.712500e-08 -1.396157e-03 1.850000e-08 -1.124405e-03 2.312500e-08 -5.880186e-04 2.825000e-08 -2.158595e-04 4.050000e-08 4.991604e-05 4.387500e-08 0.000000e+00 8.333333e-08 0.000000e+00 9.308333e-08 8.464549e-04 9.370833e-08 1.144994e-03 9.420833e-08 1.564642e-03 9.595833e-08 3.732437e-03 9.670833e-08 4.049808e-03 9.733333e-08 3.768699e-03 9.883333e-08 2.283206e-03 9.958333e-08 1.747236e-03 1.004583e-07 1.396157e-03 1.018333e-07 1.124405e-03 1.064583e-07 5.880186e-04 1.115833e-07 2.158595e-04 1.238333e-07 -4.991604e-05 1.272083e-07 -0.000000e+00 1.666667e-07 0.000000e+00) r=0 td=6.000000e-06
+V_PCB_SNC pcb_snc 0 PWL(0.000000e+00 0.000000e+00 1.250000e-10 -3.660800e-04 5.500000e-09 -6.096633e-04 7.125000e-09 -6.502885e-04 8.500000e-09 -6.066023e-04 9.250000e-09 -5.350754e-04 9.875000e-09 -4.462202e-04 1.100000e-08 -2.253592e-04 1.350000e-08 3.658751e-04 1.487500e-08 6.028071e-04 1.625000e-08 7.279035e-04 1.800000e-08 7.673204e-04 3.487500e-08 4.726306e-04 4.375000e-08 3.621655e-04 4.387500e-08 0.000000e+00 4.705882e-08 0.000000e+00 4.718382e-08 3.660800e-04 5.255882e-08 6.096633e-04 5.418382e-08 6.502885e-04 5.555882e-08 6.066023e-04 5.630882e-08 5.350754e-04 5.693382e-08 4.462202e-04 5.805882e-08 2.253592e-04 6.055882e-08 -3.658751e-04 6.193382e-08 -6.028071e-04 6.330882e-08 -7.279035e-04 6.505882e-08 -7.673204e-04 8.193382e-08 -4.726306e-04 9.080882e-08 -3.621655e-04 9.093382e-08 -0.000000e+00 9.411765e-08 0.000000e+00) r=0 td=6.030000e-06
 
 * --- Case 0: Quiet ratiometric baseline (identical 88nF cap, zero EMI) ---
 R_LIM0 v33 n0_v33 220.0
@@ -42,59 +41,55 @@ R_FSR0 n0_v33 n0_in 180000.0
 R_PD0  n0_in 0 22000.0
 C_F0   n0_in 0 8.8e-08 IC=0.359015
 
-* --- Case 1: Untwisted 12cm (openEMS) + Rev-B2 100nF + openEMS PCB (USB + SPI1 MEDIUM) ---
+* --- Case 1: Untwisted 12cm (openEMS M + Cm_se) + Rev-B2 100nF + Exact 20-Port PCB (MEDIUM, worst=F1_IN) ---
 R_LIM1 v33 n1_v33 220.0
-E_IND1 n1_v33 n1_i VALUE={(2.88667/100.0)*v(agg_i)}
+E_IND1 n1_v33 n1_i VALUE={(3.00639/100.0)*v(agg_i)}
 R_FSR1 n1_i n1_c 180000.0
-C_M1   srv_v n1_c 0.0242p
+C_M1   srv_v n1_c 0.9776p
 R_PD1  n1_c 0 22000.0
 L_C1   n1_c n1_e 0.8n
 R_C1   n1_e n1_k 0.05
 C_F1   n1_k 0 8.8e-08 IC=0.359015
-L_T1   n1_c n1_a 13n
-B_P1   n1_a n1_pin V = v(up) + v(un) + v(spm) + v(snm)
-C_P1   n1_pin 0 4p IC=0.359015
+B_P1   n1_c n1_pin V = v(pcb_usb) + v(pcb_spm)
+R_P1   n1_pin 0 100Meg
 
-* --- Case 2: Twisted ~15 tw/m (16.7 tw/m openEMS) + Rev-B2 100nF + openEMS PCB (MEDIUM) ---
+* --- Case 2: Twisted ~15 tw/m (16.7 tw/m openEMS) + Rev-B2 100nF + Exact 20-Port PCB (MEDIUM) ---
 R_LIM2 v33 n2_v33 220.0
-E_IND2 n2_v33 n2_i VALUE={(0.08605/100.0)*v(agg_i)}
+E_IND2 n2_v33 n2_i VALUE={(0.08955/100.0)*v(agg_i)}
 R_FSR2 n2_i n2_c 180000.0
-C_M2   srv_v n2_c 0.0005p
+C_M2   srv_v n2_c 0.7148p
 R_PD2  n2_c 0 22000.0
 L_C2   n2_c n2_e 0.8n
 R_C2   n2_e n2_k 0.05
 C_F2   n2_k 0 8.8e-08 IC=0.359015
-L_T2   n2_c n2_a 13n
-B_P2   n2_a n2_pin V = v(up) + v(un) + v(spm) + v(snm)
-C_P2   n2_pin 0 4p IC=0.359015
+B_P2   n2_c n2_pin V = v(pcb_usb) + v(pcb_spm)
+R_P2   n2_pin 0 100Meg
 
-* --- Case 3: Twisted 1 turn/cm (100 tw/m openEMS, Rev-B2 Production) + 100nF + PCB (MEDIUM) ---
+* --- Case 3: Twisted 1 turn/cm (100 tw/m openEMS, Rev-B2 Production) + 100nF + Exact 20-Port PCB (MEDIUM) ---
 R_LIM3 v33 n3_v33 220.0
-E_IND3 n3_v33 n3_i VALUE={(0.01684/100.0)*v(agg_i)}
+E_IND3 n3_v33 n3_i VALUE={(0.01745/100.0)*v(agg_i)}
 R_FSR3 n3_i n3_c 180000.0
-C_M3   srv_v n3_c 0.0002p
+C_M3   srv_v n3_c 0.7148p
 R_PD3  n3_c 0 22000.0
 L_C3   n3_c n3_e 0.8n
 R_C3   n3_e n3_k 0.05
 C_F3   n3_k 0 8.8e-08 IC=0.359015
-L_T3   n3_c n3_a 13n
-B_P3   n3_a n3_pin V = v(up) + v(un) + v(spm) + v(snm)
-C_P3   n3_pin 0 4p IC=0.359015
+B_P3   n3_c n3_pin V = v(pcb_usb) + v(pcb_spm)
+R_P3   n3_pin 0 100Meg
 
-* --- Case 4: Twisted 100 tw/m + 100nF + Worst-Case SPI1 VERY_HIGH (2ns) PCB ---
+* --- Case 4: Twisted 100 tw/m + 100nF + Worst-Case SPI1 VERY_HIGH (2ns) 20-Port PCB (worst=F1_IN) ---
 R_LIM4 v33 n4_v33 220.0
-E_IND4 n4_v33 n4_i VALUE={(0.01684/100.0)*v(agg_i)}
+E_IND4 n4_v33 n4_i VALUE={(0.01745/100.0)*v(agg_i)}
 R_FSR4 n4_i n4_c 180000.0
-C_M4   srv_v n4_c 0.0002p
+C_M4   srv_v n4_c 0.7148p
 R_PD4  n4_c 0 22000.0
 L_C4   n4_c n4_e 0.8n
 R_C4   n4_e n4_k 0.05
 C_F4   n4_k 0 8.8e-08 IC=0.359015
-L_T4   n4_c n4_a 13n
-B_P4   n4_a n4_pin V = v(up) + v(un) + v(spv) + v(snv)
-C_P4   n4_pin 0 4p IC=0.359015
+B_P4   n4_c n4_pin V = v(pcb_uvh) + v(pcb_spv)
+R_P4   n4_pin 0 100Meg
 
-* --- Case 5: Loose 28cm Untwisted Loop + 100nF + PCB (MEDIUM) (Upper-Bound Harness Stress) ---
+* --- Case 5: Loose 28cm Untwisted Loop + 100nF + Exact 20-Port PCB (MEDIUM) ---
 R_LIM5 v33 n5_v33 220.0
 E_IND5 n5_v33 n5_i VALUE={(49.54000/100.0)*v(agg_i)}
 R_FSR5 n5_i n5_c 180000.0
@@ -103,20 +98,31 @@ R_PD5  n5_c 0 22000.0
 L_C5   n5_c n5_e 0.8n
 R_C5   n5_e n5_k 0.05
 C_F5   n5_k 0 8.8e-08 IC=0.359015
-L_T5   n5_c n5_a 13n
-B_P5   n5_a n5_pin V = v(up) + v(un) + v(spm) + v(snm)
-C_P5   n5_pin 0 4p IC=0.359015
+B_P5   n5_c n5_pin V = v(pcb_usb) + v(pcb_spm)
+R_P5   n5_pin 0 100Meg
 
-* --- Case 6: Untwisted 12cm NO 100nF Cap (why C5-C8 are mandatory!) ---
+* --- Case 6: Untwisted 12cm NO 100nF Cap + Exact NO-CAP 20-Port PCB (B_P6 INCLUDED!) ---
 R_LIM6 v33 n6_v33 220.0
-E_IND6 n6_v33 n6_i VALUE={(2.88667/100.0)*v(agg_i)}
-R_FSR6 n6_i n6_pin 180000.0
-C_M6   srv_v n6_pin 0.0242p
-R_PD6  n6_pin 0 22000.0
-C_P6   n6_pin 0 15p IC=0.359015
+E_IND6 n6_v33 n6_i VALUE={(3.00639/100.0)*v(agg_i)}
+R_FSR6 n6_i n6_c 180000.0
+C_M6   srv_v n6_c 0.9776p
+R_PD6  n6_c 0 22000.0
+C_P6   n6_c 0 15p IC=0.359015
+B_P6   n6_c n6_pin V = v(pcb_unc) + v(pcb_snc)
+R_P6   n6_pin 0 100Meg
+
+* --- Case 7: Quiet-Board / USB-Idle Sensor Read (Twisted 100 tw/m + 100nF, Cable-Only EMI!) ---
+R_LIM7 v33 n7_v33 220.0
+E_IND7 n7_v33 n7_i VALUE={(0.01745/100.0)*v(agg_i)}
+R_FSR7 n7_i n7_pin 180000.0
+C_M7   srv_v n7_pin 0.7148p
+R_PD7  n7_pin 0 22000.0
+L_C7   n7_pin n7_e 0.8n
+R_C7   n7_e n7_k 0.05
+C_F7   n7_k 0 8.8e-08 IC=0.359015
 
 .options method=gear maxord=2 reltol=1e-4
-.tran 4n 60u 8u 4n uic
+.tran 2n 60u 8u 4n uic
 .control
 run
 let dv1 = v(n1_pin) - v(n0_in)
@@ -125,12 +131,14 @@ let dv3 = v(n3_pin) - v(n0_in)
 let dv4 = v(n4_pin) - v(n0_in)
 let dv5 = v(n5_pin) - v(n0_in)
 let dv6 = v(n6_pin) - v(n0_in)
+let dv7 = v(n7_pin) - v(n0_in)
 let dl1 = 4095 * dv1 / v(v33)
 let dl2 = 4095 * dv2 / v(v33)
 let dl3 = 4095 * dv3 / v(v33)
 let dl4 = 4095 * dv4 / v(v33)
 let dl5 = 4095 * dv5 / v(v33)
 let dl6 = 4095 * dv6 / v(v33)
+let dl7 = 4095 * dv7 / v(v33)
 let c0  = 4095 * v(n0_in) / v(v33)
 meas tran v0_avg avg v(n0_in) from=8u to=60u
 meas tran c0_avg avg c0 from=8u to=60u
@@ -152,7 +160,10 @@ meas tran lsb5 rms dl5 from=8u to=60u
 meas tran rms6 rms dv6 from=8u to=60u
 meas tran pp6  pp  dv6 from=8u to=60u
 meas tran lsb6 rms dl6 from=8u to=60u
-echo "FSR_RES $&v0_avg $&c0_avg $&rms1 $&pp1 $&lsb1 $&rms2 $&pp2 $&lsb2 $&rms3 $&pp3 $&lsb3 $&rms4 $&pp4 $&lsb4 $&rms5 $&pp5 $&lsb5 $&rms6 $&pp6 $&lsb6"
+meas tran rms7 rms dv7 from=8u to=60u
+meas tran pp7  pp  dv7 from=8u to=60u
+meas tran lsb7 rms dl7 from=8u to=60u
+echo "FSR_RES $&v0_avg $&c0_avg $&rms1 $&pp1 $&lsb1 $&rms2 $&pp2 $&lsb2 $&rms3 $&pp3 $&lsb3 $&rms4 $&pp4 $&lsb4 $&rms5 $&pp5 $&lsb5 $&rms6 $&pp6 $&lsb6 $&rms7 $&pp7 $&lsb7"
 quit
 .endc
 .end
