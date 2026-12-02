@@ -4,29 +4,29 @@ Remaining unbought parts — plus the safe no-melt sensor connection guide — f
 
 > **Already owned / ordered (not listed below):**
 > - **Ordered at JLCPCB:** Assembled **`fsr_usb_stm32g431` Rev-B2** sensor PCB (`STM32G431CBT6` + `LSM6DSVETR` + `J1–J6`). When the boards arrive, follow the one-stop **[Day-1 Bring-Up & Order Checklist](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)** and run **[`bringup_check.py`](fsr_usb_stm32g431/bringup_check.py)** (pre-power multimeter check, DFU flash, automated rail/sensor self-test, and 60-second kitchen-scale calibration).
-> - **Already on hand:** `FSR400B` sensors, cameras, `ESP32-CAM` modules, `M2`/`M3`/`M4` fasteners & brass heat-set inserts, zip ties, `USB-C` cable, `PETG` filament, `3K` carbon-fiber tubes, resistor kit, kitchen scale, and digital multimeter (see [`mechanical/hand_saddle/README.md`](mechanical/hand_saddle/README.md#fasteners-cables--hardware-bom-one-hand) for print and fastener specs).
+> - **No-melt `FSR400B` connection & mounting supplies (on hand):** `2.54 mm` female Dupont jumpers, plain non-adhesive `Ø 1.5 mm` & `Ø 3.5–4.0 mm` heat-shrink tubing, narrow Kapton tape, and thin `≤ 0.1 mm` non-foam double-sided film tape.
+> - **Filaments & hand/rover hardware (on hand):** **`TPU` filament spool** (prints the zero-support [`fsr_fingertip_puck/`](mechanical/fsr_fingertip_puck/README.md) fingertip sleeves & domes directly, `~18 g` for 4 fingers), `PETG` filament, `FSR400B` sensors, cameras, `ESP32-CAM` modules, `M2`/`M3`/`M4` fasteners & brass heat-set inserts, zip ties, `USB-C` cable, `3K` carbon-fiber tubes, resistor kit, kitchen scale, and digital multimeter (see [`mechanical/hand_saddle/README.md`](mechanical/hand_saddle/README.md#fasteners-cables--hardware-bom-one-hand) for print and fastener specs).
 
-> **Quick navigation:** [Remaining order overview](#remaining-order-overview-at-a-glance) · [1.1 JST GH 1.25 mm cables](#11-pre-wired-jst-gh-125-mm-2-pin-cables) · [1.2 No-melt connection supplies](#12-no-melt-fsr400b-connection-and-fingertip-mounting-supplies) · [2. Optional upgrades](#2-optional-upgrades-skip-if-already-owned) · [3. How to connect FSR400B safely (no-melt guide)](#3-how-to-connect-fsr400b-sensors-to-the-gh125-cables-safely) · [Day-1 Bring-Up Checklist](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)
+> **Quick navigation:** [Still need to buy (at a glance)](#still-need-to-buy-at-a-glance) · [1.1 JST GH 1.25 mm cables](#11-pre-wired-jst-gh-125-mm-2-pin-cables) · [2. Optional later upgrades](#2-optional-later-upgrades) · [3. How to connect FSR400B safely (no-melt guide)](#3-how-to-connect-fsr400b-sensors-to-the-gh125-cables-safely) · [Day-1 Bring-Up Checklist](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)
 
 ---
 
-## Remaining order overview (at a glance)
+## Still need to buy (at a glance)
 
 | Priority & Bucket | Where | Remaining unbought items | Approx. cost (USD / CHF) |
 |---|---|---|---:|
-| **1.1 Required — Board cables** | AliExpress / drone shop | `10 ×` **JST GH 1.25 mm 2-pin** single-ended `300 mm` `28 AWG` cables (**raised top locking latch — NOT `MX1.25`!**) | `~$3–6` (`~CHF 3–5`) |
-| **1.2 Required — No-melt FSR supplies** | AliExpress / local electronics | `2.54 mm` female Dupont jumper wires (or pre-made GH1.25-to-Dupont 30 cm), plain non-adhesive `Ø 1.5 mm` & `Ø 3.5–4.0 mm` heat-shrink, narrow `5–10 mm` Kapton tape, thin `≤ 0.1 mm` non-foam double-sided film tape *(optional Method 2 only: low-temp/leaded solder & smooth-jaw alligator clips)* | `~$6–12` (`~CHF 5–11`) |
-| **Required subtotal (hand bring-up)** | — | **Everything still needed to wire & test the ordered PCB** | **`~$9–18` (`~CHF 8–16`)** |
-| **2.1 Optional — Rover crawler motor** | AliExpress / RC shop | `1 ×` **540-size `55T` or `80T` brushed crawler motor** for Absima Hot Shot *(confirm 2-wire brushed stock motor first; optional smaller steel pinion `~CHF 2–3`)* | `~$5–10` (`~CHF 4.50–8.50`) |
-| **2.2 Optional — Fingertip puck elastomer** | 3D-print / silicone shop *(skip if TPU owned)* | **Option A:** `TPU 85A–95A` (`1.75 mm`, only `~18 g` needed for 4 fingers) for [`fsr_fingertip_puck/`](mechanical/fsr_fingertip_puck/README.md) sleeves/pucks — **OR Option B:** two-part platinum-cure **`Shore 00-30 / 10A` silicone** trial kit for the PETG cast mold | `~$17–28` (`~CHF 15–25`, TPU) *or* `~$22–40` (`~CHF 20–35`, silicone) |
+| **1.1 Required now — Board cables** | AliExpress / drone shop | `10 ×` pre-wired **JST GH 1.25 mm 2-pin** single-ended `300 mm` `28 AWG` locking cables (**raised top locking latch — NOT `MX1.25`!**) | `~$3–6` (`~CHF 3–5`) |
+| **Required subtotal (hand bring-up)** | — | **Only remaining purchase needed to wire & test the ordered PCB** | **`~$3–6` (`~CHF 3–5`)** |
+| **2.1 Optional later — Rover crawler motor** | AliExpress / RC shop | `1 ×` Absima Hot Shot `540`-size **`55T` or `80T` brushed crawler motor** *(confirm 2-wire brushed stock motor first)* + optional smaller steel pinion (`~CHF 2–3`) | `~$5–10` (`~CHF 4.50–8.50`) *(+ `~CHF 2–3` pinion)* |
+| **2.2 Optional later — Cast silicone pucks** | Silicone / mold shop *(alternative to owned `TPU`)* | Two-part platinum-cure **`Shore 00-30 / 10A` silicone** trial kit + mold release — *only* if you later want to cast ultra-soft silicone domes in the PETG mold instead of printing `TPU` directly | `~$22–40` (`~CHF 20–35`) |
 
-*Totals at `~0.85–0.88 CHF/USD`: **Required only = `~CHF 8–16`** · **Required + `55T/80T` crawler motor = `~CHF 12.50–24.50`** · **Required + crawler motor + `TPU` spool = `~CHF 27.50–49.50`** (all well under the `CHF 61.73` Swiss import VAT cliff).*
+*Totals at `~0.85–0.88 CHF/USD`: **Required now = `~CHF 3–5`** · **Required + `55T/80T` crawler motor = `~CHF 7.50–13.50`** (`~CHF 9.50–16.50` with optional steel pinion) · **Required + crawler motor + optional cast silicone kit = `~CHF 27.50–48.50`** (`~CHF 29.50–51.50` with pinion) — all well under the `CHF 61.73` Swiss import VAT cliff.*
 
 ---
 
-## 1. Required now: AliExpress board cables & no-melt FSR supplies
+## 1. Required now: Pre-wired board cables
 
-Order these while the JLCPCB boards are in transit so you can plug in and calibrate all four fingers on Day 1.
+Order this single cable pack while the JLCPCB boards are in transit — with the Rev-B2 PCB ordered and your no-melt `FSR400B` connection/mounting supplies already on hand, these cables are the only remaining required purchase for Day-1 bring-up.
 
 ### 1.1 Pre-wired JST GH 1.25 mm 2-pin cables
 
@@ -59,38 +59,26 @@ The board headers (`J1–J4`) are **Hong Cheng `HC-GH1.25-2PWT`** (LCSC `C531518
 | `F3` (`J3`) | Middle | Right, front | **210 mm** |
 | `F4` (`J4`) | Ring | Right, rear | **205 mm** |
 
-### 1.2 No-melt FSR400B connection and fingertip mounting supplies
-
-| Qty | Item | Exact spec | Needed for |
-|---:|---|---|---|
-| 1 pack (10–20 pcs) | **2.54 mm female Dupont jumper wires** (F-F, 10 cm, 28 AWG) | Standard 0.1" (2.54 mm) female crimp sockets (2-pin housings handy) | **Method 1** solderless-on-sensor adapter leads *(or buy pre-made `GH1.25 2P to Dupont 2P Female` 30 cm cables with the GH top locking latch)* |
-| 1 assortment | **Heat-shrink tubing (plain, NON-adhesive)** | Must include **Ø 1.5 mm** (individual pins/wires) and **Ø 3.5–4.0 mm** (pair over-sleeve) | Insulating both pins/joints without sealing the FSR air vent |
-| 1 roll | **Kapton (polyimide) tape** | 5–10 mm narrow width | Securing the sensor joint and insulating tight spots cleanly |
-| 1 roll / sheet | **Thin double-sided adhesive film tape** | Thin film/laminating tape (e.g., 3M 467MP, **≤ 0.1 mm**; **NOT thick foam tape**) | Mounting each FSR flat onto its Ø 8 mm rigid fingertip backing disc / PETG shim |
-| 1 spool *(optional — Method 2 soldering only)* | **Low-temp solder (`Sn42/Bi58`, 138 °C)** OR **leaded solder (`Sn63/Pb37`, 183 °C)** | 0.5–0.8 mm rosin-core wire | Only needed if choosing Method 2 tab soldering (or wire-to-wire splices in Method 1); **never use lead-free SAC305 on FSR tabs** |
-| 2 pcs *(optional — Method 2 soldering only)* | **Small alligator/crocodile clips** or reverse-action metal tweezers | Smooth/flat metal jaws | Only needed if choosing Method 2 — clamped on the metal pin between the PET film and solder spot as a heat sink |
-
 ---
 
-## 2. Optional upgrades (skip if already owned)
+## 2. Optional later upgrades
 
-None of these block Day-1 PCB bring-up; buy only what you do not already have on hand.
+None of these block Day-1 PCB bring-up; buy only if you decide to add them later.
 
 ### 2.1 Absima Hot Shot `55T` / `80T` brushed crawler motor swap
 
 | Qty | Item | Exact spec | Approx. cost | Notes |
 |---:|---|---|---:|---|
-| 1 *(optional)* | **540-size brushed crawler motor (`55T` or `80T`)** | Standard 540 can, 3.175 mm shaft, 2-wire brushed (`55T` or `80T` winding) | `~CHF 4.50–8.50` (`~$5–10`) | **Check motor wires first** (2 wires = brushed `40A` ESC; 3 wires = brushless). Replaces the fast stock `15T` motor on the existing `40A` brushed ESC for `~4–5×` slower crawl & `~4–5×` higher torque per amp under SO-101 arm payload ([`corridor_buggy/README.md` §3](corridor_buggy/README.md#cheapest-upgrade-path-confirm-motor-type-then-swap-to-a-55t-or-80t-crawler-motor)). |
+| 1 *(optional)* | **540-size brushed crawler motor (`55T` or `80T`)** | Standard 540 can, 3.175 mm shaft, 2-wire brushed (`55T` or `80T` winding) | `~CHF 4.50–8.50` (`~$5–10`) | **Confirm 2-wire brushed motor first** (2 wires = brushed `40A` ESC; 3 wires = brushless). Replaces the fast stock `15T` motor on the existing `40A` brushed ESC for `~4–5×` slower crawl & `~4–5×` higher torque per amp under SO-101 arm payload ([`corridor_buggy/README.md` §3](corridor_buggy/README.md#cheapest-upgrade-path-confirm-motor-type-then-swap-to-a-55t-or-80t-crawler-motor)). |
 | 1 *(optional)* | **Smaller steel pinion gear** | `3.175 mm` bore; **verify stock spur pitch (`48DP` vs `Mod 0.6`) before buying** | `~CHF 2–3` | Optional extra mechanical gear reduction alongside the `55T/80T` motor. |
 
-### 2.2 Fingertip actuator puck elastomer (`TPU 85A–95A` or `Shore 00-30 / 10A` silicone)
+### 2.2 Optional ultra-soft cast silicone pucks (alternative to owned `TPU`)
 
-For the zero-support Amazing Hand fingertip actuator pucks & strain-relief sleeves in [`mechanical/fsr_fingertip_puck/`](mechanical/fsr_fingertip_puck/README.md) (eliminates the bare `~20 g` `FSR400B` dead-zone → `0.016 g` preloaded touch resolution). **Pick Option A or Option B only if not already owned** — the companion backing shims and 2-cavity mold print in PETG (already owned).
+The zero-support Amazing Hand fingertip actuator pucks & strain-relief sleeves in [`mechanical/fsr_fingertip_puck/`](mechanical/fsr_fingertip_puck/README.md) (eliminating the bare `~20 g` `FSR400B` dead-zone → `0.016 g` preloaded touch resolution) print directly from your **already-owned `TPU` spool** (`~18 g` for 4 fingers) alongside PETG backing shims. Buy this silicone trial kit **only if you later want to cast even softer silicone domes** in the PETG 2-cavity mold instead of printing `TPU` directly.
 
-| Option | Item | Exact spec | Approx. cost | Notes |
-|---|---|---|---:|---|
-| **Option A** *(easiest)* | **Soft `TPU 85A–95A` filament** | `1.75 mm`, Shore `85A` (extra berry-gentle) or `95A` (easiest on direct-drive), `250 g`–`1 kg` spool | `~CHF 15–25` (`~$17–28`) | Prints all 4× `fingertip_fsr_sleeve.stl` caps + `fsr400b_dome_puck.stl` pucks (`~18 g` total for 4 fingers; supports OFF). Skip if you already own TPU! |
-| **Option B** *(cast silicone)* | **Two-part platinum-cure silicone (`Shore 00-30` or `10A`) + mold release** | Trial kit (e.g., Smooth-On Ecoflex `00-30` or Dragon Skin `10A`) | `~CHF 20–35` (`~$22–40`) | Casts ultra-soft berry-gentle domes in the PETG 2-cavity mold [`fsr400b_silicone_mold.stl`](mechanical/fsr_fingertip_puck/README.md#casting-ultra-soft-shore-00-30--10a-silicone-pucks-part-c-mold). |
+| Qty | Item | Exact spec | Approx. cost | Notes |
+|---:|---|---|---:|---|
+| 1 kit *(optional)* | **Two-part platinum-cure silicone (`Shore 00-30` or `10A`) + mold release** | Trial kit (e.g., Smooth-On Ecoflex `00-30` or Dragon Skin `10A`) | `~CHF 20–35` (`~$22–40`) | Ultra-soft berry-gentle alternative to printed `TPU`, cast in the PETG 2-cavity mold [`fsr400b_silicone_mold.stl`](mechanical/fsr_fingertip_puck/README.md#casting-ultra-soft-shore-00-30--10a-silicone-pucks-part-c-mold). |
 
 ---
 
