@@ -59,7 +59,7 @@
       "pass": true
     },
     "fingertip_fsr_sleeve": {
-      "description": "Part B \u2014 Slip-On TPU 85A\u201395A Amazing Hand Fingertip Sleeve",
+      "description": "Part B \u2014 Slip-On TPU 85A\u201395A Fingertip Sleeve (+X Right-Exit)",
       "profile": "TPU",
       "stl_bytes": 879584,
       "step_bytes": 1968619,
@@ -99,6 +99,62 @@
         "estimated printing time (normal mode)": "37m 35s",
         "layers": 154,
         "extruded_mm": 279025.57,
+        "support_extruded_mm": 0.0
+      },
+      "slice_auto_support_45": {
+        "exit": 0,
+        "support_extruded_mm": 0.0
+      },
+      "overhang_analysis": {
+        "overhang_steeper_than_45deg_mm2": 0.0,
+        "horizontal_ceiling_mm2": 0.0,
+        "overhang_at_45deg_mm2": 0.0,
+        "unsupported_total_mm2": 0.0,
+        "worst_facets_(z_mm,deg_from_vert,area_mm2)": []
+      },
+      "pass": true
+    },
+    "fingertip_fsr_sleeve_mirror": {
+      "description": "Part B-Mirror \u2014 Mirrored TPU 85A\u201395A Fingertip Sleeve (-X Left-Exit)",
+      "profile": "TPU",
+      "stl_bytes": 879584,
+      "step_bytes": 1969385,
+      "watertight": true,
+      "is_volume": true,
+      "components": 1,
+      "facets": 17590,
+      "volume_mm3": 3624.17,
+      "zmin_mm": 0.0,
+      "size_xyz_mm": [
+        26.77,
+        27.41,
+        30.8
+      ],
+      "prusaslicer_manifold": true,
+      "prusaslicer_repaired_facets": 0,
+      "prusaslicer_info": {
+        "size_x": "26.770914",
+        "size_y": "27.407217",
+        "size_z": "30.799999",
+        "min_x": "-13.904347",
+        "min_y": "-13.566810",
+        "min_z": "-0.000000",
+        "max_x": "12.866567",
+        "max_y": "13.840407",
+        "max_z": "30.799999",
+        "number_of_facets": "17590",
+        "manifold": "yes",
+        "number_of_parts": "1",
+        "volume": "3624.185547"
+      },
+      "slice_no_support": {
+        "filament used [mm]": "1485.94",
+        "filament used [cm3]": "3.57",
+        "filament used [g]": "4.32",
+        "total filament used [g]": "4.32",
+        "estimated printing time (normal mode)": "38m 27s",
+        "layers": 154,
+        "extruded_mm": 228479.26,
         "support_extruded_mm": 0.0
       },
       "slice_auto_support_45": {
@@ -256,6 +312,34 @@
       "min_distance_mm": 0.0835,
       "pass": true
     },
+    "sleeve_mirror_vs_distal_shell": {
+      "a": "sleeve_mirror_asm",
+      "b": "distal_shell_ref",
+      "intersection_volume_mm3": 0.0,
+      "min_distance_mm": 0.0156,
+      "pass": true
+    },
+    "sleeve_mirror_vs_distal_bone": {
+      "a": "sleeve_mirror_asm",
+      "b": "distal_bone_ref",
+      "intersection_volume_mm3": 0.0,
+      "min_distance_mm": 1.3105,
+      "pass": true
+    },
+    "sleeve_mirror_vs_fsr400b_mirror": {
+      "a": "sleeve_mirror_asm",
+      "b": "fsr_all_mirror_ref",
+      "intersection_volume_mm3": 0.0,
+      "min_distance_mm": 0.05,
+      "pass": true
+    },
+    "sleeve_mirror_vs_backing_shim": {
+      "a": "sleeve_mirror_asm",
+      "b": "backing_shim_asm",
+      "intersection_volume_mm3": 0.0,
+      "min_distance_mm": 0.0835,
+      "pass": true
+    },
     "backing_shim_vs_distal_shell": {
       "a": "backing_shim_asm",
       "b": "distal_shell_ref",
@@ -312,6 +396,19 @@
       "outer_pad_diameter_mm": 9.0
     },
     "part_b_fingertip_sleeve": {
+      "boss_center_offset_mm": 0.0005,
+      "boss_diameter_mm": 4.4,
+      "boss_frustum_root_diameter_mm": 5.04,
+      "fsr_active_diameter_mm": 5.08,
+      "radial_margin_to_spacer_ring_mm": 0.34,
+      "margin_pass_ge_0_30mm": true,
+      "root_inside_active_circle": true,
+      "boss_nominal_axial_gap_mm": 0.05,
+      "min_spacer_ring_air_gap_mm": 0.37,
+      "tail_inner_bend_radius_mm": 7.2,
+      "tail_bend_pass_ge_4mm": true
+    },
+    "part_b_fingertip_sleeve_mirror": {
       "boss_center_offset_mm": 0.0005,
       "boss_diameter_mm": 4.4,
       "boss_frustum_root_diameter_mm": 5.04,

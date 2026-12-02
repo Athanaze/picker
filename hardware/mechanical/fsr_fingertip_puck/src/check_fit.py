@@ -31,7 +31,8 @@ os.makedirs(CHECKS_DIR, exist_ok=True)
 
 PRINT_PARTS = [
     ("fsr400b_dome_puck", "TPU", "Part A — Standalone TPU 85A–95A Actuator Dome Puck"),
-    ("fingertip_fsr_sleeve", "TPU", "Part B — Slip-On TPU 85A–95A Amazing Hand Fingertip Sleeve"),
+    ("fingertip_fsr_sleeve", "TPU", "Part B — Slip-On TPU 85A–95A Fingertip Sleeve (+X Right-Exit)"),
+    ("fingertip_fsr_sleeve_mirror", "TPU", "Part B-Mirror — Mirrored TPU 85A–95A Fingertip Sleeve (-X Left-Exit)"),
     ("fsr400b_silicone_mold", "PETG", "Part C — 2-Cavity PETG Silicone Casting Mold Plate"),
     ("fsr400b_backing_shim", "PETG", "Companion — Contoured Rigid PETG Backing Shim"),
 ]
@@ -296,12 +297,13 @@ def audit_part_b_boss_and_tail(sleeve_asm, fsr_disc, fsr_tail):
     boss_gaps = np.linalg.norm(blocs - boss_origins[bidx], axis=1)
     boss_axial_gap = float(np.median(boss_gaps)) if len(boss_gaps) else 0.0
 
-    # Verify flex-tail inner bend radius directly from fsr_tail vertices in Pad Frame
+    # Verify flex-tail inner bend radius directly from fsr_tail vertices in Pad Frame (supports both +u and -u mirror!)
     p_tail = hand_to_pad_pts(fsr_tail.vertices)
+    u_abs = np.abs(p_tail[:, 0])
     u_c = P.FSR_OUTER_D / 2.0
     w_c = P.FSR_W0 - P.TAIL_BEND_R
-    arc_mask = (p_tail[:, 0] > u_c + 0.5) & (p_tail[:, 2] > w_c + 0.5)
-    arc_r = np.hypot(p_tail[arc_mask, 0] - u_c, p_tail[arc_mask, 2] - w_c)
+    arc_mask = (u_abs > u_c + 0.5) & (p_tail[:, 2] > w_c + 0.5)
+    arc_r = np.hypot(u_abs[arc_mask] - u_c, p_tail[arc_mask, 2] - w_c)
     measured_tail_r = float(np.min(arc_r)) if len(arc_r) else P.TAIL_BEND_R
 
     return {
@@ -437,7 +439,8 @@ def main():
     # 2. Exact manifold3d interference checks on assembled geometry
     asm_names = [
         "distal_shell_ref", "distal_bone_ref", "fsr_all_ref", "fsr_disc_ref",
-        "fsr_tail_ref", "backing_shim_asm", "puck_a_asm", "sleeve_asm",
+        "fsr_tail_ref", "fsr_all_mirror_ref", "fsr_tail_mirror_ref",
+        "backing_shim_asm", "puck_a_asm", "sleeve_asm", "sleeve_mirror_asm",
         "mold_base_mated", "mold_lid_mated",
     ]
     asm = {k: load_mesh(os.path.join(WORK, f"{k}.stl")) for k in asm_names}
@@ -447,6 +450,10 @@ def main():
         ("sleeve_vs_distal_bone", "sleeve_asm", "distal_bone_ref"),
         ("sleeve_vs_fsr400b_full", "sleeve_asm", "fsr_all_ref"),
         ("sleeve_vs_backing_shim", "sleeve_asm", "backing_shim_asm"),
+        ("sleeve_mirror_vs_distal_shell", "sleeve_mirror_asm", "distal_shell_ref"),
+        ("sleeve_mirror_vs_distal_bone", "sleeve_mirror_asm", "distal_bone_ref"),
+        ("sleeve_mirror_vs_fsr400b_mirror", "sleeve_mirror_asm", "fsr_all_mirror_ref"),
+        ("sleeve_mirror_vs_backing_shim", "sleeve_mirror_asm", "backing_shim_asm"),
         ("backing_shim_vs_distal_shell", "backing_shim_asm", "distal_shell_ref"),
         ("backing_shim_vs_fsr400b", "backing_shim_asm", "fsr_all_ref"),
         ("fsr400b_vs_distal_shell", "fsr_all_ref", "distal_shell_ref"),
@@ -466,13 +473,18 @@ def main():
             "min_distance_mm": mind,
             "pass": ok,
         }
-        print(f"[FIT ] {label:30s} | inter={vol} mm3 | min_dist={mind:.4f} mm | PASS={ok}", flush=True)
+        print(f"[FIT ] {label:32s} | inter={vol} mm3 | min_dist={mind:.4f} mm | PASS={ok}", flush=True)
 
     # 3. Direct STL measurement of actuator boss concentricity, radial margin & tail bend radius
     puck_a_mesh = load_mesh(os.path.join(PKG, "fsr400b_dome_puck.stl"))
     audit_a = audit_part_a_boss(puck_a_mesh)
     audit_b = audit_part_b_boss_and_tail(asm["sleeve_asm"], asm["fsr_disc_ref"], asm["fsr_tail_ref"])
-    results["boss_and_tail_audit"] = {"part_a_dome_puck": audit_a, "part_b_fingertip_sleeve": audit_b}
+    audit_bm = audit_part_b_boss_and_tail(asm["sleeve_mirror_asm"], asm["fsr_disc_ref"], asm["fsr_tail_mirror_ref"])
+    results["boss_and_tail_audit"] = {
+        "part_a_dome_puck": audit_a,
+        "part_b_fingertip_sleeve": audit_b,
+        "part_b_fingertip_sleeve_mirror": audit_bm,
+    }
 
     audit_ok = (
         audit_a["margin_pass_ge_0_30mm"]
@@ -482,12 +494,18 @@ def main():
         and audit_b["root_inside_active_circle"]
         and audit_b["min_spacer_ring_air_gap_mm"] >= 0.30
         and audit_b["tail_bend_pass_ge_4mm"]
+        and audit_bm["margin_pass_ge_0_30mm"]
+        and audit_bm["boss_center_offset_mm"] < 0.02
+        and audit_bm["root_inside_active_circle"]
+        and audit_bm["min_spacer_ring_air_gap_mm"] >= 0.30
+        and audit_bm["tail_bend_pass_ge_4mm"]
     )
     if not audit_ok:
         results["all_checks_pass"] = False
 
     print("[BOSS] Part A:", json.dumps(audit_a), flush=True)
     print("[BOSS] Part B:", json.dumps(audit_b), flush=True)
+    print("[BOSS] Part B-Mirror:", json.dumps(audit_bm), flush=True)
     print(f"[ALL ] ALL CHECKS PASS = {results['all_checks_pass']}", flush=True)
 
     # Write JSON
@@ -542,18 +560,19 @@ def write_markdown_report(R, path):
 
     a = R["boss_and_tail_audit"]["part_a_dome_puck"]
     b = R["boss_and_tail_audit"]["part_b_fingertip_sleeve"]
+    bm = R["boss_and_tail_audit"]["part_b_fingertip_sleeve_mirror"]
     lines.extend([
         "",
         "## 3. Actuator Boss Concentricity, Spacer-Ring Margin & Flex-Tail Bend Radius",
         "",
-        "| Criterion | Requirement | Part A (`fsr400b_dome_puck`) | Part B (`fingertip_fsr_sleeve`) | Verdict |",
-        "|---|---|---|---|---|",
-        f"| Flat inner contact boss diameter | `Ø 4.40 mm` (`< Ø 5.08 mm` active) | **`Ø {a['boss_diameter_mm']:.3f} mm`** | **`Ø {b['boss_diameter_mm']:.3f} mm`** (root `Ø {b['boss_frustum_root_diameter_mm']:.3f} mm`) | **PASS** |",
-        f"| Concentricity error vs `FSR400B` active center | `< 0.02 mm` | **`{a['boss_center_offset_mm']:.4f} mm`** | **`{b['boss_center_offset_mm']:.4f} mm`** | **PASS** |",
-        f"| Radial margin from boss to `Ø 5.08–7.62 mm` spacer ring | `≥ 0.30 mm` | **`{a['radial_margin_to_spacer_ring_mm']:.3f} mm`** | **`{b['radial_margin_to_spacer_ring_mm']:.3f} mm`** | **PASS** |",
-        f"| Axial air relief above outer spacer ring | `≥ 0.30 mm` (no load bridging) | **`{a['annular_spacer_relief_mm']:.3f} mm`** | **`{b['min_spacer_ring_air_gap_mm']:.3f} mm`** | **PASS** |",
-        f"| Self-centering alignment skirt / sleeve preload clearance | `Ø 7.90 mm` ID × `0.35 mm` / `0.05 mm` CAD datum | `Ø {a['alignment_skirt_id_mm']:.3f} mm` × `{a['alignment_skirt_recess_mm']:.3f} mm` | `{b['boss_nominal_axial_gap_mm']:.3f} mm` CAD datum (`~26 g` preload w/ tape) | **PASS** |",
-        f"| Minimum flex-tail cylindrical bend radius | `R ≥ 4.00 mm` (zero creasing) | Open `4.80 mm` tail exit notch | **`R = {b['tail_inner_bend_radius_mm']:.2f} mm`** (`+80%` margin, pure developable arc) | **PASS** |",
+        "| Criterion | Requirement | Part A (`fsr400b_dome_puck`) | Part B (`fingertip_fsr_sleeve`) | Part B-Mirror (`fingertip_fsr_sleeve_mirror`) | Verdict |",
+        "|---|---|---|---|---|---|",
+        f"| Flat inner contact boss diameter | `Ø 4.40 mm` (`< Ø 5.08 mm` active) | **`Ø {a['boss_diameter_mm']:.3f} mm`** | **`Ø {b['boss_diameter_mm']:.3f} mm`** (root `Ø {b['boss_frustum_root_diameter_mm']:.3f} mm`) | **`Ø {bm['boss_diameter_mm']:.3f} mm`** (root `Ø {bm['boss_frustum_root_diameter_mm']:.3f} mm`) | **PASS** |",
+        f"| Concentricity error vs `FSR400B` active center | `< 0.02 mm` | **`{a['boss_center_offset_mm']:.4f} mm`** | **`{b['boss_center_offset_mm']:.4f} mm`** | **`{bm['boss_center_offset_mm']:.4f} mm`** | **PASS** |",
+        f"| Radial margin from boss to `Ø 5.08–7.62 mm` spacer ring | `≥ 0.30 mm` | **`{a['radial_margin_to_spacer_ring_mm']:.3f} mm`** | **`{b['radial_margin_to_spacer_ring_mm']:.3f} mm`** | **`{bm['radial_margin_to_spacer_ring_mm']:.3f} mm`** | **PASS** |",
+        f"| Axial air relief above outer spacer ring | `≥ 0.30 mm` (no load bridging) | **`{a['annular_spacer_relief_mm']:.3f} mm`** | **`{b['min_spacer_ring_air_gap_mm']:.3f} mm`** | **`{bm['min_spacer_ring_air_gap_mm']:.3f} mm`** | **PASS** |",
+        f"| Self-centering alignment skirt / sleeve preload clearance | `Ø 7.90 mm` ID × `0.35 mm` / `0.05 mm` CAD datum | `Ø {a['alignment_skirt_id_mm']:.3f} mm` × `{a['alignment_skirt_recess_mm']:.3f} mm` | `{b['boss_nominal_axial_gap_mm']:.3f} mm` CAD datum (`~26 g` preload w/ tape) | `{bm['boss_nominal_axial_gap_mm']:.3f} mm` CAD datum (`~26 g` preload w/ tape) | **PASS** |",
+        f"| Minimum flex-tail cylindrical bend radius | `R ≥ 4.00 mm` (zero creasing) | Open `4.80 mm` tail exit notch | **`R = {b['tail_inner_bend_radius_mm']:.2f} mm`** (`+80%` margin, `+X` exit) | **`R = {bm['tail_inner_bend_radius_mm']:.2f} mm`** (`+80%` margin, `-X` exit) | **PASS** |",
         "",
     ])
     with open(path, "w") as fh:
