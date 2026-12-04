@@ -1,0 +1,181 @@
+# Raspberry Pi Headless Provisioning & Instant Rust Cross-Compilation
+
+Turnkey headless setup for running the Picker robot server on a **Raspberry Pi 3 Model B V1.2** (`BCM2837` quad-core `ARM64` / `aarch64`, 1 GB RAM, built-in 2.4 GHz Wi-Fi + Ethernet) — with **zero monitor, zero keyboard, zero on-Pi compilation**, offline Tailscale pre-installation, multi-Wi-Fi fallback, deterministic USB hardware symlinks, and **`< 10 s` laptop-to-Pi static Rust deploys**.
+
+---
+
+## Contents
+
+| File | Purpose |
+|---|---|
+| [`flash_and_provision_pi.sh`](flash_and_provision_pi.sh) | Downloads & SHA-256 verifies official Raspberry Pi OS Lite + static Tailscale ARM binaries, safely flashes a removable SD card, and pre-provisions SSH, Tailscale, multi-Wi-Fi, udev rules, `config.txt`, and systemd units **offline before first boot**. |
+| [`build_and_deploy_pi.sh`](build_and_deploy_pi.sh) | Cross-compiles `picker-server` into a statically linked ARM musl binary on the x86\_64 laptop (`rust-lld` + optional `zig cc`), atomically `scp`s it to `pi@picker-pi`, restarts `picker-server.service`, and probes `/health`. |
+| [`99-picker-hardware.rules`](99-picker-hardware.rules) | Deterministic udev symlinks + `dialout`/`video`/DFU permissions for the Rev-B2 `STM32G431` hand PCB (`/dev/picker-hand-pcb`), Feetech servo buses (`/dev/picker-so101`, `/dev/picker-hand-servos`), and V4L2 MJPEG webcams (`/dev/picker-cam-0..3`). |
+| [`picker-server.service`](picker-server.service) | Hardened, low-latency systemd service unit for `/usr/local/bin/picker-server` (`ConditionPathExists` prevents crash-loops before first deploy). |
+| [`picker-tailscale-bootstrap.service`](picker-tailscale-bootstrap.service) + [`picker-tailscale-bootstrap.sh`](picker-tailscale-bootstrap.sh) | One-shot Tailscale enrollment daemon that waits for network, joins with `--ssh --hostname=picker-pi --accept-dns=true`, **securely shreds `/etc/picker/tailscale.authkey`**, and disables itself. |
+
+---
+
+## 1. Why Cross-Compile on the Laptop?
+
+Compiling an async Rust workspace (`tokio` + `axum` + `serde`) directly on a 1 GB RAM Raspberry Pi 3B V1.2 takes **15–45 minutes**, thrashes SD-card swap, and frequently triggers the Linux OOM killer during LLVM codegen / LTO.
+
+Cross-compiling on an x86\_64 Linux laptop to **`aarch64-unknown-linux-musl`** produces a single, zero-dependency, statically linked ARM64 ELF binary in **~2–5 seconds** incrementally using Rust's bundled **`rust-lld`** linker:
+
+```bash
+# One-time laptop Rust target setup (no sudo required):
+rustup target add aarch64-unknown-linux-musl
+
+# Optional 32-bit targets (only needed for Pi 2B V1.1 / Pi 1B+ V1.2):
+rustup target add armv7-unknown-linux-musleabihf arm-unknown-linux-musleabihf
+```
+
+- **Pure-Rust binaries** link directly with rustup's bundled `rust-lld` (`-C linker-flavor=ld.lld`) — zero external cross-compilers required.
+- **Crates with C/asm build scripts** (for example `ring` or `aws-lc-rs` under `rustls`) are also supported automatically if standalone [`zig`](https://ziglang.org/download/) is on your `PATH` (e.g. `~/.local/bin/zig`): `build_and_deploy_pi.sh` auto-detects `zig` and exports `CC_<target>` / `AR_<target>` wrappers using `zig cc -target aarch64-linux-musl`.
+
+---
+
+## 2. Verified Official Releases (Offline-Ready)
+
+`flash_and_provision_pi.sh` pins and SHA-256 verifies official upstream archives (pass `--use-latest` to resolve Raspberry Pi OS Lite's `_latest` redirect live instead):
+
+| Artifact | Target Boards | Official URL | SHA-256 |
+|---|---|---|---|
+| **Raspberry Pi OS Lite (`arm64`, Trixie)** | **Pi 3B V1.2** (default), Pi 2B V1.2, Pi 4, Pi 5 | `https://downloads.raspberrypi.com/raspios_lite_arm64/images/raspios_lite_arm64-2026-12-04/2026-12-04-raspios-trixie-arm64-lite.img.xz` | `50496ffaac63ec8c0de8b0677ba0d6239f8525d4e3033fb87746ad7daaf85322` |
+| **Raspberry Pi OS Lite (`armhf`, Trixie)** | Pi 1B+ V1.2, Pi 2B V1.1, Pi Zero | `https://downloads.raspberrypi.com/raspios_lite_armhf/images/raspios_lite_armhf-2026-12-04/2026-12-04-raspios-trixie-armhf-lite.img.xz` | `2e02975f48a646685f55cfb131585189216b54c71a271d985a16b56c64740b0f` |
+| **Tailscale Static (`arm64`)** | 64-bit Pi (`aarch64`) | `https://pkgs.tailscale.com/stable/tailscale_1.106.4_arm64.tgz` | `60f9338104b1fef6cb1a9bfc2343ada46af245f31ec725851df267b8fa4d987d` |
+| **Tailscale Static (`arm`)** | 32-bit Pi (`armhf`) | `https://pkgs.tailscale.com/stable/tailscale_1.106.4_arm.tgz` | `6ecc5b5f00c904fb2d43c4cde328093e7fce112f3b4a844012d455dc4671550a` |
+
+Pre-download & verify both `arm64` archives without touching any disk:
+
+```bash
+./robot/pi-setup/flash_and_provision_pi.sh --download-only --arch arm64
+```
+
+---
+
+## 3. Flash & Headless Offline Provisioning
+
+### Safety Checks Built Into `flash_and_provision_pi.sh`
+Before writing a single byte, the script enforces:
+1. Both `--device /dev/sdX` **and** `--confirm-wipe` are required.
+2. Target must be a whole disk (`TYPE=disk`, never a partition), **must have `RM=1`** (removable media), and **cannot** be an NVMe/loop/device-mapper/RAID disk or back `/`, `/home`, or `/boot`.
+3. Pass `--dry-run` first to verify target detection and options safely.
+
+### Recommended Command (Pi 3B V1.2 `arm64`)
+
+Keep secrets out of shell history by storing your Tailscale auth key (create a one-off or reusable pre-authorized key in the Tailscale Admin Console) in a `0600` temporary file outside the repo:
+
+```bash
+# 1. Inspect block devices to confirm your SD card reader (e.g. /dev/sdX, RM=1):
+lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,RM,MODEL,TRAN
+
+# 2. Dry-run safety verification (writes nothing):
+./robot/pi-setup/flash_and_provision_pi.sh \
+  --dry-run \
+  --device /dev/sdX \
+  --arch arm64 --pi-model pi3b \
+  --hostname picker-pi \
+  --ssh-pubkey ~/.ssh/id_ed25519.pub \
+  --wifi "HomeWiFi:YourHomePassword" \
+  --wifi "PhoneHotspot:YourHotspotPassword" \
+  --wifi-country CH \
+  --tailscale-authkey-file /tmp/tskey.txt
+
+# 3. Flash & offline pre-provision (requires --confirm-wipe + sudo):
+sudo ./robot/pi-setup/flash_and_provision_pi.sh \
+  --device /dev/sdX --confirm-wipe \
+  --arch arm64 --pi-model pi3b \
+  --hostname picker-pi \
+  --ssh-pubkey ~/.ssh/id_ed25519.pub \
+  --wifi "HomeWiFi:YourHomePassword" \
+  --wifi "PhoneHotspot:YourHotspotPassword" \
+  --wifi-country CH \
+  --tailscale-authkey-file /tmp/tskey.txt
+
+# 4. Delete the temporary local key file:
+shred -u /tmp/tskey.txt
+```
+
+> **Tip:** You can also pass `--wifi-file /tmp/wifi.txt` (one `SSID:PASSWORD` per line) so Wi-Fi credentials never appear in shell history or `ps` output.
+
+### What Gets Pre-Provisioned Offline Before First Boot
+
+1. **User `pi` & Hardened SSH:** Creates `pi` with hardware groups (`dialout`, `video`, `plugdev`, `gpio`, `i2c`, `spi`, `sudo`), installs `~/.ssh/authorized_keys`, enables `ssh.service`, and installs `/etc/ssh/sshd_config.d/10-picker-ssh.conf` (`PasswordAuthentication no`, `PermitRootLogin no`). Automatically supports both **Raspberry Pi OS Trixie (`cloud-init` `user-data` + `meta-data`)** and **Bookworm (`userconf.txt`)**.
+2. **Offline Tailscale + Auto-Shredding Bootstrap:** Extracts official static `tailscale` (`/usr/local/bin/tailscale`) and `tailscaled` (`/usr/local/sbin/tailscaled`), installs patched `tailscaled.service`, stages `/etc/picker/tailscale.authkey` (`0600`), and enables `picker-tailscale-bootstrap.service`. On first network connection, it runs `tailscale up --ssh --hostname=picker-pi --accept-dns=true`, **shreds `/etc/picker/tailscale.authkey` immediately**, and disables itself.
+3. **Prioritized NetworkManager + mDNS Fallback:**
+   - Wired Ethernet (`eth0` DHCP): priority `200` (always preferred when plugged in)
+   - First `--wifi` (e.g., home router): priority `100`
+   - Second `--wifi` (e.g., phone hotspot): priority `90` (automatic roaming fallback!)
+   - Kernel regulatory domain (`cfg80211.ieee80211_regdom=CH` in `cmdline.txt`) + `rfkill unblock wifi`
+   - `avahi-daemon.service` enabled so `ssh pi@picker-pi.local` works on local LAN even before Tailscale joins.
+4. **Deterministic Hardware Symlinks:** Installs [`99-picker-hardware.rules`](99-picker-hardware.rules) into `/etc/udev/rules.d/`.
+5. **Pi 3B V1.2 Headless `config.txt` Tuning:** Sets `gpu_mem=16`, `max_usb_current=1`, `disable_splash=1`, `hdmi_blanking=2`, `dtparam=audio=off`, and disables unused desktop KMS/CSI/DSI overlays (`vc4-kms-v3d`, `camera_auto_detect`, `display_auto_detect`) to reclaim ~80–120 MB of RAM on the 1 GB Pi 3B.
+6. **Ready-to-Deploy `picker-server.service`:** Installed and enabled with `ConditionPathExists=/usr/local/bin/picker-server` so boot stays clean until the first binary deploy.
+
+---
+
+## 4. First Boot & Verification
+
+Insert the microSD card into the Raspberry Pi 3B V1.2 and apply a solid **5 V / 2.5–3 A** power supply. First boot resizes the root filesystem, runs `cloud-init`, connects to Ethernet or Wi-Fi, and joins Tailscale in **~45–90 seconds**.
+
+```bash
+# Connect over Tailscale MagicDNS (works from any network!)
+ssh pi@picker-pi
+
+# Or local LAN mDNS fallback:
+ssh pi@picker-pi.local
+
+# Verify Tailscale joined AND the one-shot authkey was shredded:
+tailscale status
+sudo ls -la /etc/picker/tailscale.authkey   # should report "No such file or directory"
+
+# Verify available RAM (should show ~900+ MiB total with gpu_mem=16):
+free -h
+
+# Verify deterministic hardware symlinks once USB devices are plugged in:
+ls -l /dev/picker-*
+```
+
+---
+
+## 5. Deterministic USB Hardware Symlinks (`99-picker-hardware.rules`)
+
+| Symlink | Hardware | Matching Rule |
+|---|---|---|
+| `/dev/picker-hand-pcb` | Rev-B2 `STM32G431` hand sensor PCB ([hardware README](../../hardware/fsr_usb_stm32g431/README.md)) | USB CDC-ACM `0483:5740`, product `"FSR Hand Sensor"` (plus `0483:df11` DFU permissions for passwordless `dfu-util`) |
+| `/dev/picker-so101` | SO-101 6-DOF `STS3215` Feetech servo bus | CH343/CH340/CP2102/FT232 on Pi 3B USB port `1-1.2` (or pinned by `ATTRS{serial}`) |
+| `/dev/picker-hand-servos` | Amazing Hand 8-servo `SCS0009` Feetech bus | CH343/CH340/CP2102/FT232 on Pi 3B USB port `1-1.3` (or pinned by `ATTRS{serial}`) |
+| `/dev/picker-cam-0` .. `3` | USB UVC MJPEG webcams (`ATTR{index}=="0"` only) | Pi 3B USB ports `1-1.4`, `1-1.5` (and 4-port hub ports `1-1.4.1..4`) + `/dev/picker-cam-by-path-*` |
+
+To pin your two Feetech USB-UART adapters permanently by serial number regardless of USB port:
+
+```bash
+udevadm info -a -n /dev/ttyACM0 | grep -m1 'ATTRS{serial}'
+udevadm info -a -n /dev/ttyACM1 | grep -m1 'ATTRS{serial}'
+# Uncomment & paste serials into /etc/udev/rules.d/99-picker-hardware.rules, then reload:
+sudo udevadm control --reload-rules && sudo udevadm trigger
+```
+
+---
+
+## 6. `< 10 s` Build & Deploy Loop
+
+Cross-compile `picker-server` on the laptop, upload atomically, restart `picker-server.service`, and verify `/health` in one command:
+
+```bash
+# Default: aarch64-unknown-linux-musl -> pi@picker-pi (Tailscale)
+./robot/pi-setup/build_and_deploy_pi.sh
+
+# Local LAN mDNS fallback:
+./robot/pi-setup/build_and_deploy_pi.sh --host pi@picker-pi.local
+
+# Local build & static ELF verification only (no Pi connected):
+./robot/pi-setup/build_and_deploy_pi.sh --build-only
+
+# Optional 32-bit build (Pi 2B V1.1 / Pi 1B+ V1.2):
+./robot/pi-setup/build_and_deploy_pi.sh --arch armv7 --build-only
+./robot/pi-setup/build_and_deploy_pi.sh --arch armv6 --build-only
+```
+
+Customize server flags on the Pi at any time via `/etc/default/picker-server` and `sudo systemctl restart picker-server.service`.

@@ -1,0 +1,41 @@
+[Unit]
+Description=Picker Robot Low-Latency Sensor, Safety & HTTP Server
+Documentation=https://github.com/Athanaze/picker
+Wants=network-online.target
+After=network-online.target tailscaled.service
+ConditionPathExists=/usr/local/bin/picker-server
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+SupplementaryGroups=dialout video plugdev gpio i2c spi
+WorkingDirectory=/var/lib/picker
+StateDirectory=picker
+StateDirectoryMode=0750
+
+# Optional runtime CLI flags & environment overrides (created by flash_and_provision_pi.sh)
+EnvironmentFile=-/etc/default/picker-server
+Environment=RUST_LOG=info
+
+# Low-latency scheduling bias for safety supervisor + sensor threads without starving USB/Wi-Fi IRQs
+Nice=-10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=0
+AmbientCapabilities=CAP_SYS_NICE
+LimitNOFILE=4096
+
+ExecStart=/usr/local/bin/picker-server $PICKER_SERVER_ARGS
+Restart=always
+RestartSec=2
+TimeoutStopSec=5
+KillSignal=SIGTERM
+
+# Minimal filesystem hardening compatible with /dev/picker-* USB hardware access
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=read-only
+
+[Install]
+WantedBy=multi-user.target
