@@ -2,7 +2,7 @@
 
 Practical hardware, vision, and safety guide for running an **Absima "Hot Shot" 1:10 4WD RC buggy** along a **1-axis workbench corridor (`2–3 m`)** using **front and rear AI-Thinker `ESP32-CAM` (`OV2640`) cameras** watching the printable AprilTag end-stops from [`../apriltags/apriltag_sheet_a4.pdf`](../apriltags/apriltag_sheet_a4.pdf) ([full tag & PnP guide](../apriltags/README.md)).
 
-> **Quick links:** [Printable 6-Page A4 AprilTag + Checkerboard Pack (`apriltag_sheet_a4.pdf`)](../apriltags/apriltag_sheet_a4.pdf) · [Standalone `9×6` Checkerboard PDF (`checkerboard_a4_25mm.pdf`)](checkerboard_a4_25mm.pdf) · [Turnkey Calibration Script (`calibrate_esp32cam.py`)](calibrate_esp32cam.py) · [Front & Rear Camera Calibration Guide](#gotcha-4--2-minute-opencv-checkerboard-calibration) · [Corridor Range Table & Multi-Tag PnP Rules](../apriltags/README.md#3-workbench-corridor-viewing-range-03-m--30-m) · [Hardware Overview](../README.md) · [Repository Root](../../README.md)
+> **Quick links:** [Printable 6-Page A4 AprilTag + Checkerboard Pack (`apriltag_sheet_a4.pdf`)](../apriltags/apriltag_sheet_a4.pdf) · [Standalone `9×6` Checkerboard PDF (`checkerboard_a4_25mm.pdf`)](checkerboard_a4_25mm.pdf) · [Turnkey Calibration Script (`calibrate_esp32cam.py`)](calibrate_esp32cam.py) · [Front & Rear Camera Calibration Guide](#gotcha-4--2-minute-opencv-checkerboard-calibration) · [On-Hand ESP32 Boards (`OV7670` + `OV2640`) & Hands-Free Pi Flashing](#5-on-hand-esp32-camera-boards-ov7670--ov2640-wired-pi-3b-connection--hands-free-flashing) · [Corridor Range Table & Multi-Tag PnP Rules](../apriltags/README.md#3-workbench-corridor-viewing-range-03-m--30-m) · [Hardware Overview](../README.md) · [Repository Root](../../README.md)
 
 ---
 
@@ -323,3 +323,73 @@ Even if Linux crashes, Wi-Fi drops, a camera unplugs, or an ESC MOSFET shorts fu
 6. **Verify sign conventions:** Check `X`, `θ`, and reverse steering trim signs (`steer = -k_x·X - k_θ·θ`, flipped in reverse) with wheels up before placing the buggy on the bench.
 7. **First corridor crawl:** Start with conservative `D_stop` (`≥ 0.40–0.50 m` in front of the clamped end-chocks) and tiny throttle limits; tighten `D_stop` only after confirming repeatable stops.
 8. **Upgrade drivetrain when adding payload:** Confirm brushed vs. brushless and swap to a `55T/80T` 540 crawler motor (~CHF 4.50–8.50) before mounting the SO-101 arm or moving outdoors.
+
+
+---
+
+## 5. On-Hand ESP32 Camera Boards (`OV7670` + `OV2640`), Wired Pi 3B Connection & Hands-Free Flashing
+
+### 5.1 Actual On-Hand Hardware Inventory
+
+Our two on-hand ESP32 camera setups are **asymmetric** — keeping their sensor capabilities and wiring documented here prevents mismatched firmware assumptions:
+
+| Role | Board & Sensor | Interface & Memory | Recommended Wired Mode to Pi 3B V1.2 | Hands-Free Flashing? |
+|---|---|---|---|---|
+| **Primary / Long-Range Corridor Cam** | **AI-Thinker `ESP32-CAM`** (`ESP32-S` module + `4 MB` PSRAM + **`TY-OV2640-V2.0`** camera + microSD slot; **no USB port**) | 16-pin header (`U0R`/`U0T`, `IO0`, `5V`, `GND` — **classic header with plain `GND`, no `EN`/`RST` pin brought out**) | **Direct Pi 3B 40-pin GPIO PL011 UART (`/dev/ttyAMA0`, `2–3 Mbaud`)** or `$3` 3.3 V USB-UART (`CP2102`/`FT232RL`) → **hardware JPEG `640×480` at `10–18 FPS` (`320×240` at `25–30 FPS`), `< 10 ms` latency, zero Wi-Fi jitter** | **Yes** via Pi `GPIO17` (`IO0`) + `GPIO27` (`RST` pad or `5V` switch), or dual-slot serial OTA + rollback (see §5.3) |
+| **Secondary / Short-Range Corridor Cam** | **Standard ESP32 DevKit** (built-in **micro-USB**) wired via DuPont jumpers to a blue **18-pin `OV7670` (no-FIFO)** parallel DVP breakout (`3.3V`, `GND`, `SCL`, `SDA`, `VS`, `HS`, `PCLK`, `MCLK`, `D7..D0`, `RESET`, `PWDN`) | Micro-USB (`CP2102`/`CH340` UART0); **no hardware JPEG encoder**, **no PSRAM** (~320 KB usable SRAM) | Plug micro-USB into Pi 3B's **powered USB hub** → stream **8-bit grayscale (`Y`-only from `YUV422`)** or software JPEG at **`160×120`–`320×240`** over `921,600`–`2,000,000` baud (`~10–20 FPS`; grayscale is ideal for AprilTag detection and cuts bandwidth in half!) | **Yes** out of the box via onboard `DTR`/`RTS` auto-reset (`+ 10 µF` cap across `EN–GND` only if a clone hesitates) |
+
+> **Why `OV7670` goes on the shorter-range end:** The `OV7670` has no hardware JPEG engine and no PSRAM on a plain ESP32 DevKit, so `320×240` QVGA grayscale (`76.8 KB` raw / `~6–12 KB` software-JPEG) is its practical sweet spot (~`1.5 m` reliable `136 mm` AprilTag range), whereas the `ESP32-CAM` (`OV2640` + 4 MB PSRAM) streams `640×480`–`800×600` hardware JPEG smoothly out to `3.0+ m`.
+
+---
+
+### 5.2 Wiring the No-USB `ESP32-CAM` (`OV2640`) Directly to the Raspberry Pi 3B V1.2 (Power + Video + Flashing — Zero USB Adapter Required)
+
+Because the Raspberry Pi 3B V1.2 already sits right next to the cameras with a **native 3.3 V 40-pin GPIO header**, you do **not** need a USB-to-TTL adapter (though a `$3` `3.3 V` `CP2102`/`FT232RL` works identically on `/dev/ttyUSB*`):
+
+1. **Free the Pi 3B's fast hardware `PL011` UART (`/dev/ttyAMA0`, rock-solid at `2–3 Mbaud`):**
+   ```bash
+   # On picker-pi (one-time, then reboot):
+   # 1. Add enable_uart=1 and dtoverlay=disable-bt to /boot/firmware/config.txt
+   # 2. Remove any `console=serial0,115200` from /boot/firmware/cmdline.txt
+   # 3. Install esptool + GPIO utility:
+   sudo apt update && sudo apt install -y raspi-utils python3-pip pipx
+   pipx install esptool
+   ```
+2. **Wire 5–6 female-to-female DuPont jumpers (both Pi and ESP32 are 3.3 V logic — no level shifter needed!):**
+
+| Raspberry Pi 3B Pin | Pi Signal | → `ESP32-CAM` Pin | Function |
+|---|---|---|---|
+| **Pin 2 or 4** *(or powered 5V rail)* | `5V` *(put `470–1000 µF` cap across `5V`–`GND`)* | `5V` | Clean power (`~200–350 mA` wired; no Wi-Fi TX spikes) |
+| **Pin 6** | `GND` | `GND` | Common ground |
+| **Pin 8** (`GPIO14`) | `TXD` (`3.3 V`) | `U0R` | Pi → ESP32 commands & `esptool` firmware upload |
+| **Pin 10** (`GPIO15`) | `RXD` (`3.3 V`) | `U0T` | ESP32 → Pi framed hardware-JPEG video stream (`2–3 Mbaud`) |
+| **Pin 11** (`GPIO17`) | `3.3 V` GPIO | `IO0` | **Hands-free bootloader select** (`LOW` during reset = flash mode, high-Z = normal boot) |
+| **Pin 13** (`GPIO27`) | `3.3 V` GPIO | **Auto-Reset (see §5.3)** | **Hands-free hard reset / power-cycle** (never touch `RST` button again) |
+
+> **Warning about `ESP32-CAM-MB` snap-on USB boards:** Classic AI-Thinker `ESP32-CAM` boards (like ours, where Pin 4 on the right header is labeled plain **`GND`**, not `GND/R`) do **not** expose `EN`/`RST` on the 16-pin header. A generic snap-on `ESP32-CAM-MB` often still cannot auto-reset classic `GND` boards without pressing the rear `RST` button. Using the Pi's own `GPIO17` + `GPIO27` is both **$0** and **100% reliable**.
+
+---
+
+### 5.3 "Set It and Forget It" Hands-Free Agentic Flashing (Never Touch `BOOT` / `RST` Again)
+
+For autonomous/agentic firmware iteration over `ssh picker-pi`, we want the agent to compile, flash, test, and recover even if a test build panics or deadlocks — with **zero physical button presses** after day-1 wiring:
+
+#### Board 1 (`ESP32 DevKit` + `OV7670` via Micro-USB)
+- Plugged straight into the Pi's powered USB hub (`/dev/ttyUSB*`).
+- Onboard `CP2102`/`CH340` `DTR`/`RTS` handles auto-reset natively via `esptool` / `espflash`:
+  ```bash
+  ssh picker-pi ./flash_esp32_handsfree.sh --mode usb-auto --port /dev/ttyUSB0 --bin /tmp/ov7670.bin
+  ```
+- **Permanent 1-part fix if a DevKit clone ever asks you to hold `BOOT`:** place a single **`10 µF` electrolytic capacitor** between **`EN`** (`+` leg) and **`GND`** (`-` leg). It stretches the reset pulse by ~10 ms so `IO0` is always sampled LOW cleanly.
+
+#### Board 2 (`ESP32-CAM` + `OV2640` — No USB Port)
+
+Pick **Option A** (gold standard, 100% unbrickable) or **Option B** (zero soldering, hardware unbrickable) — and optionally layer **Option C** (watchdog + OTA rollback) on top:
+
+| Option | Day-1 Hardware Setup | Unbrickable if Bad Firmware Hangs? | Flash Command from Laptop (`ssh picker-pi`) |
+|---|---|---|---|
+| **A. 1-Wire `RST` Tap *(Recommended — $0)*** | Solder **1 thin wire** from the active side of the rear `RST` tactile switch (the non-GND pad, check with multimeter continuity to `GND`) to Pi **`GPIO27`** (optionally via a `1 kΩ` guard resistor), plus jumper Pi **`GPIO17 → IO0`**. Script drives both pins **open-drain** (output-LOW to assert, input high-Z when idle). | **100% YES** — forces ROM bootloader even if Flash is wiped or firmware crashes on line 1 | `ssh picker-pi ./flash_esp32_handsfree.sh --mode rst-pin --port /dev/ttyAMA0 --bin /tmp/ov2640.bin` |
+| **B. Zero-Solder `5V` Power-Cycle Switch *(~$1)*** | Put a `$1` logic-level **5 V relay / high-side P-MOSFET switch** controlled by Pi **`GPIO27`** in series with the `ESP32-CAM`'s `5V` wire, plus jumper **`GPIO17 → IO0`**, plus a **`1 kΩ` series resistor** on `GPIO14 → U0R` (prevents phantom powering through TX while `5V` is off). | **100% YES** — holds `IO0` LOW across a `250 ms` hard power-cycle | `ssh picker-pi ./flash_esp32_handsfree.sh --mode power-cycle --port /dev/ttyAMA0 --bin /tmp/ov2640.bin` |
+| **C. Zero-Solder Software-Only *(Touch Button Once on Day 1)*** | No `GPIO27` wire or switch needed. Flash a base firmware **one single time** (temporary `IO0–GND` jumper + press `RST`) with **dual OTA partitions (`ota_0` + `ota_1`)**, **`CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`**, and a **5 s Hardware Task Watchdog (`TWDT`)**. | **Mostly YES** — if new firmware crashes/hangs before calling `esp_ota_mark_app_valid_cancel_rollback()`, the watchdog reboots and automatically rolls back to the last known-good firmware! *(Only fails if bootloader/partition table itself is corrupted.)* | Send framed `OTA_UPDATE` packet over the same UART cable (no Wi-Fi or buttons needed!) |
+
+See the ready-to-run Pi flashing helper at [`../../robot/pi-setup/flash_esp32_handsfree.sh`](../../robot/pi-setup/flash_esp32_handsfree.sh) (handles `pinctrl`/`raspi-gpio`, temporarily pauses `picker-server.service` to release the serial port, runs `esptool`, reboots into the app, and restarts the server automatically).

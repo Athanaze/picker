@@ -15,6 +15,7 @@ Turnkey headless setup for running the Picker robot server on a **Raspberry Pi 3
 | [`99-picker-hardware.rules`](99-picker-hardware.rules) | Deterministic udev symlinks + `dialout`/`video`/DFU permissions for the Rev-B2 `STM32G431` hand PCB (`/dev/picker-hand-pcb`), Feetech servo buses (`/dev/picker-so101`, `/dev/picker-hand-servos`), and V4L2 MJPEG webcams (`/dev/picker-cam-0..3`). |
 | [`picker-server.service`](picker-server.service) | Hardened, low-latency systemd service unit for `/usr/local/bin/picker-server` (`ConditionPathExists` prevents crash-loops before first deploy). |
 | [`picker-tailscale-bootstrap.service`](picker-tailscale-bootstrap.service) + [`picker-tailscale-bootstrap.sh`](picker-tailscale-bootstrap.sh) | One-shot Tailscale enrollment daemon that waits for network, joins with `--ssh --hostname=picker-pi --accept-dns=true`, **securely shreds `/etc/picker/tailscale.authkey`**, and disables itself. |
+| [`flash_esp32_handsfree.sh`](flash_esp32_handsfree.sh) | Zero-touch ESP32 firmware flasher on the Pi (`--mode usb-auto` for micro-USB `OV7670` DevKit, `--mode rst-pin` or `--mode power-cycle` for no-USB `ESP32-CAM OV2640`; see [corridor buggy §5](../../hardware/corridor_buggy/README.md#5-on-hand-esp32-camera-boards-ov7670--ov2640-wired-pi-3b-connection--hands-free-flashing)). |
 
 ---
 
