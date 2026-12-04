@@ -69,7 +69,26 @@ curl -s -X POST http://127.0.0.1:8080/estop/clear \
 
 ## Hardware Deployment (Raspberry Pi 3B V1.2 + Tailscale)
 
-### 1. Run `picker-server` on the Raspberry Pi
+### 1. Boot, Connect & Deploy Updates Over Tailscale
+
+Insert the provisioned microSD card (see [`pi-setup/README.md`](pi-setup/README.md)), plug in **Ethernet** and a **5 V / 2.5–3 A** power supply, wait **~45–90 seconds** for first-boot `cloud-init` + Tailscale join (which auto-shreds the staged auth key on the Pi), and connect:
+
+```bash
+ssh picker-pi
+# (or LAN mDNS fallback: ssh pi@picker-pi.local)
+```
+
+> **Pi 3B V1.2 USB Power Note:** All four USB-A ports share a single `480 Mbps` USB 2.0 root hub and `1.2 A` total current budget. Plug multiple webcams + SO-101 + Amazing Hand + STM32 Rev-B2 PCB through a **powered USB hub** so the Pi never browns out.
+
+Push updated Rust code from your x86_64 laptop anytime (`~2–5 s` incremental static `aarch64-unknown-linux-musl` cross-compile + atomic `scp` + systemd restart):
+
+```bash
+./pi-setup/build_and_deploy_pi.sh --host picker-pi
+```
+
+### 2. Run `picker-server` on the Raspberry Pi
+
+`picker-server.service` starts `/usr/local/bin/picker-server` automatically on boot (configured via `/etc/default/picker-server`). To run manually with explicit hardware ports:
 
 ```bash
 picker-server \
@@ -86,9 +105,17 @@ picker-server \
   --rover-udp 192.168.4.1:4210
 ```
 
-### 2. Run the OpenAI Closed-Loop Agent on Your Laptop Talking to the Pi
+### 3. Run the `$0`-Cost `agy` OpenAI Proxy + Split-Mode LLM Loop on Your Laptop
+
+Run LLM inference on your fast laptop over Tailscale while keeping the low-latency sensor/camera daemon and `< 1 ms` crash supervisor on the Pi:
 
 ```bash
+# Terminal 1 (laptop): start warm sandboxed OpenAI-compatible agy proxy on port 8787
+cd robot
+cargo run --release -p agy-openai-proxy -- --prewarm
+
+# Terminal 2 (laptop): run OpenAI closed-loop agent talking to picker-server on the Pi
+cd robot
 cargo run --release -p picker-server -- \
   --remote-pi http://picker-pi:8080 \
   --llm-endpoint http://127.0.0.1:8787/v1 \

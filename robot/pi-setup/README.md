@@ -102,7 +102,7 @@ sudo ./robot/pi-setup/flash_and_provision_pi.sh \
 shred -u /tmp/tskey.txt
 ```
 
-> **Tip:** You can also pass `--wifi-file /tmp/wifi.txt` (one `SSID:PASSWORD` per line) so Wi-Fi credentials never appear in shell history or `ps` output.
+> **Tip:** For maximum stability on wired **Ethernet only**, simply omit `--wifi` (`eth0` DHCP is always pre-configured at priority `200`). When using Wi-Fi, you can also pass `--wifi-file /tmp/wifi.txt` (one `SSID:PASSWORD` per line) so Wi-Fi credentials never appear in shell history or `ps` output.
 
 ### What Gets Pre-Provisioned Offline Before First Boot
 
@@ -122,11 +122,27 @@ shred -u /tmp/tskey.txt
 
 ## 4. First Boot & Verification
 
-Insert the microSD card into the Raspberry Pi 3B V1.2 and apply a solid **5 V / 2.5–3 A** power supply. First boot resizes the root filesystem, runs `cloud-init`, connects to Ethernet or Wi-Fi, and joins Tailscale in **~45–90 seconds**.
+Insert the microSD card into the Raspberry Pi 3B V1.2, plug in Ethernet (if wired) and a solid **5 V / 2.5–3 A** power supply. First boot resizes the root filesystem, runs `cloud-init`, connects to Ethernet or Wi-Fi, and joins Tailscale in **~45–90 seconds**.
+
+> **Powered USB Hub Recommended:** The Pi 3B V1.2 shares a single `480 Mbps` USB 2.0 root hub and `1.2 A` current limit across all 4 USB-A ports. Connect multiple webcams + SO-101 + Amazing Hand + STM32 PCB through a **powered USB hub** to prevent brownouts.
+
+Optional laptop `~/.ssh/config` shortcut so `ssh picker-pi` works without typing `pi@`:
+
+```sshconfig
+Host picker-pi
+    HostName picker-pi
+    User pi
+    IdentityFile ~/.ssh/id_rsa
+    IdentitiesOnly yes
+    StrictHostKeyChecking accept-new
+    ServerAliveInterval 15
+    ServerAliveCountMax 3
+```
 
 ```bash
 # Connect over Tailscale MagicDNS (works from any network!)
-ssh pi@picker-pi
+ssh picker-pi
+# (or ssh pi@picker-pi without ~/.ssh/config)
 
 # Or local LAN mDNS fallback:
 ssh pi@picker-pi.local
