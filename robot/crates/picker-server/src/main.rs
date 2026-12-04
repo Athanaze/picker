@@ -32,7 +32,7 @@ struct Cli {
     listen: SocketAddr,
 
     /// Run with deterministic MockPcbSource (500 Hz), MockServoBus, MockRoverSink, and MockCameras.
-    #[arg(long, default_value_t = false)]
+    #[arg(long, alias = "mock-hardware", default_value_t = false)]
     mock: bool,
 
     /// STM32G431 Rev-B2 hand PCB serial port path.

@@ -1,6 +1,8 @@
 # Picker Rust Robot Harness (`robot/`)
 
-Ultra-low-latency, safety-first pure-Rust runtime unifying the **STM32G431 Rev-B2 4-tier hand PCB**, **multi-camera native hardware MJPEG V4L2 + ESP32-CAM streams**, **Feetech `STS3215` (SO-101 arm) + `SCS0009` (Amazing Hand) servos**, the **corridor rover ESC watchdog**, an **unoverridable `< 1 ms` crash E-STOP supervisor**, and an **OpenAI-compatible closed-loop agent runner**.
+> **Navigation:** [Project Root README](../README.md) · [`agy-openai-proxy` (Local `agy` OpenAI Server)](crates/agy-openai-proxy/README.md) · [Raspberry Pi 3B V1.2 Headless Setup & Cross-Deploy](pi-setup/README.md)
+
+Ultra-low-latency, safety-first pure-Rust runtime unifying the **STM32G431 Rev-B2 4-tier hand PCB**, **multi-camera native hardware MJPEG V4L2 + ESP32-CAM streams**, **Feetech `STS3215` (SO-101 arm) + `SCS0009` (Amazing Hand) servos**, the **corridor rover ESC watchdog**, an **unoverridable `< 1 ms` crash E-STOP supervisor**, an **OpenAI-compatible closed-loop agent runner**, and a **local `agy` CLI OpenAI HTTP proxy**.
 
 Built with **zero system C library dependencies** (`rustls` + `webpki-roots`, pure-Rust Linux V4L2 `ioctl`/`mmap` via `libc`, pure-Rust `termios` serial via `libc`) for effortless static cross-compilation to **Raspberry Pi 3 Model B V1.2 (`aarch64-unknown-linux-musl`)** and **ARMv7 (`armv7-unknown-linux-musleabihf`)**.
 
@@ -16,6 +18,9 @@ Built with **zero system C library dependencies** (`rustls` + `webpki-roots`, pu
 | [`picker-cam`](crates/picker-cam/) | Pure-Rust V4L2 MMAP hardware MJPEG + ESP32-CAM HTTP MJPEG + `MockCamera` | Dedicated OS thread per camera continuously draining frames into a drop-oldest `LatestFrameSlot` (**zero frame queuing latency**); zero `libv4l`/OpenCV deps |
 | [`picker-servos`](crates/picker-servos/) | Feetech `STS3215` (LE) + `SCS0009` (BE) 1 Mbps half-duplex UART + rover UDP sink | Implements `PING`, `READ`, `WRITE`, `SYNC_READ`, `SYNC_WRITE`, soft joint/velocity clamping, and compile-time pre-encoded `ESTOP_BROADCAST_TORQUE_OFF` (`0xFE`) that bypasses normal command locks via `AtomicI32` fd |
 | [`picker-server`](crates/picker-server/) | Axum HTTP/JSON/MJPEG robot server + built-in OpenAI closed-loop runner | Zero-copy `GET /cameras/{name}/latest.jpg`, live `stream.mjpg`, `POST /action` (`423 Locked` on E-STOP), `POST /estop`, `POST /estop/clear`, `POST /mock/crash`, plus local and `--remote-pi` agent loop modes |
+| [`agy-openai-proxy`](crates/agy-openai-proxy/README.md) | Pure-Rust OpenAI-compatible HTTP proxy wrapping local `agy` CLI | Warm persistent `stream-json` worker pool, `/dev/shm` RAII base64 frame staging, strict `--sandbox` read-only rules, `json_schema` structured outputs, and SSE streaming |
+
+See [`pi-setup/README.md`](pi-setup/README.md) for headless Raspberry Pi 3B V1.2 SD-card provisioning (Tailscale auto-shred bootstrap, multi-Wi-Fi fallback, deterministic udev symlinks) and 1-command static musl cross-deployment.
 
 ---
 
@@ -25,7 +30,8 @@ Run the entire robot harness locally with deterministic 500 Hz CRC-16 mock PCB t
 
 ```bash
 cd robot
-cargo run -p picker-server -- --mock --listen 127.0.0.1:8080
+cargo run -p picker-server -- --mock-hardware --listen 127.0.0.1:8080
+# (`--mock` is an equivalent shorthand for `--mock-hardware`)
 ```
 
 Test the live endpoints:
@@ -103,11 +109,11 @@ cargo test --workspace -- --nocapture
 # Verify zero compiler / clippy warnings
 cargo clippy --workspace --all-targets -- -D warnings
 
-# Static cross-compile for Raspberry Pi 3B V1.2 (aarch64-unknown-linux-musl, ~4.1 MB static binary)
-# Uses rust-lld for linking + zig cc wrapper (stripping --target=*) for ring asm/C compilation:
-CC_aarch64_unknown_linux_musl="zig-cc-aarch64-musl" \
-AR_aarch64_unknown_linux_musl="zig-ar" \
-CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER="rust-lld" \
-CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_RUSTFLAGS="-C linker-flavor=ld.lld -C target-feature=+crt-static" \
-cargo build --release -p picker-server --target aarch64-unknown-linux-musl
+# 1-command static cross-compile for Raspberry Pi 3B V1.2 (aarch64-unknown-linux-musl, ~4.1 MB static binary):
+# Automatically configures rust-lld (-C linker-flavor=ld.lld -C target-feature=+crt-static) and
+# a zig-cc wrapper (stripping --target=*) for ring C/asm cross-compilation:
+./pi-setup/build_and_deploy_pi.sh --build-only
+
+# Or deploy directly over Tailscale in < 10s incremental:
+./pi-setup/build_and_deploy_pi.sh --host pi@picker-pi
 ```

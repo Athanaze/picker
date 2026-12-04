@@ -77,6 +77,7 @@ WIFI_COUNTRY="CH"
 DISABLE_BT=false
 TAILSCALE_AUTHKEY_FILE=""
 TAILSCALE_AUTHKEY_VAL="${TAILSCALE_AUTHKEY:-}"
+PICKER_BINARY_PATH=""
 PROVISION_BOOT_DIR=""
 PROVISION_ROOT_DIR=""
 declare -a WIFI_ENTRIES=()
@@ -118,6 +119,10 @@ Networking & Tailscale options:
   --wifi-country CC              2-letter ISO Wi-Fi regulatory domain (default: CH)
   --tailscale-authkey-file PATH  Read Tailscale auth key (tskey-auth-...) from file (recommended over env/CLI)
   --tailscale-authkey KEY        Provide Tailscale auth key directly (or set TAILSCALE_AUTHKEY env var)
+
+Robot runtime options:
+  --binary PATH                  Pre-install a pre-built static ARM picker-server binary to /usr/local/bin/picker-server
+                                 (verified against --arch via file(1) before flashing; starts automatically on first boot)
 
   -h, --help                     Show this help message and exit
 
@@ -194,15 +199,19 @@ while [[ $# -gt 0 ]]; do
     --allow-password-ssh)
       ALLOW_PASSWORD_SSH=true; shift ;;
     --password-hash)
+      set +x
       [[ $# -ge 2 ]] || die "--password-hash requires a value"
       PASSWORD_HASH="$2"; shift 2 ;;
     --password-file)
+      set +x
       [[ $# -ge 2 ]] || die "--password-file requires a value"
       PASSWORD_FILE="$2"; shift 2 ;;
     --wifi)
+      set +x
       [[ $# -ge 2 ]] || die "--wifi requires 'SSID:PASSWORD'"
       WIFI_ENTRIES+=("$2"); shift 2 ;;
     --wifi-file)
+      set +x
       [[ $# -ge 2 ]] || die "--wifi-file requires a path"
       [[ -f "$2" ]] || die "Wi-Fi file not found: $2"
       while IFS= read -r line || [[ -n "$line" ]]; do
@@ -217,11 +226,16 @@ while [[ $# -gt 0 ]]; do
     --disable-bt)
       DISABLE_BT=true; shift ;;
     --tailscale-authkey-file)
+      set +x
       [[ $# -ge 2 ]] || die "--tailscale-authkey-file requires a path"
       TAILSCALE_AUTHKEY_FILE="$2"; shift 2 ;;
     --tailscale-authkey)
+      set +x
       [[ $# -ge 2 ]] || die "--tailscale-authkey requires a value"
       TAILSCALE_AUTHKEY_VAL="$2"; shift 2 ;;
+    --binary)
+      [[ $# -ge 2 ]] || die "--binary requires a path to a pre-built ARM picker-server binary"
+      PICKER_BINARY_PATH="$2"; shift 2 ;;
     --provision-dirs)
       [[ $# -ge 3 ]] || die "--provision-dirs requires BOOT_DIR ROOT_DIR"
       PROVISION_BOOT_DIR="$2"
@@ -304,6 +318,18 @@ fi
 
 if [[ -n "$TAILSCALE_AUTHKEY_VAL" && ! "$TAILSCALE_AUTHKEY_VAL" =~ ^tskey-auth- ]]; then
   warn "Tailscale authkey does not start with 'tskey-auth-'; double-check key type before booting."
+fi
+
+if [[ -n "$PICKER_BINARY_PATH" ]]; then
+  [[ -f "$PICKER_BINARY_PATH" ]] || die "Picker binary not found: ${PICKER_BINARY_PATH}"
+  if command -v file >/dev/null 2>&1; then
+    BIN_FILE_DESC="$(file -b "$PICKER_BINARY_PATH")"
+    if [[ "$ARCH" == "arm64" ]] && ! printf '%s' "$BIN_FILE_DESC" | grep -qE 'ELF 64-bit.*ARM aarch64'; then
+      die "--binary '${PICKER_BINARY_PATH}' is not an ARM64 ELF binary (got: ${BIN_FILE_DESC})"
+    elif [[ "$ARCH" == "armhf" ]] && ! printf '%s' "$BIN_FILE_DESC" | grep -qE 'ELF 32-bit.*ARM'; then
+      die "--binary '${PICKER_BINARY_PATH}' is not a 32-bit ARM ELF binary (got: ${BIN_FILE_DESC})"
+    fi
+  fi
 fi
 
 if (( ${#WIFI_ENTRIES[@]} > 0 )); then
@@ -857,6 +883,16 @@ EOF
   chmod 0644 "${root_mnt}/etc/default/picker-server"
 
   mkdir -p "${root_mnt}/var/lib/picker"
+  if [[ -n "$PICKER_BINARY_PATH" ]]; then
+    install -d -m 0755 "${root_mnt}/usr/local/bin"
+    install -m 0755 "$PICKER_BINARY_PATH" "${root_mnt}/usr/local/bin/picker-server"
+    if [[ "$EUID" -eq 0 ]]; then
+      chown 0:0 "${root_mnt}/usr/local/bin/picker-server"
+    fi
+    local bin_size
+    bin_size="$(ls -lh "$PICKER_BINARY_PATH" | awk '{print $5}')"
+    log "  Pre-installed picker-server binary (${bin_size}) -> /usr/local/bin/picker-server"
+  fi
   enable_systemd_unit "$root_mnt" "picker-server.service" "multi-user.target" || true
 
   log "Offline provisioning complete!"
@@ -873,7 +909,7 @@ fi
 
 if [[ -n "$PROVISION_BOOT_DIR" ]]; then
   if [[ "$DRY_RUN" == "true" ]]; then
-    log "[DRY RUN] Would provision boot='${PROVISION_BOOT_DIR}' root='${PROVISION_ROOT_DIR}' (arch=${ARCH}, hostname=${HOSTNAME_VAL}, user=${USERNAME}, wifi=${#WIFI_ENTRIES[@]})"
+    log "[DRY RUN] Would provision boot='${PROVISION_BOOT_DIR}' root='${PROVISION_ROOT_DIR}' (arch=${ARCH}, hostname=${HOSTNAME_VAL}, user=${USERNAME}, wifi=${#WIFI_ENTRIES[@]}, binary=$( [[ -n "$PICKER_BINARY_PATH" ]] && echo yes || echo no ))"
     exit 0
   fi
   ensure_archives
@@ -885,7 +921,7 @@ fi
 validate_target_device "$DEVICE"
 
 if [[ "$DRY_RUN" == "true" ]]; then
-  log "[DRY RUN] All safety checks passed. Would flash '${DEVICE}' (arch=${ARCH}, model=${PI_MODEL}, hostname=${HOSTNAME_VAL}, user=${USERNAME}, wifi=${#WIFI_ENTRIES[@]}, tailscale_key=$( [[ -n "$TAILSCALE_AUTHKEY_VAL" ]] && echo yes || echo no ))."
+  log "[DRY RUN] All safety checks passed. Would flash '${DEVICE}' (arch=${ARCH}, model=${PI_MODEL}, hostname=${HOSTNAME_VAL}, user=${USERNAME}, wifi=${#WIFI_ENTRIES[@]}, tailscale_key=$( [[ -n "$TAILSCALE_AUTHKEY_VAL" ]] && echo yes || echo no ), binary=$( [[ -n "$PICKER_BINARY_PATH" ]] && echo yes || echo no ))."
   exit 0
 fi
 
@@ -965,6 +1001,11 @@ log "SD CARD READY! Insert into Raspberry Pi (${PI_MODEL}, ${ARCH}) and power on
 log "Connect in ~45-90s via:"
 log "  Tailscale: ssh ${USERNAME}@${HOSTNAME_VAL}"
 log "  mDNS LAN:  ssh ${USERNAME}@${HOSTNAME_VAL}.local"
-log "Then deploy picker-server in < 10s:"
+if [[ -n "$PICKER_BINARY_PATH" ]]; then
+  log "picker-server was pre-installed to /usr/local/bin/picker-server and will start on first boot!"
+  log "Update anytime in < 10s via:"
+else
+  log "Then deploy picker-server in < 10s:"
+fi
 log "  ./robot/pi-setup/build_and_deploy_pi.sh --host ${USERNAME}@${HOSTNAME_VAL}"
 log "==================================================================="

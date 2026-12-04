@@ -1,5 +1,7 @@
 # Raspberry Pi Headless Provisioning & Instant Rust Cross-Compilation
 
+> **Navigation:** [Project Root README](../../README.md) · [Rust Robot Harness (`robot/`)](../README.md) · [`agy-openai-proxy` (Local `agy` OpenAI Server)](../crates/agy-openai-proxy/README.md)
+
 Turnkey headless setup for running the Picker robot server on a **Raspberry Pi 3 Model B V1.2** (`BCM2837` quad-core `ARM64` / `aarch64`, 1 GB RAM, built-in 2.4 GHz Wi-Fi + Ethernet) — with **zero monitor, zero keyboard, zero on-Pi compilation**, offline Tailscale pre-installation, multi-Wi-Fi fallback, deterministic USB hardware symlinks, and **`< 10 s` laptop-to-Pi static Rust deploys**.
 
 ---
@@ -30,8 +32,8 @@ rustup target add aarch64-unknown-linux-musl
 rustup target add armv7-unknown-linux-musleabihf arm-unknown-linux-musleabihf
 ```
 
-- **Pure-Rust binaries** link directly with rustup's bundled `rust-lld` (`-C linker-flavor=ld.lld`) — zero external cross-compilers required.
-- **Crates with C/asm build scripts** (for example `ring` or `aws-lc-rs` under `rustls`) are also supported automatically if standalone [`zig`](https://ziglang.org/download/) is on your `PATH` (e.g. `~/.local/bin/zig`): `build_and_deploy_pi.sh` auto-detects `zig` and exports `CC_<target>` / `AR_<target>` wrappers using `zig cc -target aarch64-linux-musl`.
+- **Pure-Rust binaries** link directly with rustup's bundled `rust-lld` (`-C linker-flavor=ld.lld -C target-feature=+crt-static`) — zero external cross-compilers required.
+- **Crates with C/asm build scripts** (for example `ring` under `rustls`) are also supported automatically if standalone [`zig`](https://ziglang.org/download/) is on your `PATH` (e.g. `~/.local/bin/zig`): `build_and_deploy_pi.sh` auto-detects `zig` and generates `CC_<target>` / `AR_<target>` wrappers using `zig cc -target aarch64-linux-musl` while stripping Cargo's conflicting `--target=*` flags.
 
 ---
 
@@ -83,6 +85,8 @@ lsblk -o NAME,SIZE,TYPE,FSTYPE,LABEL,RM,MODEL,TRAN
   --tailscale-authkey-file /tmp/tskey.txt
 
 # 3. Flash & offline pre-provision (requires --confirm-wipe + sudo):
+#    Optionally pass --binary /path/to/picker-server-aarch64 to pre-install picker-server
+#    into /usr/local/bin/picker-server before first boot (architecture-verified via file(1)):
 sudo ./robot/pi-setup/flash_and_provision_pi.sh \
   --device /dev/sdX --confirm-wipe \
   --arch arm64 --pi-model pi3b \
@@ -91,7 +95,8 @@ sudo ./robot/pi-setup/flash_and_provision_pi.sh \
   --wifi "HomeWiFi:YourHomePassword" \
   --wifi "PhoneHotspot:YourHotspotPassword" \
   --wifi-country CH \
-  --tailscale-authkey-file /tmp/tskey.txt
+  --tailscale-authkey-file /tmp/tskey.txt \
+  --binary /path/to/picker-server-aarch64
 
 # 4. Delete the temporary local key file:
 shred -u /tmp/tskey.txt
@@ -111,7 +116,7 @@ shred -u /tmp/tskey.txt
    - `avahi-daemon.service` enabled so `ssh pi@picker-pi.local` works on local LAN even before Tailscale joins.
 4. **Deterministic Hardware Symlinks:** Installs [`99-picker-hardware.rules`](99-picker-hardware.rules) into `/etc/udev/rules.d/`.
 5. **Pi 3B V1.2 Headless `config.txt` Tuning:** Sets `gpu_mem=16`, `max_usb_current=1`, `disable_splash=1`, `hdmi_blanking=2`, `dtparam=audio=off`, and disables unused desktop KMS/CSI/DSI overlays (`vc4-kms-v3d`, `camera_auto_detect`, `display_auto_detect`) to reclaim ~80–120 MB of RAM on the 1 GB Pi 3B.
-6. **Ready-to-Deploy `picker-server.service`:** Installed and enabled with `ConditionPathExists=/usr/local/bin/picker-server` so boot stays clean until the first binary deploy.
+6. **Ready-to-Deploy `picker-server.service`:** Installed and enabled with `ConditionPathExists=/usr/local/bin/picker-server` so boot stays clean until the first binary deploy — or pass `--binary PATH` to pre-install a static ARM `picker-server` binary directly into `/usr/local/bin/picker-server` so the server comes up automatically on first boot.
 
 ---
 

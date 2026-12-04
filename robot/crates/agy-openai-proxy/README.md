@@ -1,5 +1,7 @@
 # `agy-openai-proxy`
 
+> **Navigation:** [Project Root README](../../../README.md) · [Rust Robot Harness (`robot/`)](../../README.md) · [Raspberry Pi 3B V1.2 Setup & Cross-Deploy](../../pi-setup/README.md)
+
 Ultra-low-overhead, pure-Rust OpenAI-compatible HTTP proxy wrapping the local Antigravity CLI (`agy`) harness (`axum` + `tokio`, zero OpenSSL / C library dependencies).
 
 Designed so the Picker robot closed-loop controller (`picker-server`) — or any standard OpenAI SDK / `curl` client — can call `http://127.0.0.1:8787/v1/chat/completions` using a local `agy` CLI subscription with **$0 API billing** and ~11–66 µs proxy overhead.
@@ -32,7 +34,8 @@ Designed so the Picker robot closed-loop controller (`picker-server`) — or any
 Ensure you have signed in once with the local `agy` CLI (`agy models` should list your available models), then start the proxy:
 
 ```bash
-cargo run --release -- \
+cd robot
+cargo run --release -p agy-openai-proxy -- \
   --listen 127.0.0.1:8787 \
   --agy-bin agy \
   --default-model gemini-4-hydrogen-low \
@@ -180,8 +183,9 @@ Warm persistent `stream-json` sessions cut text latency by **2.3× vs oneshot** 
 ## Testing
 
 ```bash
-cargo test
-cargo clippy --all-targets -- -D warnings
+cd robot
+cargo test -p agy-openai-proxy
+cargo clippy -p agy-openai-proxy --all-targets -- -D warnings
 ```
 
 The automated test suite (`6` unit tests + `10` HTTP integration tests using a fast self-contained mock `agy` binary) verifies `/health`, `/v1/models`, warm persistent session reuse + delta token usage, base64 JPEG/PNG extraction + `/dev/shm` cleanup on completion and timeout, `--json-schema` structured output extraction, `json_object` fence stripping, client-side `tools`/`tool_calls`, live SSE streaming (text + structured JSON), `oneshot` mode, automatic stale-worker respawn, automatic `oneshot` fallback, `504` timeout handling, and OpenAI error propagation.

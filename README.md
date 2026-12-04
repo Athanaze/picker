@@ -31,6 +31,11 @@
 - **[Simulator Quickstart, Controls & Engine Details](simulator/README.md)** — run the Three.js + Rapier simulator locally in your browser (`npm ci && npm run dev`)
 - **[Sensor-Realistic Proxy, CLI & MCP Server](simulator/proxy/README.md)** · **[Optional Neural Image Filter](simulator/neural-server/README.md)** — drive the virtual robot from onboard cameras under `--sensor-profile realistic`
 
+### 4. Rust Robot Harness, Local `agy` Proxy & Raspberry Pi 3B Setup (`robot/`)
+- **[Pure-Rust Robot Harness Workspace (`robot/`)](robot/README.md)** — 7-crate zero-C-dependency Rust runtime (`picker-core`, `picker-pcb`, `picker-safety`, `picker-cam`, `picker-servos`, `picker-server`, `agy-openai-proxy`) with `< 1 ms` Rev-B2 crash E-STOP (`HTTP 423 Locked` until human `/estop/clear`), zero-copy V4L2/ESP32 MJPEG cameras, Feetech `STS3215`/`SCS0009` buses, and static `aarch64-unknown-linux-musl` Pi builds
+- **[`agy-openai-proxy` — Local `agy` CLI OpenAI HTTP Proxy](robot/crates/agy-openai-proxy/README.md)** — warm persistent `stream-json` worker pool, `/dev/shm` RAII multimodal frame staging, strict `--sandbox` read-only policy, and structured `json_schema` support for `$0` API-billing closed-loop control
+- **[Raspberry Pi 3B V1.2 Headless Provisioning & `< 10 s` Cross-Deploy (`robot/pi-setup/`)](robot/pi-setup/README.md)** — offline SD flasher ([`flash_and_provision_pi.sh`](robot/pi-setup/flash_and_provision_pi.sh)) with Tailscale auto-shredding bootstrap, multi-Wi-Fi fallback, deterministic udev rules, optional `--binary` pre-install, and 1-command static musl cross-deploy ([`build_and_deploy_pi.sh`](robot/pi-setup/build_and_deploy_pi.sh))
+
 ---
 
 ## Visual Hardware & Multiphysics Showcase
@@ -168,6 +173,7 @@ The Three.js + Rapier simulator runs the SO-101 arm and Amazing Hand on a wheele
 | **6-Page A4 AprilTag & Checkerboard Pack** | Pure-vector 6-page Portrait A4 PDF (`27/27` tags on Pages 1–5 + `9×6` `25.0 mm` calibration checkerboard on Page 6/6, all verified at 300 DPI) + multi-tag PnP guide. | [`hardware/apriltags/`](hardware/apriltags/README.md) |
 | **Workbench Corridor Buggy & `ESP32-CAM` Calibration** | Absima "Hot Shot" 1:10 + dual `ESP32-CAM` (`OV2640`) end-stop architecture, turnkey [`calibrate_esp32cam.py`](hardware/corridor_buggy/calibrate_esp32cam.py) (zero-reprint `2×2`, checkerboard, quick-focal & tape-verify), standalone [`checkerboard_a4_25mm.pdf`](hardware/corridor_buggy/checkerboard_a4_25mm.pdf), `150–200 ms` watchdog, GPIO & `55T/80T` crawler motor guide. | [`hardware/corridor_buggy/`](hardware/corridor_buggy/README.md) |
 | **Host Package `fsr_hand`** | 240+ offline unit tests passing (protocol, drift/stall-tolerant `ClockSync`, scale calibration, CLI). | [`hardware/host/`](hardware/host/README.md) |
+| **Pure-Rust Robot Harness, `agy-openai-proxy` & Pi 3B Setup** | Unified 7-crate pure-Rust workspace (`40/40` `cargo test` PASS, `0` clippy warnings, `0` OpenSSL/libv4l deps): `< 1 ms` Rev-B2 crash E-STOP supervisor (`HTTP 423 Locked`), static `aarch64-unknown-linux-musl` Pi binary (`~4.1 MB`), warm `agy-openai-proxy` OpenAI server, and offline headless Pi 3B SD flasher + `< 10 s` deploy script. | [`robot/`](robot/README.md) · [`agy-openai-proxy`](robot/crates/agy-openai-proxy/README.md) · [`pi-setup/`](robot/pi-setup/README.md) |
 | **3D Browser Harvest Simulator** | Verified integrated physics (`1,941` gate PASS, `0` hard-gate failures, `≤ 0.80 mm` moving-bin foam containment, `41/41` sensor unit tests, `0.745–0.974×` faster CPU), recording proxy, MCP server & re-shot showcase clips. | [`simulator/`](simulator/README.md) |
 
 ---
@@ -279,6 +285,10 @@ Confirm reported `Z` agrees within `±5–10 mm` and `Z_bumper = Z - d_bumper_mm
 | [`hardware/host/`](hardware/host/README.md) | Shared `fsr_hand` Python package, `fsr-hand` CLI, udev rule (`70-fsr-hand.rules`), and 240+ offline tests |
 | [`hardware/docs/`](hardware/docs/README.md) | Engineering decisions ([`decisions.md`](hardware/docs/decisions.md)), FSR wiring guide ([`fsr_wiring.md`](hardware/docs/fsr_wiring.md)), and FSR force-curve figures |
 | [`hardware/THIRD_PARTY.md`](hardware/THIRD_PARTY.md) | Third-party KiCad library, CAD & test-vector licence inventory |
+| [`robot/`](robot/README.md) | **Pure-Rust Robot Harness Workspace, Local `agy` Proxy & Raspberry Pi 3B Setup:** |
+| └ [`crates/`](robot/crates/) | `picker-core`, `picker-pcb`, `picker-safety` (`< 1 ms` E-STOP), `picker-cam` (V4L2 + ESP32 MJPEG), `picker-servos` (`STS3215` + `SCS0009`), and `picker-server` (HTTP/MJPEG + OpenAI closed-loop runner) |
+| └ [`crates/agy-openai-proxy/`](robot/crates/agy-openai-proxy/README.md) | OpenAI-compatible HTTP proxy for the local `agy` CLI (`stream-json` warm pool, `/dev/shm` RAII frames, `--sandbox`) |
+| └ [`pi-setup/`](robot/pi-setup/README.md) | Headless Pi 3B V1.2 SD flasher/provisioner (`flash_and_provision_pi.sh`), static musl cross-deploy (`build_and_deploy_pi.sh`), udev rules & systemd units |
 | [`simulator/`](simulator/README.md) | **Browser-Based Three.js + Rapier Raspberry Harvest Simulator:** |
 | └ [`src/`](simulator/src/) | Core engine: procedural farm field, flexible canes, viscoelastic berries, wind, SO-101 + Amazing Hand, rover & quadruped |
 | └ [`proxy/`](simulator/proxy/README.md) | Recording proxy, hardware-realistic sensor profiles (`--sensor-profile realistic`), CLI & MCP server |

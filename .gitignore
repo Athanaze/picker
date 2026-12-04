@@ -8,6 +8,7 @@ venv/
 
 # Build output and tool caches (firmware binaries that ship are committed explicitly)
 build/
+target/
 .cache/
 node_modules/
 
