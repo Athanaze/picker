@@ -1,0 +1,13 @@
+[package]
+name = "picker-servos"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pure-Rust Feetech STS3215 (SO-101 arm) and SCS0009 (Amazing Hand) binary bus protocol with <200 us preemptive E-STOP"
+
+[dependencies]
+picker-core.workspace = true
+libc.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true

@@ -1,0 +1,15 @@
+[package]
+name = "picker-pcb"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Pure-Rust zero-alloc STM32G431 Rev-B2 hand PCB serial reader, CRC-16/JSON wire parser, and deterministic mock source"
+
+[dependencies]
+picker-core.workspace = true
+libc.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tokio = { version = "1.48", features = ["sync"] }
+tracing.workspace = true

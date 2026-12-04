@@ -1,0 +1,43 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/picker-core",
+    "crates/picker-pcb",
+    "crates/picker-safety",
+    "crates/picker-cam",
+    "crates/picker-servos",
+    "crates/picker-server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["picker contributors"]
+
+[workspace.dependencies]
+picker-core = { path = "crates/picker-core" }
+picker-pcb = { path = "crates/picker-pcb" }
+picker-safety = { path = "crates/picker-safety" }
+picker-cam = { path = "crates/picker-cam" }
+picker-servos = { path = "crates/picker-servos" }
+
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "matched-path"] }
+base64 = "0.22"
+bytes = "1.11"
+clap = { version = "4.5", features = ["derive", "env"] }
+futures-util = "0.3"
+libc = "0.2"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots", "json", "stream"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+tokio = { version = "1.48", features = ["rt-multi-thread", "macros", "sync", "time", "net", "signal", "io-util"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+tracing = "0.1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
