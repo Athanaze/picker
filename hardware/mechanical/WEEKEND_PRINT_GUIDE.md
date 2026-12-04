@@ -1,14 +1,48 @@
 # Weekend 3D Print Pack Guide (Native `.step` — PETG + TPU)
 
-Drag-and-drop **native `.step` (AP214 B-Rep)** print manifest covering **all 4 mechanical kits** (`fsr_fingertip_puck/`, `hand_saddle/`, `camera_mast/`, `rover_cage/`). Every single printable `.step` (**`23 / 23` native STEPs**) has been independently audited in **FreeCAD 1.1.4 (`freecadcmd`)** and sliced directly in **PrusaSlicer 2.9.6**:
+Drag-and-drop **native `.step` (AP214 B-Rep)** print manifest covering **all 4 mechanical kits** (`fsr_fingertip_puck/`, `hand_saddle/`, `camera_mast/`, `rover_cage/`). Every single printable `.step` (**`23 / 23` native STEPs**) has been independently audited in **FreeCAD 1.1.4 (`freecadcmd`)**, sliced in **PrusaSlicer 2.9.6** (`23 / 23`), and production-sliced across **7 PETG plates (`20 / 20` PETG parts)** in **`Creality Print V7.2.0.5226`** for the **Creality K2 Plus (`0.4 mm` standard nozzle)**:
 
-- **Zero-faceting native `.step` geometry:** Drop the `.step` files straight into **PrusaSlicer**, **Bambu Studio**, or **OrcaSlicer** to slice exact analytic circles, carbon-tube clamp bores, and fillets with zero STL triangulation faceting *(enable Arc Fitting `G2/G3` if your firmware supports it)*.
+- **Zero-faceting native `.step` geometry:** Drop the `.step` files straight into **Creality Print 7.2**, **PrusaSlicer**, **Bambu Studio**, or **OrcaSlicer** to slice exact analytic circles, carbon-tube clamp bores, and fillets with zero STL triangulation faceting *(enable Arc Fitting `G2/G3` if your firmware supports it)*.
 - **`23 / 23` valid B-Rep solids & manifold native STEP slices:** `shape.isValid() == True`, `len(shape.Solids) >= 1` (`22` single-solid parts + `2`-piece mold+lid `fsr400b_silicone_mold.step`), PrusaSlicer 2.9.6 native STEP `manifold = yes`, **`0` errors & `0` repaired facets**.
 - **`23 / 23` exported in exact print orientation (`ZMin = 0.000 mm`)** — drop straight onto the build plate, do not rotate!
 - **`23 / 23` zero-support printable** (**Supports OFF** across the entire build; `21 / 23` have `0.0 mm²` overhang `> 45°`, and the 2 camera mast heads use tiny self-bridging `1.8 mm` pilot rims / `3.5 mm` arc ceiling verified at `0.0 mm` supports).
 - **Single-spool PETG + tiny TPU sample:** The entire PETG build (even with every optional variant!) uses **`< 880 g` PETG** (fits on **1 × 1 kg spool**), and the 4-finger TPU sleeve set uses only **`17.3 g` TPU** (`26.7 g` with spares + standalone dome pucks).
 
 > **Older slicer without native STEP import?** Companion `.stl` fallback files with the exact same basename (also audited `23 / 23` watertight, `ZMin = 0.000 mm`, Supports OFF) remain alongside each `.step` in `hardware/mechanical/<kit>/`.
+
+---
+
+## Target Printer & Slicer Baseline (`Creality K2 Plus` · `0.4 mm` Standard Nozzle · `PETG` · `Creality Print 7.2`)
+
+All **`23 / 23` native `.step` parts** (`20` PETG + `3` TPU) fit comfortably on the **Creality K2 Plus** `350 × 350 × 350 mm` build plate with **zero splitting** and generous margins (every PETG plate stays strictly inside `[32.5, 317.5] mm` with `MINZ = 0.00 mm`).
+
+| Parameter | Verified Reference Baseline |
+|---|---|
+| **Target 3D Printer** | **Creality K2 Plus** (`350 × 350 × 350 mm` build volume, `Creality K2 Plus 0.4 nozzle`, Klipper `START_PRINT`/`END_PRINT` + `EXCLUDE_OBJECT_DEFINE`) |
+| **Nozzle** | Standard **`0.4 mm`** nozzle (`nozzle_diameter = 0.4`) |
+| **Primary Rigid Filament** | **PETG** — `CR-PETG @Creality K2 Plus 0.4 nozzle` (**`240 °C`** nozzle · **`70 °C`** Textured PEI Plate · **`35 °C`** chamber) |
+| **Compliant Fingertip Filament** | **TPU `85A–95A`** (`225 °C` nozzle · `50 °C` Textured PEI Plate — releases cleanly without glue stick) |
+| **Slicer** | **`Creality Print V7.2.0.5226`** (`enable_arc_fitting = 1`, `96×96` + `300×300` PNG thumbnails) |
+| **PETG Process Profile** | **`0.20 mm`** layers · **`20%` Gyroid** infill · **`5` top / `4` bottom** shells · **`3` walls** (hand/gauge/mold) or **`4` walls** (structural CF mast & rover cage) · **`enable_support = 0`** (Supports OFF, `0` support toolpath lines) · **`brim_type = no_brim`** |
+
+### Verified 7-Plate Creality K2 Plus PETG Build Table (`Creality Print V7.2.0.5226`)
+
+Every PETG plate below was sliced directly with **`Creality Print V7.2.0.5226`** from the native `.step` parts (`20 / 20` PETG `.step` files covered, `enable_support = 0`, `MINZ = 0.00 mm`, `240 / 70 / 35 °C` on Textured PEI, embedded `300×300` bed thumbnails verified zero overlap / zero stacking):
+
+| Plate | G-code Filename | Included Native `.step` Parts & Qty | Est. Print Time | PETG (`g`) | Layers | Walls | Extrusion Bounds (`mm`) | Temps (Noz/Bed/Ch) |
+|---|---|---|---:|---:|---:|---:|---|---|
+| **1** | `picker_01_fit_gauge_and_6x_shims_PETG.gcode` | `1×` [`cf_mast_fit_gauge.step`](camera_mast/cf_mast_fit_gauge.step), `6×` [`fsr400b_backing_shim.step`](fsr_fingertip_puck/fsr400b_backing_shim.step) *(7 pcs — print first!)* | `26m 17s` | `10.21` | `55` | `3` | `X[153.3, 196.7] Y[117.0, 233.0] Z[0.0, 11.0]` | `240 / 70 / 35 °C` |
+| **2a** | `picker_02a_hand_saddle_ORIG17mm_and_cams_PETG.gcode` | `1×` [`fsr_saddle_original.step`](hand_saddle/fsr_saddle_original.step) (`17.2 mm`), `1×` [`camera_bracket_32mm_25deg.step`](hand_saddle/camera_bracket_32mm_25deg.step), `1×` [`camera_bracket_32mm_45deg.step`](hand_saddle/camera_bracket_32mm_45deg.step) *(3 pcs)* | `1h 36m 28s` | `31.33` | `300` | `3` | `X[124.1, 225.9] Y[116.9, 233.1] Z[0.0, 60.0]` | `240 / 70 / 35 °C` |
+| **2b** | `picker_02b_hand_saddle_ENH22mm_and_cams_PETG.gcode` | `1×` [`fsr_saddle_enhanced.step`](hand_saddle/fsr_saddle_enhanced.step) (`22.2 mm`), `1×` [`camera_bracket_32mm_25deg.step`](hand_saddle/camera_bracket_32mm_25deg.step), `1×` [`camera_bracket_32mm_45deg.step`](hand_saddle/camera_bracket_32mm_45deg.step) *(3 pcs)* | `1h 36m 24s` | `31.20` | `300` | `3` | `X[124.2, 225.8] Y[116.8, 233.2] Z[0.0, 60.0]` | `240 / 70 / 35 °C` |
+| **3** | `picker_03_camera_mast_kit_PETG.gcode` | `1×` [`cf_mast_base.step`](camera_mast/cf_mast_base.step), `1×` [`cf_mast_coupler.step`](camera_mast/cf_mast_coupler.step), `1×` [`cf_mast_camera_head.step`](camera_mast/cf_mast_camera_head.step) (`48.4°`), `1×` [`cf_mast_camera_tilt_clamp.step`](camera_mast/cf_mast_camera_tilt_clamp.step), `1×` [`cf_mast_camera_tilt_plate.step`](camera_mast/cf_mast_camera_tilt_plate.step), `4×` [`cf_mast_cable_clip.step`](camera_mast/cf_mast_cable_clip.step), `1×` [`cf_mast_spigot.step`](camera_mast/cf_mast_spigot.step) *(10 pcs)* | `4h 19m 11s` | `136.26` | `420` | `4` | `X[102.7, 247.3] Y[113.5, 236.5] Z[0.0, 84.0]` | `240 / 70 / 35 °C` |
+| **4a** | `picker_04a_rover_cage_top_and_clamps_PETG.gcode` | `1×` [`cage_top_deck.step`](rover_cage/cage_top_deck.step) (`220×190`), `4×` [`cage_corner_foot.step`](rover_cage/cage_corner_foot.step), `4×` [`cage_corner_top.step`](rover_cage/cage_corner_top.step), `6×` [`cage_tube_clevis.step`](rover_cage/cage_tube_clevis.step) (Cfg A), `4×` [`cage_diag_brace_clip.step`](rover_cage/cage_diag_brace_clip.step) *(19 pcs)* | `12h 59m 27s` | `457.54` | `230` | `4` | `X[34.0, 316.0] Y[32.5, 317.5] Z[0.0, 46.0]` | `240 / 70 / 35 °C` |
+| **4b** | `picker_04b_rover_cage_bottom_deck_PETG.gcode` | `1×` [`cage_bottom_deck.step`](rover_cage/cage_bottom_deck.step) (`224×160`) *(1 pc)* | `2h 52m 37s` | `116.50` | `30` | `4` | `X[63.0, 287.0] Y[95.0, 255.0] Z[0.0, 6.0]` | `240 / 70 / 35 °C` |
+| **5** | `picker_05_optional_silicone_mold_PETG.gcode` | `1×` [`fsr400b_silicone_mold.step`](fsr_fingertip_puck/fsr400b_silicone_mold.step) *(2-cavity mold: 2 solids side-by-side, base + lid)* | `17m 56s` | `9.56` | `46` | `3` | `X[152.0, 198.0] Y[150.0, 200.0] Z[0.0, 9.2]` | `240 / 70 / 35 °C` |
+
+- **Core Full PETG Build (Plates `1 + 2a + 3 + 4a + 4b` — Original `17.2 mm` Saddle, `40` pcs):** **`751.84 g`** PETG · **`22h 14m 00s`** *(with Plate `2b` Enhanced `22.2 mm` Saddle: **`751.71 g`** · **`22h 13m 56s`** — comfortably under one `1 kg` PETG spool!)*
+- **Core Full PETG + Optional Silicone Mold (`+ Plate 5`):** **`761.40 g`** PETG · **`22h 31m 56s`** *(with `2b`: `761.27 g` · `22h 31m 52s`)*
+- **Benchtop-Only PETG Subset (Plates `1 + 2a + 3`, skip Rover Cage):** **`177.80 g`** PETG · **`6h 21m 56s`** *(with `2b`: `177.67 g` · `6h 21m 52s`)*
+- **All 7 Sliced Plates Combined (both saddles `2a + 2b` + optional mold `5`):** **`792.60 g`** PETG · **`24h 08m 20s`**
 
 ---
 
@@ -47,7 +81,7 @@ Measure the wrist interface thickness along the arm axis before slicing the dors
 ### 3. Printer Bed Size & Carbon-Tube Fit Test
 - **Print [`camera_mast/cf_mast_fit_gauge.step`](camera_mast/cf_mast_fit_gauge.step) FIRST** (`10.85 g`, `~15–20 min` on a modern printer) and slide your real `Ø 14 × 12 mm` 3K carbon-fiber tubes through the `+05 / +15 / +25 / +35` bores before running the large cage/mast plates. Nominal clamps use `+0.20 mm` (`Ø 14.20 mm`).
 - **Bed fit across all 23 `.step` parts:**
-  - **`250 × 210 mm`** (Prusa MK3/MK4), **`256 × 256 mm`** (Bambu P1/X1/A1), **`235 × 235 mm`** (Ender-3 physical bed), **`350 × 350 mm`**: **ALL `23 / 23` `.step` parts fit** straight on the bed (no split rover deck needed — `3` plates on `250 × 210 mm`, `2` plates on `350 × 350 mm`).
+  - **`350 × 350 mm`** (**Creality K2 Plus** target baseline), **`250 × 210 mm`** (Prusa MK3/MK4), **`256 × 256 mm`** (Bambu P1/X1/A1), **`235 × 235 mm`** (Ender-3 physical bed): **ALL `23 / 23` `.step` parts fit** straight on the bed with zero splitting (on the Creality K2 Plus, the full rover cage fits across just 2 plates `4a + 4b` with `≥ 32.5 mm` edge clearance; `3` plates on `250 × 210 mm`).
   - **Strict `220 × 220 mm` bed:** **`22 / 23` `.step` parts fit.** `cage_top_deck.step` (`220.0 × 190.0 × 38.0 mm`) fits at `0°` with **Skirt OFF**; **`cage_bottom_deck.step` (`224.0 × 160.0 × 6.0 mm`)** is `4.0 mm` wider than `220 mm` due to its front/rear `ESP32-CAM` tabs (needs `≥ 225 mm` bed, or shorten the tabs by `2.5 mm`/end in `rover_cage/src/params.py`).
   - **`180 × 180 mm` mini bed:** **`21 / 23` `.step` parts fit** (everything except `cage_top_deck.step` and `cage_bottom_deck.step`).
 
@@ -55,7 +89,7 @@ Measure the wrist interface thickness along the arm axis before slicing the dors
 
 ## Copy-Paste Slicer Settings
 
-Every `.step` is pre-oriented with **`ZMin = 0.000 mm`** and **Supports OFF**. Drag directly into **PrusaSlicer / Bambu Studio / OrcaSlicer** (keep **Arc Fitting** on where supported).
+Every `.step` is pre-oriented with **`ZMin = 0.000 mm`** and **Supports OFF**. Drag directly into **Creality Print 7.2 / PrusaSlicer / Bambu Studio / OrcaSlicer** (keep **Arc Fitting** on where supported).
 
 ### Batch 1 — Soft TPU `85A–95A` (Fingertip Sleeves & Dome Pucks)
 > **Dry your TPU first!** Bake at `50 °C` for `4 h` before printing to prevent stringing inside the `Ø 4.40 mm` concentric actuator boss relief. On smooth PEI sheets, apply a thin layer of PVA glue stick as a **release agent** (textured PEI releases cleanly).
@@ -85,7 +119,7 @@ Top / bottom layers:    5 top / 4 bottom
 Infill:                 20% Gyroid (Hand & FSR) / 25% Gyroid (Rover Cage & Camera Mast)
 Supports:               OFF for every part! (Optional: automatic support on 45° camera bracket adds +0.2 g for extra-clean base underside)
 Brim:                   OFF (optional 5 mm brim on tall narrow cf_mast_coupler.step if bed adhesion is marginal)
-Temperatures:           240 °C nozzle / 85 °C textured PEI (check spool label)
+Temperatures:           240 °C nozzle / 70 °C Textured PEI Plate (Creality K2 Plus CR-PETG baseline; up to 80–85 °C on open-frame printers — check spool label)
 Cooling:                30–50% normal, 70–100% bridges
 ```
 

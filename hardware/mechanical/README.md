@@ -3,6 +3,8 @@
 3D-printable structural and mounting parts for the picker robot, generated parametrically in FreeCAD (`freecadcmd`) and verified with `trimesh` / `manifold3d` and PrusaSlicer.
 
 > **Ready to print?** See [`WEEKEND_PRINT_GUIDE.md`](WEEKEND_PRINT_GUIDE.md) for the complete **`23 / 23` verified native `.step`** (with `.stl` fallback) drag-and-drop weekend print queue (grouped by **TPU `85A–95A`** vs **PETG**, exact quantities, slicer settings, bed-fit checks, and filament/time budgets).
+>
+> **Target Printer Baseline:** **Creality K2 Plus** (`350 × 350 mm`, standard `0.4 mm` nozzle, **PETG** `240 °C / 70 °C` Textured PEI + **TPU `85A–95A`**, sliced in `Creality Print V7.2.0.5226` with Supports OFF — all `23 / 23` `.step` parts fit with zero splitting).
 
 | Subfolder | Purpose | Key parts |
 |---|---|---|
