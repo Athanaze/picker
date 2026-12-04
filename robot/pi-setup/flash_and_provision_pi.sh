@@ -844,9 +844,13 @@ EOF
   chmod 0644 "${root_mnt}/etc/systemd/system/picker-server.service"
 
   cat > "${root_mnt}/etc/default/picker-server" <<'EOF'
-# Optional CLI arguments passed to /usr/local/bin/picker-server
-# Example:
-# PICKER_SERVER_ARGS="--listen 0.0.0.0:8080"
+# Runtime environment & CLI arguments for /usr/local/bin/picker-server
+PICKER_LISTEN="0.0.0.0:8080"
+PICKER_PCB_PORT="/dev/picker-hand-pcb"
+# Uncomment once servo adapters & webcams are plugged in:
+# PICKER_ARM_PORT="/dev/picker-so101"
+# PICKER_HAND_PORT="/dev/picker-hand-servos"
+# PICKER_SERVER_ARGS="--v4l2-cam wrist=/dev/picker-cam-0:640x480@30 --v4l2-cam overhead=/dev/picker-cam-1:640x480@30"
 PICKER_SERVER_ARGS=""
 RUST_LOG=info
 EOF

@@ -211,15 +211,31 @@ if [[ "$DEPLOY_ONLY" != "true" ]]; then
   export "CARGO_TARGET_${TARGET_UPPER}_LINKER=rust-lld"
   export "CARGO_TARGET_${TARGET_UPPER}_RUSTFLAGS=${RUSTFLAGS_VAL}"
 
-  # Optional C/asm cross-compiler support via standalone `zig cc` (for crates like ring)
+  # Optional C/asm cross-compiler support via standalone `zig cc` (for crates like ring).
+  # Cargo's `cc` crate passes `--target=<rust-triple>` (e.g. aarch64-unknown-linux-musl),
+  # which zig cc rejects alongside `-target <zig-triple>`, so the wrapper strips it cleanly.
   if [[ "$USE_ZIG" != "off" && -n "$ZIG_TARGET" ]] && command -v zig >/dev/null 2>&1; then
     WRAP_DIR="${TMPDIR:-/tmp}/picker-cross-wrappers"
     mkdir -p "$WRAP_DIR"
     CC_WRAP="${WRAP_DIR}/zig-cc-${TARGET}"
     AR_WRAP="${WRAP_DIR}/zig-ar-${TARGET}"
     cat > "$CC_WRAP" <<EOF
-#!/usr/bin/env sh
-exec zig cc -target ${ZIG_TARGET} ${ZIG_CPU_FLAG} "\$@"
+#!/usr/bin/env bash
+set -euo pipefail
+args=()
+skip_next=0
+for a in "\$@"; do
+  if [[ "\$skip_next" -eq 1 ]]; then
+    skip_next=0
+    continue
+  fi
+  case "\$a" in
+    --target=*) continue ;;
+    -target|--target) skip_next=1; continue ;;
+    *) args+=("\$a") ;;
+  esac
+done
+exec zig cc -target ${ZIG_TARGET} ${ZIG_CPU_FLAG} "\${args[@]}"
 EOF
     cat > "$AR_WRAP" <<'EOF'
 #!/usr/bin/env sh
