@@ -4,7 +4,7 @@
 
 > **Ready to print?** See [`WEEKEND_PRINT_GUIDE.md`](WEEKEND_PRINT_GUIDE.md) for the complete **`23 / 23` verified native `.step`** (with `.stl` fallback) drag-and-drop weekend print queue (grouped by **TPU `85A–95A`** vs **PETG**, exact quantities, slicer settings, bed-fit checks, and filament/time budgets).
 >
-> **Target Printer Baseline:** **Creality K2 Plus** (`350 × 350 mm`, standard `0.4 mm` nozzle, **PETG** `240 °C / 70 °C` Textured PEI + **TPU `85A–95A`**, sliced in `Creality Print V7.2.0.5226` with Supports OFF — all `23 / 23` `.step` parts fit with zero splitting).
+> **Target Printer Baseline:** **Creality K2 Plus** (`350 × 350 mm`, standard `0.4 mm` nozzle, **PETG** `240 °C / 70 °C` Textured PEI + **TPU `85A–95A`**, sliced in `Creality Print V7.2.0.5226` with Supports OFF — all `23 / 23` `.step` parts fit with zero splitting). To reproduce or verify all 7 K2 Plus PETG `.gcode` plates headlessly from the native `.step` files, see [`scripts/slice_k2plus.py`](scripts/slice_k2plus.py) and [Reproducible Headless G-Code Generation](WEEKEND_PRINT_GUIDE.md#reproducible-headless-g-code-generation-creality-print-72-cli--k2-plus).
 
 | Subfolder | Purpose | Key parts |
 |---|---|---|

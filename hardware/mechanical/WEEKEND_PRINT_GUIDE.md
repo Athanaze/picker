@@ -44,6 +44,61 @@ Every PETG plate below was sliced directly with **`Creality Print V7.2.0.5226`**
 - **Benchtop-Only PETG Subset (Plates `1 + 2a + 3`, skip Rover Cage):** **`177.80 g`** PETG · **`6h 21m 56s`** *(with `2b`: `177.67 g` · `6h 21m 52s`)*
 - **All 7 Sliced Plates Combined (both saddles `2a + 2b` + optional mold `5`):** **`792.60 g`** PETG · **`24h 08m 20s`**
 
+### Reproducible Headless G-Code Generation (`Creality Print 7.2` CLI → K2 Plus)
+
+Every `.gcode` plate in the table above can be reproduced deterministically from the repository's native `.step` files on Linux using [`scripts/slice_k2plus.py`](scripts/slice_k2plus.py) (zero hardcoded paths; auto-discovers all 20 PETG `.step` files under `hardware/mechanical/`).
+
+#### Why Headless `Creality Print 7.2` AppImage Slicing Needs 3 Specific Tricks on Linux
+
+1. **Extract the AppImage and run `CrealityPrint_cli` directly (`--appimage-extract`):**
+   - Invoking the raw `.AppImage` (`AppRun`) in CLI mode fails before slicing: without an isolated `--datadir`, it attempts to create `/log` or triggers cross-device Google Breakpad dump renames (`EXDEV`) when `$TMPDIR` and `~/.config` live on different mounts. In addition, `Creality Print V7.2.0.5226`'s `Slic3r::CLI::run()` instantiates `PartPlateList`, which hits 4 unguarded GUI-only `wxGetApp()` null-pointer dereferences (`NotifyAIChatSceneChanged()`, `PartPlate::set_shape()` icon check, `PartPlate::generate_plate_name_texture()`, and `PartPlateList::set_shapes()` vendor-texture check).
+   - Extracting the AppImage into a temporary workspace lets [`scripts/slice_k2plus.py`](scripts/slice_k2plus.py) probe unmodified `bin/CrealityPrint --help` first (so future upstream CLI-fixed releases run untouched) and, on `V7.2.0.5226`, run a temporary GUI-null-guarded copy (`CrealityPrint_cli`) against an isolated `--datadir` without ever modifying your `.AppImage` or `~/.config/Creality`.
+2. **Deterministic headless X11/OpenGL & locale environment (`xvfb-run` + `LIBGL_ALWAYS_SOFTWARE=1` + `LD_LIBRARY_PATH` + `LC_ALL=C`):**
+   - Wrapping CLI execution in `xvfb-run -a -s "-screen 0 1280x1024x24"` with `LIBGL_ALWAYS_SOFTWARE=1`, `WAYLAND_DISPLAY` unset, `LD_LIBRARY_PATH=<extract>/bin:<extract>/usr/lib`, and `LC_ALL=C` guarantees clean software GL/X11 startup and locale-independent floating-point G-code output even on headless servers or Wayland desktops.
+   - Because pure CLI mode in `V7.2.0.5226` omits OpenGL preview thumbnails, the script verifies whether `96×96` and `300×300` PNG blocks are present and, if omitted, renders crisp supersampled isometric `#56DF3D` PNG thumbnails straight from Creality Print's own arranged `.3mf` world transforms (cross-checked to `< 1.5 mm` against the `.gcode` `MINX..MAXZ` header) and embeds them cleanly into both `.gcode` and `.3mf`.
+3. **Flatten JSON preset `inherits` chains + `0.003 mm` OCCT B-Rep STEP tessellation + `G2/G3` arc fitting:**
+   - Creality Print's `--load-settings` and `--load-filaments` CLI flags expect flattened JSON files rather than resolving `"inherits"` parent chains automatically (`fdm_machine_common` → `fdm_creality_common` → `Creality K2 Plus 0.4 nozzle`, `fdm_process_common` → `fdm_process_creality_common` → `0.20mm Standard @Creality K2 Plus 0.4 nozzle`, `fdm_filament_petg` → `CR-PETG @Creality K2 Plus 0.4 nozzle`). Flattening the chains before applying overrides (`enable_support = 0`, `layer_height = 0.2`, `wall_loops = 3/4`, `top_shell_layers = 5`, `bottom_shell_layers = 4`, `20%` gyroid, `no_brim`, `enable_arc_fitting = 1`, `Textured PEI Plate`) matches GUI-sliced G-code key-for-key.
+   - Because `CrealityPrint` CLI accepts mesh files (`.stl`/`.3mf`) rather than raw `.step` arguments, the script tessellates all 20 native AP214 `.step` files with FreeCAD/OpenCASCADE (`LinearDeflection = 0.003 mm`, `AngularDeflection = 0.1 rad`, `Relative = False`), preserving exact `ZMin = 0.000 mm` orientation and multi-solid layouts (keeping both halves of `fsr400b_silicone_mold.step` side-by-side at `Z = 0.000 mm` without stacking). Passing `--clone-objects ... --arrange 1 --orient 0 --slice 0 --export-3mf ...` with `enable_arc_fitting = 1` reconstructs smooth native `G2/G3` circular arcs directly into the K2 Plus G-code.
+
+#### One-Command Reproduction
+
+> **Prerequisites (Linux `x86_64`):** `CrealityPrint-V7.2.0.5226-x86_64-Release.AppImage`, FreeCAD Python bindings or `freecadcmd` *(or pass `--use-stl-fallback` to slice the audited companion `.stl` files)*, `xvfb-run`, Python 3 with `numpy`, `pillow`, and `matplotlib` *(optional `gcc` accelerates 3MF thumbnail rasterization)*.
+
+```bash
+# 1. Slice all 7 K2 Plus PETG plates from native .step, verify 7/7, render contact sheets,
+#    and copy + SHA-256 verify + sync directly to a mounted USB stick (existing USB files untouched):
+python3 hardware/mechanical/scripts/slice_k2plus.py \
+  --appimage ~/soft/CrealityPrint-V7.2.0.5226-x86_64-Release.AppImage \
+  --out-dir ./k2plus_petg_plates \
+  --usb-dir /run/media/$USER/<USB_LABEL>
+
+# 2. Slice a subset of plates (e.g., benchtop-only Plates 01, 02a, 03):
+python3 hardware/mechanical/scripts/slice_k2plus.py \
+  --appimage ~/soft/CrealityPrint-V7.2.0.5226-x86_64-Release.AppImage \
+  --plates 01,02a,03 \
+  --out-dir ./k2plus_petg_plates
+
+# 3. Audit an existing directory of generated K2 Plus .gcode plates (read-only verification):
+python3 hardware/mechanical/scripts/slice_k2plus.py \
+  --verify-only ./k2plus_petg_plates
+```
+
+#### What the Automated G-Code Verifier Checks Before Touching the USB Stick
+
+Before copying a single byte to `--usb-dir`, [`scripts/slice_k2plus.py`](scripts/slice_k2plus.py) asserts **every** check below on every plate (`7 / 7 PASS`):
+
+- **Slicer & Profile Identity:** `; generated by Creality_Print V7.2...`, `printer_model = Creality K2 Plus`, `printer_settings_id = Creality K2 Plus 0.4 nozzle`, `nozzle_diameter = 0.4`, `filament_type = PETG`, `CR-PETG @Creality K2 Plus 0.4 nozzle`, `curr_bed_type = Textured PEI Plate`.
+- **Thermal & Klipper Safety:** `nozzle_temperature = 240`, `textured_plate_temp = 70`, `chamber_temperature = 35` (`240 / 70 / 35 °C`), `START_PRINT EXTRUDER_TEMP=240 BED_TEMP=70` and `END_PRINT` present.
+- **Zero Supports & Structural Process:** `enable_support = 0` **and** `0` `;TYPE:Support` toolpath lines across the entire G-code, `layer_height = 0.2`, `wall_loops = 3` or `4`, `top_shell_layers = 5`, `bottom_shell_layers = 4`, `sparse_infill_density = 20%`, `sparse_infill_pattern = gyroid`, `brim_type = no_brim`, `enable_arc_fitting = 1` (verified active `G2/G3` arc moves).
+- **Bed Bounds & Zero Overlap:** `MINZ = 0.00 mm`, header bounds and actual parsed `G1/G2/G3` extrusion XY coordinates strictly inside `[0, 350] mm` (with `≥ 5 mm` edge clearance), exact `EXCLUDE_OBJECT_DEFINE` piece count per plate (`7, 3, 3, 10, 19, 1, 1`), and **`0` pairwise 2D SAT polygon overlaps**.
+- **Embedded Thumbnails & Atomic USB Integrity:** Decodes and dimension-checks both `96×96` and `300×300` embedded PNG blocks (validating base64 lengths & PNG headers), then copies verified `.gcode` plates + `PICKER_PLATES_README.txt` to `--usb-dir` without modifying or deleting any pre-existing USB files, verifies 1:1 `sha256sum` match on every copied file, and flushes with `os.sync()`.
+
+#### Visual Verification Contact Sheets (All 7 Plates — `7 / 7 PASS`)
+
+![Creality K2 Plus 7-plate decoded 300x300 G-code thumbnail contact sheet](media/k2plus_7plates_contact_sheet.png)
+
+![Creality K2 Plus 7-plate parsed G-code extrusion toolpaths and EXCLUDE_OBJECT footprints](media/k2plus_7plates_bed_toolpaths.png)
+
 ---
 
 ## Filament & Weekend Time Summary
