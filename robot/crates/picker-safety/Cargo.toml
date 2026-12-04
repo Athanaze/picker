@@ -1,0 +1,12 @@
+[package]
+name = "picker-safety"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Unoverridable <1 ms crash E-STOP supervisor, staleness watchdog, and action gate for the Picker robot harness"
+
+[dependencies]
+picker-core.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tracing.workspace = true

@@ -1,0 +1,11 @@
+[package]
+name = "picker-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Zero-allocation shared telemetry, motion, vision, and safety types for the Picker robot harness"
+
+[dependencies]
+libc.workspace = true
+serde.workspace = true
+thiserror.workspace = true

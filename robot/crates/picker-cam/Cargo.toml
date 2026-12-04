@@ -1,0 +1,17 @@
+[package]
+name = "picker-cam"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Zero-copy pure-Rust Linux V4L2 MJPEG capture, ESP32-CAM HTTP MJPEG client, latest-frame slot, and mock camera"
+
+[dependencies]
+picker-core.workspace = true
+bytes.workspace = true
+futures-util.workspace = true
+libc.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
