@@ -1,0 +1,18 @@
+[Unit]
+Description=Picker One-Shot Headless Tailscale Enrollment (auto-shreds authkey)
+Documentation=https://tailscale.com/docs/
+Wants=network-online.target tailscaled.service
+After=network-online.target tailscaled.service
+ConditionPathExists=/etc/picker/tailscale.authkey
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/local/sbin/picker-tailscale-bootstrap.sh
+Restart=on-failure
+RestartSec=15
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
