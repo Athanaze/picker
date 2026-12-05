@@ -201,3 +201,28 @@ Cross-compile `picker-server` on the laptop, upload atomically, restart `picker-
 ```
 
 Customize server flags on the Pi at any time via `/etc/default/picker-server` and `sudo systemctl restart picker-server.service`.
+
+
+---
+
+## 7. Hands-Free Agentic ESP32 Flashing ("Set It and Forget It")
+
+For autonomous / agentic firmware iteration over `ssh picker-pi` with **zero physical `BOOT`/`RST` button presses** after initial wiring (full camera pinouts & bandwidth breakdown in [`hardware/corridor_buggy/README.md` §5](../../hardware/corridor_buggy/README.md#5-on-hand-esp32-camera-boards-ov7670--ov2640-wired-pi-3b-connection--hands-free-flashing)):
+
+### Board 1 — `ESP32 DevKit` + `OV7670` (Micro-USB → Powered USB Hub)
+- Uses the DevKit's onboard USB-UART `DTR`/`RTS` auto-reset circuit natively:
+  ```bash
+  ssh picker-pi ./flash_esp32_handsfree.sh --mode usb-auto --port /dev/ttyUSB0 --bin /tmp/ov7670.bin
+  ```
+- **Permanent 1-part fix if a DevKit clone ever hesitates on `Connecting...`:** put one **`10 µF` electrolytic capacitor** between **`EN` (`+`)** and **`GND` (`-`)**.
+
+### Board 2 — Classic AI-Thinker `ESP32-CAM` + `TY-OV2640-V2.0` (No USB Port)
+> **Classic `GND` Header Catch:** On classic AI-Thinker `ESP32-CAM` boards (Pin 4 on the right header labeled plain `GND`, not `GND/R`), `RST`/`EN` is **not** brought out to the 16-pin header — so a generic snap-on `ESP32-CAM-MB` USB adapter often still cannot auto-reset without pressing the rear button. Wire `U0R`/`U0T` directly to the Pi 3B's 3.3 V PL011 UART (`/dev/ttyAMA0`, `GPIO14`/`GPIO15` with `enable_uart=1` + `dtoverlay=disable-bt`) or a `$3` 3.3 V USB-UART adapter, and choose one of these three hands-free reset options:
+
+| Option | Day-1 Setup | Unbrickable if Bad Agent Code Crashes/Hangs? | One-Line Agent Flash Command |
+|---|---|---|---|
+| **A. 1-Wire `RST` Tap *(Recommended — $0)*** | Solder **1 thin wire** from the non-GND pad of the rear `RST` tactile switch (beep continuity to `GND` with a multimeter to find the active pad) to Pi **`GPIO27`** (+ optional `1 kΩ` guard resistor), and jumper Pi **`GPIO17 → IO0`**. Script drives both open-drain (output-LOW to assert, input high-Z when idle). | **100% YES** — forces ROM download mode even if Flash is erased or firmware panics on line 1 | `ssh picker-pi ./flash_esp32_handsfree.sh --mode rst-pin --port /dev/ttyAMA0 --bin /tmp/ov2640.bin` |
+| **B. Zero-Solder `5V` Power-Cycle *(~$1)*** | Put a `$1` logic-level **5 V relay or high-side P-MOSFET** controlled by Pi **`GPIO27`** in series with the `ESP32-CAM`'s `5V` lead, jumper **`GPIO17 → IO0`**, and put a **`1 kΩ` series resistor** on `GPIO14 → U0R` (prevents phantom powering through TX while `5V` is cut). | **100% YES** — holds `IO0` LOW across a `250 ms` hard power-cycle | `ssh picker-pi ./flash_esp32_handsfree.sh --mode power-cycle --port /dev/ttyAMA0 --bin /tmp/ov2640.bin` |
+| **C. Zero-Solder Software-Only *(Touch Button Once)*** | No `GPIO27` wire or switch. Flash a base firmware **once** (temporary `IO0–GND` jumper + press `RST`) with dual OTA partitions (`ota_0`/`ota_1`), `CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y`, and a **5 s Hardware Task Watchdog (`TWDT`)**. | **Mostly YES** — bad builds that crash/hang before calling `esp_ota_mark_app_valid_cancel_rollback()` auto-rollback on watchdog reboot | Send framed `OTA_UPDATE` over the same UART cable (no Wi-Fi or buttons needed) |
+
+Script: [`flash_esp32_handsfree.sh`](flash_esp32_handsfree.sh) (automatically pauses `picker-server.service` to release the serial port, flashes via `esptool`, reboots the ESP32 into the app, and restarts the server).

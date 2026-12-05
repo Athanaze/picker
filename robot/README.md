@@ -20,7 +20,7 @@ Built with **zero system C library dependencies** (`rustls` + `webpki-roots`, pu
 | [`picker-server`](crates/picker-server/) | Axum HTTP/JSON/MJPEG robot server + built-in OpenAI closed-loop runner | Zero-copy `GET /cameras/{name}/latest.jpg`, live `stream.mjpg`, `POST /action` (`423 Locked` on E-STOP), `POST /estop`, `POST /estop/clear`, `POST /mock/crash`, plus local and `--remote-pi` agent loop modes |
 | [`agy-openai-proxy`](crates/agy-openai-proxy/README.md) | Pure-Rust OpenAI-compatible HTTP proxy wrapping local `agy` CLI | Warm persistent `stream-json` worker pool, `/dev/shm` RAII base64 frame staging, strict `--sandbox` read-only rules, `json_schema` structured outputs, and SSE streaming |
 
-See [`pi-setup/README.md`](pi-setup/README.md) for headless Raspberry Pi 3B V1.2 SD-card provisioning (Tailscale auto-shred bootstrap, multi-Wi-Fi fallback, deterministic udev symlinks) and 1-command static musl cross-deployment.
+See [`pi-setup/README.md`](pi-setup/README.md) for headless Raspberry Pi 3B V1.2 SD-card provisioning (Tailscale auto-shred bootstrap, Ethernet/Wi-Fi, deterministic udev symlinks), 1-command static musl cross-deployment, and **[hands-free agentic ESP32 flashing (`OV7670` + `OV2640`)](pi-setup/README.md#7-hands-free-agentic-esp32-flashing-set-it-and-forget-it)**.
 
 ---
 
