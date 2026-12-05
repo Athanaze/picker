@@ -807,6 +807,10 @@ EOF
     local cmdline
     cmdline="$(tr -d '\r\n' < "${boot_mnt}/cmdline.txt")"
     cmdline="$(printf '%s' "$cmdline" | sed -E 's/(^| )cfg80211\.ieee80211_regdom=[^ ]+//g' | xargs)"
+    if [[ "$DISABLE_BT" == "true" ]]; then
+      # Free GPIO14/15 PL011 UART (/dev/ttyAMA0) from Linux serial console / getty for ESP32-CAM
+      cmdline="$(printf '%s' "$cmdline" | sed -E 's/(^| )console=(serial0|ttyAMA0),[^ ]+//g' | xargs)"
+    fi
     printf '%s cfg80211.ieee80211_regdom=%s\n' "$cmdline" "$WIFI_COUNTRY" > "${boot_mnt}/cmdline.txt"
   fi
 
@@ -857,10 +861,17 @@ hdmi_blanking=2
 dtparam=audio=off
 EOF
       if [[ "$DISABLE_BT" == "true" ]]; then
-        printf 'dtoverlay=disable-bt\n'
+        printf 'enable_uart=1\ndtoverlay=disable-bt\ndtparam=i2c_arm=on\n'
       fi
       printf '# <<< picker-pi-setup <<<\n'
     } >> "${boot_mnt}/config.txt"
+  fi
+
+  if [[ "$DISABLE_BT" == "true" ]]; then
+    mkdir -p "${root_mnt}/etc/systemd/system"
+    ln -sfn /dev/null "${root_mnt}/etc/systemd/system/hciuart.service"
+    ln -sfn /dev/null "${root_mnt}/etc/systemd/system/serial-getty@ttyAMA0.service"
+    ln -sfn /dev/null "${root_mnt}/etc/systemd/system/serial-getty@serial0.service"
   fi
 
   # 6. Install picker-server.service ready for instant binary deployment
