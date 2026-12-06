@@ -739,10 +739,311 @@ const KITS = [
       },
     ],
   },
+
+  {
+    id: "cam_arm",
+    num: "5",
+    shortTitle: "Hyperboloid Cam Arm",
+    title: "2-DOF 50 cm 3-Rod Ruled-Hyperboloid Carbon-Fiber Camera Arm",
+    subtitle:
+      "Ultra-rigid, featherweight motorized 50 cm overhead camera boom (Pan ±90° + Pitch 0°–85°) powered by 2× Surpass Hobby S2000ML 20 kg digital metal-gear servos and 3× straight UNCUT Ø2.5 × 500 mm pultruded carbon-fiber rods (zero rod cuts, 1 spare from 4-pack, 0 supports, 85/85 manifold3d clearance checks at 0.000 mm³).",
+    platesBadge: "K2 Plus Plate 6 (8/8 parts · 183.95 g · 6h 1m 52s · 0 supports)",
+    specs: [
+      { k: "Pivot-to-Cam Reach", v: "527 mm", note: "527.25 mm pivot→deck · Pan ±90° · Pitch 0°–85°" },
+      { k: "CF Rod Backbone", v: "3× Ø2.5×500 mm", note: "Uncut pultruded CF (0 cuts, 1 spare) · 11.41 g · 4.79° tilt" },
+      { k: "Euler Buckling", v: "174.4 N (9.9× SF)", note: "18.4× boost vs 9.46 N unbraced · 17.67 N peak @ 90 g cam" },
+      { k: "Pitch Torque Margin", v: "7.09 kgf·cm (3.81×)", note: "0.696 N·m @ 0° (90 g cam) · 3.81× @ 7.4 V · 2.82× @ 6.0 V" },
+      { k: "Tip Bending Droop", v: "0.183 mm", note: "90 g webcam @ horizontal 0° · 117.4 g moving boom" },
+      { k: "K2 Plus Plate 6", v: "184 g · 6h 02m", note: "183.95 g CR-PETG in 6h 1m 52s · 8/8 parts · 0 supports" },
+    ],
+    gallery: [
+      {
+        file: "hyper_arm_hero.webp",
+        title: "Assembled 2-DOF 50 cm Ruled-Hyperboloid Arm (Home 45° & Overhead 78°)",
+        desc: "Left: Home (45°) pose carrying a 1/4\"-20 USB webcam. Right: Overhead (78°) pose with front-cradled AI-Thinker ESP32-CAM. Complete arm mass w/ 2× S2000ML: 362.8 g (excl. camera).",
+      },
+      {
+        file: "hyper_arm_exploded_base.webp",
+        title: "Exploded Zero-Cantilever 2-DOF Gimbal (Base, S2000ML Servos & M4 Axle)",
+        desc: "Wide Ø54.0 mm concentric base thrust collar + coaxial M4 × 55/60 mm passive pitch axle isolate BOTH red S2000ML servo splines from cantilever bending loads; dual-compatible 25T disc & cross-horn pockets.",
+      },
+      {
+        file: "hyper_arm_lattice_closeup.webp",
+        title: "Twisted 3-Rod Hyperboloid Waist, Numbered Rings 1–3 & Universal Tip Head",
+        desc: "120° helical twist (R_root=28.0 → Ring 1=18.38 → Ring 2=12.46 / waist 11.61 → Ring 3=12.73 → R_tip=20.0 mm) with 15/15 exact 4.791° tilted Ø2.70 mm bores (verified 2.699 mm) and zero rod bending.",
+      },
+      {
+        file: "hyper_arm_print_layout.webp",
+        title: "K2 Plus Plate 6 Zero-Support Print Layout (All 8 Parts · 183.95 g · 6h 1m 52s)",
+        desc: "All 8 native .step parts at ZMin = 0.000 mm with 0.0 mm² overhang > 45° (CR-PETG 240/70/35°C, 0.20 mm layers, 4 walls, 25% gyroid, 307 layers, Supports OFF, >68 mm bed margin on all sides).",
+      },
+    ],
+    refTables: [
+      {
+        title: "Fasteners, Hardware & Power BOM (Complete 2-DOF Hyperboloid Arm)",
+        headers: ["Qty", "Fastener / Hardware", "Where Used", "Notes & Safety"],
+        rows: [
+          {
+            cls: "ag-row-recommended",
+            cells: [
+              "<strong>3</strong>",
+              "<code>Ø2.5 × 500 mm</code> pultruded CF rods",
+              "Full ruled-hyperboloid lattice (root → rings 1–3 → tip)",
+              "<strong>ZERO cuts!</strong> 11.41 g total · leaves 1 spare rod from 4-pack",
+            ],
+          },
+          {
+            cells: [
+              "<strong>2</strong>",
+              "Surpass Hobby <code>S2000ML</code> 20 kg servo",
+              "Pan Servo #1 (<code>cam_arm_base</code>) + Pitch Servo #2 (<code>cam_arm_turret</code>)",
+              "40.4 × 20.0 × 43.5 mm · 25T spline · ≥27 kgf·cm @ 7.4 V (20 @ 6.0 V)",
+            ],
+          },
+          {
+            cells: [
+              "<strong>2</strong>",
+              "<code>Ø20 mm</code> aluminum <code>25T</code> clamp disc",
+              "Turret pan recess + Root hub +Y pitch recess",
+              "Or stock 25T 4-arm plastic cross horns (both pockets built in; alu disc recommended)",
+            ],
+          },
+          {
+            cells: [
+              "<strong>11</strong>",
+              "<code>M3 × 16 mm</code> SHCS + <code>11×</code> DIN 934 M3 nuts",
+              "4× Pan servo + 4× Pitch servo + 3× Root hub rod pinch clamps",
+              "Single standard M3 fastener length across the entire arm",
+            ],
+          },
+          {
+            cells: [
+              "<strong>8 + 2</strong>",
+              "<code>M3 × 10–12 mm</code> screws + <code>2×</code> M3 spline screws",
+              "4× Pan 25T disc + 4× Pitch 25T disc (R = 7.0 mm BCD)",
+              "Use M2/M2.5 screws if mounting stock plastic 4-arm cross horns",
+            ],
+          },
+          {
+            cells: [
+              "<strong>1</strong>",
+              "<code>M4 × 55 mm</code> (or <code>M4 × 60</code>) bolt + nut + 2× washers",
+              "Coaxial passive pitch pivot (-Y turret ear → root hub)",
+              "1 washer under head (Y=-38) + 1 thrust washer in 1 mm ear/hub gap; extra washers for M4×60",
+            ],
+          },
+          {
+            cells: [
+              "<strong>4</strong>",
+              "<code>M4</code> bolts <em>(or workbench C-clamp)</em>",
+              "<code>cam_arm_base</code> 44 × 44 mm flange square",
+              "Bolts straight onto <code>rover_cage</code> decks or bench plate",
+            ],
+          },
+          {
+            cells: [
+              "<strong>12–14</strong>",
+              "Mini <code>2.5 × 100 mm</code> nylon zip ties",
+              "9× Rings 1–3 flexure locks + 3× Tip locks + 2× ESP32-CAM / cable",
+              "Zero glue required (thin CA optional on rod ends)",
+            ],
+          },
+          {
+            cls: "ag-row-warn",
+            cells: [
+              "<strong>1</strong>",
+              "Dedicated <code>6.0–7.4 V ≥ 3 A</code> UBEC <em>(5 A rec.)</em>",
+              "External servo power rail for both <code>S2000ML</code> servos",
+              "<strong>NEVER power 20 kg servos from Pi 5 V!</strong> Peak draw 2.5–3.5 A; share GND only with Pi",
+            ],
+          },
+        ],
+      },
+      {
+        title: "Raspberry Pi Hardware PWM Wiring (50 Hz) & Analytic Hyperboloid Stations",
+        headers: ["Axis / Station", "Pi Pin / Boom Z", "Spec / Radius", "Presets, Range & Notes"],
+        rows: [
+          {
+            cls: "ag-row-recommended",
+            cells: [
+              "<strong>Pan Servo #1</strong> (Base)",
+              "<code>GPIO12</code> · <strong>Pin 32</strong> (<code>pwmchip0/pwm0</code>)",
+              "<code>-90° .. +90°</code> · <code>500–2500 µs</code>",
+              "ALT0 · Center <code>0° = 1500 µs</code> · Boot relaxed (<code>enable = 0</code>)",
+            ],
+          },
+          {
+            cls: "ag-row-recommended",
+            cells: [
+              "<strong>Pitch Servo #2</strong> (Yoke)",
+              "<code>GPIO13</code> · <strong>Pin 33</strong> (<code>pwmchip0/pwm1</code>)",
+              "<code>0° .. 85°</code> · <code>500–2500 µs</code>",
+              "Presets: <strong>Forward 20°</strong> · <strong>Home 45°</strong> · <strong>Overhead 75°</strong>",
+            ],
+          },
+          {
+            cls: "ag-row-warn",
+            cells: [
+              "<strong>Servo V+ &amp; GND</strong>",
+              "External <code>6.0–7.4 V ≥ 3 A</code> UBEC (<code>5 A</code> rec.)",
+              "Common <code>GND</code> → Pi Pin 34 / 39",
+              "<strong>NO Pi 5 V!</strong> Overlay: <code>dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4</code>",
+            ],
+          },
+          {
+            cells: [
+              "<strong>Root Seat</strong> (<code>t = 0</code>)",
+              "<code>Z = 24.00 mm</code> (exit <code>42.00</code>)",
+              "<strong>R = 28.00 mm</strong> · <code>60°, 180°, 300°</code>",
+              "18.0 mm blind tilted Ø2.70 mm sockets + 3× M3 pinch locks",
+            ],
+          },
+          {
+            cells: [
+              "<strong>Ring 1</strong> (25% span)",
+              "<code>Z = 158.06 mm</code>",
+              "<strong>R = 18.38 mm</strong> (47.0 mm OD)",
+              "Marked <code>1</code> (face UP) · widest ring, converging toward waist",
+            ],
+          },
+          {
+            cells: [
+              "<strong>Ring 2</strong> (50% span)",
+              "<code>Z = 274.13 mm</code>",
+              "<strong>R = 12.46 mm</strong> (43.2 × 37.1)",
+              "Marked <code>2</code> (face UP) · tightest waist (<code>r_min = 11.61 mm</code> @ Z=328)",
+            ],
+          },
+          {
+            cells: [
+              "<strong>Ring 3</strong> (75% span)",
+              "<code>Z = 390.19 mm</code>",
+              "<strong>R = 12.73 mm</strong> (40.4 × 36.2)",
+              "Marked <code>3</code> (face UP) · bores flare outward toward tip",
+            ],
+          },
+          {
+            cells: [
+              "<strong>Tip Seat</strong> (<code>t = 1</code>)",
+              "<code>Z = 522.25 mm</code> (deck <code>527.25</code>)",
+              "<strong>R = 20.00 mm</strong> · <code>180°, 300°, 60°</code>",
+              "16.0 mm sockets · 1/4\"-20 + 27 mm M2 UVC + front ESP32-CAM cradle",
+            ],
+          },
+        ],
+      },
+    ],
+    steps: [
+      {
+        id: "cam-1",
+        title: "Print & Test cam_arm_rod_fit_gauge First (~8 min on K2 Plus)",
+        figure: "hyper_arm_print_layout.webp",
+        text: "Test your actual Ø2.5 mm pultruded carbon-fiber rods in the four labeled bores (+05, +15, +25, +35 → Ø2.55–2.85 mm) and press a DIN 934 M3 hex nut into the M3 trap on cam_arm_rod_fit_gauge before committing to Plate 6. Default nominal clearance is +0.20 mm (Ø2.70 mm across all 15 analytically tilted bores, verified at 2.699 mm).",
+        parts: ["1× cam_arm_rod_fit_gauge (Plate 6)"],
+        hardware: ["Ø2.5 × 500 mm pultruded CF rods", "1× DIN 934 M3 hex nut"],
+        watchout:
+          "Aim for a smooth, zero-wobble slip fit — if your rods or PETG print run tight/loose, adjust ROD_CLEARANCE in hardware/mechanical/cam_arm_hyperboloid/src/params.py before printing the full Plate 6 sheet (183.95 g in 6h 1m 52s, Supports OFF).",
+      },
+      {
+        id: "cam-2",
+        title: "Seat Captive M3 Nuts, Mount Pan Servo #1 & Center to 1500 µs (0°)",
+        figure: "hyper_arm_exploded_base.webp",
+        text: "Slide 4× DIN 934 M3 hex nuts into the side-entry gabled traps on cam_arm_base. Feed Pan Servo #1's uncut 3-pin JR servo plug straight out the rear 9.2 × 13.5 mm wire tunnel, drop the S2000ML into the 40.8 × 20.4 mm pocket (output spline centered inside the Ø54.0 mm thrust collar!), and fasten evenly with 4× M3 × 16 mm SHCS. Energize the servo from your external 6.0–7.4 V UBEC and command Pan Servo #1 to exact center 0° (1500 µs PWM) BEFORE bolting on the pan horn.",
+        parts: ["1× cam_arm_base (Plate 6)"],
+        hardware: [
+          "1× S2000ML Pan Servo #1",
+          "4× M3 × 16 SHCS + 4× M3 hex nuts",
+          "External 6.0–7.4 V ≥ 3 A UBEC",
+        ],
+        watchout:
+          "CENTER SERVOS BEFORE BOLTING HORNS & NEVER USE PI 5 V: Always center Pan Servo #1 (1500 µs / 0°) and Pitch Servo #2 (45° Home) on an external 6.0–7.4 V (≥ 3 A, 5 A rec.) UBEC BEFORE installing 25T horns so the boom cannot slam into mechanical stops — NEVER power 20 kg servos from Raspberry Pi 5 V!",
+        danger: true,
+      },
+      {
+        id: "cam-3",
+        title: "Assemble Pan Turntable (cam_arm_turret) & Horizontal Pitch Servo #2",
+        figure: "hyper_arm_exploded_base.webp",
+        text: "Seat the Ø20 mm aluminum 25T clamp disc (strongly recommended for zero backlash) or stock 4-arm plastic cross horn into cam_arm_turret's underside recess and fasten from above with 4× M3 × 10–12 mm screws (R = 7.0 mm BCD). Press 4× DIN 934 M3 hex nuts into the inner hex traps of the +Y active pitch ear, slide Pitch Servo #2 horizontally into the open-top U-pocket from +Y (output spline pointing INWARD -Y toward yoke center, wire exiting rearward -X), and fasten 4× M3 × 16 mm SHCS. Apply a tiny smear of PTFE/silicone grease to cam_arm_base's Ø54.0 mm thrust track, slip cam_arm_turret onto Pan Servo #1's centered 25T spline, tighten the center M3 spline screw through the Ø6.8 mm access bore, and command Pitch Servo #2 to Home (45°) before attaching the root hub.",
+        parts: ["1× cam_arm_turret (Plate 6)"],
+        hardware: [
+          "1× S2000ML Pitch Servo #2",
+          "1× Ø20 mm 25T alu clamp disc (or cross horn)",
+          "4× M3 × 16 + 4× M3 nuts",
+          "4× M3 × 10–12 + 1× M3 spline screw",
+        ],
+        watchout:
+          "ORIENTATION CHECK: Pitch Servo #2 MUST sit horizontally with its 25T spline pointing INWARD (-Y) toward the center of cam_arm_turret and its cable exiting REARWARD (-X) so the boom pitches cleanly from 0° to 85° without pinching wires.",
+      },
+      {
+        id: "cam-4",
+        title: "Install Dual-Supported Root Hub & Coaxial M4 × 55/60 Passive Pivot Bolt",
+        figure: "hyper_arm_exploded_base.webp",
+        text: "Bolt the second 25T aluminum clamp disc (or ±45°-rotated 4-arm cross horn) into cam_arm_hyper_root's +Y pocket using 4× M3 × 10–12 mm screws accessed through the open bottom hardware bay. Drop 1× DIN 934 M4 hex nut (or nyloc) into the internal M4 trap behind the -Y passive bore, and pre-seat 3× M3 hex nuts + loose M3 × 16 screws into the 3 upper rod pinch ears. Slip cam_arm_hyper_root onto Pitch Servo #2's 25T spline with the boom angled at 45° Home, reach straight through the empty -Y turret ear hole with a 2.5 mm hex driver to tighten the M3 spline retention screw, then pass the M4 × 55 mm (or M4 × 60 mm + extra washers under head) bolt + washer through the -Y ear, place 1× M4 thrust washer in the 1.0 mm gap between ear & hub, and thread into the internal M4 nut until snug with zero axial play while pitching freely.",
+        parts: ["1× cam_arm_hyper_root (Plate 6)"],
+        hardware: [
+          "1× Ø20 mm 25T alu clamp disc + 4× M3 × 10–12",
+          "1× M3 spline screw",
+          "1× M4 × 55/60 bolt + M4 nut + 2× M4 washers",
+          "3× M3 × 16 + 3× M3 nuts (pinch ears)",
+        ],
+        watchout:
+          "ASSEMBLY ORDER: Tighten the center M3 servo spline screw through the open -Y ear BEFORE inserting the coaxial M4 passive pivot bolt! Confirm the root hub pivots effortlessly by hand with zero binding — the coaxial M4 axle carries boom bending so the servo spline sees pure torsion.",
+      },
+      {
+        id: "cam-5",
+        title: "Thread the 3-Rod Ruled-Hyperboloid Boom (ZERO Cuts, ZERO Glue!)",
+        figure: "hyper_arm_lattice_closeup.webp",
+        text: "Wipe all 3× straight uncut Ø2.5 × 500 mm pultruded carbon-fiber rods clean with isopropyl alcohol (1 spare rod stays in your 4-pack!). Bottom all 3 rods squarely into cam_arm_hyper_root's tilted Ø2.70 mm sockets (18.0 mm deep) and snug the 3× M3 × 16 pinch ears evenly so the rods cannot slip or twist. Slide cam_arm_hyper_ring_1 (embossed '1' facing UP toward tip, R = 18.38 mm) down to ~116 mm above the root exit, then cam_arm_hyper_ring_2 (embossed '2' facing UP at the tight R = 12.46 mm hourglass waist), then cam_arm_hyper_ring_3 (embossed '3' facing UP, R = 12.73 mm flaring outward) — notice how the straight 4.79° skewed rods naturally self-locate each ring to its exact axial station! Press cam_arm_hyper_tip squarely onto all 3 rod ends (16.0 mm deep until bottomed) and cinch 12× mini 2.5 × 100 mm zip ties into the V-grooves of Rings 1–3 (9×) and the 3 tip sockets (3×) to lock every radial flexure slit.",
+        parts: [
+          "1× cam_arm_hyper_ring_1 (Plate 6)",
+          "1× cam_arm_hyper_ring_2 (Plate 6)",
+          "1× cam_arm_hyper_ring_3 (Plate 6)",
+          "1× cam_arm_hyper_tip (Plate 6)",
+        ],
+        hardware: [
+          "3× uncut Ø2.5 × 500 mm CF rods",
+          "12× mini 2.5 × 100 mm zip ties",
+          "Isopropyl alcohol wipe",
+        ],
+        watchout:
+          "RING ORDER & ORIENTATION: Always thread rings strictly in 1 → 2 → 3 order with every embossed/debossed number ('1', '2', '3') facing UP toward cam_arm_hyper_tip! Rings 2 and 3 have nearly identical radii (12.46 vs 12.73 mm) — verify the digit on the outer tab before cinching zip ties. Do not over-crush the root M3 pinch ears.",
+      },
+      {
+        id: "cam-6",
+        title: "Mount Camera (Webcam / UVC / ESP32-CAM) & Route Cable Through Central Spine",
+        figure: "hyper_arm_hero.webp",
+        text: "Mount a 1/4\"-20 tripod webcam (Logitech QuickCam / EMEET C960 / PIXY 2K) with a thumbscrew inside the open Ø31 mm tip bay, a 32 × 32 mm UVC board via 4× M2 × 6 screws (27 mm square), and/or snap an AI-Thinker ESP32-CAM (27.0 × 40.5 mm) into the front +X clip-on cradle with 2× 2.5 mm zip ties. Snap the camera cable straight through the central Ø8.6 mm snap-in cable loops in Rings 3 → 2 → 1, down through cam_arm_hyper_root's central Ø12 mm bore, and out the rear -X exit with a gentle slack service loop across the pitch pivot. Bolt cam_arm_base's 44 × 44 mm M4 square onto rover_cage (or C-clamp to a workbench).",
+        parts: ["1× cam_arm_hyper_tip + cam_arm_base (assembled)"],
+        hardware: [
+          "1× 1/4\"-20 thumbscrew (or 4× M2 × 6)",
+          "2× 2.5 mm zip ties (ESP32-CAM / cable)",
+          "4× M4 flange bolts (or C-clamp)",
+        ],
+        watchout:
+          "Sweep Pan (-90°..+90°) and Pitch (0°..85°) gently by hand (servos relaxed) to confirm the camera USB/power cable and Pitch Servo #2 lead never pull taut at any extreme pose; trim all zip-tie tails flush.",
+      },
+      {
+        id: "cam-7",
+        title: "Wire Raspberry Pi Hardware PWM (GPIO12/13) & External 6.0–7.4 V UBEC, Then Test Live",
+        figure: "hyper_arm_hero.webp",
+        text: "Connect Pan Servo #1 signal wire to GPIO12 (Pin 32, pwmchip0/pwm0) and Pitch Servo #2 signal wire to GPIO13 (Pin 33, pwmchip0/pwm1) with dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4 enabled in /boot/firmware/config.txt. Power BOTH servo V+ (red) wires exclusively from a dedicated 6.0–7.4 V ≥ 3 A switching UBEC (5 A recommended) and join UBEC GND + Servo GND + Raspberry Pi GND cleanly. Switch to LIVE OPS → 2-DOF Camera Boom, confirm PWM READY, verify Home (0°, 45°), Forward (0°, 20°), and Overhead (0°, 75°) presets, and confirm Relax sets enable = 0.",
+        parts: [],
+        hardware: [
+          "Dedicated 6.0–7.4 V ≥ 3 A UBEC (5 A rec.)",
+          "Pi GPIO12 (Pin 32) = Pan signal",
+          "Pi GPIO13 (Pin 33) = Pitch signal",
+          "Common GND jumper to Pi header",
+        ],
+        watchout:
+          "CRITICAL POWER SAFETY: NEVER connect S2000ML servo V+ (red wire) to the Raspberry Pi 5 V header! Two 20 kg metal-gear servos pull 2.5–3.5 A peak during starts/stalls and will instantly brown out the Pi and corrupt the SD card. Connect ONLY common GND + GPIO12/GPIO13 PWM signals to the Pi!",
+        danger: true,
+      },
+    ],
+  },
 ];
 
 // ============================================================================
-// ALL 23 PRINTED PARTS CATALOG ("Which part is in my hand?")
+// ALL 31 PRINTED PARTS CATALOG ("Which part is in my hand?")
 // ============================================================================
 
 const LOOKALIKE_GUIDES = [
@@ -761,6 +1062,10 @@ const LOOKALIKE_GUIDES = [
   {
     title: "fingertip_fsr_sleeve (+X) vs _mirror (-X) (soft TPU caps)",
     body: "Hold fingertip nose pointing AWAY with the palmar berry bump facing DOWN: <strong>+X standard (3×)</strong> has the open side tail slot & zip-tie boss on the <strong>RIGHT</strong> (F1/F3/F4); <strong>-X mirror (1×)</strong> has them on the <strong>LEFT</strong> (F2 Index).",
+  },
+  {
+    title: "Ring 1 vs Ring 2 vs Ring 3 (cam_arm_hyper_ring_1/2/3)",
+    body: "Check the <strong>embossed/debossed number (<code>1</code>, <code>2</code>, or <code>3</code>)</strong> on the outer tab (always faces UP toward tip!) &amp; rod-hole circle radius: <strong>Ring 1</strong> is widest (<code>R = 18.38 mm</code>, <code>47.0 × 47.1 mm</code>, 25% span); <strong>Ring 2</strong> is the tightest hourglass waist (<code>R = 12.46 mm</code>, <code>43.2 × 37.1 mm</code>, 50% span); <strong>Ring 3</strong> flares outward (<code>R = 12.73 mm</code>, <code>40.4 × 36.2 mm</code>, 75% span).",
   },
 ];
 
@@ -1186,18 +1491,169 @@ const PARTS_CATALOG = [
     figure: "puck_cross_section_and_print.webp",
     cue: "Two matching 46 × 22 mm rectangular PETG blocks side-by-side: Base half has 2 spherical Ø9.0 mm dome cavities with ring overflow moats & 2 diagonal dowel sockets; Lid half has 2 raised core plugs, Ø1.40 mm vent pinholes & 2 diagonal Ø4.0 mm dowel pins.",
   },
+
+  // ---- HYPERBOLOID CAM ARM (8 parts — K2 Plus Plate 6) ----
+  {
+    file: "cam_arm_rod_fit_gauge.step",
+    name: "Hyperboloid Ø2.5 mm CF Rod & M3 Nut Fit Gauge",
+    kit: "cam_arm",
+    kitLabel: "Hyperboloid Cam Arm",
+    stepId: "cam-1",
+    stepLabel: "Step 1 (Print First!)",
+    material: "PETG",
+    profile: "PETG 4-wall (P6)",
+    priority: "PRINT FIRST",
+    plate: "6",
+    plateLabel: "Plate 6",
+    dims: "74.0 × 20.0 × 5.0 mm",
+    mass: "6.5 g",
+    qty: "1",
+    figure: "hyper_arm_print_layout.webp",
+    cue: "Compact flat 74 × 20 × 5 mm test strip (much smaller than the 116 mm Ø14 mast gauge!) labeled '+05  +15  +25  +35  M3' with 4 tiny Ø2.55–2.85 mm carbon-rod test bores and 1 top-open DIN 934 M3 hex nut trap. Print first (~8 min on K2 Plus)!",
+  },
+  {
+    file: "cam_arm_base.step",
+    name: "2-DOF Gimbal Pan Base (S2000ML + Ø54 mm Collar)",
+    kit: "cam_arm",
+    kitLabel: "Hyperboloid Cam Arm",
+    stepId: "cam-2",
+    stepLabel: "Steps 2 & 6",
+    material: "PETG",
+    profile: "PETG 4-wall (P6)",
+    priority: "CORE",
+    plate: "6",
+    plateLabel: "Plate 6",
+    dims: "76.5 × 68.0 × 49.5 mm",
+    mass: "65.1 g",
+    qty: "1",
+    figure: "hyper_arm_exploded_base.webp",
+    cue: "Heaviest Plate 6 part: 68 × 68 mm square mounting flange (44 × 44 mm M4 hole square), tall open-top Ø54.0 mm concentric thrust collar on top, rectangular 40.8 × 20.4 mm S2000ML Pan Servo pocket inside, 4 side-entry gabled M3 nut traps, and a rear 48°-gabled JR-plug wire tunnel.",
+  },
+  {
+    file: "cam_arm_turret.step",
+    name: "Pan Turntable & Dual-Supported Pitch Yoke",
+    kit: "cam_arm",
+    kitLabel: "Hyperboloid Cam Arm",
+    stepId: "cam-3",
+    stepLabel: "Steps 3–4",
+    material: "PETG",
+    profile: "PETG 4-wall (P6)",
+    priority: "CORE",
+    plate: "6",
+    plateLabel: "Plate 6",
+    dims: "65.7 × 73.6 × 61.5 mm",
+    mass: "33.4 g",
+    qty: "1",
+    figure: "hyper_arm_exploded_base.webp",
+    cue: "Asymmetric U-shaped pitch yoke rising from a Ø49.4 mm round turntable base (underside recessed 25T disc + cross-horn pocket): tall open-top +Y forked ear with 4× M3 nut traps for horizontal Pitch Servo #2 opposite a rounded -Y coaxial M4 passive pivot ear.",
+  },
+  {
+    file: "cam_arm_hyper_root.step",
+    name: "Hyperboloid 3-Rod Root Hub (Dual-Supported Pitch Hub)",
+    kit: "cam_arm",
+    kitLabel: "Hyperboloid Cam Arm",
+    stepId: "cam-4",
+    stepLabel: "Steps 4–5",
+    material: "PETG",
+    profile: "PETG 4-wall (P6)",
+    priority: "CORE",
+    plate: "6",
+    plateLabel: "Plate 6",
+    dims: "66.6 × 77.0 × 58.0 mm",
+    mass: "50.5 g",
+    qty: "1",
+    figure: "hyper_arm_exploded_base.webp",
+    cue: "Sculpted 3-eared triangular crown atop a 48 mm-wide rectangular pitch drum: 3 upper split M3 pinch ears (18 mm deep tilted Ø2.70 mm bores at R = 28.0 mm), central Ø12 mm cable bore, recessed +Y 25T disc/X-cross pocket, -Y coaxial Ø4.35 mm M4 bore + internal nut trap, and bottom access bay.",
+  },
+  {
+    file: "cam_arm_hyper_ring_1.step",
+    name: "Hyperboloid Spacer Ring 1 (25% Span · Wide)",
+    kit: "cam_arm",
+    kitLabel: "Hyperboloid Cam Arm",
+    stepId: "cam-5",
+    stepLabel: "Step 5",
+    material: "PETG",
+    profile: "PETG 4-wall (P6)",
+    priority: "CORE",
+    plate: "6",
+    plateLabel: "Plate 6",
+    dims: "47.0 × 47.1 × 8.0 mm",
+    mass: "7.4 g",
+    qty: "1",
+    figure: "hyper_arm_lattice_closeup.webp",
+    cue: "WIDEST of the 3 skeletonized 8 mm-thick 3-spoke rings with central Ø8.6 mm snap-in cable loop and 3 zip-tie flexure rod bosses. DISTINGUISHING CUE: Outer index tab marked '1' (must face UP toward tip!) and widest rod circle R = 18.38 mm (47.0 mm across).",
+  },
+  {
+    file: "cam_arm_hyper_ring_2.step",
+    name: "Hyperboloid Spacer Ring 2 (50% Span · Waist)",
+    kit: "cam_arm",
+    kitLabel: "Hyperboloid Cam Arm",
+    stepId: "cam-5",
+    stepLabel: "Step 5",
+    material: "PETG",
+    profile: "PETG 4-wall (P6)",
+    priority: "CORE",
+    plate: "6",
+    plateLabel: "Plate 6",
+    dims: "43.2 × 37.1 × 8.0 mm",
+    mass: "5.6 g",
+    qty: "1",
+    figure: "hyper_arm_lattice_closeup.webp",
+    cue: "Compact 8 mm-thick 3-spoke waist ring with central snap-in cable loop and 3 zip-tie flexure rod bosses. DISTINGUISHING CUE: Outer index tab marked '2' (faces UP toward tip!) and TIGHTEST rod-hole circle R = 12.46 mm (sits near the r_min = 11.61 mm hourglass waist).",
+  },
+  {
+    file: "cam_arm_hyper_ring_3.step",
+    name: "Hyperboloid Spacer Ring 3 (75% Span · Flare)",
+    kit: "cam_arm",
+    kitLabel: "Hyperboloid Cam Arm",
+    stepId: "cam-5",
+    stepLabel: "Step 5",
+    material: "PETG",
+    profile: "PETG 4-wall (P6)",
+    priority: "CORE",
+    plate: "6",
+    plateLabel: "Plate 6",
+    dims: "40.4 × 36.2 × 8.0 mm",
+    mass: "5.7 g",
+    qty: "1",
+    figure: "hyper_arm_lattice_closeup.webp",
+    cue: "Compact 8 mm-thick 3-spoke upper ring that looks close to Ring 2 at a glance! DISTINGUISHING CUE: Outer index tab marked '3' (faces UP toward tip!), rod-hole circle R = 12.73 mm (40.4 × 36.2 mm) with bores tilted OUTWARD flaring toward the tip head.",
+  },
+  {
+    file: "cam_arm_hyper_tip.step",
+    name: "Hyperboloid Universal Tip Camera Head + ESP32-CAM Cradle",
+    kit: "cam_arm",
+    kitLabel: "Hyperboloid Cam Arm",
+    stepId: "cam-6",
+    stepLabel: "Steps 5–6",
+    material: "PETG",
+    profile: "PETG 4-wall (P6)",
+    priority: "CORE",
+    plate: "6",
+    plateLabel: "Plate 6",
+    dims: "57.0 × 50.0 × 43.0 mm",
+    mass: "24.8 g",
+    qty: "1",
+    figure: "hyper_arm_lattice_closeup.webp",
+    cue: "52.5 × 50.0 mm flat camera deck (central 1/4\"-20 oval slot + 4× M2 holes on 27 mm square) with an open Ø31 mm thumbscrew bay ringed by 3 tilted Ø2.70 mm flexure rod sockets (16 mm deep, R = 20.0 mm) and a 43 mm tall front clip-on ESP32-CAM cradle with 2 zip-tie slots.",
+  },
 ];
 
 const PLATE_SHEETS = [
   {
     file: "k2plus_7plates_contact_sheet.webp",
-    title: "Creality K2 Plus — All 7 PETG Plates Contact Sheet",
-    desc: "Decoded 300×300 G-code bed thumbnails for Plates 1, 2a, 2b, 3, 4a, 4b, and 5 (20/20 PETG .step parts, 240/70/35°C, Supports OFF, 0 overlaps).",
+    title: "Creality K2 Plus — Plates 1–5 Contact Sheet (7 PETG Plates)",
+    desc: "Decoded 300×300 G-code bed thumbnails for Plates 1, 2a, 2b, 3, 4a, 4b, and 5 (20 PETG .step parts, 240/70/35°C, Supports OFF, 0 overlaps).",
   },
   {
     file: "k2plus_7plates_bed_toolpaths.webp",
-    title: "Creality K2 Plus — Parsed Extrusion Toolpaths & Footprints",
-    desc: "Actual 350×350 mm bed XY extrusion bounds & EXCLUDE_OBJECT piece footprints showing exact layout of every part on each plate.",
+    title: "Creality K2 Plus — Plates 1–5 Extrusion Toolpaths & Footprints",
+    desc: "Actual 350×350 mm bed XY extrusion bounds & EXCLUDE_OBJECT piece footprints showing exact layout of every part on Plates 1–5.",
+  },
+  {
+    file: "hyper_arm_print_layout.webp",
+    title: "Creality K2 Plus — Plate 6 Hyperboloid Cam Arm (8/8 Parts)",
+    desc: "Single-plate CR-PETG layout (183.95 g, 6h 1m 52s, 307 layers, 0 supports, ZMin = 0.000 mm) covering all 8 cam_arm_* .step parts with >68 mm bed margin.",
   },
 ];
 
@@ -1371,7 +1827,7 @@ export class AssemblyGuideView {
         <div class="ag-hero-left">
           <div class="ag-eyebrow mono">
             <span class="panel-dot dot-cyan"></span>
-            OFFLINE MECHANICAL REFERENCE · 23 / 23 VERIFIED NATIVE .STEP PARTS
+            OFFLINE MECHANICAL REFERENCE · ${PARTS_CATALOG.length} / ${PARTS_CATALOG.length} VERIFIED NATIVE .STEP PARTS
           </div>
           <h1 class="ag-title">3D-Printed Parts &amp; Mechanical Assembly Guide</h1>
           <p class="ag-subtitle">
@@ -1549,7 +2005,7 @@ export class AssemblyGuideView {
       this.elKitProgressText.textContent = `${currentKit.shortTitle}: ${kc.done} / ${kc.total} done`;
       this.elBtnReset.classList.remove("hidden");
     } else {
-      this.elKitProgressText.textContent = `All 23 printed parts indexed`;
+      this.elKitProgressText.textContent = `All ${PARTS_CATALOG.length} printed parts indexed`;
       this.elBtnReset.classList.toggle("hidden", done === 0);
     }
 
@@ -1631,9 +2087,9 @@ export class AssemblyGuideView {
         data-kit-tab="parts"
         aria-selected="${partsActive}"
       >
-        <span class="ag-kit-num">5</span>
+        <span class="ag-kit-num">${KITS.length + 1}</span>
         <span>Part Identifier ("Which part is in my hand?")</span>
-        <span class="ag-kit-badge">23 parts</span>
+        <span class="ag-kit-badge">${PARTS_CATALOG.length} parts</span>
       </button>
     `;
 
@@ -1864,7 +2320,7 @@ export class AssemblyGuideView {
     });
   }
 
-  // ---------- Tab 5: Part Identifier ("Which part is in my hand?") ----------
+  // ---------- Tab 6: Part Identifier ("Which part is in my hand?") ----------
   renderPartsIdentifierTab() {
     const sheetsHtml = PLATE_SHEETS.map(
       (item, idx) => `
@@ -1898,7 +2354,7 @@ export class AssemblyGuideView {
               <span class="panel-dot dot-warn"></span>
               <h2 class="panel-title">QUICK LOOK-ALIKE DISAMBIGUATOR ("WHICH TWIN PART IS IN MY HAND?")</h2>
             </div>
-            <span class="pill pill-warn mono">4 COMMON MIX-UPS SOLVED</span>
+            <span class="pill pill-warn mono">${LOOKALIKE_GUIDES.length} COMMON MIX-UPS SOLVED</span>
           </div>
           <div class="ag-lookalike-grid">${lookalikesHtml}</div>
         </section>
@@ -1907,19 +2363,19 @@ export class AssemblyGuideView {
           <div class="panel-header">
             <div class="panel-title-group">
               <span class="panel-dot dot-cyan"></span>
-              <h2 class="panel-title">CREALITY K2 PLUS 7-PLATE VISUAL REFERENCE SHEETS (20 PETG + 3 TPU = 23 PARTS)</h2>
+              <h2 class="panel-title">CREALITY K2 PLUS PRINT PLATE VISUAL REFERENCE SHEETS (28 PETG + 3 TPU = 31 PARTS)</h2>
             </div>
             <span class="meta-readout mono">CLICK TO INSPECT EVERY PLATE CLOSE-UP</span>
           </div>
-          <div class="ag-gallery-grid two-col">${sheetsHtml}</div>
+          <div class="ag-gallery-grid">${sheetsHtml}</div>
         </section>
 
         <section class="panel">
           <div class="panel-header">
             <div class="panel-title-group">
               <span class="panel-dot dot-ok"></span>
-              <h2 class="panel-title">ALL 23 PRINTED PARTS DIRECTORY</h2>
-              <span id="ag-parts-count-pill" class="pill pill-cyan mono">23 / 23 SHOWN</span>
+              <h2 class="panel-title">ALL ${PARTS_CATALOG.length} PRINTED PARTS DIRECTORY</h2>
+              <span id="ag-parts-count-pill" class="pill pill-cyan mono">${PARTS_CATALOG.length} / ${PARTS_CATALOG.length} SHOWN</span>
             </div>
             <div class="segmented" role="group" aria-label="Parts view mode">
               <button type="button" class="seg-btn ${this.partViewMode === "cards" ? "active" : ""}" data-parts-view="cards">CARDS</button>
@@ -1932,18 +2388,19 @@ export class AssemblyGuideView {
               id="ag-part-search"
               type="search"
               class="ag-search-input mono"
-              placeholder="Search shape cue, filename, plate, mm size (e.g. 'hex', 'clevis', '4a', '224')..."
+              placeholder="Search shape cue, filename, plate, mm size (e.g. 'hex', 'ring', 'plate 6', 'clevis', '224')..."
               value="${esc(this.partSearch)}"
               autocomplete="off"
               spellcheck="false"
             >
             <div class="ag-filter-group" id="ag-kit-filter-chips">
               ${[
-                ["all", "All (23)"],
+                ["all", `All (${PARTS_CATALOG.length})`],
                 ["cage", "Rover Cage (6)"],
                 ["mast", "Camera Mast (8)"],
                 ["saddle", "Hand Saddle (4)"],
                 ["puck", "FSR Pucks (5)"],
+                ["cam_arm", "Hyperboloid Cam Arm (8)"],
               ]
                 .map(
                   ([val, lbl]) => `
@@ -1962,11 +2419,12 @@ export class AssemblyGuideView {
                 <option value="4a" ${this.partPlateFilter === "4a" ? "selected" : ""}>Plate 4a (Cage Top &amp; Clamps)</option>
                 <option value="4b" ${this.partPlateFilter === "4b" ? "selected" : ""}>Plate 4b (Cage Bottom Deck)</option>
                 <option value="5" ${this.partPlateFilter === "5" ? "selected" : ""}>Plate 5 (Silicone Mold)</option>
+                <option value="6" ${this.partPlateFilter === "6" ? "selected" : ""}>Plate 6 (Hyperboloid Cam Arm · 8 pcs)</option>
                 <option value="TPU" ${this.partPlateFilter === "TPU" ? "selected" : ""}>TPU Batch (Sleeves &amp; Pucks)</option>
               </select>
               <select id="ag-mat-filter" class="ctrl-select mono" aria-label="Filter by filament material">
                 <option value="all" ${this.partMatFilter === "all" ? "selected" : ""}>PETG + TPU</option>
-                <option value="PETG" ${this.partMatFilter === "PETG" ? "selected" : ""}>PETG Only (20)</option>
+                <option value="PETG" ${this.partMatFilter === "PETG" ? "selected" : ""}>PETG Only (28)</option>
                 <option value="TPU" ${this.partMatFilter === "TPU" ? "selected" : ""}>TPU Only (3)</option>
               </select>
             </div>

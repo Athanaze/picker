@@ -1,7 +1,7 @@
 //! Embedded compressed CAD renders for the offline Mission Control Assembly Guide.
 //!
-//! All 18 WebP renders are compiled directly into `picker-server` via `include_bytes!`
-//! (total ~559 KB across all 4 mechanical kits and the 7-plate K2 Plus print sheets)
+//! All 22 WebP renders are compiled directly into `picker-server` via `include_bytes!`
+//! (total ~652 KB across all 5 mechanical kits and the K2 Plus print sheets)
 //! and served at `/ui/assembly/{file}` with long-lived `Cache-Control` headers.
 
 use axum::extract::Path;
@@ -97,7 +97,28 @@ pub const ASSEMBLY_IMAGES: &[(&str, &str, &[u8])] = &[
         "image/webp",
         include_bytes!("../assets/assembly/puck_cross_section_and_print.webp"),
     ),
-    // 5. K2 Plus 7-Plate Reference Sheets (2 renders)
+    // 5. Hyperboloid Cam Arm (4 renders)
+    (
+        "hyper_arm_hero.webp",
+        "image/webp",
+        include_bytes!("../assets/assembly/hyper_arm_hero.webp"),
+    ),
+    (
+        "hyper_arm_exploded_base.webp",
+        "image/webp",
+        include_bytes!("../assets/assembly/hyper_arm_exploded_base.webp"),
+    ),
+    (
+        "hyper_arm_lattice_closeup.webp",
+        "image/webp",
+        include_bytes!("../assets/assembly/hyper_arm_lattice_closeup.webp"),
+    ),
+    (
+        "hyper_arm_print_layout.webp",
+        "image/webp",
+        include_bytes!("../assets/assembly/hyper_arm_print_layout.webp"),
+    ),
+    // 6. K2 Plus 7-Plate Reference Sheets (2 renders)
     (
         "k2plus_7plates_contact_sheet.webp",
         "image/webp",

@@ -412,8 +412,8 @@ mod tests {
         let app: Router = router::<()>();
         assert_eq!(
             assembly_assets::ASSEMBLY_IMAGES.len(),
-            18,
-            "expected all 18 compressed CAD renders embedded"
+            22,
+            "expected all 22 compressed CAD renders embedded"
         );
 
         let mut total_bytes: usize = 0;
@@ -498,6 +498,15 @@ mod tests {
                 checked += 1;
             }
         }
-        assert!(checked >= 18, "expected at least 18 .webp references in assembly_guide.js");
+        assert!(
+            checked >= 22,
+            "expected at least 22 .webp references in assembly_guide.js"
+        );
+        for &(file, _, _) in assembly_assets::ASSEMBLY_IMAGES {
+            assert!(
+                ASSEMBLY_GUIDE_JS.contains(file),
+                "embedded assembly image '{file}' is not referenced in assembly_guide.js"
+            );
+        }
     }
 }
