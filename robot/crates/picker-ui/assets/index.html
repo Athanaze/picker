@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Picker Mission Control</title>
+  <link rel="stylesheet" href="/ui/mission_control.css">
+</head>
+<body>
+  <div class="mc-shell">
+    <!-- Top Safety & Pi Health Header -->
+    <header id="safety-bar" class="safety-bar" aria-label="Safety and system health bar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div class="brand-text">
+          <span class="brand-title">PICKER</span>
+          <span class="brand-sub">MISSION CONTROL</span>
+        </div>
+        <span id="hdr-mode-pill" class="pill pill-neutral mono">INIT</span>
+        <span id="hdr-uptime" class="meta-readout mono" title="Server uptime">UP --:--:--</span>
+      </div>
+
+      <div class="sys-strip" aria-label="Raspberry Pi system telemetry">
+        <div class="sys-metric" title="Host name">
+          <span class="sys-label">HOST</span>
+          <span id="sys-hostname" class="sys-val mono">--</span>
+        </div>
+        <div class="sys-metric" title="System RAM used / total">
+          <span class="sys-label">RAM</span>
+          <span id="sys-ram" class="sys-val mono">--/-- MB</span>
+        </div>
+        <div class="sys-metric" title="CPU utilization">
+          <span class="sys-label">CPU</span>
+          <span id="sys-cpu" class="sys-val mono">--%</span>
+        </div>
+        <div class="sys-metric" title="SoC temperature">
+          <span class="sys-label">TEMP</span>
+          <span id="sys-temp" class="sys-val mono">--°C</span>
+        </div>
+        <span id="sys-throttle-pill" class="pill pill-neutral mono" title="Raspberry Pi throttle / undervoltage bitmask">PWR --</span>
+      </div>
+
+      <div class="safety-actions">
+        <span id="ws-status-pill" class="pill pill-warn mono" title="Telemetry WebSocket connection status">
+          <span class="led"></span>
+          <span id="ws-status-text">CONNECTING</span>
+        </span>
+        <button
+          id="btn-hotkey-guard"
+          type="button"
+          class="btn btn-ghost btn-xs mono"
+          aria-pressed="true"
+          title="Toggle keyboard E-STOP shortcut (Space / Escape outside text inputs)"
+        >KEY: ON</button>
+        <button
+          id="btn-estop"
+          type="button"
+          class="btn btn-estop"
+          title="Immediate hardware E-STOP (Escape or Space outside inputs)"
+        >
+          <span class="estop-dot" aria-hidden="true"></span>
+          E-STOP
+        </button>
+      </div>
+    </header>
+
+    <!-- High-Visibility Hardware E-STOP Banner -->
+    <section id="estop-banner" class="estop-banner hidden" role="alert" aria-live="assertive">
+      <div class="estop-banner-left">
+        <span class="estop-alarm-tag mono">HARDWARE E-STOP LATCHED</span>
+        <span id="estop-reason" class="estop-detail mono">reason: --</span>
+        <span id="estop-latency" class="pill pill-danger-solid mono" title="Measured crash-to-hardware-stop latency">LATENCY -- µs</span>
+        <span id="estop-crashes" class="pill pill-danger-outline mono">TRIPS: 0</span>
+        <span id="estop-blocked" class="pill pill-danger-outline mono" title="LLM actions blocked by safety supervisor">BLOCKED LLM: 0</span>
+      </div>
+      <div class="estop-banner-right">
+        <button id="btn-open-clear-estop" type="button" class="btn btn-clear-estop">
+          CLEAR E-STOP...
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Mission Control Workspace -->
+    <main class="mc-main">
+      <!-- Live Multi-Camera Grid -->
+      <section class="panel cam-section" aria-label="Live camera feeds">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <span class="panel-dot dot-cyan"></span>
+            <h2 class="panel-title">LIVE VISION FEEDS</h2>
+            <span id="cam-count-pill" class="pill pill-neutral mono">0 CAMS</span>
+          </div>
+          <div class="panel-controls">
+            <span id="cam-agg-fps" class="meta-readout mono">0.0 FPS TOTAL</span>
+            <div class="segmented" role="group" aria-label="Camera grid layout">
+              <button type="button" class="seg-btn active" data-cam-layout="auto">AUTO</button>
+              <button type="button" class="seg-btn" data-cam-layout="2">2-UP</button>
+              <button type="button" class="seg-btn" data-cam-layout="1">1-UP</button>
+            </div>
+          </div>
+        </div>
+        <div id="cam-grid" class="cam-grid" data-layout="auto">
+          <div id="cam-empty-state" class="cam-empty">
+            <div class="cam-empty-title mono">AWAITING CAMERA TELEMETRY</div>
+            <div class="cam-empty-sub">Binary low-latency WebSocket streams (/ws/cam/{name}) attach automatically as cameras report online.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Control & Telemetry Deck -->
+      <div class="mc-deck">
+        <!-- 6-DOF SO-101 Arm Control Panel -->
+        <section id="arm-panel" class="panel arm-panel" aria-label="SO-101 6-DOF arm control">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span id="arm-led" class="panel-dot dot-neutral"></span>
+              <h2 class="panel-title">SO-101 6-DOF ARM</h2>
+              <span id="arm-conn-pill" class="pill pill-neutral mono">OFFLINE</span>
+              <span id="arm-torque-pill" class="pill pill-neutral mono">TORQUE OFF</span>
+            </div>
+            <div class="panel-controls">
+              <span id="arm-bus-volt" class="meta-readout mono">--.- V</span>
+              <span id="arm-action-count" class="meta-readout mono">ACT 0</span>
+            </div>
+          </div>
+
+          <div id="arm-locked-banner" class="inline-alert alert-danger hidden" role="status">
+            <strong class="mono">423 LOCKED</strong>
+            <span id="arm-locked-detail">Hardware E-STOP active — arm motion controls are locked until human clear.</span>
+          </div>
+
+          <div class="arm-toolbar">
+            <div class="arm-presets">
+              <button id="btn-arm-upright" type="button" class="btn btn-primary btn-sm" data-motion-ctrl="true">
+                Stand Upright
+              </button>
+              <button id="btn-arm-torque-on" type="button" class="btn btn-ok btn-sm" data-motion-ctrl="true">
+                Enable Torque
+              </button>
+              <button id="btn-arm-torque-off" type="button" class="btn btn-warn btn-sm">
+                Relax Torque
+              </button>
+              <button id="btn-arm-stop" type="button" class="btn btn-danger-soft btn-sm">
+                Stop
+              </button>
+            </div>
+            <div class="arm-tuning">
+              <label class="inline-field">
+                <span class="field-label">SPEED</span>
+                <select id="arm-speed-select" class="ctrl-select mono">
+                  <option value="120">120 (Slow)</option>
+                  <option value="220" selected>220 (Safe)</option>
+                  <option value="360">360 (Brisk)</option>
+                  <option value="500">500 (Fast)</option>
+                </select>
+              </label>
+              <label class="inline-field">
+                <span class="field-label">TORQUE</span>
+                <select id="arm-torque-select" class="ctrl-select mono">
+                  <option value="320">320 (Soft)</option>
+                  <option value="480" selected>480 (Safe)</option>
+                  <option value="650">650 (Firm)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div id="arm-joints-list" class="joints-list"></div>
+        </section>
+
+        <!-- Rev-B2 Hand PCB & Crash Telemetry Panel -->
+        <section id="sensors-panel" class="panel sensors-panel" aria-label="Rev-B2 hand PCB sensors">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span id="pcb-led" class="panel-dot dot-neutral"></span>
+              <h2 class="panel-title">REV-B2 HAND PCB</h2>
+              <span id="pcb-status-pill" class="pill pill-neutral mono">OFFLINE</span>
+            </div>
+            <div class="panel-controls">
+              <span id="pcb-age-pill" class="pill pill-neutral mono">AGE -- ms</span>
+              <span id="pcb-crc-pill" class="pill pill-neutral mono">CRC 0</span>
+            </div>
+          </div>
+
+          <div class="pcb-rails mono">
+            <span>RX <strong id="pcb-rx-count">0</strong></span>
+            <span>VDDA <strong id="pcb-vdda">-- V</strong></span>
+            <span>VBUS <strong id="pcb-vbus">-- V</strong></span>
+            <span>DIE <strong id="pcb-temp">--°C</strong></span>
+          </div>
+
+          <!-- 4x FSR400B Tactile Bars -->
+          <div class="subpanel">
+            <div class="subpanel-head">
+              <span class="subpanel-title">FSR400B TACTILE FORCE (4×)</span>
+              <span id="fsr-fault-pill" class="pill pill-ok mono">OK</span>
+            </div>
+            <div id="fsr-bars" class="fsr-grid"></div>
+          </div>
+
+          <!-- LSM6DSVETR 3-Axis Accel + Jerk + INT1 Latch -->
+          <div class="subpanel">
+            <div class="subpanel-head">
+              <span class="subpanel-title">LSM6DSVETR IMU &amp; CRASH LATCH</span>
+              <span id="imu-int1-pill" class="pill pill-ok mono">INT1 CLEAR</span>
+            </div>
+            <div class="imu-metrics mono">
+              <div class="imu-axis">
+                <span class="axis-tag">AX</span>
+                <div class="bar-track bar-bipolar"><div id="imu-ax-bar" class="bar-fill bar-cyan"></div></div>
+                <span id="imu-ax-val" class="axis-num">0.00 g</span>
+              </div>
+              <div class="imu-axis">
+                <span class="axis-tag">AY</span>
+                <div class="bar-track bar-bipolar"><div id="imu-ay-bar" class="bar-fill bar-cyan"></div></div>
+                <span id="imu-ay-val" class="axis-num">0.00 g</span>
+              </div>
+              <div class="imu-axis">
+                <span class="axis-tag">AZ</span>
+                <div class="bar-track bar-bipolar"><div id="imu-az-bar" class="bar-fill bar-cyan"></div></div>
+                <span id="imu-az-val" class="axis-num">1.00 g</span>
+              </div>
+            </div>
+            <div class="imu-summary mono">
+              <div class="kv-chip">
+                <span class="kv-k">|A| NORM</span>
+                <span id="imu-norm-val" class="kv-v">1.00 g</span>
+              </div>
+              <div class="kv-chip">
+                <span class="kv-k">|ΔA| JERK</span>
+                <span id="imu-jerk-val" class="kv-v">0.00 g</span>
+              </div>
+              <div class="kv-chip">
+                <span class="kv-k">PEAK JERK</span>
+                <span id="imu-jerk-peak" class="kv-v">0.00 g</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- MK1 Acoustic Mic -->
+          <div class="subpanel">
+            <div class="subpanel-head">
+              <span class="subpanel-title">MK1 ACOUSTIC MIC</span>
+              <span id="mic-clip-pill" class="pill pill-ok mono">NOMINAL</span>
+            </div>
+            <div class="mic-meters mono">
+              <div class="meter-row">
+                <span class="meter-label">RMS</span>
+                <div class="bar-track">
+                  <div id="mic-rms-bar" class="bar-fill bar-cyan"></div>
+                  <div id="mic-rms-peak-mark" class="bar-peak"></div>
+                </div>
+                <span id="mic-rms-val" class="meter-num">0</span>
+              </div>
+              <div class="meter-row">
+                <span class="meter-label">1-6k</span>
+                <div class="bar-track">
+                  <div id="mic-band-bar" class="bar-fill bar-amber"></div>
+                  <div id="mic-band-peak-mark" class="bar-peak"></div>
+                </div>
+                <span id="mic-band-val" class="meter-num">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mock-Mode Crash Injector (hidden unless mode === "mock") -->
+          <div id="mock-crash-box" class="subpanel mock-box hidden">
+            <div class="subpanel-head">
+              <span class="subpanel-title">MOCK CRASH SIMULATOR</span>
+              <span class="pill pill-warn mono">MOCK ONLY</span>
+            </div>
+            <div class="mock-controls">
+              <select id="mock-crash-kind" class="ctrl-select mono" aria-label="Simulated crash fault type">
+                <option value="hardware_int1">Hardware INT1 (&lt;1 ms)</option>
+                <option value="accel_spike">Accel Spike (5.0 g)</option>
+                <option value="accel_jerk">Accel Jerk (4.0 g)</option>
+                <option value="fsr_over_force">FSR Over-Force (19 N)</option>
+                <option value="mic_impact">Mic Impact (850 LSB)</option>
+                <option value="stale_dropout">PCB Stale Dropout</option>
+              </select>
+              <button id="btn-sim-crash" type="button" class="btn btn-danger btn-sm">
+                Simulate Crash
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Unified LLM Harness / agy-openai-proxy Panel -->
+        <section id="llm-panel" class="panel llm-panel" aria-label="Unified LLM agent harness">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <span id="llm-led" class="panel-dot dot-neutral"></span>
+              <h2 class="panel-title">LLM HARNESS</h2>
+              <span id="llm-state-pill" class="pill pill-neutral mono">IDLE</span>
+            </div>
+            <div class="panel-controls">
+              <span id="llm-ticks-pill" class="pill pill-neutral mono">TICKS 0</span>
+            </div>
+          </div>
+
+          <div id="llm-gate-bar" class="gate-indicator gate-pass mono">
+            <span class="gate-dot"></span>
+            <span id="llm-gate-text">SAFETY GATE: ARMED &amp; PASSING</span>
+          </div>
+
+          <form id="llm-config-form" class="llm-form" autocomplete="off">
+            <label class="form-field">
+              <span class="field-label">OPENAI ENDPOINT</span>
+              <input id="llm-endpoint" type="text" class="ctrl-input mono" spellcheck="false" autocomplete="off">
+            </label>
+            <div class="form-row-2">
+              <label class="form-field">
+                <span class="field-label">MODEL</span>
+                <input id="llm-model" type="text" class="ctrl-input mono" value="gemini-4-hydrogen-low" spellcheck="false" autocomplete="off">
+              </label>
+              <label class="form-field field-hz">
+                <span class="field-label">LOOP HZ</span>
+                <input id="llm-hz" type="number" class="ctrl-input mono" min="0.1" max="10" step="0.1" value="1.0">
+              </label>
+            </div>
+            <div class="llm-btn-row">
+              <button id="btn-llm-apply" type="submit" class="btn btn-ghost btn-sm">Apply Config</button>
+              <button id="btn-llm-step" type="button" class="btn btn-primary btn-sm">Step Once (1 LLM Tick)</button>
+              <button id="btn-llm-toggle" type="button" class="btn btn-ok btn-sm">Start Loop</button>
+            </div>
+          </form>
+
+          <div class="llm-stats mono">
+            <div class="kv-chip">
+              <span class="kv-k">TICKS</span>
+              <span id="llm-stat-ticks" class="kv-v">0</span>
+            </div>
+            <div class="kv-chip">
+              <span class="kv-k">LLM LAT</span>
+              <span id="llm-stat-lat" class="kv-v">-- ms</span>
+            </div>
+            <div class="kv-chip">
+              <span class="kv-k">TOTAL</span>
+              <span id="llm-stat-total" class="kv-v">-- ms</span>
+            </div>
+            <div class="kv-chip">
+              <span class="kv-k">BLOCKED</span>
+              <span id="llm-stat-blocked" class="kv-v">0</span>
+            </div>
+          </div>
+
+          <div class="subpanel llm-output-box">
+            <div class="subpanel-head">
+              <span class="subpanel-title">LAST STRUCTURED ACTION</span>
+              <span id="llm-http-code" class="pill pill-neutral mono">--</span>
+            </div>
+            <pre id="llm-last-action" class="json-view mono">No LLM step executed yet.</pre>
+            <div id="llm-last-error" class="inline-alert alert-danger hidden mono"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Clear E-STOP Confirmation Modal -->
+  <div id="estop-clear-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="clear-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="clear-modal-title" class="modal-title">CLEAR HARDWARE E-STOP</h3>
+        <button id="btn-close-clear-modal" type="button" class="btn btn-ghost btn-xs" aria-label="Cancel">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-warn">
+          Confirm the physical workspace, SO-101 arm, and hand PCB are safe before re-enabling actuator dispatch.
+        </p>
+        <div id="clear-modal-reason" class="modal-reason mono">Latched reason: --</div>
+        <form id="estop-clear-form" autocomplete="off">
+          <label class="form-field">
+            <span class="field-label">CONFIRMATION TOKEN</span>
+            <input
+              id="estop-clear-token"
+              type="text"
+              class="ctrl-input mono"
+              placeholder="HUMAN_CLEAR_OK"
+              autocomplete="off"
+              spellcheck="false"
+              required
+            >
+          </label>
+          <div class="token-hint-row">
+            <span class="token-hint mono">Default hint: HUMAN_CLEAR_OK</span>
+            <button id="btn-fill-token-hint" type="button" class="btn btn-ghost btn-xs mono">Use Default</button>
+          </div>
+          <div id="estop-clear-error" class="inline-alert alert-danger hidden mono"></div>
+          <div class="modal-footer">
+            <button id="btn-cancel-clear" type="button" class="btn btn-ghost">Cancel</button>
+            <button id="btn-confirm-clear" type="submit" class="btn btn-ok">Clear E-STOP</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-Blocking Event Toasts -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="/ui/app.js"></script>
+</body>
+</html>
