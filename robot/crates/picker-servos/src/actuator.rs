@@ -177,11 +177,13 @@ impl RoverControlSink for UdpRoverSink {
     }
 }
 
-/// Synchronous `EmergencyStopSink` dispatching hardware E-STOP to arm, hand, and rover simultaneously!
+/// Synchronous `EmergencyStopSink` dispatching hardware E-STOP to arm, hand, rover,
+/// and any optional auxiliary actuator (such as the 2-DOF PWM camera arm) simultaneously!
 pub struct CompositeEstopSink {
     arm_bus: Arc<dyn ServoBus>,
     hand_bus: Arc<dyn ServoBus>,
     rover: Arc<dyn RoverControlSink>,
+    extra: Option<Arc<dyn EmergencyStopSink>>,
 }
 
 impl CompositeEstopSink {
@@ -194,6 +196,23 @@ impl CompositeEstopSink {
             arm_bus,
             hand_bus,
             rover,
+            extra: None,
+        })
+    }
+
+    /// Attaches an auxiliary synchronous `EmergencyStopSink` (e.g. `CamArmController`)
+    /// so E-STOP relaxes hardware PWM in the same `< 1 ms` critical path.
+    pub fn with_extra(
+        arm_bus: Arc<dyn ServoBus>,
+        hand_bus: Arc<dyn ServoBus>,
+        rover: Arc<dyn RoverControlSink>,
+        extra: Arc<dyn EmergencyStopSink>,
+    ) -> Arc<Self> {
+        Arc::new(Self {
+            arm_bus,
+            hand_bus,
+            rover,
+            extra: Some(extra),
         })
     }
 }
@@ -202,6 +221,9 @@ impl EmergencyStopSink for CompositeEstopSink {
     fn hard_stop_now(&self, reason: CrashReason) -> u64 {
         let _ = self.arm_bus.hard_stop_now(reason);
         let _ = self.hand_bus.hard_stop_now(reason);
+        if let Some(extra) = &self.extra {
+            let _ = extra.hard_stop_now(reason);
+        }
         self.rover.hard_stop_neutral_now()
     }
 }
@@ -252,6 +274,18 @@ impl RobotActuator {
             Arc::clone(&self.arm_bus),
             Arc::clone(&self.hand_bus),
             Arc::clone(&self.rover),
+        )
+    }
+
+    pub fn estop_sink_with_extra(
+        &self,
+        extra: Arc<dyn EmergencyStopSink>,
+    ) -> Arc<CompositeEstopSink> {
+        CompositeEstopSink::with_extra(
+            Arc::clone(&self.arm_bus),
+            Arc::clone(&self.hand_bus),
+            Arc::clone(&self.rover),
+            extra,
         )
     }
 
@@ -752,7 +786,9 @@ impl RobotActuator {
                 st.updated_us = now;
                 Ok(*st)
             }
-            RobotAction::Wait { duration_ms: _ } => {
+            RobotAction::Wait { duration_ms: _ }
+            | RobotAction::MoveCamArm { .. }
+            | RobotAction::RelaxCamArm => {
                 let mut st = self.state.write().expect("state write");
                 st.updated_us = now;
                 Ok(*st)

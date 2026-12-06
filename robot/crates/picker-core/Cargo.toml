@@ -9,3 +9,6 @@ description = "Zero-allocation shared telemetry, motion, vision, and safety type
 libc.workspace = true
 serde.workspace = true
 thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

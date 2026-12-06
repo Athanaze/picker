@@ -118,3 +118,13 @@ SUBSYSTEM=="video4linux", ATTR{index}=="0", KERNELS=="1-1.4.3", \
   SYMLINK+="picker-cam-2"
 SUBSYSTEM=="video4linux", ATTR{index}=="0", KERNELS=="1-1.4.4", \
   SYMLINK+="picker-cam-3"
+
+# ==============================================================================
+# 4. Raspberry Pi Hardware PWM (GPIO12=PWM0 Pan, GPIO13=PWM1 Pitch — 2-DOF Cam Arm)
+# ==============================================================================
+# Enabled by `dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4` in /boot/firmware/config.txt.
+# Grants `gpio` group write permission to `/sys/class/pwm/pwmchip*` export/unexport and
+# exported `pwm0`/`pwm1` attributes (`period`, `duty_cycle`, `enable`, `polarity`) so
+# `picker-server` runs cleanly as non-root user `pi` (member of `gpio`).
+ACTION=="add|change", SUBSYSTEM=="pwm", KERNEL=="pwmchip*", \
+  RUN+="/bin/sh -c 'chgrp gpio /sys%p /sys%p/export /sys%p/unexport && chmod g+rx /sys%p && chmod g+w /sys%p/export /sys%p/unexport && find /sys%p -maxdepth 1 -type d -name pwm[0-9]* -exec chgrp gpio {} + -exec chmod g+rx {} + && find /sys%p -maxdepth 2 -type f \( -name period -o -name duty_cycle -o -name enable -o -name polarity \) -exec chgrp gpio {} + -exec chmod g+rw {} +'"

@@ -31,7 +31,7 @@ pub const DEFAULT_LLM_MODEL: &str = "gemini-4-hydrogen-low";
 /// Maximum retained recent step outcomes in `AgentStatus::history`.
 const MAX_AGENT_HISTORY: usize = 20;
 
-const DEFAULT_SYSTEM_PROMPT: &str = "You are a real-time robot controller for the Picker SO-101 arm, Amazing Hand, and corridor rover. Return ONLY a single valid JSON RobotAction object matching the schema: {\"type\":\"move_arm_delta\",\"delta_rad\":[0,0,0,0,0,0],\"speed_fraction\":0.25} or {\"type\":\"move_arm_ticks\",\"ticks\":[2047,null,null,null,null,null],\"speed\":220,\"torque_limit\":480} or {\"type\":\"go_preset\",\"preset\":\"upright\"} or {\"type\":\"set_hand\",\"joints_rad\":[0,0,0,0,0,0,0,0],\"speed_fraction\":0.3} or {\"type\":\"stop\"} or {\"type\":\"wait\",\"duration_ms\":200}.";
+const DEFAULT_SYSTEM_PROMPT: &str = "You are a real-time robot controller for the Picker SO-101 arm, Amazing Hand, 2-DOF overhead camera boom (pan -90..90 deg, pitch 0..85 deg), and corridor rover. Return ONLY a single valid JSON RobotAction object matching the schema: {\"type\":\"move_arm_delta\",\"delta_rad\":[0,0,0,0,0,0],\"speed_fraction\":0.25} or {\"type\":\"move_arm_ticks\",\"ticks\":[2047,null,null,null,null,null],\"speed\":220,\"torque_limit\":480} or {\"type\":\"go_preset\",\"preset\":\"upright\"} or {\"type\":\"set_hand\",\"joints_rad\":[0,0,0,0,0,0,0,0],\"speed_fraction\":0.3} or {\"type\":\"move_cam_arm\",\"pan_deg\":0,\"pitch_deg\":45,\"speed_deg_s\":40} or {\"type\":\"relax_cam_arm\"} or {\"type\":\"stop\"} or {\"type\":\"wait\",\"duration_ms\":200}.";
 
 #[derive(Debug, Clone)]
 pub struct AgentLoopConfig {
@@ -539,6 +539,8 @@ pub fn robot_action_json_schema() -> Value {
                         "go_preset",
                         "set_hand",
                         "set_rover",
+                        "move_cam_arm",
+                        "relax_cam_arm",
                         "stop",
                         "wait"
                     ]
@@ -553,6 +555,9 @@ pub fn robot_action_json_schema() -> Value {
                 "speed_fraction": { "type": "number" },
                 "throttle_us": { "type": "integer" },
                 "steer_us": { "type": "integer" },
+                "pan_deg": { "type": "number" },
+                "pitch_deg": { "type": "number" },
+                "speed_deg_s": { "type": "number" },
                 "duration_ms": { "type": "integer" }
             }
         }
@@ -690,6 +695,7 @@ pub async fn run_agent_step(
                 (true, 423)
             }
             Err(LocalActionError::Safety(e)) => return Err(AgentLoopError::Safety(e)),
+            Err(LocalActionError::CamArmUnavailable(e)) => return Err(AgentLoopError::Actuator(e)),
             Err(LocalActionError::Actuator(e)) => return Err(AgentLoopError::Actuator(e)),
         }
     } else {
@@ -831,6 +837,7 @@ async fn gather_local_observation(
     let obs = json!({
         "pcb": state.pcb_hub.latest(),
         "arm_hand": state.actuator.latest_arm_state(),
+        "cam_arm": state.cam_arm.status(),
         "safety": state.safety.snapshot(),
         "cameras": cam_meta,
     });
@@ -909,6 +916,7 @@ async fn fetch_remote_pi_observation(
     let obs = json!({
         "pcb": state_resp.pcb,
         "arm_hand": state_resp.arm_hand,
+        "cam_arm": state_resp.cam_arm,
         "safety": state_resp.safety,
         "cameras": cam_meta,
     });
@@ -932,5 +940,20 @@ mod tests {
         let ticks = r#"{"type":"move_arm_ticks","ticks":[2048,null,null,null,null,null],"speed":220,"torque_limit":480}"#;
         let c = parse_action_from_llm_text(ticks).unwrap();
         assert!(matches!(c, RobotAction::MoveArmTicks { .. }));
+
+        let cam_mv = r#"{"type":"move_cam_arm","pan_deg":15,"pitch_deg":60,"speed_deg_s":35}"#;
+        let d = parse_action_from_llm_text(cam_mv).unwrap();
+        assert_eq!(
+            d,
+            RobotAction::MoveCamArm {
+                pan_deg: 15.0,
+                pitch_deg: 60.0,
+                speed_deg_s: Some(35.0),
+            }
+        );
+
+        let cam_rel = r#"{"type":"relax_cam_arm"}"#;
+        let e = parse_action_from_llm_text(cam_rel).unwrap();
+        assert_eq!(e, RobotAction::RelaxCamArm);
     }
 }

@@ -373,8 +373,11 @@ impl SafetySupervisor {
     }
 
     /// Unoverridable action gate invoked before ANY `RobotAction` can execute.
+    ///
+    /// Note: `RobotAction::RelaxCamArm` is ALWAYS permitted even when E-STOP is latched
+    /// because disabling PWM output (`enable = 0`) is strictly a fail-safe de-energize action.
     pub fn authorize_action(&self, action: &RobotAction) -> Result<(), SafetyError> {
-        if self.is_latched() {
+        if self.is_latched() && !matches!(action, RobotAction::RelaxCamArm) {
             let ev = self.last_crash().unwrap_or(CrashEvent {
                 reason: CrashReason::ManualOperator,
                 trigger_us: 0,
@@ -386,7 +389,9 @@ impl SafetySupervisor {
 
         action.validate(&self.config.action_bounds)?;
 
-        if action.causes_motion() {
+        // Camera boom motion is independently guarded by E-STOP + mechanical bounds clamping
+        // without requiring the hand PCB to be attached on the separate SO-101 end-effector.
+        if action.causes_motion() && !matches!(action, RobotAction::MoveCamArm { .. }) {
             let now = monotonic_us();
             if self.config.require_pcb_fresh {
                 let last_pcb = self.last_pcb_us.load(Ordering::Acquire);
@@ -428,6 +433,16 @@ impl SafetySupervisor {
         }
 
         Ok(())
+    }
+
+    /// Authorizes `action` and returns a copy with strict mechanical clamping applied
+    /// (e.g. `MoveCamArm` clamped to `pan: -90..+90 deg`, `pitch: 0..85 deg`, `speed: 5..120 deg/s`).
+    pub fn authorize_and_clamp_action(
+        &self,
+        action: &RobotAction,
+    ) -> Result<RobotAction, SafetyError> {
+        self.authorize_action(action)?;
+        Ok(action.clamped(&self.config.action_bounds))
     }
 
     /// Explicitly clears the E-STOP latch ONLY when given the exact human confirmation token.
@@ -634,5 +649,69 @@ mod tests {
         assert!(matches!(ev.reason, CrashReason::PcbTelemetryStale { .. }));
         assert!(ev.latency_us < 1_000);
         assert_eq!(sink.count(), 1);
+    }
+
+    #[test]
+    fn cam_arm_safety_blocks_move_on_estop_allows_relax_validates_and_clamps() {
+        let sink = RecordingSink::new();
+        let sup = SafetySupervisor::new(SafetyConfig::default(), sink);
+
+        // Nominal: MoveCamArm validates finiteness & strictly clamps mechanical limits
+        let raw_move = RobotAction::MoveCamArm {
+            pan_deg: 135.0,
+            pitch_deg: -10.0,
+            speed_deg_s: Some(250.0),
+        };
+        let sanitized = sup
+            .authorize_and_clamp_action(&raw_move)
+            .expect("MoveCamArm allowed while unlatched");
+        assert_eq!(
+            sanitized,
+            RobotAction::MoveCamArm {
+                pan_deg: 90.0,
+                pitch_deg: 0.0,
+                speed_deg_s: Some(120.0),
+            }
+        );
+
+        // Non-finite values rejected
+        let nan_move = RobotAction::MoveCamArm {
+            pan_deg: f32::NAN,
+            pitch_deg: 45.0,
+            speed_deg_s: None,
+        };
+        assert!(matches!(
+            sup.authorize_and_clamp_action(&nan_move),
+            Err(SafetyError::InvalidAction(_))
+        ));
+
+        // Latch E-STOP: MoveCamArm blocked (HTTP 423), RelaxCamArm ALWAYS allowed!
+        sup.manual_estop();
+        assert!(matches!(
+            sup.authorize_and_clamp_action(&raw_move),
+            Err(SafetyError::EstopLatched(_))
+        ));
+        assert!(sup.authorize_action(&RobotAction::RelaxCamArm).is_ok());
+        assert_eq!(
+            sup.authorize_and_clamp_action(&RobotAction::RelaxCamArm)
+                .unwrap(),
+            RobotAction::RelaxCamArm
+        );
+
+        // Clear E-STOP -> MoveCamArm permitted again
+        sup.clear_estop(crate::DEFAULT_CLEAR_TOKEN).unwrap();
+        let home = RobotAction::MoveCamArm {
+            pan_deg: 0.0,
+            pitch_deg: 45.0,
+            speed_deg_s: None,
+        };
+        assert_eq!(
+            sup.authorize_and_clamp_action(&home).unwrap(),
+            RobotAction::MoveCamArm {
+                pan_deg: 0.0,
+                pitch_deg: 45.0,
+                speed_deg_s: Some(40.0),
+            }
+        );
     }
 }

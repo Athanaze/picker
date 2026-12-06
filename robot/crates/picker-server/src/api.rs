@@ -12,7 +12,10 @@ use axum::routing::{get, post};
 use axum::{Json, Router};
 use bytes::Bytes;
 use picker_cam::{CameraControl, CameraControlError, CameraStats};
-use picker_core::{monotonic_us, ArmHandState, CrashEvent, RobotAction, SafetyError};
+use picker_core::{
+    monotonic_us, ArmHandState, CamArmStatus, CrashEvent, RobotAction, SafetyError,
+    CAM_ARM_HOME_PAN_DEG, CAM_ARM_HOME_PITCH_DEG,
+};
 use picker_pcb::CrashKind;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -86,6 +89,24 @@ pub struct ActionResponse {
     pub dispatched_us: u64,
     pub action_count: u64,
     pub arm_hand: ArmHandState,
+    #[serde(default)]
+    pub cam_arm: CamArmStatus,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct CamArmMoveRequest {
+    pub pan_deg: f32,
+    pub pitch_deg: f32,
+    #[serde(default)]
+    pub speed_deg_s: Option<f32>,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CamArmResponse {
+    pub ok: bool,
+    pub dispatched_us: u64,
+    pub action_count: u64,
+    pub cam_arm: CamArmStatus,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -120,6 +141,10 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/cameras/{name}/stream.mjpg", get(get_camera_stream_mjpg))
         .route("/cameras/{name}/control", post(post_camera_control))
         .route("/action", post(post_action))
+        .route("/cam-arm/status", get(get_cam_arm_status))
+        .route("/cam-arm/move", post(post_cam_arm_move))
+        .route("/cam-arm/home", post(post_cam_arm_home))
+        .route("/cam-arm/relax", post(post_cam_arm_relax))
         .route("/estop", post(post_estop))
         .route("/estop/clear", post(post_estop_clear))
         .route("/mock/crash", post(post_mock_crash))
@@ -443,11 +468,27 @@ async fn post_action(
                 dispatched_us: dispatch.dispatched_us,
                 action_count: dispatch.action_count,
                 arm_hand: dispatch.arm_hand,
+                cam_arm: dispatch.cam_arm,
             }),
         )
             .into_response(),
-        Err(LocalActionError::Safety(err)) => safety_error_response(err),
-        Err(LocalActionError::Actuator(detail)) => (
+        Err(err) => local_action_error_response(err),
+    }
+}
+
+fn local_action_error_response(err: LocalActionError) -> Response {
+    match err {
+        LocalActionError::Safety(err) => safety_error_response(err),
+        LocalActionError::CamArmUnavailable(detail) => (
+            StatusCode::SERVICE_UNAVAILABLE,
+            Json(ErrorBody {
+                error: "cam_arm_unavailable".to_string(),
+                detail,
+                crash: None,
+            }),
+        )
+            .into_response(),
+        LocalActionError::Actuator(detail) => (
             StatusCode::INTERNAL_SERVER_ERROR,
             Json(ErrorBody {
                 error: "actuator_error".to_string(),
@@ -456,6 +497,51 @@ async fn post_action(
             }),
         )
             .into_response(),
+    }
+}
+
+async fn get_cam_arm_status(State(state): State<Arc<AppState>>) -> Json<CamArmStatus> {
+    Json(state.cam_arm.status())
+}
+
+async fn post_cam_arm_move(
+    State(state): State<Arc<AppState>>,
+    Json(req): Json<CamArmMoveRequest>,
+) -> Response {
+    let action = RobotAction::MoveCamArm {
+        pan_deg: req.pan_deg,
+        pitch_deg: req.pitch_deg,
+        speed_deg_s: req.speed_deg_s,
+    };
+    dispatch_cam_arm_action(&state, &action)
+}
+
+async fn post_cam_arm_home(State(state): State<Arc<AppState>>) -> Response {
+    let action = RobotAction::MoveCamArm {
+        pan_deg: CAM_ARM_HOME_PAN_DEG,
+        pitch_deg: CAM_ARM_HOME_PITCH_DEG,
+        speed_deg_s: None,
+    };
+    dispatch_cam_arm_action(&state, &action)
+}
+
+async fn post_cam_arm_relax(State(state): State<Arc<AppState>>) -> Response {
+    dispatch_cam_arm_action(&state, &RobotAction::RelaxCamArm)
+}
+
+fn dispatch_cam_arm_action(state: &AppState, action: &RobotAction) -> Response {
+    match state.dispatch_action(action) {
+        Ok(dispatch) => (
+            StatusCode::OK,
+            Json(CamArmResponse {
+                ok: true,
+                dispatched_us: dispatch.dispatched_us,
+                action_count: dispatch.action_count,
+                cam_arm: dispatch.cam_arm,
+            }),
+        )
+            .into_response(),
+        Err(err) => local_action_error_response(err),
     }
 }
 

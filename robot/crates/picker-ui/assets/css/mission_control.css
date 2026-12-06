@@ -501,6 +501,94 @@ body {
   align-items: start;
 }
 
+.mc-col-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* ---------- 2-DOF Camera Boom Hardware PWM Panel ---------- */
+.cam-arm-axes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cam-arm-axis {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.cam-arm-axis-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.cam-arm-axis-name {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+}
+
+.cam-arm-axis-range {
+  font-weight: 500;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.cam-arm-readouts {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-secondary);
+}
+
+.cam-arm-readouts strong {
+  color: var(--cyan);
+}
+
+.cam-arm-arrow {
+  color: var(--text-muted);
+}
+
+.cam-arm-pulse {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.cam-arm-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.cam-arm-footer {
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+  color: var(--text-muted);
+  text-align: center;
+  letter-spacing: 0.03em;
+}
+
+.cam-arm-panel.is-locked .cam-arm-axes {
+  opacity: 0.68;
+}
+
 @media (max-width: 1240px) {
   .mc-deck {
     grid-template-columns: 1fr 1fr;

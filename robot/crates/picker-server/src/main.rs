@@ -16,7 +16,7 @@ use picker_cam::{
     V4l2CameraHandle, TRANSPORT_ESP32_HTTP, TRANSPORT_SERIAL_OV2640, TRANSPORT_SERIAL_OV7670,
     TRANSPORT_V4L2,
 };
-use picker_core::monotonic_us;
+use picker_core::{monotonic_us, EmergencyStopSink};
 use picker_pcb::{PcbReaderConfig, PcbReaderHandle, PcbTelemetryHub, DEFAULT_PCB_DEVICE};
 use picker_safety::{SafetyConfig, SafetySupervisor, DEFAULT_CLEAR_TOKEN};
 use picker_server::agent::DEFAULT_LLM_MODEL;
@@ -25,8 +25,9 @@ use picker_server::{
     AppState, RuntimeHandles, SystemMonitor,
 };
 use picker_servos::{
-    MockRoverSink, MockServoBus, RobotActuator, RoverControlSink, SerialServoBus, ServoBus,
-    ServoBusConfig, ServoSeries, DEFAULT_ARM_POLL_HZ, DEFAULT_UPRIGHT_POSE_PATH,
+    parse_cam_arm_pwm_spec, CamArmConfig, CamArmController, MockRoverSink, MockServoBus,
+    RobotActuator, RoverControlSink, SerialServoBus, ServoBus, ServoBusConfig, ServoSeries,
+    DEFAULT_ARM_POLL_HZ, DEFAULT_UPRIGHT_POSE_PATH,
 };
 use tracing::{info, warn, Level};
 
@@ -95,6 +96,18 @@ struct Cli {
     /// Corridor rover ESP32 UDP target (`ip:port`) for 50 Hz ESC/steering heartbeats.
     #[arg(long)]
     rover_udp: Option<SocketAddr>,
+
+    /// Raspberry Pi Hardware PWM 2-DOF camera arm spec (`pwmchip0:0,1`, `mock`, or `off`).
+    #[arg(long, env = "PICKER_CAM_ARM_PWM")]
+    cam_arm_pwm: Option<String>,
+
+    /// Invert 2-DOF camera arm pan servo mounting polarity (`GPIO12` / `pwm0`).
+    #[arg(long, default_value_t = false, env = "PICKER_CAM_ARM_INVERT_PAN")]
+    cam_arm_invert_pan: bool,
+
+    /// Invert 2-DOF camera arm pitch servo mounting polarity (`GPIO13` / `pwm1`).
+    #[arg(long, default_value_t = false, env = "PICKER_CAM_ARM_INVERT_PITCH")]
+    cam_arm_invert_pitch: bool,
 
     /// Human confirmation token required by `POST /estop/clear`.
     #[arg(long, default_value = DEFAULT_CLEAR_TOKEN, env = "PICKER_ESTOP_CLEAR_TOKEN")]
@@ -282,6 +295,43 @@ fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::
     let actuator = RobotActuator::new(arm_bus, hand_bus, rover);
     actuator.set_upright_pose_path(&cli.upright_pose_path);
 
+    let cam_arm_cfg =
+        CamArmConfig::with_inversions(cli.cam_arm_invert_pan, cli.cam_arm_invert_pitch);
+    let cam_arm = match cli.cam_arm_pwm.as_deref() {
+        Some(spec_str) if !spec_str.trim().is_empty() => match parse_cam_arm_pwm_spec(spec_str) {
+            Ok(spec) => match CamArmController::from_spec(&spec, cam_arm_cfg) {
+                Ok(ctrl) => {
+                    let st = ctrl.status();
+                    info!(
+                        backend = %st.backend,
+                        connected = st.connected,
+                        invert_pan = cli.cam_arm_invert_pan,
+                        invert_pitch = cli.cam_arm_invert_pitch,
+                        "initialized 2-DOF camera arm PWM controller"
+                    );
+                    ctrl
+                }
+                Err(err) => {
+                    warn!(
+                        spec = %spec_str,
+                        error = %err,
+                        "failed to open 2-DOF camera arm PWM backend; continuing with camera arm disabled"
+                    );
+                    CamArmController::new_disabled(format!("unavailable:{spec_str}"), cam_arm_cfg)
+                }
+            },
+            Err(err) => {
+                warn!(
+                    spec = %spec_str,
+                    error = %err,
+                    "invalid --cam-arm-pwm spec; continuing with camera arm disabled"
+                );
+                CamArmController::new_disabled("invalid-spec", cam_arm_cfg)
+            }
+        },
+        _ => CamArmController::new_disabled("disabled", cam_arm_cfg),
+    };
+
     let arm_poller = if arm_hw_opened {
         info!(
             poll_hz = DEFAULT_ARM_POLL_HZ,
@@ -303,7 +353,9 @@ fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::
     if cli.allow_no_pcb {
         warn!("--allow-no-pcb set: arm motion permitted without hand PCB telemetry (E-STOP, bounds & overcurrent guards remain active)");
     }
-    let safety = SafetySupervisor::new(safety_cfg, actuator.estop_sink());
+    let estop_sink =
+        actuator.estop_sink_with_extra(Arc::clone(&cam_arm) as Arc<dyn EmergencyStopSink>);
+    let safety = SafetySupervisor::new(safety_cfg, estop_sink);
     let (estop_event_tx, estop_event_rx) = AppState::wire_estop_notifier(&safety);
 
     let safety_cb = Arc::clone(&safety);
@@ -440,6 +492,7 @@ fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::
         mock_pcb: None,
         safety,
         actuator,
+        cam_arm,
         cameras,
         agent: AgentController::new_default(),
         action_count: AtomicU64::new(0),
@@ -492,7 +545,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     let state = if cli.mock {
-        let mock_state = AppState::new_mock(&cli.estop_clear_token)?;
+        let cam_arm_cfg =
+            CamArmConfig::with_inversions(cli.cam_arm_invert_pan, cli.cam_arm_invert_pitch);
+        let mock_state = AppState::new_mock_with_cam_arm(&cli.estop_clear_token, cam_arm_cfg)?;
         mock_state
             .actuator
             .set_upright_pose_path(&cli.upright_pose_path);
@@ -534,9 +589,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             res?;
         }
         _ = shutdown_signal() => {
-            info!("received shutdown signal; halting camera streams cleanly");
+            info!("received shutdown signal; relaxing camera arm PWM and halting camera streams cleanly");
         }
     }
+    state.cam_arm.relax();
     state.shutdown_cameras();
     drop(state);
     Ok(())
@@ -618,6 +674,10 @@ mod tests {
             "front=http://cam1.local:81/stream,rear=http://cam2.local:81/stream",
             "--camera-orientations-path",
             "/tmp/orient.json",
+            "--cam-arm-pwm",
+            "pwmchip0:0,1",
+            "--cam-arm-invert-pan",
+            "--cam-arm-invert-pitch",
         ])
         .expect("cli parse");
         assert_eq!(parsed.v4l2_cams.len(), 2);
@@ -626,5 +686,8 @@ mod tests {
             parsed.camera_orientations_path,
             Some(PathBuf::from("/tmp/orient.json"))
         );
+        assert_eq!(parsed.cam_arm_pwm.as_deref(), Some("pwmchip0:0,1"));
+        assert!(parsed.cam_arm_invert_pan);
+        assert!(parsed.cam_arm_invert_pitch);
     }
 }

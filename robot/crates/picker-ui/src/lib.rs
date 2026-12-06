@@ -30,6 +30,7 @@ const ASSEMBLY_GUIDE_JS: &str = include_str!("../assets/js/assembly_guide.js");
 const CAM_STREAM_JS: &str = include_str!("../assets/js/cam_stream.js");
 const TELEMETRY_WS_JS: &str = include_str!("../assets/js/telemetry_ws.js");
 const ARM_PANEL_JS: &str = include_str!("../assets/js/arm_panel.js");
+const CAM_ARM_PANEL_JS: &str = include_str!("../assets/js/cam_arm_panel.js");
 const SENSORS_PANEL_JS: &str = include_str!("../assets/js/sensors_panel.js");
 const LLM_PANEL_JS: &str = include_str!("../assets/js/llm_panel.js");
 const SAFETY_BAR_JS: &str = include_str!("../assets/js/safety_bar.js");
@@ -116,6 +117,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/ui/cam_stream.js", get(serve_cam_stream_js))
         .route("/ui/telemetry_ws.js", get(serve_telemetry_ws_js))
         .route("/ui/arm_panel.js", get(serve_arm_panel_js))
+        .route("/ui/cam_arm_panel.js", get(serve_cam_arm_panel_js))
         .route("/ui/sensors_panel.js", get(serve_sensors_panel_js))
         .route("/ui/llm_panel.js", get(serve_llm_panel_js))
         .route("/ui/safety_bar.js", get(serve_safety_bar_js))
@@ -168,6 +170,10 @@ async fn serve_arm_panel_js() -> Response {
     static_asset("application/javascript; charset=utf-8", ARM_PANEL_JS)
 }
 
+async fn serve_cam_arm_panel_js() -> Response {
+    static_asset("application/javascript; charset=utf-8", CAM_ARM_PANEL_JS)
+}
+
 async fn serve_sensors_panel_js() -> Response {
     static_asset("application/javascript; charset=utf-8", SENSORS_PANEL_JS)
 }
@@ -200,6 +206,7 @@ mod tests {
         ("/ui/cam_stream.js", "application/javascript; charset=utf-8"),
         ("/ui/telemetry_ws.js", "application/javascript; charset=utf-8"),
         ("/ui/arm_panel.js", "application/javascript; charset=utf-8"),
+        ("/ui/cam_arm_panel.js", "application/javascript; charset=utf-8"),
         ("/ui/sensors_panel.js", "application/javascript; charset=utf-8"),
         ("/ui/llm_panel.js", "application/javascript; charset=utf-8"),
         ("/ui/safety_bar.js", "application/javascript; charset=utf-8"),
@@ -290,6 +297,7 @@ mod tests {
             ("cam_stream.js", CAM_STREAM_JS),
             ("telemetry_ws.js", TELEMETRY_WS_JS),
             ("arm_panel.js", ARM_PANEL_JS),
+            ("cam_arm_panel.js", CAM_ARM_PANEL_JS),
             ("sensors_panel.js", SENSORS_PANEL_JS),
             ("llm_panel.js", LLM_PANEL_JS),
             ("safety_bar.js", SAFETY_BAR_JS),
@@ -378,6 +386,7 @@ mod tests {
             ("cam_stream.js", CAM_STREAM_JS),
             ("telemetry_ws.js", TELEMETRY_WS_JS),
             ("arm_panel.js", ARM_PANEL_JS),
+            ("cam_arm_panel.js", CAM_ARM_PANEL_JS),
             ("sensors_panel.js", SENSORS_PANEL_JS),
             ("llm_panel.js", LLM_PANEL_JS),
             ("safety_bar.js", SAFETY_BAR_JS),

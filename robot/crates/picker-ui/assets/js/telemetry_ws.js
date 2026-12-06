@@ -214,6 +214,26 @@ function normalizeAgent(raw) {
   };
 }
 
+function normalizeCamArm(raw) {
+  const c = raw.cam_arm || raw.camArm || null;
+  if (!c || typeof c !== "object") return null;
+  return {
+    connected: Boolean(c.connected),
+    enabled: Boolean(c.enabled),
+    backend: String(c.backend || "disabled"),
+    panDeg: typeof c.pan_deg === "number" ? c.pan_deg : 0,
+    pitchDeg: typeof c.pitch_deg === "number" ? c.pitch_deg : 45,
+    targetPanDeg: typeof c.target_pan_deg === "number" ? c.target_pan_deg : 0,
+    targetPitchDeg: typeof c.target_pitch_deg === "number" ? c.target_pitch_deg : 45,
+    panMinDeg: typeof c.pan_min_deg === "number" ? c.pan_min_deg : -90,
+    panMaxDeg: typeof c.pan_max_deg === "number" ? c.pan_max_deg : 90,
+    pitchMinDeg: typeof c.pitch_min_deg === "number" ? c.pitch_min_deg : 0,
+    pitchMaxDeg: typeof c.pitch_max_deg === "number" ? c.pitch_max_deg : 85,
+    panPulseUs: typeof c.pan_pulse_us === "number" ? c.pan_pulse_us : 0,
+    pitchPulseUs: typeof c.pitch_pulse_us === "number" ? c.pitch_pulse_us : 0,
+  };
+}
+
 export function normalizeTelemetry(raw) {
   if (!raw || typeof raw !== "object") return null;
   const cameras = Array.isArray(raw.cameras) ? raw.cameras.map(normalizeCamera) : [];
@@ -226,6 +246,7 @@ export function normalizeTelemetry(raw) {
     estop: normalizeSafety(raw),
     cameras,
     armHand: raw.arm_hand || raw.arm || null,
+    camArm: normalizeCamArm(raw),
     pcbOnline: Boolean(raw.pcb_online ?? Boolean(raw.pcb)),
     pcbRxSamples: raw.pcb_rx_samples ?? 0,
     pcbBadCrc: raw.pcb_bad_crc ?? 0,

@@ -16,6 +16,70 @@ pub const SO101_MAX_SAFE_TICKS: u16 = 3750;
 pub const SO101_DEFAULT_UPRIGHT_TICKS: [u16; SO101_JOINT_COUNT] =
     [2047, 2040, 2081, 1879, 2048, 2048];
 
+/// Safe mechanical lower bound for the 2-DOF camera arm pan servo (`GPIO12`, degrees).
+pub const CAM_ARM_PAN_MIN_DEG: f32 = -90.0;
+/// Safe mechanical upper bound for the 2-DOF camera arm pan servo (`GPIO12`, degrees).
+pub const CAM_ARM_PAN_MAX_DEG: f32 = 90.0;
+/// Safe mechanical lower bound for the 2-DOF camera arm pitch servo (`GPIO13`, degrees).
+pub const CAM_ARM_PITCH_MIN_DEG: f32 = 0.0;
+/// Safe mechanical upper bound for the 2-DOF camera arm pitch servo (`GPIO13`, degrees).
+pub const CAM_ARM_PITCH_MAX_DEG: f32 = 85.0;
+/// Minimum safe slew speed for the 2-DOF camera boom (deg/s).
+pub const CAM_ARM_MIN_SPEED_DEG_S: f32 = 5.0;
+/// Maximum safe slew speed for the 2-DOF camera boom (deg/s).
+pub const CAM_ARM_MAX_SPEED_DEG_S: f32 = 120.0;
+/// Default smooth slew speed for the 50 cm 2-DOF camera boom (deg/s).
+pub const CAM_ARM_DEFAULT_SPEED_DEG_S: f32 = 40.0;
+/// Default home pan angle (degrees).
+pub const CAM_ARM_HOME_PAN_DEG: f32 = 0.0;
+/// Default home pitch angle (degrees).
+pub const CAM_ARM_HOME_PITCH_DEG: f32 = 45.0;
+
+/// Live status snapshot for the Raspberry Pi Hardware PWM 2-DOF Camera Arm (`Surpass Hobby S2000ML`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct CamArmStatus {
+    pub connected: bool,
+    pub enabled: bool,
+    pub backend: String,
+    pub pan_deg: f32,
+    pub pitch_deg: f32,
+    pub target_pan_deg: f32,
+    pub target_pitch_deg: f32,
+    pub pan_min_deg: f32,
+    pub pan_max_deg: f32,
+    pub pitch_min_deg: f32,
+    pub pitch_max_deg: f32,
+    pub pan_pulse_us: u32,
+    pub pitch_pulse_us: u32,
+}
+
+impl CamArmStatus {
+    /// Constructs a relaxed, disconnected default camera arm snapshot.
+    pub fn disabled(backend: impl Into<String>) -> Self {
+        Self {
+            connected: false,
+            enabled: false,
+            backend: backend.into(),
+            pan_deg: CAM_ARM_HOME_PAN_DEG,
+            pitch_deg: CAM_ARM_HOME_PITCH_DEG,
+            target_pan_deg: CAM_ARM_HOME_PAN_DEG,
+            target_pitch_deg: CAM_ARM_HOME_PITCH_DEG,
+            pan_min_deg: CAM_ARM_PAN_MIN_DEG,
+            pan_max_deg: CAM_ARM_PAN_MAX_DEG,
+            pitch_min_deg: CAM_ARM_PITCH_MIN_DEG,
+            pitch_max_deg: CAM_ARM_PITCH_MAX_DEG,
+            pan_pulse_us: 0,
+            pitch_pulse_us: 0,
+        }
+    }
+}
+
+impl Default for CamArmStatus {
+    fn default() -> Self {
+        Self::disabled("disabled")
+    }
+}
+
 /// Rich per-joint telemetry snapshot for SO-101 `STS3215` servos (and generic Feetech joints).
 ///
 /// Strictly `Copy` so it flows across real-time telemetry snapshots and Mission Control

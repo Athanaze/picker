@@ -37,6 +37,7 @@ PrivateTmp=true
 ProtectSystem=full
 ProtectHome=read-only
 ReadWritePaths=-/home/pi
+ReadWritePaths=-/sys/class/pwm
 
 [Install]
 WantedBy=multi-user.target

@@ -3,6 +3,7 @@
 
 import { ArmPanel } from "/ui/arm_panel.js";
 import { AssemblyGuideView } from "/ui/assembly_guide.js";
+import { CamArmPanel } from "/ui/cam_arm_panel.js";
 import { CameraGridManager } from "/ui/cam_stream.js";
 import { LlmPanel } from "/ui/llm_panel.js";
 import { SafetyBar } from "/ui/safety_bar.js";
@@ -27,9 +28,11 @@ function bootMissionControl() {
 
   let safetyBar = null;
   let armPanel = null;
+  let camArmPanel = null;
 
   const syncEstopImmediate = (latched, crash) => {
     if (armPanel) armPanel.setLocked(latched);
+    if (camArmPanel) camArmPanel.setLocked(latched, crash);
     llmPanel.setEstopLatched(latched);
     if (safetyBar && latched && crash) {
       safetyBar.applyEstopView({
@@ -56,6 +59,16 @@ function bootMissionControl() {
     },
   });
 
+  camArmPanel = new CamArmPanel({
+    onEstopLocked: (crash) => {
+      syncEstopImmediate(true, crash);
+      telemetryClient.fetchStateOnce();
+    },
+    onCommandSynced: () => {
+      if (telemetryClient) telemetryClient.fetchStateOnce();
+    },
+  });
+
   const sensorsPanel = new SensorsPanel({
     onCrashSimulated: (crash) => {
       if (crash) {
@@ -73,6 +86,7 @@ function bootMissionControl() {
       safetyBar.update(telemetry);
       camGrid.update(telemetry.cameras);
       armPanel.update(telemetry);
+      camArmPanel.update(telemetry);
       sensorsPanel.update(telemetry);
       llmPanel.update(telemetry);
     },
@@ -84,6 +98,7 @@ function bootMissionControl() {
     telemetryClient.dispose();
     camGrid.dispose();
     armPanel.dispose();
+    camArmPanel.dispose();
     sensorsPanel.dispose();
     llmPanel.dispose();
     safetyBar.dispose();

@@ -3,7 +3,11 @@
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
-use crate::state::{AMAZING_HAND_JOINT_COUNT, ROVER_NEUTRAL_US, SO101_JOINT_COUNT};
+use crate::state::{
+    AMAZING_HAND_JOINT_COUNT, CAM_ARM_DEFAULT_SPEED_DEG_S, CAM_ARM_MAX_SPEED_DEG_S,
+    CAM_ARM_MIN_SPEED_DEG_S, CAM_ARM_PAN_MAX_DEG, CAM_ARM_PAN_MIN_DEG, CAM_ARM_PITCH_MAX_DEG,
+    CAM_ARM_PITCH_MIN_DEG, ROVER_NEUTRAL_US, SO101_JOINT_COUNT,
+};
 
 /// Maximum 12-bit register tick value for Feetech `STS3215` servos (`0..=4095`).
 pub const STS3215_MAX_TICKS: u16 = 4095;
@@ -70,6 +74,36 @@ pub enum RobotAction {
     Stop,
     /// Explicit bounded hold / wait in milliseconds.
     Wait { duration_ms: u32 },
+    /// Smoothly move the 2-DOF Raspberry Pi Hardware PWM camera boom (`Surpass Hobby S2000ML`).
+    #[serde(rename = "move_cam_arm")]
+    MoveCamArm {
+        pan_deg: f32,
+        pitch_deg: f32,
+        #[serde(default)]
+        speed_deg_s: Option<f32>,
+    },
+    /// Immediately relax both camera boom PWM channels (`enable = 0`).
+    #[serde(rename = "relax_cam_arm")]
+    RelaxCamArm,
+}
+
+const fn default_cam_arm_pan_min_deg() -> f32 {
+    CAM_ARM_PAN_MIN_DEG
+}
+const fn default_cam_arm_pan_max_deg() -> f32 {
+    CAM_ARM_PAN_MAX_DEG
+}
+const fn default_cam_arm_pitch_min_deg() -> f32 {
+    CAM_ARM_PITCH_MIN_DEG
+}
+const fn default_cam_arm_pitch_max_deg() -> f32 {
+    CAM_ARM_PITCH_MAX_DEG
+}
+const fn default_cam_arm_min_speed_deg_s() -> f32 {
+    CAM_ARM_MIN_SPEED_DEG_S
+}
+const fn default_cam_arm_max_speed_deg_s() -> f32 {
+    CAM_ARM_MAX_SPEED_DEG_S
 }
 
 /// Hard safety bounds enforced before any action reaches the servo/rover drivers.
@@ -87,6 +121,36 @@ pub struct ActionBounds {
     pub rover_max_steer_us: u16,
     pub max_rover_duration_ms: u32,
     pub max_wait_ms: u32,
+    #[serde(default = "default_cam_arm_pan_min_deg")]
+    pub cam_arm_pan_min_deg: f32,
+    #[serde(default = "default_cam_arm_pan_max_deg")]
+    pub cam_arm_pan_max_deg: f32,
+    #[serde(default = "default_cam_arm_pitch_min_deg")]
+    pub cam_arm_pitch_min_deg: f32,
+    #[serde(default = "default_cam_arm_pitch_max_deg")]
+    pub cam_arm_pitch_max_deg: f32,
+    #[serde(default = "default_cam_arm_min_speed_deg_s")]
+    pub cam_arm_min_speed_deg_s: f32,
+    #[serde(default = "default_cam_arm_max_speed_deg_s")]
+    pub cam_arm_max_speed_deg_s: f32,
+}
+
+impl ActionBounds {
+    /// Strictly clamps a camera boom move request to safe mechanical limits and slew speed bounds.
+    #[inline]
+    pub fn clamp_cam_arm(
+        &self,
+        pan_deg: f32,
+        pitch_deg: f32,
+        speed_deg_s: Option<f32>,
+    ) -> (f32, f32, f32) {
+        let pan = pan_deg.clamp(self.cam_arm_pan_min_deg, self.cam_arm_pan_max_deg);
+        let pitch = pitch_deg.clamp(self.cam_arm_pitch_min_deg, self.cam_arm_pitch_max_deg);
+        let speed = speed_deg_s
+            .unwrap_or(CAM_ARM_DEFAULT_SPEED_DEG_S)
+            .clamp(self.cam_arm_min_speed_deg_s, self.cam_arm_max_speed_deg_s);
+        (pan, pitch, speed)
+    }
 }
 
 impl Default for ActionBounds {
@@ -105,6 +169,12 @@ impl Default for ActionBounds {
             rover_max_steer_us: 1650,
             max_rover_duration_ms: 500,
             max_wait_ms: 5_000,
+            cam_arm_pan_min_deg: CAM_ARM_PAN_MIN_DEG,
+            cam_arm_pan_max_deg: CAM_ARM_PAN_MAX_DEG,
+            cam_arm_pitch_min_deg: CAM_ARM_PITCH_MIN_DEG,
+            cam_arm_pitch_max_deg: CAM_ARM_PITCH_MAX_DEG,
+            cam_arm_min_speed_deg_s: CAM_ARM_MIN_SPEED_DEG_S,
+            cam_arm_max_speed_deg_s: CAM_ARM_MAX_SPEED_DEG_S,
         }
     }
 }
@@ -157,12 +227,14 @@ impl RobotAction {
             RobotAction::MoveArm { .. }
             | RobotAction::MoveArmDelta { .. }
             | RobotAction::GoPreset { .. }
-            | RobotAction::SetHand { .. } => true,
+            | RobotAction::SetHand { .. }
+            | RobotAction::MoveCamArm { .. } => true,
             RobotAction::MoveArmTicks { ticks, .. } => ticks.iter().any(Option::is_some),
             RobotAction::SetRover { throttle_us, .. } => *throttle_us != ROVER_NEUTRAL_US,
-            RobotAction::SetArmTorque { .. } | RobotAction::Stop | RobotAction::Wait { .. } => {
-                false
-            }
+            RobotAction::SetArmTorque { .. }
+            | RobotAction::RelaxCamArm
+            | RobotAction::Stop
+            | RobotAction::Wait { .. } => false,
         }
     }
 
@@ -306,6 +378,46 @@ impl RobotAction {
                 }
                 Ok(())
             }
+            RobotAction::MoveCamArm {
+                pan_deg,
+                pitch_deg,
+                speed_deg_s,
+            } => {
+                if !pan_deg.is_finite() {
+                    return Err(ActionValidationError::NonFinite { field: "pan_deg" });
+                }
+                if !pitch_deg.is_finite() {
+                    return Err(ActionValidationError::NonFinite { field: "pitch_deg" });
+                }
+                if let Some(spd) = speed_deg_s {
+                    if !spd.is_finite() {
+                        return Err(ActionValidationError::NonFinite {
+                            field: "speed_deg_s",
+                        });
+                    }
+                }
+                Ok(())
+            }
+            RobotAction::RelaxCamArm => Ok(()),
+        }
+    }
+
+    /// Returns a safety-clamped copy of this action (enforces strict camera arm mechanical bounds).
+    pub fn clamped(&self, bounds: &ActionBounds) -> Self {
+        match *self {
+            RobotAction::MoveCamArm {
+                pan_deg,
+                pitch_deg,
+                speed_deg_s,
+            } => {
+                let (pan, pitch, speed) = bounds.clamp_cam_arm(pan_deg, pitch_deg, speed_deg_s);
+                RobotAction::MoveCamArm {
+                    pan_deg: pan,
+                    pitch_deg: pitch,
+                    speed_deg_s: Some(speed),
+                }
+            }
+            _ => self.clone(),
         }
     }
 }
@@ -419,5 +531,99 @@ mod tests {
         };
         assert!(rest.validate(&bounds).is_ok());
         assert!(rest.causes_motion());
+    }
+
+    #[test]
+    fn cam_arm_actions_serialize_validate_and_clamp_strictly() {
+        let bounds = ActionBounds::default();
+
+        let mv = RobotAction::MoveCamArm {
+            pan_deg: 15.0,
+            pitch_deg: 45.0,
+            speed_deg_s: Some(40.0),
+        };
+        assert!(mv.validate(&bounds).is_ok());
+        assert!(mv.causes_motion());
+
+        let json_mv = serde_json::to_string(&mv).unwrap();
+        assert!(json_mv.contains(r#""type":"move_cam_arm""#));
+        let parsed_mv: RobotAction =
+            serde_json::from_str(r#"{"type":"move_cam_arm","pan_deg":20,"pitch_deg":60}"#).unwrap();
+        assert_eq!(
+            parsed_mv,
+            RobotAction::MoveCamArm {
+                pan_deg: 20.0,
+                pitch_deg: 60.0,
+                speed_deg_s: None,
+            }
+        );
+
+        let relax = RobotAction::RelaxCamArm;
+        assert!(relax.validate(&bounds).is_ok());
+        assert!(!relax.causes_motion());
+        let json_relax = serde_json::to_string(&relax).unwrap();
+        assert_eq!(json_relax, r#"{"type":"relax_cam_arm"}"#);
+
+        // Non-finite rejection
+        assert!(matches!(
+            (RobotAction::MoveCamArm {
+                pan_deg: f32::NAN,
+                pitch_deg: 45.0,
+                speed_deg_s: None,
+            })
+            .validate(&bounds),
+            Err(ActionValidationError::NonFinite { field: "pan_deg" })
+        ));
+        assert!(matches!(
+            (RobotAction::MoveCamArm {
+                pan_deg: 0.0,
+                pitch_deg: f32::INFINITY,
+                speed_deg_s: None,
+            })
+            .validate(&bounds),
+            Err(ActionValidationError::NonFinite { field: "pitch_deg" })
+        ));
+        assert!(matches!(
+            (RobotAction::MoveCamArm {
+                pan_deg: 0.0,
+                pitch_deg: 45.0,
+                speed_deg_s: Some(f32::NEG_INFINITY),
+            })
+            .validate(&bounds),
+            Err(ActionValidationError::NonFinite {
+                field: "speed_deg_s"
+            })
+        ));
+
+        // Strict mechanical clamping
+        let clamped = (RobotAction::MoveCamArm {
+            pan_deg: 180.0,
+            pitch_deg: -15.0,
+            speed_deg_s: Some(500.0),
+        })
+        .clamped(&bounds);
+        assert_eq!(
+            clamped,
+            RobotAction::MoveCamArm {
+                pan_deg: 90.0,
+                pitch_deg: 0.0,
+                speed_deg_s: Some(120.0),
+            }
+        );
+
+        let clamped_low = (RobotAction::MoveCamArm {
+            pan_deg: -140.0,
+            pitch_deg: 110.0,
+            speed_deg_s: Some(0.5),
+        })
+        .clamped(&bounds);
+        assert_eq!(
+            clamped_low,
+            RobotAction::MoveCamArm {
+                pan_deg: -90.0,
+                pitch_deg: 85.0,
+                speed_deg_s: Some(5.0),
+            }
+        );
     }
 }

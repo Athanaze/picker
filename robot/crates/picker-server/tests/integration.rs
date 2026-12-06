@@ -12,10 +12,14 @@ use picker_cam::{
     build_asymmetric_test_jpeg, parse_jpeg_dimensions, CameraControl, LatestFrameSlot,
     MjpegStreamParser, TRANSPORT_V4L2,
 };
-use picker_core::{monotonic_us, ArmPreset, CapturedFrame, RobotAction, SO101_DEFAULT_UPRIGHT_TICKS};
+use picker_core::{
+    monotonic_us, ArmPreset, CamArmStatus, CapturedFrame, RobotAction, SO101_DEFAULT_UPRIGHT_TICKS,
+};
 use picker_pcb::CrashKind;
 use picker_safety::DEFAULT_CLEAR_TOKEN;
-use picker_server::api::{ActionResponse, EstopResponse, HealthResponse, StateResponse};
+use picker_server::api::{
+    ActionResponse, CamArmResponse, EstopResponse, HealthResponse, StateResponse,
+};
 use picker_server::{
     build_router, run_agent_loop, AgentLoopConfig, AgentStatus, AgentStepResponse, AppState,
 };
@@ -962,4 +966,236 @@ async fn unified_camera_rotation_persists_rotates_snapshots_and_delivers_oriente
     );
 
     let _ = std::fs::remove_file(&persist_path);
+}
+
+#[tokio::test]
+async fn cam_arm_rest_ws_telemetry_estop_423_relax_and_llm_action_work_end_to_end() {
+    let (base, state) = spawn_test_server().await;
+    let client = reqwest::Client::new();
+
+    // 1. Starts relaxed at home (0, 45) with mock backend
+    let st0: CamArmStatus = client
+        .get(format!("{base}/cam-arm/status"))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(st0.connected);
+    assert!(!st0.enabled);
+    assert_eq!(st0.backend, "mock");
+    assert!((st0.pan_deg - 0.0).abs() < 1e-3);
+    assert!((st0.pitch_deg - 45.0).abs() < 1e-3);
+    assert_eq!(st0.pan_pulse_us, 0);
+    assert_eq!(st0.pitch_pulse_us, 0);
+
+    // 2. POST /cam-arm/move clamps out-of-range targets, enables PWM, and converges
+    let mv_resp = client
+        .post(format!("{base}/cam-arm/move"))
+        .json(&json!({ "pan_deg": 150.0, "pitch_deg": 120.0, "speed_deg_s": 500.0 }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(mv_resp.status().as_u16(), 200);
+    let mv_body: CamArmResponse = mv_resp.json().await.unwrap();
+    assert!(mv_body.ok);
+    assert!(mv_body.cam_arm.enabled);
+    assert!((mv_body.cam_arm.target_pan_deg - 90.0).abs() < 1e-3);
+    assert!((mv_body.cam_arm.target_pitch_deg - 85.0).abs() < 1e-3);
+
+    // Move to (15, 45) via POST /action and wait briefly for convergence
+    let act_mv = client
+        .post(format!("{base}/action"))
+        .json(&json!({
+            "type": "move_cam_arm",
+            "pan_deg": 15.0,
+            "pitch_deg": 45.0,
+            "speed_deg_s": 120.0
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(act_mv.status().as_u16(), 200);
+    let act_body: ActionResponse = act_mv.json().await.unwrap();
+    assert!(act_body.cam_arm.enabled);
+    assert!((act_body.cam_arm.target_pan_deg - 15.0).abs() < 1e-3);
+
+    // 3. Verify WS /ws/telemetry includes `cam_arm` telemetry object
+    let ws_url = format!("{}/ws/telemetry", base.replacen("http://", "ws://", 1));
+    let (mut ws, _resp) = tokio_tungstenite::connect_async(&ws_url)
+        .await
+        .expect("connect /ws/telemetry");
+    let first_msg = tokio::time::timeout(Duration::from_secs(2), ws.next())
+        .await
+        .expect("timed out waiting for telemetry")
+        .expect("stream ended")
+        .expect("ws read error");
+    let WsMessage::Text(first_text) = first_msg else {
+        panic!("expected text telemetry JSON");
+    };
+    let snap: Value = serde_json::from_str(&first_text).expect("valid telemetry JSON");
+    assert_eq!(snap["cam_arm"]["connected"], true);
+    assert_eq!(snap["cam_arm"]["enabled"], true);
+    assert_eq!(snap["cam_arm"]["backend"], "mock");
+    assert!((snap["cam_arm"]["target_pan_deg"].as_f64().unwrap() - 15.0).abs() < 1e-3);
+    let _ = ws.close(None).await;
+
+    // 4. Trigger E-STOP -> immediately relaxes PWM & blocks move_cam_arm / /cam-arm/move / /cam-arm/home with 423,
+    //    while STILL allowing /cam-arm/relax and Action::RelaxCamArm!
+    let estop_resp: EstopResponse = client
+        .post(format!("{base}/estop"))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(estop_resp.estop_latched);
+
+    let after_estop: CamArmStatus = client
+        .get(format!("{base}/cam-arm/status"))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(
+        !after_estop.enabled,
+        "E-STOP latch MUST immediately relax cam arm PWM"
+    );
+    assert_eq!(after_estop.pan_pulse_us, 0);
+    assert_eq!(after_estop.pitch_pulse_us, 0);
+
+    let locked_move = client
+        .post(format!("{base}/cam-arm/move"))
+        .json(&json!({ "pan_deg": 0.0, "pitch_deg": 45.0 }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(locked_move.status().as_u16(), 423);
+
+    let locked_home = client
+        .post(format!("{base}/cam-arm/home"))
+        .json(&json!({}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(locked_home.status().as_u16(), 423);
+
+    let locked_action = client
+        .post(format!("{base}/action"))
+        .json(&RobotAction::MoveCamArm {
+            pan_deg: 10.0,
+            pitch_deg: 50.0,
+            speed_deg_s: Some(40.0),
+        })
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(locked_action.status().as_u16(), 423);
+
+    // Relax MUST stay allowed even under latched E-STOP!
+    let relax_rest = client
+        .post(format!("{base}/cam-arm/relax"))
+        .json(&json!({}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(relax_rest.status().as_u16(), 200);
+
+    let relax_action = client
+        .post(format!("{base}/action"))
+        .json(&RobotAction::RelaxCamArm)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(relax_action.status().as_u16(), 200);
+
+    // 5. Clear E-STOP -> LLM AgentController observes `cam_arm` and emits `move_cam_arm`!
+    let clear_resp = client
+        .post(format!("{base}/estop/clear"))
+        .json(&json!({ "confirm_token": DEFAULT_CLEAR_TOKEN }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(clear_resp.status().as_u16(), 200);
+
+    let saw_cam_arm_obs = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let saw_flag = Arc::clone(&saw_cam_arm_obs);
+    let mock_openai = Router::new().route(
+        "/v1/chat/completions",
+        post(move |Json(body): Json<Value>| {
+            let saw_flag = Arc::clone(&saw_flag);
+            async move {
+                let telemetry_text = body["messages"][1]["content"][0]["text"]
+                    .as_str()
+                    .unwrap_or("");
+                if telemetry_text.contains("\"cam_arm\"") && telemetry_text.contains("\"pan_deg\"") {
+                    saw_flag.store(true, std::sync::atomic::Ordering::Release);
+                }
+                Json(json!({
+                    "id": "chatcmpl-cam-arm-test",
+                    "object": "chat.completion",
+                    "choices": [{
+                        "index": 0,
+                        "message": {
+                            "role": "assistant",
+                            "content": "{\"type\":\"move_cam_arm\",\"pan_deg\":-25,\"pitch_deg\":70,\"speed_deg_s\":60}"
+                        },
+                        "finish_reason": "stop"
+                    }]
+                }))
+            }
+        }),
+    );
+    let llm_listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let llm_addr = llm_listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        axum::serve(llm_listener, mock_openai).await.unwrap();
+    });
+
+    let cfg_resp = client
+        .post(format!("{base}/agent/config"))
+        .json(&json!({
+            "endpoint": format!("http://{llm_addr}/v1"),
+            "model": "mock-cam-arm-vlm",
+            "running": false
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(cfg_resp.status().as_u16(), 200);
+
+    let step_resp: AgentStepResponse = client
+        .post(format!("{base}/agent/step"))
+        .json(&json!({}))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(step_resp.ok);
+    assert_eq!(step_resp.outcome.status_code, 200);
+    assert!(saw_cam_arm_obs.load(std::sync::atomic::Ordering::Acquire));
+
+    let st_llm = state.cam_arm.status();
+    assert!(st_llm.enabled);
+    assert!((st_llm.target_pan_deg - (-25.0)).abs() < 1e-3);
+    assert!((st_llm.target_pitch_deg - 70.0).abs() < 1e-3);
+
+    // Explicit POST /cam-arm/relax returns enabled=false
+    let rel_body: CamArmResponse = client
+        .post(format!("{base}/cam-arm/relax"))
+        .json(&json!({}))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(rel_body.ok);
+    assert!(!rel_body.cam_arm.enabled);
 }

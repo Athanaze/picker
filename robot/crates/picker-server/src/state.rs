@@ -13,15 +13,16 @@ use picker_cam::{
     MockCamera, MockCameraConfig, SerialOv2640Handle, SerialOv7670Handle, V4l2CameraHandle,
 };
 use picker_core::{
-    monotonic_us, ArmHandState, CrashEvent, CrashReason, PcbTelemetry, RobotAction, SafetyError,
-    SafetySnapshot, ROVER_NEUTRAL_US,
+    monotonic_us, ArmHandState, CamArmStatus, CrashEvent, CrashReason, EmergencyStopSink,
+    PcbTelemetry, RobotAction, SafetyError, SafetySnapshot, ROVER_NEUTRAL_US,
 };
 use picker_pcb::{
     CrashKind, MockPcbConfig, MockPcbSource, PcbReaderHandle, PcbStatusJson, PcbTelemetryHub,
 };
 use picker_safety::{SafetyConfig, SafetySupervisor, WatchdogHandle};
 use picker_servos::{
-    ArmPoller, MockRoverSink, MockServoBus, RobotActuator, ServoSeries, DEFAULT_ARM_POLL_HZ,
+    ArmPoller, CamArmConfig, CamArmController, MockRoverSink, MockServoBus, PwmCamArmError,
+    RobotActuator, ServoSeries, DEFAULT_ARM_POLL_HZ,
 };
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
@@ -89,6 +90,8 @@ pub struct StateResponse {
     pub pcb: Option<PcbTelemetry>,
     pub pcb_status_json: Option<PcbStatusJson>,
     pub arm_hand: ArmHandState,
+    #[serde(default)]
+    pub cam_arm: CamArmStatus,
     pub safety: SafetySnapshot,
     pub estop: EstopTelemetry,
     pub cameras: Vec<CameraStats>,
@@ -97,12 +100,13 @@ pub struct StateResponse {
     pub action_count: u64,
 }
 
-/// Result of dispatching a single `RobotAction` through `SafetySupervisor` + `RobotActuator`.
+/// Result of dispatching a single `RobotAction` through `SafetySupervisor` + `RobotActuator` / `CamArmController`.
 #[derive(Debug, Clone)]
 pub struct LocalActionDispatch {
     pub dispatched_us: u64,
     pub action_count: u64,
     pub arm_hand: ArmHandState,
+    pub cam_arm: CamArmStatus,
 }
 
 /// Errors returned when dispatching a local `RobotAction`.
@@ -112,6 +116,8 @@ pub enum LocalActionError {
     Safety(#[from] SafetyError),
     #[error("{0}")]
     Actuator(String),
+    #[error("camera arm PWM controller unavailable: {0}")]
+    CamArmUnavailable(String),
 }
 
 /// Complete shared application state mounted into Axum handlers, WebSockets & the OpenAI loop.
@@ -122,6 +128,7 @@ pub struct AppState {
     pub mock_pcb: Option<Arc<MockPcbSource>>,
     pub safety: Arc<SafetySupervisor>,
     pub actuator: Arc<RobotActuator>,
+    pub cam_arm: Arc<CamArmController>,
     pub cameras: Arc<CameraRegistry>,
     pub agent: Arc<AgentController>,
     pub action_count: AtomicU64,
@@ -134,10 +141,10 @@ pub struct AppState {
 }
 
 impl AppState {
-    /// Cleanly halts V4L2, HTTP, and serial camera streams (`VIDIOC_STREAMOFF`, `STREAM_OFF\n`,
-    /// `'x'`) on graceful shutdown so camera devices return to idle immediately even if
-    /// WebSocket clients are still connected.
+    /// Cleanly relaxes the 2-DOF PWM camera arm and halts all V4L2, HTTP, and serial camera streams
+    /// on graceful shutdown (`SIGTERM`/`SIGINT`) so hardware returns to idle immediately.
     pub fn shutdown_cameras(&self) {
+        self.cam_arm.shutdown();
         if let Ok(mut cams) = self.handles.v4l2_cameras.lock() {
             for cam in cams.iter_mut() {
                 cam.shutdown();
@@ -288,9 +295,17 @@ impl AppState {
     }
 
     /// Constructs a full deterministic mock robot harness (500 Hz mock PCB, 2x mock cameras,
-    /// 6x SO-101 arm + 8x Amazing Hand mock servos, 12 Hz arm telemetry poller, mock rover,
-    /// live `< 1 ms` safety supervisor, background system monitor, and shared LLM agent controller).
+    /// 6x SO-101 arm + 8x Amazing Hand mock servos, 2-DOF mock PWM camera arm, 12 Hz arm telemetry
+    /// poller, mock rover, live `< 1 ms` safety supervisor, background system monitor, and shared LLM agent controller).
     pub fn new_mock(clear_token: impl Into<String>) -> std::io::Result<Arc<Self>> {
+        Self::new_mock_with_cam_arm(clear_token, CamArmConfig::default())
+    }
+
+    /// Constructs a full deterministic mock robot harness with custom 2-DOF camera arm config.
+    pub fn new_mock_with_cam_arm(
+        clear_token: impl Into<String>,
+        cam_arm_cfg: CamArmConfig,
+    ) -> std::io::Result<Arc<Self>> {
         let pcb_hub = Arc::new(PcbTelemetryHub::new());
         let arm_bus = MockServoBus::new(ServoSeries::Sts3215, &[1, 2, 3, 4, 5, 6], 2048);
         let hand_bus = MockServoBus::new(
@@ -300,6 +315,7 @@ impl AppState {
         );
         let rover = MockRoverSink::new();
         let actuator = RobotActuator::new(arm_bus, hand_bus, rover);
+        let cam_arm = CamArmController::new_mock(cam_arm_cfg);
 
         // Prime arm joint telemetry synchronously so `arm_connected` & `arm_joints` are live at t=0,
         // then start the ~12 Hz non-blocking background telemetry poller.
@@ -310,7 +326,9 @@ impl AppState {
             clear_confirm_token: clear_token.into(),
             ..Default::default()
         };
-        let safety = SafetySupervisor::new(safety_cfg, actuator.estop_sink());
+        let estop_sink =
+            actuator.estop_sink_with_extra(Arc::clone(&cam_arm) as Arc<dyn EmergencyStopSink>);
+        let safety = SafetySupervisor::new(safety_cfg, estop_sink);
         let (estop_event_tx, estop_event_rx) = Self::wire_estop_notifier(&safety);
 
         // Direct synchronous zero-hop hook from PCB RX thread -> SafetySupervisor!
@@ -353,6 +371,7 @@ impl AppState {
             mock_pcb: Some(mock_pcb),
             safety,
             actuator,
+            cam_arm,
             cameras,
             agent: AgentController::new_default(),
             action_count: AtomicU64::new(0),
@@ -416,6 +435,7 @@ impl AppState {
             pcb: self.pcb_hub.latest(),
             pcb_status_json: self.pcb_hub.last_status(),
             arm_hand: self.actuator.latest_arm_state(),
+            cam_arm: self.cam_arm.status(),
             safety,
             estop,
             cameras: self.cameras.list_stats(),
@@ -425,22 +445,72 @@ impl AppState {
         }
     }
 
-    /// Single authoritative safety-gated action dispatcher shared by `POST /action` and
-    /// `AgentController` / `run_agent_step`.
+    /// Single authoritative safety-gated action dispatcher shared by `POST /action`,
+    /// `/cam-arm/*`, and `AgentController` / `run_agent_step`.
     pub fn dispatch_action(
         &self,
         action: &RobotAction,
     ) -> Result<LocalActionDispatch, LocalActionError> {
-        // 1. Unoverridable safety gate checked BEFORE any servo/rover execution!
-        if let Err(err) = self.safety.authorize_action(action) {
-            if matches!(err, SafetyError::EstopLatched(_)) {
-                self.blocked_actions_count.fetch_add(1, Ordering::Relaxed);
+        // 1. Unoverridable safety gate + strict mechanical clamping checked BEFORE any execution!
+        let sanitized = match self.safety.authorize_and_clamp_action(action) {
+            Ok(a) => a,
+            Err(err) => {
+                if matches!(err, SafetyError::EstopLatched(_)) {
+                    self.blocked_actions_count.fetch_add(1, Ordering::Relaxed);
+                }
+                return Err(LocalActionError::Safety(err));
             }
-            return Err(LocalActionError::Safety(err));
+        };
+
+        // 2. Fast-path dispatch for the independent 2-DOF Raspberry Pi hardware PWM camera boom.
+        match sanitized {
+            RobotAction::MoveCamArm {
+                pan_deg,
+                pitch_deg,
+                speed_deg_s,
+            } => {
+                if self.safety.is_latched() {
+                    self.blocked_actions_count.fetch_add(1, Ordering::Relaxed);
+                    let ev = self.safety.last_crash().unwrap_or(CrashEvent {
+                        reason: CrashReason::ManualOperator,
+                        trigger_us: 0,
+                        stop_dispatched_us: 0,
+                        latency_us: 0,
+                    });
+                    return Err(LocalActionError::Safety(SafetyError::EstopLatched(ev)));
+                }
+                let cam_arm = self
+                    .cam_arm
+                    .move_to(pan_deg, pitch_deg, speed_deg_s)
+                    .map_err(|err| match err {
+                        PwmCamArmError::Unavailable(detail) => {
+                            LocalActionError::CamArmUnavailable(detail)
+                        }
+                        other => LocalActionError::Actuator(other.to_string()),
+                    })?;
+                let count = self.action_count.fetch_add(1, Ordering::Relaxed) + 1;
+                return Ok(LocalActionDispatch {
+                    dispatched_us: monotonic_us(),
+                    action_count: count,
+                    arm_hand: self.actuator.latest_arm_state(),
+                    cam_arm,
+                });
+            }
+            RobotAction::RelaxCamArm => {
+                let cam_arm = self.cam_arm.relax();
+                let count = self.action_count.fetch_add(1, Ordering::Relaxed) + 1;
+                return Ok(LocalActionDispatch {
+                    dispatched_us: monotonic_us(),
+                    action_count: count,
+                    arm_hand: self.actuator.latest_arm_state(),
+                    cam_arm,
+                });
+            }
+            _ => {}
         }
 
-        // 2. Update motion watchdog state before executing physical motion.
-        match *action {
+        // 3. Update motion watchdog state before executing SO-101 arm / hand / rover physical motion.
+        match sanitized {
             RobotAction::MoveArm { .. }
             | RobotAction::MoveArmDelta { .. }
             | RobotAction::GoPreset { .. }
@@ -466,10 +536,12 @@ impl AppState {
                 self.safety.set_motion_active(false);
                 self.safety.set_rover_motion(false, true);
             }
-            RobotAction::Wait { .. } => {}
+            RobotAction::Wait { .. }
+            | RobotAction::MoveCamArm { .. }
+            | RobotAction::RelaxCamArm => {}
         }
 
-        // 3. Double-check latch right before hardware write to close any concurrent race window.
+        // 4. Double-check latch right before hardware write to close any concurrent race window.
         if self.safety.is_latched() {
             self.blocked_actions_count.fetch_add(1, Ordering::Relaxed);
             let ev = self.safety.last_crash().unwrap_or(CrashEvent {
@@ -481,10 +553,10 @@ impl AppState {
             return Err(LocalActionError::Safety(SafetyError::EstopLatched(ev)));
         }
 
-        // 4. Execute authorized action on arm/hand/rover actuator.
+        // 5. Execute authorized action on arm/hand/rover actuator.
         let arm_hand = self
             .actuator
-            .execute_authorized(action)
+            .execute_authorized(&sanitized)
             .map_err(|e| LocalActionError::Actuator(e.to_string()))?;
         let count = self.action_count.fetch_add(1, Ordering::Relaxed) + 1;
 
@@ -492,6 +564,7 @@ impl AppState {
             dispatched_us: monotonic_us(),
             action_count: count,
             arm_hand,
+            cam_arm: self.cam_arm.status(),
         })
     }
 

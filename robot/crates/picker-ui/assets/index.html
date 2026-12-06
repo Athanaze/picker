@@ -307,8 +307,74 @@
           </div>
         </section>
 
-        <!-- Unified LLM Harness / agy-openai-proxy Panel -->
-        <section id="llm-panel" class="panel llm-panel" aria-label="Unified LLM agent harness">
+        <!-- Right Column Stack: 2-DOF Camera Boom + Unified LLM Harness -->
+        <div class="mc-col-stack">
+          <!-- 2-DOF Camera Boom Hardware PWM Control Panel -->
+          <section id="cam-arm-panel" class="panel cam-arm-panel" aria-label="2-DOF camera boom hardware PWM control">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <span id="cam-arm-led" class="panel-dot dot-neutral"></span>
+                <h2 class="panel-title">2-DOF CAMERA BOOM</h2>
+                <span id="cam-arm-state-pill" class="pill pill-neutral mono">OFFLINE</span>
+              </div>
+              <div class="panel-controls">
+                <span id="cam-arm-backend-pill" class="pill pill-neutral mono">DISABLED</span>
+              </div>
+            </div>
+
+            <div id="cam-arm-locked-banner" class="inline-alert alert-danger hidden" role="status">
+              <strong class="mono">423 LOCKED</strong>
+              <span id="cam-arm-locked-detail">Hardware E-STOP active — PWM relaxed &amp; motion locked.</span>
+            </div>
+
+            <div class="cam-arm-axes">
+              <div class="cam-arm-axis">
+                <div class="cam-arm-axis-head mono">
+                  <span class="cam-arm-axis-name">PAN <span class="cam-arm-axis-range">(-90°..+90°)</span></span>
+                  <span class="cam-arm-readouts">
+                    <strong id="cam-arm-pan-actual">+0.0°</strong>
+                    <span class="cam-arm-arrow">→</span>
+                    <span id="cam-arm-pan-target">+0.0°</span>
+                    <span id="cam-arm-pan-pulse" class="cam-arm-pulse">OFF</span>
+                  </span>
+                </div>
+                <div class="joint-controls">
+                  <button id="btn-cam-arm-pan-minus" type="button" class="btn btn-ghost btn-xs mono" data-cam-arm-motion="true">-10°</button>
+                  <input id="cam-arm-pan-slider" type="range" class="joint-slider" min="-90" max="90" step="1" value="0" data-cam-arm-motion="true" aria-label="Camera boom pan degrees">
+                  <button id="btn-cam-arm-pan-plus" type="button" class="btn btn-ghost btn-xs mono" data-cam-arm-motion="true">+10°</button>
+                </div>
+              </div>
+
+              <div class="cam-arm-axis">
+                <div class="cam-arm-axis-head mono">
+                  <span class="cam-arm-axis-name">PITCH <span class="cam-arm-axis-range">(0°..85°)</span></span>
+                  <span class="cam-arm-readouts">
+                    <strong id="cam-arm-pitch-actual">45.0°</strong>
+                    <span class="cam-arm-arrow">→</span>
+                    <span id="cam-arm-pitch-target">45.0°</span>
+                    <span id="cam-arm-pitch-pulse" class="cam-arm-pulse">OFF</span>
+                  </span>
+                </div>
+                <div class="joint-controls">
+                  <button id="btn-cam-arm-pitch-minus" type="button" class="btn btn-ghost btn-xs mono" data-cam-arm-motion="true">-10°</button>
+                  <input id="cam-arm-pitch-slider" type="range" class="joint-slider" min="0" max="85" step="1" value="45" data-cam-arm-motion="true" aria-label="Camera boom pitch degrees">
+                  <button id="btn-cam-arm-pitch-plus" type="button" class="btn btn-ghost btn-xs mono" data-cam-arm-motion="true">+10°</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="cam-arm-presets">
+              <button id="btn-cam-arm-home" type="button" class="btn btn-primary btn-xs" data-cam-arm-motion="true">Home (0°, 45°)</button>
+              <button id="btn-cam-arm-overhead" type="button" class="btn btn-ghost btn-xs" data-cam-arm-motion="true">Overhead (0°, 75°)</button>
+              <button id="btn-cam-arm-forward" type="button" class="btn btn-ghost btn-xs" data-cam-arm-motion="true">Forward (0°, 20°)</button>
+              <button id="btn-cam-arm-relax" type="button" class="btn btn-warn btn-xs">Relax PWM</button>
+            </div>
+
+            <div class="cam-arm-footer mono">GPIO12=Pan · GPIO13=Pitch · Ext 6–7.4V UBEC</div>
+          </section>
+
+          <!-- Unified LLM Harness / agy-openai-proxy Panel -->
+          <section id="llm-panel" class="panel llm-panel" aria-label="Unified LLM agent harness">
           <div class="panel-header">
             <div class="panel-title-group">
               <span id="llm-led" class="panel-dot dot-neutral"></span>
@@ -374,7 +440,8 @@
             <pre id="llm-last-action" class="json-view mono">No LLM step executed yet.</pre>
             <div id="llm-last-error" class="inline-alert alert-danger hidden mono"></div>
           </div>
-        </section>
+          </section>
+        </div>
       </div>
     </main>
 

@@ -12,7 +12,7 @@ Turnkey headless setup for running the Picker robot server on a **Raspberry Pi 3
 |---|---|
 | [`flash_and_provision_pi.sh`](flash_and_provision_pi.sh) | Downloads & SHA-256 verifies official Raspberry Pi OS Lite + static Tailscale ARM binaries, safely flashes a removable SD card, and pre-provisions SSH, Tailscale, multi-Wi-Fi, udev rules, `config.txt`, and systemd units **offline before first boot**. |
 | [`build_and_deploy_pi.sh`](build_and_deploy_pi.sh) | Cross-compiles `picker-server` into a statically linked ARM musl binary on the x86\_64 laptop (`rust-lld` + optional `zig cc`), atomically `scp`s it to `pi@picker-pi`, restarts `picker-server.service`, and probes `/health`. |
-| [`99-picker-hardware.rules`](99-picker-hardware.rules) | Deterministic udev symlinks + `dialout`/`video`/DFU permissions for the Rev-B2 `STM32G431` hand PCB (`/dev/picker-hand-pcb`), Feetech servo buses (`/dev/picker-so101`, `/dev/picker-hand-servos`), and V4L2 MJPEG/JPEG webcams (`/dev/picker-webcam`, `/dev/picker-cam-0..3`). |
+| [`99-picker-hardware.rules`](99-picker-hardware.rules) | Deterministic udev symlinks + `dialout`/`video`/`gpio`/DFU permissions for the Rev-B2 `STM32G431` hand PCB (`/dev/picker-hand-pcb`), Feetech servo buses (`/dev/picker-so101`, `/dev/picker-hand-servos`), V4L2 MJPEG/JPEG webcams (`/dev/picker-webcam`, `/dev/picker-cam-0..3`), and Hardware PWM (`/sys/class/pwm/pwmchip*`). |
 | [`picker-server.service`](picker-server.service) | Hardened, low-latency systemd service unit for `/usr/local/bin/picker-server` (`ConditionPathExists` prevents crash-loops before first deploy). |
 | [`picker-tailscale-bootstrap.service`](picker-tailscale-bootstrap.service) + [`picker-tailscale-bootstrap.sh`](picker-tailscale-bootstrap.sh) | One-shot Tailscale enrollment daemon that waits for network, joins with `--ssh --hostname=picker-pi --accept-dns=true`, **securely shreds `/etc/picker/tailscale.authkey`**, and disables itself. |
 | [`flash_esp32_handsfree.sh`](flash_esp32_handsfree.sh) | Zero-touch ESP32 firmware flasher on the Pi (`--mode usb-auto` for micro-USB `OV7670` DevKit, `--mode rst-pin` or `--mode power-cycle` for no-USB `ESP32-CAM OV2640`; see [corridor buggy §5](../../hardware/corridor_buggy/README.md#5-on-hand-esp32-camera-boards-ov7670--ov2640-wired-pi-3b-connection--hands-free-flashing)). |
@@ -116,7 +116,7 @@ shred -u /tmp/tskey.txt
    - Kernel regulatory domain (`cfg80211.ieee80211_regdom=CH` in `cmdline.txt`) + `rfkill unblock wifi`
    - `avahi-daemon.service` enabled so `ssh pi@picker-pi.local` works on local LAN even before Tailscale joins.
 4. **Deterministic Hardware Symlinks:** Installs [`99-picker-hardware.rules`](99-picker-hardware.rules) into `/etc/udev/rules.d/`.
-5. **Pi 3B V1.2 Headless `config.txt` Tuning:** Sets `gpu_mem=16`, `max_usb_current=1`, `disable_splash=1`, `hdmi_blanking=2`, `dtparam=audio=off`, and disables unused desktop KMS/CSI/DSI overlays (`vc4-kms-v3d`, `camera_auto_detect`, `display_auto_detect`) to reclaim ~80–120 MB of RAM on the 1 GB Pi 3B.
+5. **Pi 3B V1.2 Headless `config.txt` Tuning:** Sets `gpu_mem=16`, `max_usb_current=1`, `disable_splash=1`, `hdmi_blanking=2`, `dtparam=audio=off`, enables 2-channel hardware PWM (`dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4` on `GPIO12`/`GPIO13` for the 2-DOF camera arm), and disables unused desktop KMS/CSI/DSI overlays (`vc4-kms-v3d`, `camera_auto_detect`, `display_auto_detect`) to reclaim ~80–120 MB of RAM on the 1 GB Pi 3B.
 6. **Ready-to-Deploy `picker-server.service`:** Installed and enabled with `ConditionPathExists=/usr/local/bin/picker-server` so boot stays clean until the first binary deploy — or pass `--binary PATH` to pre-install a static ARM `picker-server` binary directly into `/usr/local/bin/picker-server` so the server comes up automatically on first boot.
 
 ---
@@ -170,6 +170,7 @@ ls -l /dev/picker-*
 | `/dev/picker-hand-servos` | Amazing Hand 8-servo `SCS0009` Feetech bus | CH343/CH340/CP2102/FT232 on Pi 3B USB port `1-1.3` (or pinned by `ATTRS{serial}`) |
 | `/dev/picker-webcam` | Logitech QuickCam for Notebooks (`gspca_zc3xx`, `V4L2_PIX_FMT_JPEG`) | USB VID:PID `046d:08ae`, `ATTR{index}=="0"`, `GROUP="video"`, `MODE="0660"` |
 | `/dev/picker-cam-0` .. `3` | USB UVC/V4L2 MJPEG/JPEG webcams (`ATTR{index}=="0"` only) | Pi 3B USB ports `1-1.4`, `1-1.5` (and 4-port hub ports `1-1.4.1..4`) + `/dev/picker-cam-by-path-*` |
+| `/sys/class/pwm/pwmchip0/pwm0..1` | 2-DOF Camera Arm (`Surpass Hobby S2000ML`, `GPIO12`=Pan `pwm0`, `GPIO13`=Pitch `pwm1`) | `dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4` + `gpio` group write permissions on `export`, `period`, `duty_cycle`, `enable` (power servos from external 6–7.4 V UBEC + shared GND) |
 
 To pin your two Feetech USB-UART adapters permanently by serial number regardless of USB port:
 
@@ -201,7 +202,7 @@ Cross-compile `picker-server` on the laptop, upload atomically, restart `picker-
 ./robot/pi-setup/build_and_deploy_pi.sh --arch armv6 --build-only
 ```
 
-Customize server flags or environment variables (`PICKER_V4L2_CAM`, `PICKER_OV2640_CAM`, `PICKER_OV7670_CAM`, `PICKER_ESP32_CAM`, `PICKER_CAMERA_ORIENTATIONS_PATH`) on the Pi at any time via `/etc/default/picker-server` and `sudo systemctl restart picker-server.service`.
+Customize server flags or environment variables (`PICKER_V4L2_CAM`, `PICKER_OV2640_CAM`, `PICKER_OV7670_CAM`, `PICKER_ESP32_CAM`, `PICKER_CAMERA_ORIENTATIONS_PATH`, `PICKER_CAM_ARM_PWM="pwmchip0:0,1"`, `PICKER_CAM_ARM_INVERT_PAN`, `PICKER_CAM_ARM_INVERT_PITCH`) on the Pi at any time via `/etc/default/picker-server` and `sudo systemctl restart picker-server.service`.
 
 
 ---

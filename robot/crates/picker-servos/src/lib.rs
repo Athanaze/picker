@@ -7,6 +7,7 @@ pub mod bus;
 pub mod limits;
 pub mod mock;
 pub mod protocol;
+pub mod pwm_cam_arm;
 
 pub use actuator::{
     load_pose_ticks_from_json, ArmPoller, ArmPollerConfig, CompositeEstopSink, RobotActuator,
@@ -17,6 +18,11 @@ pub use actuator::{
 pub use bus::{SerialServoBus, ServoBus, ServoBusConfig, ServoError};
 pub use limits::{JointLimit, AMAZING_HAND_DEFAULT_LIMITS, SO101_DEFAULT_LIMITS};
 pub use mock::{MockRoverSink, MockServoBus, RecordedBusFrame};
+pub use pwm_cam_arm::{
+    parse_cam_arm_pwm_spec, read_sysfs_u64, CamArmConfig, CamArmController, CamArmPwmSpec,
+    PwmAxisConfig, PwmCamArmError, CAM_ARM_DEFAULT_MAX_PULSE_US, CAM_ARM_DEFAULT_MIN_PULSE_US,
+    CAM_ARM_PWM_PERIOD_NS,
+};
 pub use protocol::{
     decode_sign_magnitude, decode_status_packet, decode_sts3215_telemetry, encode_ping,
     encode_read, encode_sync_read, encode_sync_write, encode_write, encode_write_pos_ex,

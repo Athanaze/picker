@@ -859,6 +859,8 @@ max_usb_current=1
 disable_splash=1
 hdmi_blanking=2
 dtparam=audio=off
+# Hardware 2-channel PWM (GPIO12=PWM0 Pan, GPIO13=PWM1 Pitch) for 2-DOF Camera Arm
+dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4
 EOF
       if [[ "$DISABLE_BT" == "true" ]]; then
         printf 'enable_uart=1\ndtoverlay=disable-bt\ndtparam=i2c_arm=on\n'
@@ -894,6 +896,9 @@ PICKER_PCB_PORT="/dev/picker-hand-pcb"
 # PICKER_ESP32_CAM="front=http://cam-front.local:81/stream"
 # PICKER_UPRIGHT_POSE_PATH="/home/pi/so101_upright_pose.json"
 # PICKER_CAMERA_ORIENTATIONS_PATH="/home/pi/camera_orientations.json"
+# PICKER_CAM_ARM_PWM="pwmchip0:0,1"
+# PICKER_CAM_ARM_INVERT_PAN="false"
+# PICKER_CAM_ARM_INVERT_PITCH="false"
 PICKER_SERVER_ARGS=""
 RUST_LOG=info
 EOF
