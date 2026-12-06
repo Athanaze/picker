@@ -12,7 +12,7 @@ use tokio::sync::oneshot;
 use tokio::task::JoinHandle;
 use tracing::{debug, info, warn};
 
-use crate::slot::LatestFrameSlot;
+use crate::slot::{LatestFrameSlot, TRANSPORT_ESP32_HTTP};
 
 const MAX_MJPEG_FRAME_BYTES: usize = 2 * 1024 * 1024;
 
@@ -114,6 +114,7 @@ pub struct Esp32MjpegHandle {
 
 impl Esp32MjpegHandle {
     pub fn spawn(cfg: Esp32MjpegConfig, slot: Arc<LatestFrameSlot>) -> Self {
+        slot.set_transport(TRANSPORT_ESP32_HTTP);
         let (tx, rx) = oneshot::channel();
         let slot_t = Arc::clone(&slot);
         let task = tokio::spawn(esp32_mjpeg_loop(cfg, slot_t, rx));

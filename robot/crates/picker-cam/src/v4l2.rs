@@ -17,7 +17,7 @@ use picker_core::{monotonic_us, CapturedFrame};
 use thiserror::Error;
 use tracing::{debug, info, warn};
 
-use crate::slot::LatestFrameSlot;
+use crate::slot::{LatestFrameSlot, TRANSPORT_V4L2};
 
 /// V4L2 FourCC encoder matching `v4l2_fourcc(a, b, c, d)`.
 pub const fn v4l2_fourcc(a: u8, b: u8, c: u8, d: u8) -> u32 {
@@ -253,6 +253,7 @@ pub struct V4l2CameraHandle {
 
 impl V4l2CameraHandle {
     pub fn spawn(cfg: V4l2CameraConfig, slot: Arc<LatestFrameSlot>) -> std::io::Result<Self> {
+        slot.set_transport(TRANSPORT_V4L2);
         let stop = Arc::new(AtomicBool::new(false));
         let stop_t = Arc::clone(&stop);
         let slot_t = Arc::clone(&slot);

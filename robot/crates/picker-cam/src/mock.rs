@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use picker_core::{monotonic_us, CapturedFrame};
 
-use crate::slot::LatestFrameSlot;
+use crate::slot::{LatestFrameSlot, TRANSPORT_MOCK};
 
 /// Minimal standards-compliant 1x1 baseline grayscale JFIF JPEG (decodable by browsers,
 /// libjpeg, Pillow, and OpenCV). We inject a standard JPEG `0xFF 0xFE` COM comment segment
@@ -89,6 +89,7 @@ pub struct MockCamera {
 
 impl MockCamera {
     pub fn new(cfg: MockCameraConfig, slot: Arc<LatestFrameSlot>) -> Self {
+        slot.set_transport(TRANSPORT_MOCK);
         Self {
             cfg,
             slot,
