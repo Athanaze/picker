@@ -478,8 +478,40 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         cameras = state.cameras.len(),
         "picker-server + Mission Control UI listening"
     );
-    axum::serve(listener, router).await?;
+    tokio::select! {
+        res = axum::serve(listener, router) => {
+            res?;
+        }
+        _ = shutdown_signal() => {
+            info!("received shutdown signal; halting serial camera streams cleanly");
+        }
+    }
+    state.shutdown_cameras();
+    drop(state);
     Ok(())
+}
+
+async fn shutdown_signal() {
+    let ctrl_c = async {
+        let _ = tokio::signal::ctrl_c().await;
+    };
+    #[cfg(unix)]
+    let terminate = async {
+        if let Ok(mut sig) =
+            tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+        {
+            sig.recv().await;
+        } else {
+            std::future::pending::<()>().await;
+        }
+    };
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+
+    tokio::select! {
+        _ = ctrl_c => {}
+        _ = terminate => {}
+    }
 }
 
 #[cfg(test)]

@@ -97,6 +97,10 @@ pub(crate) trait SerialIo: Send {
     fn drain_output(&mut self) -> io::Result<()> {
         Ok(())
     }
+    /// Returns `true` when backed by a real OS serial device (enables hardware IRQ batching).
+    fn is_hardware(&self) -> bool {
+        false
+    }
 }
 
 /// Real Linux serial port backed by a raw file descriptor, `TCSETS2`/`BOTHER`, and `TIOCMBIC`.
@@ -109,10 +113,11 @@ pub struct LinuxSerialPort {
 impl LinuxSerialPort {
     /// Opens a Linux serial device in raw 8N1 non-blocking mode at `baud`.
     ///
-    /// When `deassert_dtr_rts` is `true` (required for ESP32 DevKit OV7670 on `/dev/ttyUSB0`),
-    /// immediately deasserts DTR & RTS via `TIOCMBIC` and clears `HUPCL` so opening/closing
-    /// the port does not pulse RTS/reset the ESP32.
-    pub fn open(path: &Path, baud: u32, deassert_dtr_rts: bool) -> io::Result<Self> {
+    /// When `clear_hupcl` is `true` (required for ESP32 DevKit OV7670 on CP2102 `/dev/ttyUSB0`),
+    /// clears `HUPCL` so `DTR=1, RTS=1` stay continuously steady across `open()` and `close()`.
+    /// Lowering DTR/RTS via `TIOCMBIC` right after `open()` creates a falling edge on the DevKit
+    /// auto-reset circuit that resets the ESP32 and can trip the `GPIO12/D6` strapping pin.
+    pub fn open(path: &Path, baud: u32, clear_hupcl: bool) -> io::Result<Self> {
         let path_str = path.to_string_lossy();
         let cpath = CString::new(path_str.as_bytes())
             .map_err(|_| io::Error::new(io::ErrorKind::InvalidInput, "NUL byte in serial path"))?;
@@ -131,18 +136,10 @@ impl LinuxSerialPort {
         let mut port = Self {
             fd,
             baud,
-            deassert_dtr_rts,
+            deassert_dtr_rts: clear_hupcl,
         };
 
-        if deassert_dtr_rts {
-            port.clear_dtr_rts()?;
-        }
-
         port.apply_termios2(baud)?;
-
-        if deassert_dtr_rts {
-            port.clear_dtr_rts()?;
-        }
 
         let _ = port.flush_input();
         Ok(port)
@@ -303,6 +300,10 @@ impl SerialIo for LinuxSerialPort {
             }
             return Err(err);
         }
+    }
+
+    fn is_hardware(&self) -> bool {
+        true
     }
 }
 

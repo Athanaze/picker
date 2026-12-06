@@ -351,8 +351,8 @@ fn ov7670_outer_loop(cfg: SerialOv7670Config, stop: Arc<AtomicBool>, slot: Arc<L
     let mut seq = 0u64;
 
     while !stop.load(Ordering::Acquire) {
-        // CRITICAL: `deassert_dtr_rts = true` (`TIOCMBIC` DTR|RTS + clear HUPCL) so opening
-        // `/dev/ttyUSB0` never resets the ESP32 DevKit!
+        // CRITICAL: `clear_hupcl = true` keeps CP2102 DTR=1, RTS=1 steady across open/close
+        // without TIOCMBIC edges so `/dev/ttyUSB0` never resets the ESP32 DevKit or trips GPIO12/D6!
         let mut port = match LinuxSerialPort::open(&cfg.device_path, cfg.baud, true) {
             Ok(p) => p,
             Err(err) => {
@@ -423,6 +423,17 @@ fn run_ov7670_session<P: SerialIo>(
         };
 
         if n > 0 {
+            if io_buf[..n].windows(10).any(|w| w == b"ERR_NO_CAM" || w == b"ERR_FB_GET") {
+                warn!(
+                    camera = %cfg.name,
+                    "OV7670 reported camera error (ERR_NO_CAM/ERR_FB_GET); issuing 'q' re-init"
+                );
+                let _ = port.write_all(b"q");
+                let _ = port.drain_output();
+                sleep_interruptible(stop, Duration::from_millis(300));
+                session_err = Some(io::Error::other("OV7670 camera re-initialized after ERR_NO_CAM/ERR_FB_GET"));
+                break;
+            }
             let now_us = monotonic_us();
             parser.feed_with_events(&io_buf[..n], now_us, |ev| match ev {
                 Ov7670ParseEvent::CrcError => {
@@ -493,10 +504,10 @@ fn stop_and_confirm_pong<P: SerialIo>(
     let _ = port.write_all(b"x");
     let _ = port.drain_output();
 
-    let drain_deadline = Instant::now() + Duration::from_millis(120);
+    let drain_deadline = Instant::now() + Duration::from_millis(400);
     let mut drain_acc = Vec::with_capacity(256);
     while Instant::now() < drain_deadline && !stop.load(Ordering::Acquire) {
-        let n = port.read_poll(io_buf, 20)?;
+        let n = port.read_poll(io_buf, 60)?;
         if n == 0 {
             break;
         }

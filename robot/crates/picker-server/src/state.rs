@@ -129,6 +129,21 @@ pub struct AppState {
 }
 
 impl AppState {
+    /// Cleanly halts serial camera streams (`STREAM_OFF\n` / `'x'`) on graceful shutdown so
+    /// ESP32 cameras return to idle immediately even if WebSocket clients are still connected.
+    pub fn shutdown_cameras(&self) {
+        if let Ok(mut cams) = self.handles.ov2640_cameras.lock() {
+            for cam in cams.iter_mut() {
+                cam.shutdown();
+            }
+        }
+        if let Ok(mut cams) = self.handles.ov7670_cameras.lock() {
+            for cam in cams.iter_mut() {
+                cam.shutdown();
+            }
+        }
+    }
+
     /// Hooks a `watch` notification channel onto `SafetySupervisor` so any E-STOP latch or clear
     /// wakes all `WS /ws/telemetry` streams instantaneously (zero polling lag).
     pub fn wire_estop_notifier(

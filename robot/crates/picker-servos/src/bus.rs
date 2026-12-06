@@ -220,14 +220,9 @@ impl Drop for SerialServoBus {
     fn drop(&mut self) {
         let fd = self.raw_fd.swap(-1, Ordering::AcqRel);
         if fd >= 0 {
-            // Leave bus safely torque-disabled on clean shutdown.
-            let _ = unsafe {
-                libc::write(
-                    fd,
-                    ESTOP_BROADCAST_TORQUE_OFF.as_ptr().cast(),
-                    ESTOP_BROADCAST_TORQUE_OFF.len(),
-                )
-            };
+            // Close the serial fd cleanly WITHOUT broadcasting torque-off so routine
+            // server restarts / hot-deploys never abruptly drop a standing SO-101 arm.
+            // Explicit E-STOP (`hard_stop_now`) and `set_torque_all(false)` cut torque.
             unsafe {
                 libc::close(fd);
             }

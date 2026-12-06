@@ -123,6 +123,7 @@ pub struct Ov2640StreamParser {
     buf: Vec<u8>,
     head: usize,
     pending_header_us: Option<u64>,
+    pending_total: Option<usize>,
     header_crc_errors: u64,
     payload_crc_errors: u64,
 }
@@ -140,6 +141,7 @@ impl Ov2640StreamParser {
             buf: Vec::with_capacity(OV2640_HEADER_SIZE + OV2640_MAX_PAYLOAD + 8192),
             head: 0,
             pending_header_us: None,
+            pending_total: None,
             header_crc_errors: 0,
             payload_crc_errors: 0,
         }
@@ -150,6 +152,14 @@ impl Ov2640StreamParser {
         self.buf.clear();
         self.head = 0;
         self.pending_header_us = None;
+        self.pending_total = None;
+    }
+
+    /// Returns how many bytes are still needed to finish the currently locked packet, if any.
+    pub fn pending_remaining(&self) -> Option<usize> {
+        let total = self.pending_total?;
+        let avail = self.buf.len().saturating_sub(self.head);
+        Some(total.saturating_sub(avail))
     }
 
     pub fn header_crc_errors(&self) -> u64 {
@@ -183,6 +193,14 @@ impl Ov2640StreamParser {
         }
 
         loop {
+            if let Some(total) = self.pending_total {
+                let avail = self.buf.len().saturating_sub(self.head);
+                if avail < total {
+                    break;
+                }
+                self.pending_total = None;
+            }
+
             let unread = &self.buf[self.head..];
             let Some(rel_idx) = find_magic(unread, &OV2640_MAGIC) else {
                 // Keep at most the last 3 bytes in case "CAM1" straddles read boundaries.
@@ -194,12 +212,14 @@ impl Ov2640StreamParser {
                 self.buf.truncate(keep);
                 self.head = 0;
                 self.pending_header_us = None;
+                self.pending_total = None;
                 break;
             };
 
             if rel_idx > 0 {
                 self.head += rel_idx;
                 self.pending_header_us = None;
+                self.pending_total = None;
             }
 
             let avail = self.buf.len() - self.head;
@@ -221,6 +241,7 @@ impl Ov2640StreamParser {
                 self.header_crc_errors = self.header_crc_errors.wrapping_add(1);
                 self.head += 1;
                 self.pending_header_us = None;
+                self.pending_total = None;
                 on_event(Ov2640ParseEvent::HeaderCrcError);
                 continue;
             }
@@ -228,12 +249,14 @@ impl Ov2640StreamParser {
             if !(1..=5).contains(&msg_type) || (length as usize) > OV2640_MAX_PAYLOAD {
                 self.head += 1;
                 self.pending_header_us = None;
+                self.pending_total = None;
                 continue;
             }
 
             let started_us = *self.pending_header_us.get_or_insert(now_us);
             let total = OV2640_HEADER_SIZE + length as usize;
             if avail < total {
+                self.pending_total = Some(total);
                 break;
             }
 
@@ -246,8 +269,14 @@ impl Ov2640StreamParser {
 
             if calc_payload_crc != payload_crc {
                 self.payload_crc_errors = self.payload_crc_errors.wrapping_add(1);
-                self.head += total;
+                if let Some(next_magic) = find_magic(payload_slice, &OV2640_MAGIC) {
+                    self.head += OV2640_HEADER_SIZE + next_magic;
+                } else {
+                    let skip = total.saturating_sub(3).max(OV2640_HEADER_SIZE);
+                    self.head += skip;
+                }
                 self.pending_header_us = None;
+                self.pending_total = None;
                 self.compact_if_empty();
                 on_event(Ov2640ParseEvent::PayloadCrcError);
                 continue;
@@ -256,6 +285,7 @@ impl Ov2640StreamParser {
             let payload = payload_slice.to_vec();
             self.head += total;
             self.pending_header_us = None;
+            self.pending_total = None;
             self.compact_if_empty();
 
             let rx_wire_ms = (now_us.saturating_sub(started_us) / 1000).min(u64::from(u16::MAX))
@@ -617,6 +647,22 @@ fn run_ov2640_session<P: SerialIo>(
                     _ => {}
                 },
             });
+
+            // On hardware UARTs (e.g. Pi PL011 `/dev/ttyAMA0` at 2 Mbps), the RX FIFO IRQ fires
+            // every 16 bytes (~12,500 wakeups/sec). When we already know > 4 ms of frame bytes
+            // remain on the wire, pace reads in 2-4 ms batches so the kernel tty flip buffer
+            // coalesces ~600-800 bytes per syscall (~50x less CPU) with 0 ms tail latency!
+            if port.is_hardware() {
+                if let Some(rem) = parser.pending_remaining() {
+                    let rem_us = (rem as u64)
+                        .saturating_mul(10_000_000)
+                        / u64::from(active_baud.max(9600));
+                    if rem_us >= 4_000 {
+                        let pace_us = (rem_us / 2).clamp(2_000, 4_000);
+                        thread::sleep(Duration::from_micros(pace_us));
+                    }
+                }
+            }
         }
 
         if last_frame_at.elapsed() >= cfg.stall_timeout {
@@ -690,9 +736,20 @@ fn upgrade_baud<P: SerialIo>(
         return Ok(());
     }
     port.set_baud(new_baud)?;
+    if port.is_hardware() {
+        // Give PL011 clock divider reconfiguration a brief settle window and clear any glitch byte.
+        sleep_interruptible(stop, Duration::from_millis(20));
+    }
     let _ = port.flush_input();
     parser.reset();
-    send_cmd_expect_ok(cfg, port, parser, io_buf, "PING\n", stop, slot)?;
+    // Retry PING once in case the baud transition left a stray glitch byte in ESP32's line buffer.
+    if send_cmd_expect_ok(cfg, port, parser, io_buf, "PING\n", stop, slot).is_err()
+        && !stop.load(Ordering::Acquire)
+    {
+        let _ = port.flush_input();
+        parser.reset();
+        send_cmd_expect_ok(cfg, port, parser, io_buf, "PING\n", stop, slot)?;
+    }
     Ok(())
 }
 
@@ -1190,5 +1247,45 @@ mod tests {
             0x95CD_C620
         );
         assert_eq!(&pkt[24..], payload);
+    }
+
+    #[test]
+    fn parser_tracks_pending_remaining_and_recovers_next_frame_after_dropped_byte() {
+        let j1 = make_sized_jpeg("ov2640", 10, 640, 480);
+        let j2 = make_sized_jpeg("ov2640", 11, 640, 480);
+
+        let mut pkt1 = encode_ov2640_packet(MSG_JPEG, 10, 12, 10, &j1);
+        let pkt2 = encode_ov2640_packet(MSG_JPEG, 10, 13, 11, &j2);
+
+        // First check `pending_remaining()` while feeding pkt1 partially.
+        let mut parser = Ov2640StreamParser::new();
+        assert_eq!(parser.pending_remaining(), None);
+        parser.feed(&pkt1[..OV2640_HEADER_SIZE + 10], |_| {});
+        assert_eq!(parser.pending_remaining(), Some(j1.len() - 10));
+        parser.reset();
+        assert_eq!(parser.pending_remaining(), None);
+
+        // Simulate a single UART FIFO overrun byte dropped inside pkt1's payload so pkt2's
+        // "CAM1" magic straddles the tail of pkt1's expected length window!
+        pkt1.remove(OV2640_HEADER_SIZE + 20);
+        let mut wire = Vec::new();
+        wire.extend_from_slice(&pkt1);
+        wire.extend_from_slice(&pkt2);
+
+        let mut payload_errs = 0usize;
+        let mut recovered = Vec::new();
+        for chunk in wire.chunks(16) {
+            parser.feed_with_events(chunk, 1_000_000, |ev| match ev {
+                Ov2640ParseEvent::PayloadCrcError => payload_errs += 1,
+                Ov2640ParseEvent::Packet(p) => recovered.push(p),
+                Ov2640ParseEvent::HeaderCrcError => panic!("unexpected header CRC error"),
+            });
+        }
+
+        assert_eq!(payload_errs, 1);
+        assert_eq!(recovered.len(), 1, "pkt2 must recover immediately without cascade loss");
+        assert_eq!(recovered[0].seq, 11);
+        assert_eq!(recovered[0].payload, j2);
+        assert_eq!(parser.pending_remaining(), None);
     }
 }

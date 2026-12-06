@@ -103,6 +103,7 @@ pub fn decode_ws_cam_frame(packet: &[u8]) -> Option<(CamFrameHeader, &[u8])> {
 pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
     Router::new()
         .route("/", get(serve_index))
+        .route("/favicon.ico", get(serve_favicon))
         .route("/ui/mission_control.css", get(serve_css))
         .route("/ui/app.js", get(serve_app_js))
         .route("/ui/cam_stream.js", get(serve_cam_stream_js))
@@ -126,6 +127,10 @@ fn static_asset(content_type: &'static str, body: &'static str) -> Response {
 
 async fn serve_index() -> Response {
     static_asset("text/html; charset=utf-8", INDEX_HTML)
+}
+
+async fn serve_favicon() -> Response {
+    StatusCode::NO_CONTENT.into_response()
 }
 
 async fn serve_css() -> Response {
