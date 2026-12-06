@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Picker Mission Control</title>
   <link rel="stylesheet" href="/ui/mission_control.css">
+  <link rel="stylesheet" href="/ui/assembly_guide.css">
 </head>
 <body>
   <div class="mc-shell">
@@ -16,6 +17,26 @@
           <span class="brand-title">PICKER</span>
           <span class="brand-sub">MISSION CONTROL</span>
         </div>
+        <nav class="mc-view-tabs" role="tablist" aria-label="Mission Control views">
+          <button
+            id="tab-view-ops"
+            type="button"
+            role="tab"
+            class="mc-view-tab active"
+            data-view="ops"
+            aria-selected="true"
+            aria-controls="view-live-ops"
+          >LIVE OPS</button>
+          <button
+            id="tab-view-assembly"
+            type="button"
+            role="tab"
+            class="mc-view-tab"
+            data-view="assembly"
+            aria-selected="false"
+            aria-controls="view-assembly-guide"
+          >ASSEMBLY GUIDE</button>
+        </nav>
         <span id="hdr-mode-pill" class="pill pill-neutral mono">INIT</span>
         <span id="hdr-uptime" class="meta-readout mono" title="Server uptime">UP --:--:--</span>
       </div>
@@ -81,7 +102,7 @@
     </section>
 
     <!-- Main Mission Control Workspace -->
-    <main class="mc-main">
+    <main id="view-live-ops" class="mc-main">
       <!-- Live Multi-Camera Grid -->
       <section class="panel cam-section" aria-label="Live camera feeds">
         <div class="panel-header">
@@ -355,6 +376,9 @@
         </section>
       </div>
     </main>
+
+    <!-- Interactive 3D-Printed Parts & Assembly Guide Workspace (lazy-mounted on open) -->
+    <main id="view-assembly-guide" class="mc-main ag-workspace hidden" aria-label="3D-printed parts and assembly guide"></main>
   </div>
 
   <!-- Clear E-STOP Confirmation Modal -->
