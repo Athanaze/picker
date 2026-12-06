@@ -8,6 +8,81 @@ pub const SO101_JOINT_COUNT: usize = 6;
 pub const AMAZING_HAND_JOINT_COUNT: usize = 8;
 /// Standard RC ESC / steering servo neutral PWM pulse width in microseconds.
 pub const ROVER_NEUTRAL_US: u16 = 1500;
+/// Conservative minimum safe hardware tick bound for SO-101 `STS3215` joints.
+pub const SO101_MIN_SAFE_TICKS: u16 = 350;
+/// Conservative maximum safe hardware tick bound for SO-101 `STS3215` joints.
+pub const SO101_MAX_SAFE_TICKS: u16 = 3750;
+/// Live-verified upright calibration ticks for the SO-101 Follower (`STS3215`, IDs 1..=6).
+pub const SO101_DEFAULT_UPRIGHT_TICKS: [u16; SO101_JOINT_COUNT] =
+    [2047, 2040, 2081, 1879, 2048, 2048];
+
+/// Rich per-joint telemetry snapshot for SO-101 `STS3215` servos (and generic Feetech joints).
+///
+/// Strictly `Copy` so it flows across real-time telemetry snapshots and Mission Control
+/// WebSocket frames with zero heap allocation.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct JointTelemetry {
+    pub id: u8,
+    pub pos_ticks: u16,
+    pub rad: f32,
+    pub deg: f32,
+    pub load: i16,
+    pub current_ma: f32,
+    pub voltage_v: f32,
+    pub temp_c: u8,
+    pub status: u8,
+    pub torque_enabled: bool,
+    pub min_ticks: u16,
+    pub max_ticks: u16,
+    pub valid: bool,
+}
+
+impl JointTelemetry {
+    pub const fn new(id: u8, center_ticks: u16) -> Self {
+        Self {
+            id,
+            pos_ticks: center_ticks,
+            rad: 0.0,
+            deg: 0.0,
+            load: 0,
+            current_ma: 0.0,
+            voltage_v: 0.0,
+            temp_c: 0,
+            status: 0,
+            torque_enabled: false,
+            min_ticks: SO101_MIN_SAFE_TICKS,
+            max_ticks: SO101_MAX_SAFE_TICKS,
+            valid: false,
+        }
+    }
+
+    /// Converts rich `JointTelemetry` into the legacy `ServoJointState` representation.
+    #[inline]
+    pub fn to_servo_joint_state(&self, speed_ticks: i16) -> ServoJointState {
+        ServoJointState {
+            id: self.id,
+            position_ticks: self.pos_ticks,
+            position_rad: self.rad,
+            speed_ticks,
+            load_raw: self.load,
+            voltage_dv: (self.voltage_v * 10.0).round().clamp(0.0, 255.0) as u8,
+            temp_c: self.temp_c,
+            torque_enabled: self.torque_enabled,
+            online: self.valid,
+        }
+    }
+}
+
+const fn default_arm_joints() -> [JointTelemetry; SO101_JOINT_COUNT] {
+    [
+        JointTelemetry::new(1, 2048),
+        JointTelemetry::new(2, 2048),
+        JointTelemetry::new(3, 2048),
+        JointTelemetry::new(4, 2048),
+        JointTelemetry::new(5, 2048),
+        JointTelemetry::new(6, 2048),
+    ]
+}
 
 /// Single Feetech bus servo telemetry snapshot (`STS3215` or `SCS0009`).
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
@@ -82,6 +157,15 @@ pub struct ArmHandState {
     pub updated_us: u64,
     pub arm_moving: bool,
     pub hand_moving: bool,
+    /// Rich per-joint SO-101 `STS3215` telemetry (ticks, deg/rad, load, current, voltage, temp, status).
+    #[serde(default = "default_arm_joints")]
+    pub arm_joints: [JointTelemetry; SO101_JOINT_COUNT],
+    /// True when at least one SO-101 arm joint is responding with valid telemetry.
+    #[serde(default)]
+    pub arm_connected: bool,
+    /// True when SO-101 arm torque is currently enabled across active joints.
+    #[serde(default)]
+    pub arm_torque_enabled: bool,
 }
 
 impl Default for ArmHandState {
@@ -116,11 +200,41 @@ impl ArmHandState {
             updated_us,
             arm_moving: false,
             hand_moving: false,
+            arm_joints: default_arm_joints(),
+            arm_connected: false,
+            arm_torque_enabled: false,
         }
     }
 
     #[inline]
     pub fn any_moving(&self) -> bool {
         self.arm_moving || self.hand_moving || self.rover.moving
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn joint_telemetry_and_arm_hand_state_are_copy_and_preserve_legacy_fields() {
+        fn assert_copy<T: Copy>() {}
+        assert_copy::<JointTelemetry>();
+        assert_copy::<ArmHandState>();
+
+        let st = ArmHandState::idle(42);
+        assert_eq!(st.updated_us, 42);
+        assert_eq!(st.arm.len(), SO101_JOINT_COUNT);
+        assert_eq!(st.arm_joints.len(), SO101_JOINT_COUNT);
+        assert_eq!(st.hand.len(), AMAZING_HAND_JOINT_COUNT);
+        assert!(!st.arm_connected);
+        assert!(!st.arm_torque_enabled);
+        for (idx, jt) in st.arm_joints.iter().enumerate() {
+            assert_eq!(jt.id, (idx + 1) as u8);
+            assert_eq!(jt.pos_ticks, 2048);
+            assert_eq!(jt.min_ticks, SO101_MIN_SAFE_TICKS);
+            assert_eq!(jt.max_ticks, SO101_MAX_SAFE_TICKS);
+            assert!(!jt.valid);
+        }
     }
 }

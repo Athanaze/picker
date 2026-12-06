@@ -4,14 +4,67 @@ use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
-use picker_core::{monotonic_us, CrashReason, ServoJointState, ROVER_NEUTRAL_US};
+use picker_core::{
+    monotonic_us, CrashReason, JointTelemetry, ServoJointState, ROVER_NEUTRAL_US,
+    SO101_MAX_SAFE_TICKS, SO101_MIN_SAFE_TICKS, STS3215_MAX_TORQUE_LIMIT,
+};
 
 use crate::actuator::RoverControlSink;
 use crate::bus::{ServoBus, ServoError};
 use crate::protocol::{
-    encode_ping, encode_sync_write, encode_write, ServoSeries, ESTOP_BROADCAST_TORQUE_OFF,
-    REG_GOAL_POSITION_L, REG_TORQUE_ENABLE,
+    encode_ping, encode_sync_write, encode_write, encode_write_pos_ex, ServoSeries,
+    BROADCAST_TORQUE_ON, ESTOP_BROADCAST_TORQUE_OFF, REG_GOAL_POSITION_L, REG_TORQUE_ENABLE,
+    REG_TORQUE_LIMIT_L,
 };
+
+#[derive(Debug, Clone, Copy)]
+struct MockJointRecord {
+    telemetry: JointTelemetry,
+    speed_ticks: i16,
+    torque_limit: u16,
+    acc: u8,
+    offline: bool,
+}
+
+impl MockJointRecord {
+    fn new(series: ServoSeries, id: u8, center_ticks: u16) -> Self {
+        let (voltage_v, current_ma, min_ticks, max_ticks) = match series {
+            ServoSeries::Sts3215 => (12.2, 45.5, SO101_MIN_SAFE_TICKS, SO101_MAX_SAFE_TICKS),
+            ServoSeries::Scs0009 => (7.4, 0.0, 0, 1023),
+        };
+        let mut telemetry = JointTelemetry::new(id, center_ticks);
+        telemetry.voltage_v = voltage_v;
+        telemetry.current_ma = current_ma;
+        telemetry.temp_c = 28;
+        telemetry.torque_enabled = true;
+        telemetry.min_ticks = min_ticks;
+        telemetry.max_ticks = max_ticks;
+        telemetry.valid = true;
+        Self {
+            telemetry,
+            speed_ticks: 0,
+            torque_limit: 480,
+            acc: 15,
+            offline: false,
+        }
+    }
+
+    fn set_pos(&mut self, series: ServoSeries, ticks: u16) {
+        self.telemetry.pos_ticks = ticks;
+        match series {
+            ServoSeries::Sts3215 => {
+                let d = ticks as f32 - 2048.0;
+                self.telemetry.rad = d * (2.0 * std::f32::consts::PI / 4096.0);
+                self.telemetry.deg = d * (360.0 / 4096.0);
+            }
+            ServoSeries::Scs0009 => {
+                let deg = (ticks as f32 - 512.0) * (300.0 / 1024.0);
+                self.telemetry.deg = deg;
+                self.telemetry.rad = deg.to_radians();
+            }
+        }
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RecordedBusFrame {
@@ -25,7 +78,7 @@ pub struct MockServoBus {
     series: ServoSeries,
     /// Normal motion command mutex — intentionally bypassed by `hard_stop_now()`!
     cmd_lock: Mutex<()>,
-    joints: Mutex<BTreeMap<u8, ServoJointState>>,
+    joints: Mutex<BTreeMap<u8, MockJointRecord>>,
     /// Dedicated minimal lock for recording preemptive E-STOP frames independently of `cmd_lock`.
     estop_log: Mutex<Vec<RecordedBusFrame>>,
     cmd_log: Mutex<Vec<RecordedBusFrame>>,
@@ -37,10 +90,7 @@ impl MockServoBus {
     pub fn new(series: ServoSeries, ids: &[u8], center_ticks: u16) -> Arc<Self> {
         let mut joints = BTreeMap::new();
         for &id in ids {
-            let mut st = ServoJointState::new(id, center_ticks);
-            st.online = true;
-            st.torque_enabled = true;
-            joints.insert(id, st);
+            joints.insert(id, MockJointRecord::new(series, id, center_ticks));
         }
         Arc::new(Self {
             series,
@@ -70,8 +120,49 @@ impl MockServoBus {
         self.cmd_log.lock().unwrap().clone()
     }
 
+    pub fn clear_command_frames(&self) {
+        self.cmd_log.lock().unwrap().clear();
+    }
+
     pub fn clear_estop_flag(&self) {
         self.estop_fired.store(false, Ordering::Release);
+    }
+
+    pub fn set_joint_current_ma(&self, id: u8, current_ma: f32) {
+        if let Some(rec) = self.joints.lock().unwrap().get_mut(&id) {
+            rec.telemetry.current_ma = current_ma;
+        }
+    }
+
+    pub fn set_joint_status(&self, id: u8, status: u8) {
+        if let Some(rec) = self.joints.lock().unwrap().get_mut(&id) {
+            rec.telemetry.status = status;
+        }
+    }
+
+    pub fn set_joint_telemetry(&self, id: u8, telemetry: JointTelemetry) {
+        if let Some(rec) = self.joints.lock().unwrap().get_mut(&id) {
+            rec.telemetry = telemetry;
+        }
+    }
+
+    pub fn set_joint_offline(&self, id: u8, offline: bool) {
+        if let Some(rec) = self.joints.lock().unwrap().get_mut(&id) {
+            rec.offline = offline;
+            rec.telemetry.valid = !offline;
+        }
+    }
+
+    pub fn joint_torque_limit(&self, id: u8) -> Option<u16> {
+        self.joints
+            .lock()
+            .unwrap()
+            .get(&id)
+            .map(|r| r.torque_limit)
+    }
+
+    pub fn joint_acc(&self, id: u8) -> Option<u8> {
+        self.joints.lock().unwrap().get(&id).map(|r| r.acc)
     }
 }
 
@@ -88,7 +179,12 @@ impl ServoBus for MockServoBus {
             timestamp_us: monotonic_us(),
             is_estop: false,
         });
-        Ok(self.joints.lock().unwrap().contains_key(&id))
+        Ok(self
+            .joints
+            .lock()
+            .unwrap()
+            .get(&id)
+            .is_some_and(|r| !r.offline))
     }
 
     fn set_torque(&self, id: u8, enable: bool) -> Result<(), ServoError> {
@@ -103,11 +199,31 @@ impl ServoBus for MockServoBus {
         });
         if let Ok(mut map) = self.joints.lock() {
             if id == crate::BROADCAST_ID {
-                for st in map.values_mut() {
-                    st.torque_enabled = enable;
+                for rec in map.values_mut() {
+                    rec.telemetry.torque_enabled = enable;
                 }
-            } else if let Some(st) = map.get_mut(&id) {
-                st.torque_enabled = enable;
+            } else if let Some(rec) = map.get_mut(&id) {
+                rec.telemetry.torque_enabled = enable;
+            }
+        }
+        Ok(())
+    }
+
+    fn set_torque_all(&self, enabled: bool) -> Result<(), ServoError> {
+        let _g = self.cmd_lock.lock().expect("cmd_lock");
+        let frame = if enabled {
+            BROADCAST_TORQUE_ON.to_vec()
+        } else {
+            ESTOP_BROADCAST_TORQUE_OFF.to_vec()
+        };
+        self.cmd_log.lock().unwrap().push(RecordedBusFrame {
+            bytes: frame,
+            timestamp_us: monotonic_us(),
+            is_estop: false,
+        });
+        if let Ok(mut map) = self.joints.lock() {
+            for rec in map.values_mut() {
+                rec.telemetry.torque_enabled = enabled;
             }
         }
         Ok(())
@@ -139,23 +255,86 @@ impl ServoBus for MockServoBus {
 
         let mut map = self.joints.lock().unwrap();
         for &(id, pos, speed) in targets {
-            if let Some(st) = map.get_mut(&id) {
-                st.position_ticks = pos;
-                st.speed_ticks = speed as i16;
-                st.torque_enabled = true;
+            if let Some(rec) = map.get_mut(&id) {
+                rec.set_pos(self.series, pos);
+                rec.speed_ticks = speed as i16;
+                rec.telemetry.torque_enabled = true;
             }
+        }
+        Ok(())
+    }
+
+    fn write_pos_ex(
+        &self,
+        id: u8,
+        acc: u8,
+        goal_ticks: u16,
+        time_ms: u16,
+        speed: u16,
+        torque_limit: u16,
+    ) -> Result<(), ServoError> {
+        let _g = self.cmd_lock.lock().expect("cmd_lock");
+        let clamped_tq = torque_limit.min(STS3215_MAX_TORQUE_LIMIT);
+
+        let mut tx_en = [0u8; 8];
+        let n_en = encode_write(id, REG_TORQUE_ENABLE, &[0x01], &mut tx_en)
+            .ok_or(ServoError::EncodeOverflow)?;
+        let tq_bytes = self.series.encode_u16(clamped_tq);
+        let mut tx_tq = [0u8; 9];
+        let n_tq = encode_write(id, REG_TORQUE_LIMIT_L, &tq_bytes, &mut tx_tq)
+            .ok_or(ServoError::EncodeOverflow)?;
+        let mut tx_pos = [0u8; 16];
+        let n_pos = encode_write_pos_ex(self.series, id, acc, goal_ticks, time_ms, speed, &mut tx_pos)
+            .ok_or(ServoError::EncodeOverflow)?;
+
+        {
+            let mut log = self.cmd_log.lock().unwrap();
+            let ts = monotonic_us();
+            log.push(RecordedBusFrame {
+                bytes: tx_en[..n_en].to_vec(),
+                timestamp_us: ts,
+                is_estop: false,
+            });
+            log.push(RecordedBusFrame {
+                bytes: tx_tq[..n_tq].to_vec(),
+                timestamp_us: ts,
+                is_estop: false,
+            });
+            log.push(RecordedBusFrame {
+                bytes: tx_pos[..n_pos].to_vec(),
+                timestamp_us: ts,
+                is_estop: false,
+            });
+        }
+
+        if let Some(rec) = self.joints.lock().unwrap().get_mut(&id) {
+            rec.set_pos(self.series, goal_ticks);
+            rec.speed_ticks = speed as i16;
+            rec.torque_limit = clamped_tq;
+            rec.acc = acc;
+            rec.telemetry.torque_enabled = true;
         }
         Ok(())
     }
 
     fn read_feedback(&self, id: u8) -> Result<ServoJointState, ServoError> {
         let _g = self.cmd_lock.lock().expect("cmd_lock");
-        self.joints
-            .lock()
-            .unwrap()
-            .get(&id)
-            .copied()
-            .ok_or(ServoError::Timeout(id))
+        let map = self.joints.lock().unwrap();
+        let rec = map.get(&id).ok_or(ServoError::Timeout(id))?;
+        if rec.offline {
+            return Err(ServoError::Timeout(id));
+        }
+        Ok(rec.telemetry.to_servo_joint_state(rec.speed_ticks))
+    }
+
+    fn read_joint_telemetry(&self, id: u8) -> Result<JointTelemetry, ServoError> {
+        let _g = self.cmd_lock.lock().expect("cmd_lock");
+        let map = self.joints.lock().unwrap();
+        let rec = map.get(&id).ok_or(ServoError::Timeout(id))?;
+        if rec.offline {
+            return Err(ServoError::Timeout(id));
+        }
+        Ok(rec.telemetry)
     }
 
     fn hard_stop_now(&self, _reason: CrashReason) -> u64 {

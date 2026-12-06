@@ -6,7 +6,8 @@
 #
 # Provided symlinks:
 #   /dev/picker-hand-pcb        -> Rev-B2 STM32G431 hand sensor PCB (USB CDC-ACM 0483:5740)
-#   /dev/picker-so101           -> SO-101 arm Feetech STS3215 USB-UART adapter
+#   /dev/picker-so101           -> SO-101 Follower arm Feetech STS3215 USB-UART adapter
+#   /dev/picker-so101-leader    -> SO-101 passive Leader arm Feetech USB-UART adapter (optional)
 #   /dev/picker-hand-servos     -> Amazing Hand Feetech SCS0009 USB-UART adapter
 #   /dev/picker-cam-0..3        -> UVC webcam capture nodes (ATTR{index}=="0" only, never metadata)
 #   /dev/picker-cam-by-path-*   -> Stable path-keyed UVC camera symlinks across any USB hub topology
@@ -15,6 +16,8 @@
 # - ENV{ID_MM_DEVICE_IGNORE}="1" prevents ModemManager from sending AT probes to MCU/servo ports.
 # - GROUP="dialout"/"video" + MODE="0660" ensures headless SSH & systemd services running as user `pi`
 #   (member of dialout, video, plugdev) always have access without a local desktop seat.
+# - `picker-pcb` fallback `/dev/ttyACM*` probing strictly filters by USB VID:PID (`0483:5740`,
+#   `2e8a:000a`, `1a86:fe0c`) so CH343 (`1a86:55d3`) & CP2102 (`10c4:ea60`) are never stolen.
 
 # ==============================================================================
 # 1. Picker Hand Sensor PCB (STM32G431 Rev-B2 CDC-ACM + ST ROM USB-DFU)
@@ -53,24 +56,33 @@ SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", \
   GROUP="dialout", MODE="0660", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
 
 # Option A (RECOMMENDED once plugged in): Pin by USB adapter serial number!
+# Prevents port-swap collisions when both SO-101 Follower & Leader CH343 adapters are attached.
 # Find your adapter serial numbers with:
 #   udevadm info -a -n /dev/ttyACM0 | grep -m1 'ATTRS{serial}'
-#   udevadm info -a -n /dev/ttyUSB0 | grep -m1 'ATTRS{serial}'
-# Then uncomment and replace the placeholder serials below:
-# SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d3", ATTRS{serial}=="REPLACE_SO101_SERIAL", \
-#   SYMLINK+="picker-so101"
+#   udevadm info -a -n /dev/ttyACM1 | grep -m1 'ATTRS{serial}'
+# Verified Waveshare CH343 (1a86:55d3) serials (replace if using different adapters):
+#   - 5B14032752 -> SO-101 Follower arm (12.2 V STS3215 bus) -> /dev/picker-so101
+#   - 5B14032748 -> SO-101 passive Leader arm               -> /dev/picker-so101-leader
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d3", ATTRS{serial}=="5B14032752", \
+  SYMLINK+="picker-so101", GROUP="dialout", MODE="0660", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d3", ATTRS{serial}=="5B14032748", \
+  SYMLINK+="picker-so101-leader", GROUP="dialout", MODE="0660", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
+# Optional serial pin for Amazing Hand SCS0009 adapter:
 # SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="55d3", ATTRS{serial}=="REPLACE_HAND_SERIAL", \
-#   SYMLINK+="picker-hand-servos"
+#   SYMLINK+="picker-hand-servos", GROUP="dialout", MODE="0660", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
 
-# Option B (Default plug-and-play by Pi 3B V1.2 physical USB port):
+# Option B (Fallback plug-and-play by Pi 3B V1.2 physical USB port when NOT pinning by serial):
 # On Raspberry Pi 3 Model B (LAN9514 internal hub 1-1):
 #   1-1.1 = onboard Ethernet
 #   1-1.2 = USB port A -> /dev/picker-so101        (SO-101 arm STS3215 bus)
 #   1-1.3 = USB port B -> /dev/picker-hand-servos  (Amazing Hand SCS0009 bus)
 #   1-1.4 = USB port C -> /dev/picker-cam-0
 #   1-1.5 = USB port D -> /dev/picker-cam-1
-SUBSYSTEM=="tty", KERNELS=="1-1.2*", ATTRS{idVendor}=="1a86|10c4|0403", \
-  SYMLINK+="picker-so101"
+# Note: port-based `picker-so101` fallback is commented out while serial pinning (Option A) is active
+# so plugging the Leader adapter into 1-1.2 cannot alias it as `/dev/picker-so101`.
+# Uncomment only on setups without serial-pinned Option A rules:
+# SUBSYSTEM=="tty", KERNELS=="1-1.2*", ATTRS{idVendor}=="1a86|10c4|0403", \
+#   SYMLINK+="picker-so101"
 SUBSYSTEM=="tty", KERNELS=="1-1.3*", ATTRS{idVendor}=="1a86|10c4|0403", \
   SYMLINK+="picker-hand-servos"
 

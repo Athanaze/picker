@@ -3,7 +3,7 @@
 
 use std::ffi::CString;
 use std::os::fd::RawFd;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
@@ -18,6 +18,82 @@ use crate::protocol::{ParsedPacket, PcbStatusJson, StreamParser};
 
 /// Default udev symlink for the STM32G431 Rev-B2 hand PCB.
 pub const DEFAULT_PCB_DEVICE: &str = "/dev/picker-hand-pcb";
+
+/// Known USB `(idVendor, idProduct)` pairs for Picker Hand Sensor PCBs:
+/// - `0483:5740`: STM32G431 Rev-B2 USB CDC-ACM
+/// - `2e8a:000a`: Raspberry Pi RP2040 prototype hand sensor PCB
+/// - `1a86:fe0c`: WCH CH32X035 prototype hand sensor PCB
+///
+/// Explicitly excludes non-PCB USB-UART adapters such as:
+/// - `1a86:55d3` (WCH CH343 Feetech SO-101 servo bus adapter)
+/// - `10c4:ea60` (SiLabs CP2102 ESP32 camera/bridge)
+pub const KNOWN_HAND_PCB_VID_PIDS: &[(&str, &str)] = &[
+    ("0483", "5740"),
+    ("2e8a", "000a"),
+    ("1a86", "fe0c"),
+];
+
+/// Returns true iff `(vid, pid)` matches a known Picker Hand Sensor PCB USB ID.
+///
+/// Normalizes whitespace, optional `0x` prefix, and ASCII case.
+pub fn is_known_hand_pcb_vid_pid(vid: &str, pid: &str) -> bool {
+    let norm = |s: &str| {
+        let trimmed = s.trim();
+        let hex = trimmed
+            .strip_prefix("0x")
+            .or_else(|| trimmed.strip_prefix("0X"))
+            .unwrap_or(trimmed);
+        hex.to_ascii_lowercase()
+    };
+    let v = norm(vid);
+    let p = norm(pid);
+    KNOWN_HAND_PCB_VID_PIDS
+        .iter()
+        .any(|&(kv, kp)| v == kv && p == kp)
+}
+
+/// Reads the USB parent `(idVendor, idProduct)` for a Linux TTY device (e.g. `"ttyACM0"`)
+/// by walking up `/sys/class/tty/<tty_name>/device` in sysfs.
+pub fn read_tty_usb_vid_pid(tty_name: &str) -> Option<(String, String)> {
+    read_tty_usb_vid_pid_from_sysfs(Path::new("/sys/class/tty"), tty_name)
+}
+
+fn read_tty_usb_vid_pid_from_sysfs(sys_class_tty: &Path, tty_name: &str) -> Option<(String, String)> {
+    let dev_link = sys_class_tty.join(tty_name).join("device");
+    let mut cur = std::fs::canonicalize(&dev_link).ok()?;
+    for _ in 0..8 {
+        let vid_path = cur.join("idVendor");
+        let pid_path = cur.join("idProduct");
+        if vid_path.is_file() && pid_path.is_file() {
+            let vid = std::fs::read_to_string(vid_path).ok()?.trim().to_ascii_lowercase();
+            let pid = std::fs::read_to_string(pid_path).ok()?.trim().to_ascii_lowercase();
+            if !vid.is_empty() && !pid.is_empty() {
+                return Some((vid, pid));
+            }
+        }
+        if !cur.pop() {
+            break;
+        }
+    }
+    None
+}
+
+/// Returns true iff `dev_path` (e.g. `/dev/ttyACM0`) resolves via Linux sysfs to a known
+/// hand-PCB USB VID:PID. Fails closed (`false`) if sysfs USB metadata is unavailable so
+/// fallback probing can NEVER steal a Feetech CH343 (`1a86:55d3`) or ESP32 (`10c4:ea60`) port.
+pub fn is_hand_pcb_tty(dev_path: &Path) -> bool {
+    is_hand_pcb_tty_with_sysfs(dev_path, Path::new("/sys/class/tty"))
+}
+
+fn is_hand_pcb_tty_with_sysfs(dev_path: &Path, sys_class_tty: &Path) -> bool {
+    let Some(tty_name) = dev_path.file_name().and_then(|n| n.to_str()) else {
+        return false;
+    };
+    match read_tty_usb_vid_pid_from_sysfs(sys_class_tty, tty_name) {
+        Some((vid, pid)) => is_known_hand_pcb_vid_pid(&vid, &pid),
+        None => false,
+    }
+}
 
 /// Direct synchronous callback invoked from the dedicated serial RX thread on every sample.
 pub type PcbCallback = Arc<dyn Fn(&PcbTelemetry) + Send + Sync>;
@@ -340,14 +416,32 @@ fn reader_thread_loop(
 }
 
 fn resolve_device_path(cfg: &PcbReaderConfig) -> PathBuf {
+    resolve_device_path_in(cfg, Path::new("/dev"), Path::new("/sys/class/tty"))
+}
+
+fn resolve_device_path_in(
+    cfg: &PcbReaderConfig,
+    dev_dir: &Path,
+    sys_class_tty: &Path,
+) -> PathBuf {
     if cfg.device_path.exists() || !cfg.fallback_tty_acm {
         return cfg.device_path.clone();
     }
     for idx in 0..4 {
-        let cand = PathBuf::from(format!("/dev/ttyACM{idx}"));
-        if cand.exists() {
+        let tty_name = format!("ttyACM{idx}");
+        let cand = dev_dir.join(&tty_name);
+        if !cand.exists() {
+            continue;
+        }
+        if is_hand_pcb_tty_with_sysfs(&cand, sys_class_tty) {
             return cand;
         }
+        let detected = read_tty_usb_vid_pid_from_sysfs(sys_class_tty, &tty_name);
+        debug!(
+            path = %cand.display(),
+            usb_vid_pid = ?detected,
+            "skipping non-PCB /dev/ttyACM* candidate during fallback probe"
+        );
     }
     cfg.device_path.clone()
 }
@@ -451,4 +545,80 @@ fn write_all_fd(fd: RawFd, mut data: &[u8]) -> std::io::Result<()> {
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::symlink;
+
+    #[test]
+    fn vid_pid_filter_accepts_only_known_hand_pcb_ids() {
+        // Known hand PCB USB VID:PIDs
+        assert!(is_known_hand_pcb_vid_pid("0483", "5740")); // STM32G431 Rev-B2
+        assert!(is_known_hand_pcb_vid_pid("0483\n", "5740\r\n"));
+        assert!(is_known_hand_pcb_vid_pid("2E8A", "000A")); // RP2040 prototype
+        assert!(is_known_hand_pcb_vid_pid("0x1a86", "0xFE0C")); // CH32X035 prototype
+
+        // Must NEVER steal Feetech SO-101 CH343, ESP32 CP2102, CH340, FTDI, or unknown devices!
+        assert!(!is_known_hand_pcb_vid_pid("1a86", "55d3")); // CH343 Feetech SO-101 bus
+        assert!(!is_known_hand_pcb_vid_pid("10c4", "ea60")); // CP2102 ESP32
+        assert!(!is_known_hand_pcb_vid_pid("1a86", "7523")); // CH340
+        assert!(!is_known_hand_pcb_vid_pid("0403", "6001")); // FTDI FT232R
+        assert!(!is_known_hand_pcb_vid_pid("", ""));
+    }
+
+    #[test]
+    fn fallback_tty_acm_skips_ch343_and_cp2102_and_selects_stm32_pcb() {
+        let base = std::env::temp_dir().join(format!(
+            "picker_pcb_sysfs_test_{}_{}",
+            std::process::id(),
+            picker_core::monotonic_ns()
+        ));
+        let dev_dir = base.join("dev");
+        let sys_tty = base.join("sys/class/tty");
+        let usb_root = base.join("sys/devices/usb1/1-1");
+        std::fs::create_dir_all(&dev_dir).unwrap();
+        std::fs::create_dir_all(&sys_tty).unwrap();
+
+        let make_mock_acm = |tty_name: &str, usb_port: &str, vid: &str, pid: &str| {
+            std::fs::write(dev_dir.join(tty_name), b"").unwrap();
+            let dev_usb = usb_root.join(usb_port);
+            let iface = dev_usb.join(format!("{usb_port}:1.0"));
+            std::fs::create_dir_all(&iface).unwrap();
+            std::fs::write(dev_usb.join("idVendor"), format!("{vid}\n")).unwrap();
+            std::fs::write(dev_usb.join("idProduct"), format!("{pid}\n")).unwrap();
+            let tty_dir = sys_tty.join(tty_name);
+            std::fs::create_dir_all(&tty_dir).unwrap();
+            symlink(&iface, tty_dir.join("device")).unwrap();
+        };
+
+        // ttyACM0 = CH343 Feetech SO-101 servo controller (MUST BE SKIPPED!)
+        make_mock_acm("ttyACM0", "1-1.2", "1a86", "55d3");
+        // ttyACM1 = CP2102 ESP32 (MUST BE SKIPPED!)
+        make_mock_acm("ttyACM1", "1-1.3", "10c4", "ea60");
+        // ttyACM2 = Unknown / missing sysfs metadata (MUST BE SKIPPED!)
+        std::fs::write(dev_dir.join("ttyACM2"), b"").unwrap();
+
+        let cfg = PcbReaderConfig {
+            device_path: dev_dir.join("picker-hand-pcb"),
+            fallback_tty_acm: true,
+            ..Default::default()
+        };
+
+        // Without any matching STM32/hand PCB present, MUST NOT steal ttyACM0..2!
+        let none_found = resolve_device_path_in(&cfg, &dev_dir, &sys_tty);
+        assert_eq!(none_found, cfg.device_path);
+        assert!(!is_hand_pcb_tty_with_sysfs(&dev_dir.join("ttyACM0"), &sys_tty));
+        assert!(!is_hand_pcb_tty_with_sysfs(&dev_dir.join("ttyACM1"), &sys_tty));
+        assert!(!is_hand_pcb_tty_with_sysfs(&dev_dir.join("ttyACM2"), &sys_tty));
+
+        // Now attach STM32G431 Rev-B2 hand PCB on ttyACM3 -> MUST select ttyACM3!
+        make_mock_acm("ttyACM3", "1-1.4", "0483", "5740");
+        assert!(is_hand_pcb_tty_with_sysfs(&dev_dir.join("ttyACM3"), &sys_tty));
+        let found = resolve_device_path_in(&cfg, &dev_dir, &sys_tty);
+        assert_eq!(found, dev_dir.join("ttyACM3"));
+
+        let _ = std::fs::remove_dir_all(&base);
+    }
 }

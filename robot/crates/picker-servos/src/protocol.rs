@@ -1,6 +1,7 @@
 //! Exact Feetech half-duplex binary protocol (`0xFF 0xFF ID LEN INST PARAMS CHKSUM`, 1 Mbps)
 //! for both `STS3215` (little-endian) and `SCS0009` (big-endian) servos.
 
+use picker_core::{JointTelemetry, SO101_MAX_SAFE_TICKS, SO101_MIN_SAFE_TICKS};
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
@@ -14,15 +15,28 @@ pub const INST_ACTION: u8 = 0x05;
 pub const INST_SYNC_READ: u8 = 0x82;
 pub const INST_SYNC_WRITE: u8 = 0x83;
 
-pub const REG_TORQUE_ENABLE: u8 = 0x28;
-pub const REG_GOAL_POSITION_L: u8 = 0x2A;
-pub const REG_GOAL_TIME_L: u8 = 0x2C;
-pub const REG_GOAL_SPEED_L: u8 = 0x2E;
-pub const REG_PRESENT_POSITION_L: u8 = 0x38;
-pub const REG_PRESENT_SPEED_L: u8 = 0x3A;
-pub const REG_PRESENT_LOAD_L: u8 = 0x3C;
-pub const REG_PRESENT_VOLTAGE: u8 = 0x3E;
-pub const REG_PRESENT_TEMP: u8 = 0x3F;
+pub const REG_TORQUE_ENABLE: u8 = 0x28; // 40
+pub const REG_ACC: u8 = 0x29; // 41
+pub const REG_GOAL_POSITION_L: u8 = 0x2A; // 42
+pub const REG_GOAL_TIME_L: u8 = 0x2C; // 44
+pub const REG_GOAL_SPEED_L: u8 = 0x2E; // 46
+pub const REG_TORQUE_LIMIT_L: u8 = 0x30; // 48
+pub const REG_LOCK: u8 = 0x37; // 55
+pub const REG_PRESENT_POSITION_L: u8 = 0x38; // 56
+pub const REG_PRESENT_SPEED_L: u8 = 0x3A; // 58
+pub const REG_PRESENT_LOAD_L: u8 = 0x3C; // 60
+pub const REG_PRESENT_VOLTAGE: u8 = 0x3E; // 62
+pub const REG_PRESENT_TEMP: u8 = 0x3F; // 63
+pub const REG_SERVO_STATUS: u8 = 0x41; // 65
+pub const REG_MOVING: u8 = 0x42; // 66
+pub const REG_PRESENT_CURRENT_L: u8 = 0x45; // 69
+
+/// STS3215 telemetry block start register (`56 = 0x38`, `Present_Position_L`).
+pub const STS3215_TELEMETRY_START_REG: u8 = REG_PRESENT_POSITION_L;
+/// STS3215 telemetry block byte length covering RAM registers `56..=70` inclusive (15 bytes).
+pub const STS3215_TELEMETRY_LEN: u8 = 15;
+/// STS3215 `Present_Current` scale factor in milliamps per LSB (`6.5 mA / LSB`).
+pub const STS3215_CURRENT_MA_PER_LSB: f32 = 6.5;
 
 /// Compile-time pre-encoded broadcast E-STOP packet (`ID=0xFE`, `WRITE`, `TORQUE_ENABLE=0`).
 ///
@@ -37,6 +51,20 @@ pub const ESTOP_BROADCAST_TORQUE_OFF: [u8; 8] = [
     REG_TORQUE_ENABLE,
     0x00,
     0xD2,
+];
+
+/// Compile-time pre-encoded broadcast torque-enable packet (`ID=0xFE`, `WRITE`, `TORQUE_ENABLE=1`).
+///
+/// Checksum: `!(0xFE + 0x04 + 0x03 + 0x28 + 0x01) = !(0x2E) = 0xD1`.
+pub const BROADCAST_TORQUE_ON: [u8; 8] = [
+    0xFF,
+    0xFF,
+    BROADCAST_ID,
+    0x04,
+    INST_WRITE,
+    REG_TORQUE_ENABLE,
+    0x01,
+    0xD1,
 ];
 
 /// Feetech servo protocol endianness & tick resolution family.
@@ -64,6 +92,83 @@ impl ServoSeries {
             ServoSeries::Scs0009 => u16::from_be_bytes(b),
         }
     }
+}
+
+/// Decodes a Feetech sign-magnitude integer where `sign_bit` holds the sign flag
+/// (`sign_bit = 10` for `Present_Load`, `sign_bit = 15` for `Present_Speed`).
+#[inline]
+pub const fn decode_sign_magnitude(raw: u16, sign_bit: u8) -> i16 {
+    let mask = (1u16 << sign_bit) - 1;
+    let mag = (raw & mask) as i16;
+    if (raw & (1u16 << sign_bit)) != 0 {
+        -mag
+    } else {
+        mag
+    }
+}
+
+/// Encodes a burst `WritePosEx` instruction targeting registers `41..=47` (7 payload bytes):
+/// `[acc, pos_lo, pos_hi, time_lo, time_hi, spd_lo, spd_hi]` (or big-endian on `SCS0009`).
+pub fn encode_write_pos_ex(
+    series: ServoSeries,
+    id: u8,
+    acc: u8,
+    goal_ticks: u16,
+    time_ms: u16,
+    speed: u16,
+    out: &mut [u8],
+) -> Option<usize> {
+    let p = series.encode_u16(goal_ticks);
+    let t = series.encode_u16(time_ms);
+    let s = series.encode_u16(speed);
+    let payload = [acc, p[0], p[1], t[0], t[1], s[0], s[1]];
+    encode_write(id, REG_ACC, &payload, out)
+}
+
+/// Decodes a 15-byte STS3215 RAM snapshot covering registers `56..=70` (`0x38..=0x46`)
+/// into `(JointTelemetry, speed_ticks)`.
+pub fn decode_sts3215_telemetry(
+    id: u8,
+    ram_56_70: &[u8],
+    pkt_error: u8,
+    torque_enabled: bool,
+) -> Option<(JointTelemetry, i16)> {
+    if ram_56_70.len() < STS3215_TELEMETRY_LEN as usize {
+        return None;
+    }
+    let pos_ticks = u16::from_le_bytes([ram_56_70[0], ram_56_70[1]]);
+    let delta = pos_ticks as f32 - 2048.0;
+    let rad = delta * (2.0 * std::f32::consts::PI / 4096.0);
+    let deg = delta * (360.0 / 4096.0);
+    let speed_raw = u16::from_le_bytes([ram_56_70[2], ram_56_70[3]]);
+    let speed_ticks = decode_sign_magnitude(speed_raw, 15);
+    let load_raw = u16::from_le_bytes([ram_56_70[4], ram_56_70[5]]);
+    let load = decode_sign_magnitude(load_raw, 10);
+    let voltage_v = ram_56_70[6] as f32 * 0.1;
+    let temp_c = ram_56_70[7];
+    // Reg 65 (`ram_56_70[9]`) is Servo_Status; OR with status packet header error byte.
+    let status = pkt_error | ram_56_70[9];
+    let curr_raw = u16::from_le_bytes([ram_56_70[13], ram_56_70[14]]);
+    let current_ma = curr_raw as f32 * STS3215_CURRENT_MA_PER_LSB;
+
+    Some((
+        JointTelemetry {
+            id,
+            pos_ticks,
+            rad,
+            deg,
+            load,
+            current_ma,
+            voltage_v,
+            temp_c,
+            status,
+            torque_enabled,
+            min_ticks: SO101_MIN_SAFE_TICKS,
+            max_ticks: SO101_MAX_SAFE_TICKS,
+            valid: true,
+        },
+        speed_ticks,
+    ))
 }
 
 /// Computes exact Feetech checksum: `!(ID + LEN + INST + sum(PARAMS))` modulo 256.
@@ -185,10 +290,14 @@ pub struct StatusPacket {
 
 /// Decodes a Feetech status reply frame (`0xFF 0xFF ID LEN ERR PARAMS... CHKSUM`).
 pub fn decode_status_packet(raw: &[u8]) -> Result<(StatusPacket, usize), PacketDecodeError> {
-    let start = raw
+    let mut start = raw
         .windows(2)
         .position(|w| w == [0xFF, 0xFF])
         .ok_or(PacketDecodeError::MissingSync)?;
+    // Skip any extra leading 0xFF glitch bytes (0xFF is never a valid servo ID).
+    while start + 2 < raw.len() && raw[start + 2] == 0xFF {
+        start += 1;
+    }
     let slice = &raw[start..];
     if slice.len() < 6 {
         return Err(PacketDecodeError::TooShort(slice.len()));
@@ -236,6 +345,82 @@ mod tests {
             feetech_checksum(BROADCAST_ID, 4, INST_WRITE, &[REG_TORQUE_ENABLE, 0x00]),
             0xD2
         );
+
+        let mut buf_on = [0u8; 8];
+        let n_on = encode_write(BROADCAST_ID, REG_TORQUE_ENABLE, &[0x01], &mut buf_on).unwrap();
+        assert_eq!(n_on, 8);
+        assert_eq!(buf_on, BROADCAST_TORQUE_ON);
+    }
+
+    #[test]
+    fn sign_magnitude_write_pos_ex_and_sts3215_telemetry_block_decode() {
+        // Load sign-mag bit 10 (0x0400 = negative)
+        assert_eq!(decode_sign_magnitude(0, 10), 0);
+        assert_eq!(decode_sign_magnitude(0x0400, 10), 0);
+        assert_eq!(decode_sign_magnitude(345, 10), 345);
+        assert_eq!(decode_sign_magnitude(0x0400 | 345, 10), -345);
+        assert_eq!(decode_sign_magnitude(0x0400 | 1000, 10), -1000);
+
+        // Speed sign-mag bit 15 (0x8000 = negative)
+        assert_eq!(decode_sign_magnitude(220, 15), 220);
+        assert_eq!(decode_sign_magnitude(0x8000 | 220, 15), -220);
+
+        // Burst WritePosEx (41..=47): [acc, pos_lo, pos_hi, time_lo, time_hi, spd_lo, spd_hi]
+        let mut out = [0u8; 16];
+        let n = encode_write_pos_ex(ServoSeries::Sts3215, 2, 15, 2040, 0, 220, &mut out).unwrap();
+        assert_eq!(n, 14);
+        assert_eq!(&out[0..5], &[0xFF, 0xFF, 2, 10, INST_WRITE]);
+        assert_eq!(out[5], REG_ACC);
+        assert_eq!(out[6], 15);
+        assert_eq!(&out[7..9], &2040u16.to_le_bytes());
+        assert_eq!(&out[9..11], &0u16.to_le_bytes());
+        assert_eq!(&out[11..13], &220u16.to_le_bytes());
+        assert_eq!(out[13], feetech_checksum(2, 10, INST_WRITE, &out[5..13]));
+
+        // Full 15-byte RAM 56..=70 telemetry parse (12.2 V, -345 load, 910 mA, status=0x20)
+        let mut ram = [0u8; 15];
+        ram[0..2].copy_from_slice(&2048u16.to_le_bytes()); // pos = 2048 (0 rad, 0 deg)
+        ram[2..4].copy_from_slice(&(0x8000u16 | 120).to_le_bytes()); // speed = -120
+        ram[4..6].copy_from_slice(&(0x0400u16 | 345).to_le_bytes()); // load = -345
+        ram[6] = 122; // 12.2 V
+        ram[7] = 38; // 38 C
+        ram[8] = 0; // async flag
+        ram[9] = 0x20; // overload status bit
+        ram[10] = 1; // moving
+        ram[13..15].copy_from_slice(&140u16.to_le_bytes()); // 140 * 6.5 = 910.0 mA
+
+        let (jt, spd) = decode_sts3215_telemetry(3, &ram, 0, true).unwrap();
+        assert_eq!(jt.id, 3);
+        assert_eq!(jt.pos_ticks, 2048);
+        assert!(jt.rad.abs() < 1e-6);
+        assert!(jt.deg.abs() < 1e-6);
+        assert_eq!(spd, -120);
+        assert_eq!(jt.load, -345);
+        assert!((jt.voltage_v - 12.2).abs() < 1e-4);
+        assert_eq!(jt.temp_c, 38);
+        assert_eq!(jt.status, 0x20);
+        assert!((jt.current_ma - 910.0).abs() < 1e-3);
+        assert!(jt.torque_enabled);
+        assert!(jt.valid);
+        assert_eq!(jt.min_ticks, SO101_MIN_SAFE_TICKS);
+        assert_eq!(jt.max_ticks, SO101_MAX_SAFE_TICKS);
+
+        // Status packet resync across extra leading 0xFF glitch byte
+        let glitch_raw = [
+            0x00,
+            0xFF,
+            0xFF,
+            0xFF,
+            0x02,
+            0x03,
+            0x00,
+            0x01,
+            feetech_checksum(0x02, 0x03, 0x00, &[0x01]),
+        ];
+        let (pkt, consumed) = decode_status_packet(&glitch_raw).unwrap();
+        assert_eq!(consumed, glitch_raw.len());
+        assert_eq!(pkt.id, 2);
+        assert_eq!(pkt.params, vec![0x01]);
     }
 
     #[test]
