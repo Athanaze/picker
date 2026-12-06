@@ -2,6 +2,7 @@
 // Connects /ws/telemetry with rAF coalescing and fans out cleanly to all modular panels.
 
 import { ArmPanel } from "/ui/arm_panel.js";
+import { AssemblyGuideView } from "/ui/assembly_guide.js";
 import { CameraGridManager } from "/ui/cam_stream.js";
 import { LlmPanel } from "/ui/llm_panel.js";
 import { SafetyBar } from "/ui/safety_bar.js";
@@ -16,6 +17,13 @@ function bootMissionControl() {
     },
   });
   const llmPanel = new LlmPanel();
+  const assemblyGuide = new AssemblyGuideView({
+    liveOpsEl: document.getElementById("view-live-ops"),
+    assemblyEl: document.getElementById("view-assembly-guide"),
+    tabOpsEl: document.getElementById("tab-view-ops"),
+    tabAssemblyEl: document.getElementById("tab-view-assembly"),
+  });
+  assemblyGuide.init();
 
   let safetyBar = null;
   let armPanel = null;
@@ -79,6 +87,7 @@ function bootMissionControl() {
     sensorsPanel.dispose();
     llmPanel.dispose();
     safetyBar.dispose();
+    assemblyGuide.dispose();
   });
 }
 

@@ -13,6 +13,8 @@ use axum::routing::get;
 use axum::Router;
 use http::{header, HeaderMap, HeaderValue, StatusCode};
 
+pub mod assembly_assets;
+
 /// 4-byte ASCII magic header (`"PKJF"` = Picker JPEG Frame) at offset `0..4` of every
 /// binary `/ws/cam/{name}` WebSocket message.
 pub const CAM_FRAME_MAGIC: [u8; 4] = *b"PKJF";
@@ -22,7 +24,9 @@ pub const CAM_FRAME_HEADER_LEN: usize = 24;
 
 const INDEX_HTML: &str = include_str!("../assets/index.html");
 const MISSION_CONTROL_CSS: &str = include_str!("../assets/css/mission_control.css");
+const ASSEMBLY_GUIDE_CSS: &str = include_str!("../assets/css/assembly_guide.css");
 const APP_JS: &str = include_str!("../assets/js/app.js");
+const ASSEMBLY_GUIDE_JS: &str = include_str!("../assets/js/assembly_guide.js");
 const CAM_STREAM_JS: &str = include_str!("../assets/js/cam_stream.js");
 const TELEMETRY_WS_JS: &str = include_str!("../assets/js/telemetry_ws.js");
 const ARM_PANEL_JS: &str = include_str!("../assets/js/arm_panel.js");
@@ -105,7 +109,10 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/", get(serve_index))
         .route("/favicon.ico", get(serve_favicon))
         .route("/ui/mission_control.css", get(serve_css))
+        .route("/ui/assembly_guide.css", get(serve_assembly_css))
         .route("/ui/app.js", get(serve_app_js))
+        .route("/ui/assembly_guide.js", get(serve_assembly_js))
+        .route("/ui/assembly/{file}", get(assembly_assets::serve_assembly_image))
         .route("/ui/cam_stream.js", get(serve_cam_stream_js))
         .route("/ui/telemetry_ws.js", get(serve_telemetry_ws_js))
         .route("/ui/arm_panel.js", get(serve_arm_panel_js))
@@ -137,8 +144,16 @@ async fn serve_css() -> Response {
     static_asset("text/css; charset=utf-8", MISSION_CONTROL_CSS)
 }
 
+async fn serve_assembly_css() -> Response {
+    static_asset("text/css; charset=utf-8", ASSEMBLY_GUIDE_CSS)
+}
+
 async fn serve_app_js() -> Response {
     static_asset("application/javascript; charset=utf-8", APP_JS)
+}
+
+async fn serve_assembly_js() -> Response {
+    static_asset("application/javascript; charset=utf-8", ASSEMBLY_GUIDE_JS)
 }
 
 async fn serve_cam_stream_js() -> Response {
@@ -179,7 +194,9 @@ mod tests {
     const ALL_ROUTES: &[(&str, &str)] = &[
         ("/", "text/html; charset=utf-8"),
         ("/ui/mission_control.css", "text/css; charset=utf-8"),
+        ("/ui/assembly_guide.css", "text/css; charset=utf-8"),
         ("/ui/app.js", "application/javascript; charset=utf-8"),
+        ("/ui/assembly_guide.js", "application/javascript; charset=utf-8"),
         ("/ui/cam_stream.js", "application/javascript; charset=utf-8"),
         ("/ui/telemetry_ws.js", "application/javascript; charset=utf-8"),
         ("/ui/arm_panel.js", "application/javascript; charset=utf-8"),
@@ -242,6 +259,7 @@ mod tests {
     fn zero_external_cdn_or_remote_urls_in_html_and_css() {
         let html_lower = INDEX_HTML.to_ascii_lowercase();
         let css_lower = MISSION_CONTROL_CSS.to_ascii_lowercase();
+        let ag_css_lower = ASSEMBLY_GUIDE_CSS.to_ascii_lowercase();
 
         for forbidden in ["http://", "https://", "//cdn.", "fonts.googleapis", "unpkg.com", "jsdelivr"] {
             assert!(
@@ -252,10 +270,15 @@ mod tests {
                 !css_lower.contains(forbidden),
                 "mission_control.css must be 100% offline (found forbidden reference '{forbidden}')"
             );
+            assert!(
+                !ag_css_lower.contains(forbidden),
+                "assembly_guide.css must be 100% offline (found forbidden reference '{forbidden}')"
+            );
         }
 
         // Verify index.html references our embedded CSS and main ES module entrypoint.
         assert!(INDEX_HTML.contains(r#"href="/ui/mission_control.css""#));
+        assert!(INDEX_HTML.contains(r#"href="/ui/assembly_guide.css""#));
         assert!(INDEX_HTML.contains(r#"src="/ui/app.js""#));
     }
 
@@ -263,6 +286,7 @@ mod tests {
     fn js_assets_contain_no_external_script_imports() {
         let all_js = [
             ("app.js", APP_JS),
+            ("assembly_guide.js", ASSEMBLY_GUIDE_JS),
             ("cam_stream.js", CAM_STREAM_JS),
             ("telemetry_ws.js", TELEMETRY_WS_JS),
             ("arm_panel.js", ARM_PANEL_JS),
@@ -350,6 +374,7 @@ mod tests {
         let registered: Vec<&str> = ALL_ROUTES.iter().map(|(p, _)| *p).collect();
         let all_js = [
             ("app.js", APP_JS),
+            ("assembly_guide.js", ASSEMBLY_GUIDE_JS),
             ("cam_stream.js", CAM_STREAM_JS),
             ("telemetry_ws.js", TELEMETRY_WS_JS),
             ("arm_panel.js", ARM_PANEL_JS),
@@ -371,5 +396,99 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[tokio::test]
+    async fn all_embedded_assembly_images_return_200_webp_with_cache_control() {
+        let app: Router = router::<()>();
+        assert_eq!(
+            assembly_assets::ASSEMBLY_IMAGES.len(),
+            18,
+            "expected all 18 compressed CAD renders embedded"
+        );
+
+        let mut total_bytes: usize = 0;
+        for &(file, expected_ct, embedded_bytes) in assembly_assets::ASSEMBLY_IMAGES {
+            let path = format!("/ui/assembly/{file}");
+            let req = Request::builder()
+                .uri(&path)
+                .body(Body::empty())
+                .expect("build image request");
+            let resp = app.clone().oneshot(req).await.expect("image response");
+            assert_eq!(
+                resp.status(),
+                StatusCode::OK,
+                "assembly image {path} must return 200 OK"
+            );
+            assert_eq!(
+                resp.headers()
+                    .get(header::CONTENT_TYPE)
+                    .and_then(|v| v.to_str().ok()),
+                Some(expected_ct),
+                "assembly image {path} Content-Type mismatch"
+            );
+            assert_eq!(
+                resp.headers()
+                    .get(header::CACHE_CONTROL)
+                    .and_then(|v| v.to_str().ok()),
+                Some(assembly_assets::ASSEMBLY_IMAGE_CACHE_CONTROL),
+                "assembly image {path} Cache-Control mismatch"
+            );
+            assert_eq!(
+                resp.headers()
+                    .get(header::X_CONTENT_TYPE_OPTIONS)
+                    .and_then(|v| v.to_str().ok()),
+                Some("nosniff"),
+                "assembly image {path} X-Content-Type-Options mismatch"
+            );
+
+            let body = resp
+                .into_body()
+                .collect()
+                .await
+                .expect("read image body")
+                .to_bytes();
+            assert!(!body.is_empty(), "assembly image {path} must not be empty");
+            assert_eq!(body.len(), embedded_bytes.len());
+            // Verify RIFF....WEBP magic bytes for WebP assets.
+            assert!(
+                body.len() >= 12 && &body[0..4] == b"RIFF" && &body[8..12] == b"WEBP",
+                "assembly image {path} must have valid WebP header"
+            );
+            total_bytes += body.len();
+        }
+
+        assert!(
+            total_bytes <= 1_600_000,
+            "total embedded assembly images ({total_bytes} B) exceeded 1.6 MB budget"
+        );
+    }
+
+    #[tokio::test]
+    async fn unknown_assembly_image_returns_404() {
+        let app: Router = router::<()>();
+        for bad in ["/ui/assembly/nonexistent.webp", "/ui/assembly/.."] {
+            let req = Request::builder()
+                .uri(bad)
+                .body(Body::empty())
+                .expect("build request");
+            let resp = app.clone().oneshot(req).await.expect("response");
+            assert_eq!(resp.status(), StatusCode::NOT_FOUND, "{bad} must 404");
+        }
+    }
+
+    #[test]
+    fn every_webp_referenced_in_assembly_guide_js_is_embedded() {
+        let mut checked = 0usize;
+        for token in ASSEMBLY_GUIDE_JS.split('"') {
+            if token.ends_with(".webp") {
+                assert!(
+                    assembly_assets::lookup(token).is_some(),
+                    "assembly_guide.js references missing embedded asset '{token}'"
+                );
+                checked += 1;
+            }
+        }
+        assert!(checked >= 18, "expected at least 18 .webp references in assembly_guide.js");
     }
 }
