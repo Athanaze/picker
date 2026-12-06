@@ -1,0 +1,433 @@
+{
+  "parts": {
+    "cam_arm_rod_fit_gauge": {
+      "bbox_mm": [
+        74.0,
+        20.0,
+        5.0
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 7.05,
+      "brep_valid": true,
+      "brep_solids": 1,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 17996,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": 0,
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 0.0,
+        "overhang_at_45deg_mm2": 15.26,
+        "horizontal_ceiling_mm2": 0.0
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "2124.79",
+        "filament used [cm3]": "5.11",
+        "filament used [g]": "6.49",
+        "estimated printing time (normal mode)": "38m 53s",
+        "layers": 25,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 0.0
+    },
+    "cam_arm_base": {
+      "bbox_mm": [
+        76.5,
+        68.0,
+        49.5
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 87.85,
+      "brep_valid": true,
+      "brep_solids": 1,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 7494,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": 0,
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 0.0,
+        "overhang_at_45deg_mm2": 0.0,
+        "horizontal_ceiling_mm2": 23.62
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "21300.85",
+        "filament used [cm3]": "51.23",
+        "filament used [g]": "65.07",
+        "estimated printing time (normal mode)": "5h 21m 16s",
+        "layers": 247,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 763.6
+    },
+    "cam_arm_turret": {
+      "bbox_mm": [
+        65.7,
+        73.6,
+        61.5
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 37.47,
+      "brep_valid": true,
+      "brep_solids": 1,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 9026,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": 0,
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 0.0,
+        "overhang_at_45deg_mm2": 0.0,
+        "horizontal_ceiling_mm2": 521.53
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "10923.17",
+        "filament used [cm3]": "26.27",
+        "filament used [g]": "33.37",
+        "estimated printing time (normal mode)": "3h 10m 13s",
+        "layers": 307,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 1378.8
+    },
+    "cam_arm_hyper_root": {
+      "bbox_mm": [
+        66.64,
+        76.95,
+        58.0
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 70.05,
+      "brep_valid": true,
+      "brep_solids": 1,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 14690,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": 0,
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 0.0,
+        "overhang_at_45deg_mm2": 622.5,
+        "horizontal_ceiling_mm2": 65.7
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "16519.77",
+        "filament used [cm3]": "39.73",
+        "filament used [g]": "50.46",
+        "estimated printing time (normal mode)": "4h 16m 46s",
+        "layers": 290,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 7232.2
+    },
+    "cam_arm_hyper_ring_1": {
+      "bbox_mm": [
+        47.02,
+        47.13,
+        8.0
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 6.13,
+      "brep_valid": true,
+      "brep_solids": 1,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 8196,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": 0,
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 0.0,
+        "overhang_at_45deg_mm2": 0.0,
+        "horizontal_ceiling_mm2": 2.61
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "2416.32",
+        "filament used [cm3]": "5.81",
+        "filament used [g]": "7.38",
+        "estimated printing time (normal mode)": "45m 30s",
+        "layers": 40,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 0.0
+    },
+    "cam_arm_hyper_ring_2": {
+      "bbox_mm": [
+        43.19,
+        37.07,
+        8.0
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 4.74,
+      "brep_valid": true,
+      "brep_solids": 1,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 8210,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": 0,
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 0.0,
+        "overhang_at_45deg_mm2": 0.0,
+        "horizontal_ceiling_mm2": 2.61
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "1843.35",
+        "filament used [cm3]": "4.43",
+        "filament used [g]": "5.63",
+        "estimated printing time (normal mode)": "39m 8s",
+        "layers": 40,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 0.0
+    },
+    "cam_arm_hyper_ring_3": {
+      "bbox_mm": [
+        40.36,
+        36.16,
+        8.0
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 4.8,
+      "brep_valid": true,
+      "brep_solids": 1,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 8184,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": 0,
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 0.0,
+        "overhang_at_45deg_mm2": 0.0,
+        "horizontal_ceiling_mm2": 2.61
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "1869.37",
+        "filament used [cm3]": "4.50",
+        "filament used [g]": "5.71",
+        "estimated printing time (normal mode)": "38m 14s",
+        "layers": 40,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 0.0
+    },
+    "cam_arm_hyper_tip": {
+      "bbox_mm": [
+        57.0,
+        50.0,
+        43.0
+      ],
+      "zmin_mm": 0.0,
+      "volume_cm3": 24.16,
+      "brep_valid": true,
+      "brep_solids": 1,
+      "watertight": true,
+      "is_volume": true,
+      "body_count": 1,
+      "facets": 7750,
+      "slicer_manifold": "yes",
+      "slicer_repaired_facets": 0,
+      "overhangs": {
+        "overhang_gt_45deg_mm2": 0.0,
+        "overhang_at_45deg_mm2": 0.0,
+        "horizontal_ceiling_mm2": 20.27
+      },
+      "print_petg_no_support": {
+        "filament used [mm]": "8116.83",
+        "filament used [cm3]": "19.52",
+        "filament used [g]": "24.79",
+        "estimated printing time (normal mode)": "2h 14m 9s",
+        "layers": 215,
+        "support_extruded_mm": 0.0,
+        "support_mass_g": 0.0
+      },
+      "auto_support_45_extruded_mm": 178.9
+    }
+  },
+  "dimensional_checks": {
+    "fit_gauge_bores_mm": {
+      "+0.05": 2.549,
+      "+0.15": 2.649,
+      "+0.25": 2.749,
+      "+0.35": 2.849
+    },
+    "root_tilted_bores_mm": [
+      2.699,
+      2.699,
+      2.699
+    ],
+    "tip_tilted_bores_mm": [
+      2.699,
+      2.699,
+      2.699
+    ],
+    "ring_1_tilted_bores_mm": [
+      2.699,
+      2.699,
+      2.699
+    ],
+    "ring_2_tilted_bores_mm": [
+      2.699,
+      2.699,
+      2.699
+    ],
+    "ring_3_tilted_bores_mm": [
+      2.699,
+      2.699,
+      2.699
+    ]
+  },
+  "rod_lattice_interference": {
+    "root_vs_rod_0_mm3": 0.0,
+    "root_vs_rod_1_mm3": 0.0,
+    "root_vs_rod_2_mm3": 0.0,
+    "ring_1_vs_rod_0_mm3": 0.0,
+    "ring_1_vs_rod_1_mm3": 0.0,
+    "ring_1_vs_rod_2_mm3": 0.0,
+    "ring_2_vs_rod_0_mm3": 0.0,
+    "ring_2_vs_rod_1_mm3": 0.0,
+    "ring_2_vs_rod_2_mm3": 0.0,
+    "ring_3_vs_rod_0_mm3": 0.0,
+    "ring_3_vs_rod_1_mm3": 0.0,
+    "ring_3_vs_rod_2_mm3": 0.0,
+    "tip_vs_rod_0_mm3": 0.0,
+    "tip_vs_rod_1_mm3": 0.0,
+    "tip_vs_rod_2_mm3": 0.0
+  },
+  "pan_sweep": [
+    {
+      "pan_deg": -90.0,
+      "turret_vs_base_mm3": 0.0,
+      "turret_vs_pan_servo_mm3": 0.0,
+      "turret_vs_pan_horn_mm3": 0.0,
+      "turret_vs_pitch_servo_mm3": 0.0,
+      "turret_vs_m4_pivot_mm3": 0.0,
+      "base_vs_pitch_servo_mm3": 0.0,
+      "root_vs_base_mm3": 0.0,
+      "m4_pivot_vs_root_mm3": 0.0,
+      "m4_pivot_vs_pitch_horn_mm3": 0.0
+    },
+    {
+      "pan_deg": 0.0,
+      "turret_vs_base_mm3": 0.0,
+      "turret_vs_pan_servo_mm3": 0.0,
+      "turret_vs_pan_horn_mm3": 0.0,
+      "turret_vs_pitch_servo_mm3": 0.0,
+      "turret_vs_m4_pivot_mm3": 0.0,
+      "base_vs_pitch_servo_mm3": 0.0,
+      "root_vs_base_mm3": 0.0,
+      "m4_pivot_vs_root_mm3": 0.0,
+      "m4_pivot_vs_pitch_horn_mm3": 0.0
+    },
+    {
+      "pan_deg": 90.0,
+      "turret_vs_base_mm3": 0.0,
+      "turret_vs_pan_servo_mm3": 0.0,
+      "turret_vs_pan_horn_mm3": 0.0,
+      "turret_vs_pitch_servo_mm3": 0.0,
+      "turret_vs_m4_pivot_mm3": 0.0,
+      "base_vs_pitch_servo_mm3": 0.0,
+      "root_vs_base_mm3": 0.0,
+      "m4_pivot_vs_root_mm3": 0.0,
+      "m4_pivot_vs_pitch_horn_mm3": 0.0
+    }
+  ],
+  "pitch_sweep": [
+    {
+      "pitch_deg": 0.0,
+      "root_vs_turret_mm3": 0.0,
+      "root_vs_base_mm3": 0.0,
+      "root_vs_pitch_servo_mm3": 0.0,
+      "root_vs_pitch_horn_mm3": 0.0,
+      "root_vs_m4_pivot_mm3": 0.0,
+      "rods_vs_turret_mm3": 0.0,
+      "rods_vs_pitch_servo_mm3": 0.0,
+      "tip_and_cam_vs_turret_mm3": 0.0
+    },
+    {
+      "pitch_deg": 30.0,
+      "root_vs_turret_mm3": 0.0,
+      "root_vs_base_mm3": 0.0,
+      "root_vs_pitch_servo_mm3": 0.0,
+      "root_vs_pitch_horn_mm3": 0.0,
+      "root_vs_m4_pivot_mm3": 0.0,
+      "rods_vs_turret_mm3": 0.0,
+      "rods_vs_pitch_servo_mm3": 0.0,
+      "tip_and_cam_vs_turret_mm3": 0.0
+    },
+    {
+      "pitch_deg": 60.0,
+      "root_vs_turret_mm3": 0.0,
+      "root_vs_base_mm3": 0.0,
+      "root_vs_pitch_servo_mm3": 0.0,
+      "root_vs_pitch_horn_mm3": 0.0,
+      "root_vs_m4_pivot_mm3": 0.0,
+      "rods_vs_turret_mm3": 0.0,
+      "rods_vs_pitch_servo_mm3": 0.0,
+      "tip_and_cam_vs_turret_mm3": 0.0
+    },
+    {
+      "pitch_deg": 85.0,
+      "root_vs_turret_mm3": 0.0,
+      "root_vs_base_mm3": 0.0,
+      "root_vs_pitch_servo_mm3": 0.0,
+      "root_vs_pitch_horn_mm3": 0.0,
+      "root_vs_m4_pivot_mm3": 0.0,
+      "rods_vs_turret_mm3": 0.0,
+      "rods_vs_pitch_servo_mm3": 0.0,
+      "tip_and_cam_vs_turret_mm3": 0.0
+    }
+  ],
+  "tip_camera_interference": {
+    "tip_vs_webcam_body_mm3": 0.0,
+    "tip_vs_thumbscrew_knob_mm3": 0.0,
+    "tip_vs_esp32cam_pcb_mm3": 0.0,
+    "rod_0_vs_thumbscrew_knob_mm3": 0.0,
+    "rod_0_vs_esp32cam_pcb_mm3": 0.0,
+    "rod_1_vs_thumbscrew_knob_mm3": 0.0,
+    "rod_1_vs_esp32cam_pcb_mm3": 0.0,
+    "rod_2_vs_thumbscrew_knob_mm3": 0.0,
+    "rod_2_vs_esp32cam_pcb_mm3": 0.0
+  },
+  "engineering_metrics": {
+    "rod_tilt_deg": 4.791,
+    "hyperboloid_waist_r_mm": 11.61,
+    "hyperboloid_waist_z_boom_mm": 328.0,
+    "exposed_span_mm": 464.25,
+    "bay_length_slant_mm": 116.47,
+    "pivot_to_camera_deck_mm": 527.25,
+    "cf_rods_3x_mass_g": 11.41,
+    "boom_mass_excl_camera_g": 117.4,
+    "euler_buckling_unbraced_500mm_N": 9.46,
+    "euler_buckling_single_bay_N": 174.39,
+    "euler_buckling_boost_x": 18.4,
+    "worst_rod_comp_load_90g_cam_N": 17.67,
+    "worst_rod_comp_z_mm": 204.0,
+    "euler_buckling_safety_factor": 9.9,
+    "cantilever_tip_deflection_90g_cam_mm": 0.183,
+    "worst_horiz_torque_90g_webcam_Nm": 0.696,
+    "worst_horiz_torque_90g_webcam_kgf_cm": 7.09,
+    "servo_torque_sf_7v4_webcam": 3.81,
+    "servo_torque_sf_6v0_webcam": 2.82,
+    "worst_horiz_torque_esp32cam_kgf_cm": 3.15,
+    "servo_torque_sf_7v4_esp32cam": 8.56,
+    "total_printed_petg_all_8_parts_g": 198.9,
+    "total_printed_petg_7_build_parts_g": 192.4,
+    "total_arm_mass_with_2x_s2000ml_no_cam_g": 362.8
+  },
+  "pan_base_vs_pan_servo_mm3": 0.0,
+  "pan_base_vs_pan_horn_mm3": 0.0
+}
