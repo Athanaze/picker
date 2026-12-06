@@ -1,7 +1,6 @@
-//! Axum 0.8 HTTP/JSON/MJPEG robot control & telemetry endpoints.
+//! Axum 0.8 HTTP/JSON/MJPEG/WebSocket robot control, telemetry, and Mission Control endpoints.
 
 use std::convert::Infallible;
-use std::sync::atomic::Ordering;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -12,17 +11,18 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use bytes::Bytes;
-use picker_cam::CameraStats;
-use picker_core::{
-    monotonic_us, ArmHandState, CrashEvent, PcbTelemetry, RobotAction, SafetyError, SafetySnapshot,
-    ROVER_NEUTRAL_US,
-};
-use picker_pcb::{CrashKind, PcbStatusJson};
+use picker_cam::{CameraControl, CameraControlError, CameraStats};
+use picker_core::{monotonic_us, ArmHandState, CrashEvent, RobotAction, SafetyError};
+use picker_pcb::CrashKind;
 use serde::{Deserialize, Serialize};
 use tokio_stream::wrappers::WatchStream;
 use tokio_stream::StreamExt;
 
-use crate::state::AppState;
+use crate::agent::{AgentConfigUpdate, AgentLoopError, AgentStatus};
+use crate::state::{AppState, LocalActionError};
+use crate::ws;
+
+pub use crate::state::StateResponse;
 
 /// Zero-copy `Bytes` owner wrapping `Arc<Vec<u8>>` directly from `CapturedFrame`!
 struct ArcBytes(Arc<Vec<u8>>);
@@ -45,26 +45,19 @@ pub struct HealthResponse {
 }
 
 #[derive(Debug, Serialize, Deserialize)]
-pub struct StateResponse {
-    pub mode: String,
-    pub host_us: u64,
-    pub uptime_us: u64,
-    pub pcb_online: bool,
-    pub pcb_rx_samples: u64,
-    pub pcb_bad_crc: u64,
-    pub pcb: Option<PcbTelemetry>,
-    pub pcb_status_json: Option<PcbStatusJson>,
-    pub arm_hand: ArmHandState,
-    pub safety: SafetySnapshot,
-    pub cameras: Vec<CameraStats>,
-    pub action_count: u64,
-}
-
-#[derive(Debug, Serialize, Deserialize)]
 pub struct CameraInfo {
     pub stats: CameraStats,
     pub latest_url: String,
     pub stream_url: String,
+    #[serde(default)]
+    pub ws_url: String,
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct CameraControlResponse {
+    pub ok: bool,
+    pub camera: String,
+    pub command: CameraControl,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -95,18 +88,25 @@ pub struct ErrorBody {
     pub crash: Option<CrashEvent>,
 }
 
-/// Builds the complete Axum router for the Picker robot server.
+/// Builds the complete Axum router for the Picker robot server + embedded Mission Control UI.
 pub fn build_router(state: Arc<AppState>) -> Router {
     Router::new()
+        .merge(picker_ui::router())
         .route("/health", get(get_health))
         .route("/state", get(get_state))
         .route("/cameras", get(get_cameras))
         .route("/cameras/{name}/latest.jpg", get(get_camera_latest_jpeg))
         .route("/cameras/{name}/stream.mjpg", get(get_camera_stream_mjpg))
+        .route("/cameras/{name}/control", post(post_camera_control))
         .route("/action", post(post_action))
         .route("/estop", post(post_estop))
         .route("/estop/clear", post(post_estop_clear))
         .route("/mock/crash", post(post_mock_crash))
+        .route("/agent/status", get(get_agent_status))
+        .route("/agent/config", post(post_agent_config))
+        .route("/agent/step", post(post_agent_step))
+        .route("/ws/cam/{name}", get(ws::ws_camera))
+        .route("/ws/telemetry", get(ws::ws_telemetry))
         .with_state(state)
 }
 
@@ -123,21 +123,7 @@ async fn get_health(State(state): State<Arc<AppState>>) -> Json<HealthResponse> 
 }
 
 async fn get_state(State(state): State<Arc<AppState>>) -> Json<StateResponse> {
-    let now = monotonic_us();
-    Json(StateResponse {
-        mode: state.mode.clone(),
-        host_us: now,
-        uptime_us: now.saturating_sub(state.started_us),
-        pcb_online: state.pcb_hub.is_online(),
-        pcb_rx_samples: state.pcb_hub.rx_samples(),
-        pcb_bad_crc: state.pcb_hub.bad_crc_count(),
-        pcb: state.pcb_hub.latest(),
-        pcb_status_json: state.pcb_hub.last_status(),
-        arm_hand: state.actuator.state(),
-        safety: state.safety.snapshot(),
-        cameras: state.cameras.list_stats(),
-        action_count: state.action_count.load(Ordering::Relaxed),
-    })
+    Json(state.telemetry_snapshot())
 }
 
 async fn get_cameras(State(state): State<Arc<AppState>>) -> Json<Vec<CameraInfo>> {
@@ -148,10 +134,12 @@ async fn get_cameras(State(state): State<Arc<AppState>>) -> Json<Vec<CameraInfo>
         .map(|stats| {
             let latest_url = format!("/cameras/{}/latest.jpg", stats.name);
             let stream_url = format!("/cameras/{}/stream.mjpg", stats.name);
+            let ws_url = format!("/ws/cam/{}", stats.name);
             CameraInfo {
                 stats,
                 latest_url,
                 stream_url,
+                ws_url,
             }
         })
         .collect();
@@ -245,107 +233,158 @@ async fn get_camera_stream_mjpg(
     (StatusCode::OK, headers, Body::from_stream(stream)).into_response()
 }
 
-async fn post_action(
+async fn post_camera_control(
     State(state): State<Arc<AppState>>,
-    Json(action): Json<RobotAction>,
+    Path(name): Path<String>,
+    Json(cmd): Json<CameraControl>,
 ) -> Response {
-    // Unoverridable safety gate checked BEFORE any servo/rover execution!
-    if let Err(err) = state.safety.authorize_action(&action) {
-        return match err {
-            SafetyError::EstopLatched(ev) => (
-                StatusCode::LOCKED, // HTTP 423 Locked!
-                Json(ErrorBody {
-                    error: "estop_latched".to_string(),
-                    detail: format!(
-                        "E-STOP active ({:?}, latency={} us); explicit human /estop/clear required",
-                        ev.reason, ev.latency_us
-                    ),
-                    crash: Some(ev),
-                }),
-            )
-                .into_response(),
-            SafetyError::InvalidAction(v) => (
-                StatusCode::BAD_REQUEST,
-                Json(ErrorBody {
-                    error: "invalid_action".to_string(),
-                    detail: v.to_string(),
-                    crash: None,
-                }),
-            )
-                .into_response(),
-            SafetyError::TelemetryStale { .. } | SafetyError::CorridorTagStale { .. } => (
-                StatusCode::CONFLICT,
-                Json(ErrorBody {
-                    error: "sensor_stale".to_string(),
-                    detail: err.to_string(),
-                    crash: None,
-                }),
-            )
-                .into_response(),
-            SafetyError::InvalidConfirmToken => (
-                StatusCode::FORBIDDEN,
-                Json(ErrorBody {
-                    error: "forbidden".to_string(),
-                    detail: err.to_string(),
-                    crash: None,
-                }),
-            )
-                .into_response(),
-        };
-    }
-
-    // Update motion watchdog state before executing physical motion.
-    match action {
-        RobotAction::MoveArm { .. }
-        | RobotAction::MoveArmDelta { .. }
-        | RobotAction::SetHand { .. } => {
-            state.safety.set_motion_active(true);
-        }
-        RobotAction::SetRover { throttle_us, .. } => {
-            let moving = throttle_us != ROVER_NEUTRAL_US;
-            state
-                .safety
-                .set_rover_motion(moving, throttle_us > ROVER_NEUTRAL_US);
-        }
-        RobotAction::Stop => {
-            state.safety.set_motion_active(false);
-            state.safety.set_rover_motion(false, true);
-        }
-        RobotAction::Wait { .. } => {}
-    }
-
-    // Double-check latch right before hardware write to close any race window.
-    if state.safety.is_latched() {
-        let ev = state.safety.last_crash();
-        return (
-            StatusCode::LOCKED,
-            Json(ErrorBody {
-                error: "estop_latched".to_string(),
-                detail: "E-STOP tripped concurrently before dispatch".to_string(),
-                crash: ev,
+    match state.cameras.send_control(&name, cmd.clone()) {
+        Ok(()) => (
+            StatusCode::OK,
+            Json(CameraControlResponse {
+                ok: true,
+                camera: name,
+                command: cmd,
             }),
         )
-            .into_response();
-    }
-
-    match state.actuator.execute_authorized(&action) {
-        Ok(arm_hand) => {
-            let count = state.action_count.fetch_add(1, Ordering::Relaxed) + 1;
+            .into_response(),
+        Err(err) => {
+            let (status, code) = match &err {
+                CameraControlError::NotFound(_) => (StatusCode::NOT_FOUND, "camera_not_found"),
+                CameraControlError::Unsupported(_) => {
+                    (StatusCode::BAD_REQUEST, "camera_control_unsupported")
+                }
+                CameraControlError::InvalidParam(_) => {
+                    (StatusCode::BAD_REQUEST, "invalid_camera_control")
+                }
+                CameraControlError::QueueFull(_) | CameraControlError::ChannelClosed(_) => {
+                    (StatusCode::SERVICE_UNAVAILABLE, "camera_control_unavailable")
+                }
+            };
             (
-                StatusCode::OK,
-                Json(ActionResponse {
-                    ok: true,
-                    dispatched_us: monotonic_us(),
-                    action_count: count,
-                    arm_hand,
+                status,
+                Json(ErrorBody {
+                    error: code.to_string(),
+                    detail: err.to_string(),
+                    crash: None,
                 }),
             )
                 .into_response()
         }
-        Err(err) => (
+    }
+}
+
+async fn post_action(
+    State(state): State<Arc<AppState>>,
+    Json(action): Json<RobotAction>,
+) -> Response {
+    match state.dispatch_action(&action) {
+        Ok(dispatch) => (
+            StatusCode::OK,
+            Json(ActionResponse {
+                ok: true,
+                dispatched_us: dispatch.dispatched_us,
+                action_count: dispatch.action_count,
+                arm_hand: dispatch.arm_hand,
+            }),
+        )
+            .into_response(),
+        Err(LocalActionError::Safety(err)) => safety_error_response(err),
+        Err(LocalActionError::Actuator(detail)) => (
             StatusCode::INTERNAL_SERVER_ERROR,
             Json(ErrorBody {
                 error: "actuator_error".to_string(),
+                detail,
+                crash: None,
+            }),
+        )
+            .into_response(),
+    }
+}
+
+fn safety_error_response(err: SafetyError) -> Response {
+    match err {
+        SafetyError::EstopLatched(ev) => (
+            StatusCode::LOCKED, // HTTP 423 Locked!
+            Json(ErrorBody {
+                error: "estop_latched".to_string(),
+                detail: format!(
+                    "E-STOP active ({:?}, latency={} us); explicit human /estop/clear required",
+                    ev.reason, ev.latency_us
+                ),
+                crash: Some(ev),
+            }),
+        )
+            .into_response(),
+        SafetyError::InvalidAction(v) => (
+            StatusCode::BAD_REQUEST,
+            Json(ErrorBody {
+                error: "invalid_action".to_string(),
+                detail: v.to_string(),
+                crash: None,
+            }),
+        )
+            .into_response(),
+        SafetyError::TelemetryStale { .. } | SafetyError::CorridorTagStale { .. } => (
+            StatusCode::CONFLICT,
+            Json(ErrorBody {
+                error: "sensor_stale".to_string(),
+                detail: err.to_string(),
+                crash: None,
+            }),
+        )
+            .into_response(),
+        SafetyError::InvalidConfirmToken => (
+            StatusCode::FORBIDDEN,
+            Json(ErrorBody {
+                error: "forbidden".to_string(),
+                detail: err.to_string(),
+                crash: None,
+            }),
+        )
+            .into_response(),
+    }
+}
+
+async fn get_agent_status(State(state): State<Arc<AppState>>) -> Json<AgentStatus> {
+    Json(state.agent.status())
+}
+
+async fn post_agent_config(
+    State(state): State<Arc<AppState>>,
+    Json(update): Json<AgentConfigUpdate>,
+) -> Response {
+    match state.agent.configure(&state, update) {
+        Ok(status) => (StatusCode::OK, Json(status)).into_response(),
+        Err(err) => (
+            StatusCode::BAD_REQUEST,
+            Json(ErrorBody {
+                error: "invalid_agent_config".to_string(),
+                detail: err.to_string(),
+                crash: None,
+            }),
+        )
+            .into_response(),
+    }
+}
+
+async fn post_agent_step(State(state): State<Arc<AppState>>) -> Response {
+    match state.agent.step_once(Arc::clone(&state)).await {
+        Ok(resp) => (StatusCode::OK, Json(resp)).into_response(),
+        Err(AgentLoopError::InvalidConfig(detail)) => (
+            StatusCode::BAD_REQUEST,
+            Json(ErrorBody {
+                error: "invalid_agent_config".to_string(),
+                detail,
+                crash: None,
+            }),
+        )
+            .into_response(),
+        Err(AgentLoopError::Safety(err)) => safety_error_response(err),
+        Err(err) => (
+            StatusCode::BAD_GATEWAY,
+            Json(ErrorBody {
+                error: "agent_step_failed".to_string(),
                 detail: err.to_string(),
                 crash: None,
             }),

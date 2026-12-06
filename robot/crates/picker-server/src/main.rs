@@ -1,30 +1,37 @@
-//! `picker-server` CLI binary: runs the ultra-low-latency Rust robot harness server
-//! and/or OpenAI-compatible closed-loop controller (locally on Pi or remotely over Tailscale).
+//! `picker-server` CLI binary: runs the ultra-low-latency Rust robot harness server,
+//! embedded Mission Control Web UI (`/`), zero-copy binary camera WebSockets, and
+//! OpenAI-compatible closed-loop controller (locally on Pi or remotely over Tailscale).
 
 use std::net::SocketAddr;
 use std::path::PathBuf;
+use std::sync::atomic::AtomicU64;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use clap::Parser;
 use picker_cam::{
-    CameraRegistry, Esp32MjpegConfig, Esp32MjpegHandle, LatestFrameSlot, V4l2CameraConfig,
-    V4l2CameraHandle,
+    CameraRegistry, Esp32MjpegConfig, Esp32MjpegHandle, LatestFrameSlot, SerialOv2640Config,
+    SerialOv2640Handle, SerialOv7670Config, SerialOv7670Handle, V4l2CameraConfig,
+    V4l2CameraHandle, TRANSPORT_SERIAL_OV2640, TRANSPORT_SERIAL_OV7670,
 };
 use picker_core::monotonic_us;
 use picker_pcb::{PcbReaderConfig, PcbReaderHandle, PcbTelemetryHub, DEFAULT_PCB_DEVICE};
 use picker_safety::{SafetyConfig, SafetySupervisor, DEFAULT_CLEAR_TOKEN};
-use picker_server::{build_router, logging, run_agent_loop, AgentLoopConfig, AppState, RuntimeHandles};
+use picker_server::agent::DEFAULT_LLM_MODEL;
+use picker_server::{
+    build_router, logging, run_agent_loop, AgentConfigUpdate, AgentController, AgentLoopConfig,
+    AppState, RuntimeHandles, SystemMonitor,
+};
 use picker_servos::{
     MockRoverSink, MockServoBus, RobotActuator, RoverControlSink, SerialServoBus, ServoBus,
-    ServoBusConfig, ServoSeries,
+    ServoBusConfig, ServoSeries, DEFAULT_ARM_POLL_HZ, DEFAULT_UPRIGHT_POSE_PATH,
 };
 use tracing::{info, warn, Level};
 
 #[derive(Debug, Parser)]
 #[command(
     name = "picker-server",
-    about = "Ultra-low-latency safety-first Rust robot harness server & OpenAI closed-loop runner"
+    about = "Ultra-low-latency safety-first Rust robot harness server, Mission Control UI & OpenAI closed-loop runner"
 )]
 struct Cli {
     /// HTTP bind address (ignored when running standalone --remote-pi agent mode).
@@ -35,7 +42,7 @@ struct Cli {
     #[arg(long, alias = "mock-hardware", default_value_t = false)]
     mock: bool,
 
-    /// STM32G431 Rev-B2 hand PCB serial port path.
+    /// STM32G431 Rev-B2 hand PCB serial port path (VID:PID-safe /dev/ttyACM* fallback enabled).
     #[arg(long, default_value = DEFAULT_PCB_DEVICE, env = "PICKER_PCB_PORT")]
     pcb_port: PathBuf,
 
@@ -43,9 +50,17 @@ struct Cli {
     #[arg(long, default_value_t = 921_600)]
     pcb_baud: u32,
 
-    /// Feetech STS3215 SO-101 arm serial bus path (omit to use mock arm bus).
+    /// Explicitly permit SO-101 arm motion before the STM32 hand PCB is connected (benchtest only).
+    #[arg(long, default_value_t = false, env = "PICKER_ALLOW_NO_PCB")]
+    allow_no_pcb: bool,
+
+    /// Feetech STS3215 SO-101 arm serial bus path (omit to use offline mock arm bus).
     #[arg(long, env = "PICKER_ARM_PORT")]
     arm_port: Option<PathBuf>,
+
+    /// Path to calibrated SO-101 upright pose JSON used by `go_preset("upright")`.
+    #[arg(long, default_value = DEFAULT_UPRIGHT_POSE_PATH, env = "PICKER_UPRIGHT_POSE_PATH")]
+    upright_pose_path: PathBuf,
 
     /// Feetech SCS0009 Amazing Hand serial bus path (omit to use mock hand bus).
     #[arg(long, env = "PICKER_HAND_PORT")]
@@ -63,6 +78,14 @@ struct Cli {
     #[arg(long = "esp32-cam")]
     esp32_cams: Vec<String>,
 
+    /// Wired UART AI-Thinker ESP32-CAM OV2640 specs (`ov2640=/dev/ttyAMA0[:2000000]`), repeatable.
+    #[arg(long = "ov2640-cam", env = "PICKER_OV2640_CAM", value_delimiter = ',')]
+    ov2640_cams: Vec<String>,
+
+    /// Wired USB-Serial ESP32 DevKit OV7670 specs (`ov7670=/dev/ttyUSB0[:921600]`), repeatable.
+    #[arg(long = "ov7670-cam", env = "PICKER_OV7670_CAM", value_delimiter = ',')]
+    ov7670_cams: Vec<String>,
+
     /// Corridor rover ESP32 UDP target (`ip:port`) for 50 Hz ESC/steering heartbeats.
     #[arg(long)]
     rover_udp: Option<SocketAddr>,
@@ -76,7 +99,7 @@ struct Cli {
     llm_endpoint: Option<String>,
 
     /// Model name passed to OpenAI `/v1/chat/completions`.
-    #[arg(long, default_value = "gemini-2.5-flash", env = "PICKER_LLM_MODEL")]
+    #[arg(long, default_value = DEFAULT_LLM_MODEL, env = "PICKER_LLM_MODEL")]
     llm_model: String,
 
     /// Optional Bearer API key for the OpenAI endpoint.
@@ -123,23 +146,113 @@ fn parse_v4l2_spec(spec: &str) -> Option<V4l2CameraConfig> {
     Some(cfg)
 }
 
+fn parse_ov2640_spec(spec: &str) -> Option<SerialOv2640Config> {
+    let (name_raw, rest) = spec.split_once('=')?;
+    let name = name_raw.trim();
+    if name.is_empty() {
+        return None;
+    }
+    let (dev_raw, baud_opt) = match rest.rsplit_once(':') {
+        Some((dev, baud_str)) if !baud_str.is_empty() && baud_str.chars().all(|c| c.is_ascii_digit()) => {
+            (dev.trim(), Some(baud_str.parse::<u32>().ok()?))
+        }
+        _ => (rest.trim(), None),
+    };
+    if dev_raw.is_empty() {
+        return None;
+    }
+    let mut cfg = SerialOv2640Config::new(name, dev_raw);
+    if let Some(baud) = baud_opt {
+        cfg.target_baud = baud;
+    }
+    Some(cfg)
+}
+
+fn parse_ov7670_spec(spec: &str) -> Option<SerialOv7670Config> {
+    let (name_raw, rest) = spec.split_once('=')?;
+    let name = name_raw.trim();
+    if name.is_empty() {
+        return None;
+    }
+    let (dev_raw, baud_opt) = match rest.rsplit_once(':') {
+        Some((dev, baud_str)) if !baud_str.is_empty() && baud_str.chars().all(|c| c.is_ascii_digit()) => {
+            (dev.trim(), Some(baud_str.parse::<u32>().ok()?))
+        }
+        _ => (rest.trim(), None),
+    };
+    if dev_raw.is_empty() {
+        return None;
+    }
+    let mut cfg = SerialOv7670Config::new(name, dev_raw);
+    if let Some(baud) = baud_opt {
+        cfg.baud = baud;
+    }
+    Some(cfg)
+}
+
 fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::Error>> {
     let pcb_hub = Arc::new(PcbTelemetryHub::new());
 
-    let arm_bus: Arc<dyn ServoBus> = match &cli.arm_port {
+    // Open SO-101 arm serial bus if configured; on startup failure (e.g. unplugged), log a
+    // clear warning and fall back cleanly to an offline MockServoBus so Mission Control launches.
+    let (arm_bus, arm_hw_opened): (Arc<dyn ServoBus>, bool) = match &cli.arm_port {
         Some(path) => {
             let mut cfg = ServoBusConfig::so101(path);
             cfg.baud_rate = cli.servo_baud;
-            Arc::new(SerialServoBus::open(cfg)?)
+            match SerialServoBus::open(cfg) {
+                Ok(bus) => {
+                    info!(
+                        path = %path.display(),
+                        baud = cli.servo_baud,
+                        "opened SO-101 STS3215 arm serial bus"
+                    );
+                    (Arc::new(bus), true)
+                }
+                Err(err) => {
+                    warn!(
+                        path = %path.display(),
+                        error = %err,
+                        "failed to open SO-101 arm serial bus; falling back to offline MockServoBus so Mission Control still launches"
+                    );
+                    (
+                        MockServoBus::new(ServoSeries::Sts3215, &[1, 2, 3, 4, 5, 6], 2048),
+                        false,
+                    )
+                }
+            }
         }
-        None => MockServoBus::new(ServoSeries::Sts3215, &[1, 2, 3, 4, 5, 6], 2048),
+        None => (
+            MockServoBus::new(ServoSeries::Sts3215, &[1, 2, 3, 4, 5, 6], 2048),
+            false,
+        ),
     };
 
     let hand_bus: Arc<dyn ServoBus> = match &cli.hand_port {
         Some(path) => {
             let mut cfg = ServoBusConfig::amazing_hand(path);
             cfg.baud_rate = cli.servo_baud;
-            Arc::new(SerialServoBus::open(cfg)?)
+            match SerialServoBus::open(cfg) {
+                Ok(bus) => {
+                    info!(
+                        path = %path.display(),
+                        baud = cli.servo_baud,
+                        "opened Amazing Hand SCS0009 serial bus"
+                    );
+                    Arc::new(bus)
+                }
+                Err(err) => {
+                    warn!(
+                        path = %path.display(),
+                        error = %err,
+                        "failed to open Amazing Hand serial bus; falling back to MockServoBus"
+                    );
+                    MockServoBus::new(
+                        ServoSeries::Scs0009,
+                        &[11, 12, 13, 14, 15, 16, 17, 18],
+                        512,
+                    )
+                }
+            }
         }
         None => MockServoBus::new(
             ServoSeries::Scs0009,
@@ -154,18 +267,38 @@ fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::
     };
 
     let actuator = RobotActuator::new(arm_bus, hand_bus, rover);
+    actuator.set_upright_pose_path(&cli.upright_pose_path);
+
+    let arm_poller = if arm_hw_opened {
+        info!(
+            poll_hz = DEFAULT_ARM_POLL_HZ,
+            upright_pose = %cli.upright_pose_path.display(),
+            "starting non-blocking SO-101 arm telemetry poller"
+        );
+        Some(Mutex::new(
+            actuator.start_telemetry_poller(DEFAULT_ARM_POLL_HZ)?,
+        ))
+    } else {
+        None
+    };
 
     let safety_cfg = SafetyConfig {
         clear_confirm_token: cli.estop_clear_token.clone(),
+        require_pcb_fresh: !cli.allow_no_pcb,
         ..Default::default()
     };
+    if cli.allow_no_pcb {
+        warn!("--allow-no-pcb set: arm motion permitted without hand PCB telemetry (E-STOP, bounds & overcurrent guards remain active)");
+    }
     let safety = SafetySupervisor::new(safety_cfg, actuator.estop_sink());
+    let (estop_event_tx, estop_event_rx) = AppState::wire_estop_notifier(&safety);
 
     let safety_cb = Arc::clone(&safety);
     pcb_hub.add_callback(Arc::new(move |sample| {
         let _ = safety_cb.on_pcb_telemetry(sample);
     }));
 
+    // Uses VID:PID-safe `resolve_device_path` so `/dev/ttyACM0` (Feetech CH343) is NEVER stolen!
     let pcb_reader = PcbReaderHandle::spawn(
         PcbReaderConfig {
             device_path: cli.pcb_port.clone(),
@@ -177,6 +310,7 @@ fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::
         Arc::clone(&pcb_hub),
     )?;
     let watchdog = safety.start_watchdog()?;
+    let sys_monitor = SystemMonitor::spawn(Duration::from_secs(2))?;
 
     let cameras = CameraRegistry::new();
     let mut v4l2_handles = Vec::new();
@@ -207,6 +341,52 @@ fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::
         }
     }
 
+    let mut ov2640_handles = Vec::new();
+    for spec in &cli.ov2640_cams {
+        if let Some(cfg) = parse_ov2640_spec(spec) {
+            info!(
+                name = %cfg.name,
+                path = %cfg.device_path.display(),
+                target_baud = cfg.target_baud,
+                "spawning wired UART ESP32-CAM OV2640 driver"
+            );
+            let slot = LatestFrameSlot::with_transport(
+                cfg.name.clone(),
+                cfg.device_path.display().to_string(),
+                TRANSPORT_SERIAL_OV2640,
+                640,
+                480,
+            );
+            cameras.register(Arc::clone(&slot));
+            ov2640_handles.push(SerialOv2640Handle::spawn(cfg, slot)?);
+        } else {
+            warn!(spec = %spec, "ignoring invalid --ov2640-cam spec (expected name=/dev/ttyAMA0[:2000000])");
+        }
+    }
+
+    let mut ov7670_handles = Vec::new();
+    for spec in &cli.ov7670_cams {
+        if let Some(cfg) = parse_ov7670_spec(spec) {
+            info!(
+                name = %cfg.name,
+                path = %cfg.device_path.display(),
+                baud = cfg.baud,
+                "spawning wired USB-Serial ESP32 OV7670 driver"
+            );
+            let slot = LatestFrameSlot::with_transport(
+                cfg.name.clone(),
+                cfg.device_path.display().to_string(),
+                TRANSPORT_SERIAL_OV7670,
+                320,
+                240,
+            );
+            cameras.register(Arc::clone(&slot));
+            ov7670_handles.push(SerialOv7670Handle::spawn(cfg, slot)?);
+        } else {
+            warn!(spec = %spec, "ignoring invalid --ov7670-cam spec (expected name=/dev/ttyUSB0[:921600])");
+        }
+    }
+
     Ok(Arc::new(AppState {
         mode: "hardware".to_string(),
         started_us: monotonic_us(),
@@ -215,12 +395,20 @@ fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::
         safety,
         actuator,
         cameras,
-        action_count: std::sync::atomic::AtomicU64::new(0),
+        agent: AgentController::new_default(),
+        action_count: AtomicU64::new(0),
+        blocked_actions_count: AtomicU64::new(0),
+        estop_event_tx,
+        estop_event_rx,
         handles: RuntimeHandles {
             watchdog: Some(watchdog),
             pcb_reader: Some(Mutex::new(pcb_reader)),
+            arm_poller,
+            sys_monitor: Some(Mutex::new(sys_monitor)),
             v4l2_cameras: Mutex::new(v4l2_handles),
             esp32_cameras: Mutex::new(esp32_handles),
+            ov2640_cameras: Mutex::new(ov2640_handles),
+            ov7670_cameras: Mutex::new(ov7670_handles),
             mock_cameras: Mutex::new(Vec::new()),
         },
     }))
@@ -254,28 +442,73 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     let state = if cli.mock {
-        AppState::new_mock(&cli.estop_clear_token)?
+        let mock_state = AppState::new_mock(&cli.estop_clear_token)?;
+        mock_state
+            .actuator
+            .set_upright_pose_path(&cli.upright_pose_path);
+        mock_state
     } else {
         build_hardware_state(&cli)?
     };
 
-    // Optional built-in local closed-loop agent task running in parallel with crash supervisor.
-    if let Some(llm_endpoint) = &cli.llm_endpoint {
-        let mut cfg = AgentLoopConfig::new(llm_endpoint, &cli.llm_model);
-        cfg.llm_api_key = cli.llm_api_key.clone();
-        cfg.loop_hz = cli.loop_hz;
-        cfg.max_steps = cli.max_steps;
-        let state_agent = Arc::clone(&state);
-        tokio::spawn(async move {
-            if let Err(err) = run_agent_loop(cfg, Some(state_agent)).await {
-                warn!(error = %err, "local agent loop exited with error");
-            }
-        });
+    // Sync CLI LLM defaults into the shared Mission Control AgentController; if `--llm-endpoint`
+    // was explicitly supplied on CLI, start the shared background closed-loop agent immediately.
+    state.agent.set_initial_config(
+        cli.llm_endpoint.clone(),
+        cli.llm_model.clone(),
+        cli.llm_api_key.clone(),
+        cli.loop_hz,
+        cli.max_steps,
+    );
+    if cli.llm_endpoint.is_some() {
+        state.agent.configure(
+            &state,
+            AgentConfigUpdate {
+                running: Some(true),
+                ..Default::default()
+            },
+        )?;
     }
 
     let router = build_router(Arc::clone(&state));
     let listener = tokio::net::TcpListener::bind(cli.listen).await?;
-    info!(addr = %cli.listen, mode = %state.mode, "picker-server listening");
+    info!(
+        addr = %cli.listen,
+        mode = %state.mode,
+        cameras = state.cameras.len(),
+        "picker-server + Mission Control UI listening"
+    );
     axum::serve(listener, router).await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use picker_cam::{OV2640_FAST_BAUD, OV7670_DEFAULT_BAUD};
+
+    #[test]
+    fn parses_ov2640_and_ov7670_cli_specs() {
+        let ov2640_default = parse_ov2640_spec("ov2640=/dev/ttyAMA0").unwrap();
+        assert_eq!(ov2640_default.name, "ov2640");
+        assert_eq!(ov2640_default.device_path, PathBuf::from("/dev/ttyAMA0"));
+        assert_eq!(ov2640_default.target_baud, OV2640_FAST_BAUD);
+
+        let ov2640_custom = parse_ov2640_spec("wrist=/dev/ttyAMA0:1500000").unwrap();
+        assert_eq!(ov2640_custom.name, "wrist");
+        assert_eq!(ov2640_custom.target_baud, 1_500_000);
+
+        let ov7670_default = parse_ov7670_spec("ov7670=/dev/ttyUSB0").unwrap();
+        assert_eq!(ov7670_default.name, "ov7670");
+        assert_eq!(ov7670_default.device_path, PathBuf::from("/dev/ttyUSB0"));
+        assert_eq!(ov7670_default.baud, OV7670_DEFAULT_BAUD);
+
+        let ov7670_custom = parse_ov7670_spec("side=/dev/ttyUSB1:460800").unwrap();
+        assert_eq!(ov7670_custom.name, "side");
+        assert_eq!(ov7670_custom.device_path, PathBuf::from("/dev/ttyUSB1"));
+        assert_eq!(ov7670_custom.baud, 460_800);
+
+        assert!(parse_ov2640_spec("missing_equals").is_none());
+        assert!(parse_ov7670_spec("=/dev/ttyUSB0").is_none());
+    }
 }

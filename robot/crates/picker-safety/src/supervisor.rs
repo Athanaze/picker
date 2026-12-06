@@ -22,6 +22,9 @@ struct DetectorState {
     mic_band_ema: f32,
 }
 
+/// Optional callback invoked after E-STOP latch or clear transitions (never on nominal RX).
+pub type SafetyStateCallback = Arc<dyn Fn() + Send + Sync>;
+
 /// Unoverridable crash & motion supervisor guarding all arm, hand, and rover actuators.
 pub struct SafetySupervisor {
     config: SafetyConfig,
@@ -36,6 +39,7 @@ pub struct SafetySupervisor {
     crash_count: AtomicU64,
     last_crash: RwLock<Option<CrashEvent>>,
     detector: Mutex<DetectorState>,
+    on_state_change: RwLock<Option<SafetyStateCallback>>,
 }
 
 /// Handle owning the dedicated OS staleness watchdog thread.
@@ -74,7 +78,25 @@ impl SafetySupervisor {
             crash_count: AtomicU64::new(0),
             last_crash: RwLock::new(None),
             detector: Mutex::new(DetectorState::default()),
+            on_state_change: RwLock::new(None),
         })
+    }
+
+    /// Registers a non-blocking callback invoked whenever E-STOP latches or clears
+    /// (used to wake Mission Control `/ws/telemetry` streams instantaneously).
+    pub fn set_state_change_callback(&self, cb: SafetyStateCallback) {
+        if let Ok(mut guard) = self.on_state_change.write() {
+            *guard = Some(cb);
+        }
+    }
+
+    #[inline]
+    fn notify_state_change(&self) {
+        if let Ok(guard) = self.on_state_change.read() {
+            if let Some(cb) = guard.as_ref() {
+                cb();
+            }
+        }
     }
 
     pub fn config(&self) -> &SafetyConfig {
@@ -263,7 +285,7 @@ impl SafetySupervisor {
         if self.is_latched() {
             return None;
         }
-        if self.motion_active.load(Ordering::Acquire) {
+        if self.config.require_pcb_fresh && self.motion_active.load(Ordering::Acquire) {
             let last_pcb = self.last_pcb_us.load(Ordering::Acquire);
             let age_us = if last_pcb == 0 {
                 self.config.pcb_stale_timeout_us.saturating_add(1)
@@ -342,6 +364,7 @@ impl SafetySupervisor {
                 latency_us,
                 "HARD E-STOP LATCHED"
             );
+            self.notify_state_change();
             event
         } else {
             // Preserve the root-cause first crash event that latched the system.
@@ -365,17 +388,19 @@ impl SafetySupervisor {
 
         if action.causes_motion() {
             let now = monotonic_us();
-            let last_pcb = self.last_pcb_us.load(Ordering::Acquire);
-            let age_us = if last_pcb == 0 {
-                u64::MAX
-            } else {
-                now.saturating_sub(last_pcb)
-            };
-            if age_us > self.config.pcb_stale_timeout_us {
-                return Err(SafetyError::TelemetryStale {
-                    age_us,
-                    limit_us: self.config.pcb_stale_timeout_us,
-                });
+            if self.config.require_pcb_fresh {
+                let last_pcb = self.last_pcb_us.load(Ordering::Acquire);
+                let age_us = if last_pcb == 0 {
+                    u64::MAX
+                } else {
+                    now.saturating_sub(last_pcb)
+                };
+                if age_us > self.config.pcb_stale_timeout_us {
+                    return Err(SafetyError::TelemetryStale {
+                        age_us,
+                        limit_us: self.config.pcb_stale_timeout_us,
+                    });
+                }
             }
 
             if let RobotAction::SetRover { throttle_us, .. } = *action {
@@ -417,6 +442,7 @@ impl SafetySupervisor {
         self.motion_active.store(false, Ordering::Release);
         self.rover_moving.store(false, Ordering::Release);
         self.latched.store(false, Ordering::SeqCst);
+        self.notify_state_change();
         info!("human operator cleared E-STOP latch");
         Ok(())
     }

@@ -2,17 +2,21 @@
 //! human E-STOP clear, live MJPEG streaming, and OpenAI closed-loop agent runner (local + remote-Pi).
 
 use std::sync::Arc;
+use std::time::Duration;
 
 use axum::routing::post;
 use axum::{Json, Router};
 use futures_util::StreamExt;
-use picker_cam::MjpegStreamParser;
-use picker_core::RobotAction;
+use picker_cam::{CameraControl, MjpegStreamParser};
+use picker_core::{ArmPreset, RobotAction, SO101_DEFAULT_UPRIGHT_TICKS};
 use picker_pcb::CrashKind;
 use picker_safety::DEFAULT_CLEAR_TOKEN;
-use picker_server::api::{EstopResponse, HealthResponse, StateResponse};
-use picker_server::{build_router, run_agent_loop, AgentLoopConfig, AppState};
+use picker_server::api::{ActionResponse, EstopResponse, HealthResponse, StateResponse};
+use picker_server::{
+    build_router, run_agent_loop, AgentLoopConfig, AgentStatus, AgentStepResponse, AppState,
+};
 use serde_json::{json, Value};
+use tokio_tungstenite::tungstenite::Message as WsMessage;
 
 async fn spawn_test_server() -> (String, Arc<AppState>) {
     let state = AppState::new_mock(DEFAULT_CLEAR_TOKEN).expect("mock state");
@@ -323,4 +327,431 @@ async fn openai_closed_loop_local_and_remote_pi_respect_estop_423() {
     let out_remote_locked = run_agent_loop(remote_cfg, None).await.unwrap();
     assert_eq!(out_remote_locked[0].status_code, 423);
     assert!(out_remote_locked[0].estop_blocked);
+}
+
+#[tokio::test]
+async fn mission_control_ui_routes_serve_embedded_assets() {
+    let (base, _state) = spawn_test_server().await;
+    let client = reqwest::Client::new();
+
+    let index = client.get(format!("{base}/")).send().await.unwrap();
+    assert_eq!(index.status().as_u16(), 200);
+    let ct = index
+        .headers()
+        .get("content-type")
+        .unwrap()
+        .to_str()
+        .unwrap();
+    assert!(ct.starts_with("text/html"), "unexpected content-type: {ct}");
+    let html = index.text().await.unwrap();
+    assert!(html.contains("/ui/app.js"));
+
+    let app_js = client.get(format!("{base}/ui/app.js")).send().await.unwrap();
+    assert_eq!(app_js.status().as_u16(), 200);
+    let js_ct = app_js
+        .headers()
+        .get("content-type")
+        .unwrap()
+        .to_str()
+        .unwrap();
+    assert!(
+        js_ct.starts_with("application/javascript"),
+        "unexpected content-type: {js_ct}"
+    );
+    let js_body = app_js.text().await.unwrap();
+    assert!(!js_body.is_empty());
+}
+
+#[tokio::test]
+async fn ws_camera_delivers_pkjf_header_and_valid_jpeg_frames() {
+    let (base, _state) = spawn_test_server().await;
+    let ws_url = format!("{}/ws/cam/cam0", base.replacen("http://", "ws://", 1));
+
+    let (mut ws, _resp) = tokio_tungstenite::connect_async(&ws_url)
+        .await
+        .expect("connect /ws/cam/cam0");
+
+    let mut received = Vec::new();
+    for _ in 0..2 {
+        let msg = tokio::time::timeout(Duration::from_secs(2), ws.next())
+            .await
+            .expect("timed out waiting for PKJF frame")
+            .expect("stream ended")
+            .expect("ws read error");
+
+        let WsMessage::Binary(bin) = msg else {
+            panic!("expected binary PKJF message, got {msg:?}");
+        };
+        assert!(bin.len() > picker_ui::CAM_FRAME_HEADER_LEN);
+        assert_eq!(&bin[0..4], &picker_ui::CAM_FRAME_MAGIC);
+
+        let (hdr, jpeg) =
+            picker_ui::decode_ws_cam_frame(&bin).expect("valid 24-byte PKJF header");
+        assert!(hdr.width > 0 && hdr.height > 0);
+        assert!(jpeg.len() > 64);
+        assert_eq!(&jpeg[0..2], &[0xFF, 0xD8]);
+        assert_eq!(&jpeg[jpeg.len() - 2..], &[0xFF, 0xD9]);
+        received.push((hdr, jpeg.to_vec()));
+    }
+
+    assert!(received[1].0.seq > received[0].0.seq);
+    let _ = ws.close(None).await;
+
+    // Missing camera must fail cleanly with HTTP 404 before WebSocket upgrade.
+    let missing_ws_url = format!(
+        "{}/ws/cam/nonexistent",
+        base.replacen("http://", "ws://", 1)
+    );
+    match tokio_tungstenite::connect_async(&missing_ws_url).await {
+        Err(tokio_tungstenite::tungstenite::Error::Http(resp)) => {
+            assert_eq!(resp.status().as_u16(), 404);
+        }
+        other => panic!("expected HTTP 404 WebSocket rejection for missing camera, got {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn ws_telemetry_delivers_full_snapshot_and_wakes_instantly_on_estop() {
+    let (base, _state) = spawn_test_server().await;
+    let ws_url = format!("{}/ws/telemetry", base.replacen("http://", "ws://", 1));
+    let client = reqwest::Client::new();
+
+    let (mut ws, _resp) = tokio_tungstenite::connect_async(&ws_url)
+        .await
+        .expect("connect /ws/telemetry");
+
+    // 1. Initial frame arrives immediately with full Mission Control schema.
+    let first_msg = tokio::time::timeout(Duration::from_secs(2), ws.next())
+        .await
+        .expect("timed out waiting for initial telemetry")
+        .expect("stream ended")
+        .expect("ws read error");
+    let WsMessage::Text(first_text) = first_msg else {
+        panic!("expected text telemetry JSON");
+    };
+    let snap: Value = serde_json::from_str(&first_text).expect("valid telemetry JSON");
+
+    assert_eq!(snap["mode"], "mock");
+    assert_eq!(snap["estop"]["latched"], false);
+    assert!(snap["cameras"].as_array().unwrap().len() >= 2);
+    let joints = snap["arm_hand"]["arm_joints"]
+        .as_array()
+        .expect("arm_hand.arm_joints array");
+    assert_eq!(joints.len(), 6);
+    assert_eq!(snap["arm_hand"]["arm_connected"], true);
+    assert!(snap["pcb"].is_object());
+    assert!(snap["sys"]["hostname"].is_string());
+    assert!(snap["sys"]["ram_total_mb"].as_f64().unwrap() > 0.0);
+    assert!(snap["agent"].is_object());
+    assert_eq!(snap["agent"]["running"], false);
+
+    // 2. Trigger E-STOP -> WS must wake up and push latched=true with reason.
+    let estop_resp = client
+        .post(format!("{base}/estop"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(estop_resp.status().as_u16(), 200);
+
+    let mut saw_latched = false;
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(1);
+    while tokio::time::Instant::now() < deadline {
+        if let Ok(Some(Ok(WsMessage::Text(txt)))) =
+            tokio::time::timeout(Duration::from_millis(250), ws.next()).await
+        {
+            let v: Value = serde_json::from_str(&txt).unwrap();
+            if v["estop"]["latched"] == true {
+                assert!(v["estop"]["reason"].is_object());
+                assert!(v["estop"]["crash_count"].as_u64().unwrap() >= 1);
+                saw_latched = true;
+                break;
+            }
+        }
+    }
+    assert!(saw_latched, "WS /ws/telemetry did not report E-STOP latch");
+    let _ = ws.close(None).await;
+}
+
+#[tokio::test]
+async fn mission_control_arm_actions_succeed_nominally_and_lock_423_after_crash() {
+    let (base, _state) = spawn_test_server().await;
+    let client = reqwest::Client::new();
+
+    // 1. MoveArmTicks
+    let move_ticks = RobotAction::MoveArmTicks {
+        ticks: [Some(2100), None, Some(1950), None, None, None],
+        speed: Some(220),
+        torque_limit: Some(480),
+    };
+    let r1 = client
+        .post(format!("{base}/action"))
+        .json(&move_ticks)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r1.status().as_u16(), 200);
+    let body1: ActionResponse = r1.json().await.unwrap();
+    assert!(body1.ok);
+    assert_eq!(body1.arm_hand.arm_joints[0].pos_ticks, 2100);
+    assert_eq!(body1.arm_hand.arm_joints[2].pos_ticks, 1950);
+
+    // 2. SetArmTorque (false -> true)
+    let torque_off = RobotAction::SetArmTorque { enabled: false };
+    let r2 = client
+        .post(format!("{base}/action"))
+        .json(&torque_off)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r2.status().as_u16(), 200);
+    let body2: ActionResponse = r2.json().await.unwrap();
+    assert!(!body2.arm_hand.arm_torque_enabled);
+
+    let torque_on = RobotAction::SetArmTorque { enabled: true };
+    let r3 = client
+        .post(format!("{base}/action"))
+        .json(&torque_on)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r3.status().as_u16(), 200);
+    let body3: ActionResponse = r3.json().await.unwrap();
+    assert!(body3.arm_hand.arm_torque_enabled);
+
+    // 3. GoPreset (upright)
+    let go_upright = RobotAction::GoPreset {
+        preset: ArmPreset::Upright,
+    };
+    let r4 = client
+        .post(format!("{base}/action"))
+        .json(&go_upright)
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(r4.status().as_u16(), 200);
+    let body4: ActionResponse = r4.json().await.unwrap();
+    for (idx, expected) in SO101_DEFAULT_UPRIGHT_TICKS.iter().enumerate() {
+        assert_eq!(body4.arm_hand.arm_joints[idx].pos_ticks, *expected);
+    }
+
+    // 4. Simulate PCB crash -> ALL 3 new arm actions MUST return HTTP 423 Locked!
+    let crash_resp: EstopResponse = client
+        .post(format!("{base}/mock/crash"))
+        .json(&CrashKind::HardwareInt1)
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(crash_resp.estop_latched);
+
+    for blocked in [move_ticks, torque_off, go_upright] {
+        let resp = client
+            .post(format!("{base}/action"))
+            .json(&blocked)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(
+            resp.status().as_u16(),
+            423,
+            "expected HTTP 423 Locked after crash for {blocked:?}"
+        );
+    }
+}
+
+#[tokio::test]
+async fn camera_control_and_agent_controller_rest_endpoints_work_end_to_end() {
+    let (base, state) = spawn_test_server().await;
+    let client = reqwest::Client::new();
+
+    // 1. Camera control endpoint: attach control channel to cam0 (like SerialOv2640Handle)
+    let cam0 = state.cameras.get("cam0").expect("cam0 registered");
+    let ctrl_rx = cam0.attach_control_channel(8);
+
+    for (payload, expected) in [
+        (
+            json!({ "res": "VGA" }),
+            CameraControl::SetRes {
+                res: "VGA".to_string(),
+            },
+        ),
+        (json!({ "qual": 12 }), CameraControl::SetQual { qual: 12 }),
+        (json!({ "flash": true }), CameraControl::SetFlash { on: true }),
+    ] {
+        let resp = client
+            .post(format!("{base}/cameras/cam0/control"))
+            .json(&payload)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(resp.status().as_u16(), 200);
+        let received = ctrl_rx.try_recv().expect("control command delivered");
+        assert_eq!(received, expected);
+    }
+
+    // Invalid param -> 400; uncontrollable cam1 -> 400; unknown cam -> 404
+    let bad_qual = client
+        .post(format!("{base}/cameras/cam0/control"))
+        .json(&json!({ "qual": 99 }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(bad_qual.status().as_u16(), 400);
+
+    let unsupported = client
+        .post(format!("{base}/cameras/cam1/control"))
+        .json(&json!({ "res": "VGA" }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(unsupported.status().as_u16(), 400);
+
+    let missing_cam = client
+        .post(format!("{base}/cameras/missing_cam/control"))
+        .json(&json!({ "res": "VGA" }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(missing_cam.status().as_u16(), 404);
+
+    // 2. Spin up local mock OpenAI HTTP server for POST /agent/config + POST /agent/step
+    let mock_openai = Router::new().route(
+        "/v1/chat/completions",
+        post(|Json(body): Json<Value>| async move {
+            let arr = body["messages"][1]["content"]
+                .as_array()
+                .expect("multimodal content array");
+            let has_jpeg = arr.iter().any(|item| {
+                item["type"] == "image_url"
+                    && item["image_url"]["url"]
+                        .as_str()
+                        .map(|s| s.starts_with("data:image/jpeg;base64,"))
+                        .unwrap_or(false)
+            });
+            assert!(has_jpeg, "OpenAI request missing base64 JPEG camera frame");
+
+            Json(json!({
+                "id": "chatcmpl-mc-test",
+                "object": "chat.completion",
+                "choices": [{
+                    "index": 0,
+                    "message": {
+                        "role": "assistant",
+                        "content": "{\"type\":\"move_arm_ticks\",\"ticks\":[2060,null,null,null,null,null],\"speed\":200,\"torque_limit\":450}"
+                    },
+                    "finish_reason": "stop"
+                }]
+            }))
+        }),
+    );
+    let llm_listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let llm_addr = llm_listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        axum::serve(llm_listener, mock_openai).await.unwrap();
+    });
+
+    // Configure AgentController (idle)
+    let cfg_resp = client
+        .post(format!("{base}/agent/config"))
+        .json(&json!({
+            "endpoint": format!("http://{llm_addr}/v1"),
+            "model": "mock-mc-vlm",
+            "loop_hz": 10.0,
+            "running": false
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(cfg_resp.status().as_u16(), 200);
+    let cfg_status: AgentStatus = cfg_resp.json().await.unwrap();
+    assert_eq!(cfg_status.model, "mock-mc-vlm");
+    assert!(!cfg_status.running);
+
+    // Execute ONE live step while nominal
+    let step_resp = client
+        .post(format!("{base}/agent/step"))
+        .json(&json!({}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(step_resp.status().as_u16(), 200);
+    let step_body: AgentStepResponse = step_resp.json().await.unwrap();
+    assert!(step_body.ok);
+    assert_eq!(step_body.outcome.step, 1);
+    assert_eq!(step_body.outcome.status_code, 200);
+    assert!(!step_body.outcome.estop_blocked);
+    assert_eq!(step_body.status.ticks, 1);
+    assert_eq!(step_body.status.history.len(), 1);
+    assert!(step_body.status.last_llm_latency_us.is_some());
+    assert!(step_body.status.last_error.is_none());
+
+    // Simulate PCB crash -> POST /agent/step MUST report estop_blocked=true & status_code=423!
+    let crash: EstopResponse = client
+        .post(format!("{base}/mock/crash"))
+        .json(&CrashKind::AccelSpike { g: 5.5 })
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(crash.estop_latched);
+
+    let blocked_step: AgentStepResponse = client
+        .post(format!("{base}/agent/step"))
+        .json(&json!({}))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(blocked_step.outcome.estop_blocked);
+    assert_eq!(blocked_step.outcome.status_code, 423);
+    assert_eq!(blocked_step.status.estop_blocked_count, 1);
+    assert_eq!(blocked_step.status.ticks, 2);
+
+    // Clear E-STOP, toggle background loop ON -> observe ticks advance -> toggle OFF cleanly.
+    let clear_resp = client
+        .post(format!("{base}/estop/clear"))
+        .json(&json!({ "confirm_token": DEFAULT_CLEAR_TOKEN }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(clear_resp.status().as_u16(), 200);
+
+    let start_loop: AgentStatus = client
+        .post(format!("{base}/agent/config"))
+        .json(&json!({ "running": true, "loop_hz": 20.0 }))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(start_loop.running);
+
+    let mut ticked = false;
+    for _ in 0..30 {
+        tokio::time::sleep(Duration::from_millis(25)).await;
+        let st = state.agent.status();
+        if st.ticks >= 4 {
+            ticked = true;
+            break;
+        }
+    }
+    assert!(ticked, "background agent loop did not advance ticks");
+
+    let stop_loop: AgentStatus = client
+        .post(format!("{base}/agent/config"))
+        .json(&json!({ "running": false }))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(!stop_loop.running);
 }

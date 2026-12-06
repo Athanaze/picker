@@ -6,6 +6,10 @@ use serde::{Deserialize, Serialize};
 /// Default human operator confirmation token required to clear a latched E-STOP.
 pub const DEFAULT_CLEAR_TOKEN: &str = "HUMAN_CLEAR_OK";
 
+fn default_require_pcb_fresh() -> bool {
+    true
+}
+
 /// Complete configuration for `SafetySupervisor` crash detection & motion gating.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct SafetyConfig {
@@ -25,6 +29,11 @@ pub struct SafetyConfig {
     pub max_safe_fsr_mn: u16,
     /// Max allowed PCB telemetry staleness during active motion (`100_000 us = 100 ms`).
     pub pcb_stale_timeout_us: u64,
+    /// When `true` (default), arm/hand/rover motion requires fresh PCB telemetry.
+    /// Set to `false` only via explicit operator opt-in (`--allow-no-pcb`) for bench rigs
+    /// running the SO-101 arm before the hand PCB is attached.
+    #[serde(default = "default_require_pcb_fresh")]
+    pub require_pcb_fresh: bool,
     /// Max allowed directional corridor AprilTag staleness while rover is moving (`150_000 us = 150 ms`).
     pub rover_tag_stale_timeout_us: u64,
     /// Dedicated watchdog poll interval in microseconds (default `2_000 us = 2 ms`).
@@ -46,6 +55,7 @@ impl Default for SafetyConfig {
             mic_baseline_ema_alpha: 0.05,
             max_safe_fsr_mn: 12_000,
             pcb_stale_timeout_us: 100_000,
+            require_pcb_fresh: true,
             rover_tag_stale_timeout_us: 150_000,
             watchdog_poll_us: 2_000,
             action_bounds: ActionBounds::default(),

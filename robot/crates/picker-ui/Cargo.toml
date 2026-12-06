@@ -1,18 +1,13 @@
 [package]
 name = "picker-ui"
-version = "0.1.0"
-edition = "2021"
-license = "MIT"
-authors = ["picker contributors"]
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
 description = "Zero-dependency embedded Mission Control UI crate for the Picker robot harness"
 
-# Standalone workspace table so `picker-ui` can be built and tested in isolation
-# before the integrator adds `"crates/picker-ui"` to `robot/Cargo.toml` `members`.
-# Remove this `[workspace]` table when joining `robot/Cargo.toml`.
-[workspace]
-
 [dependencies]
-axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "matched-path"] }
+axum.workspace = true
 http = "1"
 
 [dev-dependencies]

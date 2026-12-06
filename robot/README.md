@@ -15,9 +15,10 @@ Built with **zero system C library dependencies** (`rustls` + `webpki-roots`, pu
 | [`picker-core`](crates/picker-core/) | Shared telemetry, state, actions, monotonic clock, lock-free seqlock ring | `PcbTelemetry`, `ArmHandState`, `CrashEvent`, `CrashReason` are strictly `Copy` (zero heap alloc on hot path); `CapturedFrame` wraps `Arc<Vec<u8>>` for zero-copy fan-out |
 | [`picker-pcb`](crates/picker-pcb/) | Rev-B2 `STM32G431` serial reader (`termios`), CRC-16/CCITT-FALSE & JSON parser, `MockPcbSource` | Exact wire parity with `hardware/fsr_usb_stm32g431/firmware/src/protocol.c` (`0x01` 24 B, `0x02` text, `0x03` 42 B 4-tier binary, CSV, and `POST`/`STATUS` JSON); zero heap alloc on binary/CSV RX; direct synchronous hook into `picker-safety` |
 | [`picker-safety`](crates/picker-safety/) | Unoverridable `< 1 ms` crash & staleness E-STOP supervisor | Guards all 6 crash triggers (`INT1` hardware latch, `\|a\| > 3.5 g` or `\|Δa\| > 2.5 g`, acoustic mic spike, FSR over-force / short-circuit, `> 100 ms` PCB or `> 150 ms` corridor tag staleness, manual `/estop`); blocks ALL actions until explicit human `clear_estop(confirm_token)` |
-| [`picker-cam`](crates/picker-cam/) | Pure-Rust V4L2 MMAP hardware MJPEG + ESP32-CAM HTTP MJPEG + `MockCamera` | Dedicated OS thread per camera continuously draining frames into a drop-oldest `LatestFrameSlot` (**zero frame queuing latency**); zero `libv4l`/OpenCV deps |
-| [`picker-servos`](crates/picker-servos/) | Feetech `STS3215` (LE) + `SCS0009` (BE) 1 Mbps half-duplex UART + rover UDP sink | Implements `PING`, `READ`, `WRITE`, `SYNC_READ`, `SYNC_WRITE`, soft joint/velocity clamping, and compile-time pre-encoded `ESTOP_BROADCAST_TORQUE_OFF` (`0xFE`) that bypasses normal command locks via `AtomicI32` fd |
-| [`picker-server`](crates/picker-server/) | Axum HTTP/JSON/MJPEG robot server + built-in OpenAI closed-loop runner | Zero-copy `GET /cameras/{name}/latest.jpg`, live `stream.mjpg`, `POST /action` (`423 Locked` on E-STOP), `POST /estop`, `POST /estop/clear`, `POST /mock/crash`, plus local and `--remote-pi` agent loop modes |
+| [`picker-cam`](crates/picker-cam/) | Pure-Rust V4L2 MMAP hardware MJPEG + ESP32-CAM HTTP MJPEG + wired UART `OV2640` / USB-Serial `OV7670` + `MockCamera` | Dedicated OS thread per camera draining frames into a drop-oldest `LatestFrameSlot` (**zero frame queuing latency**) with live `CameraControl` and rolling FPS/wire-ms telemetry; zero `libv4l`/OpenCV deps |
+| [`picker-servos`](crates/picker-servos/) | Feetech `STS3215` (LE) + `SCS0009` (BE) 1 Mbps half-duplex UART + rover UDP sink | Implements `PING`, `READ`, `WRITE`, `SYNC_READ`, `SYNC_WRITE`, `WritePosEx`, 12 Hz background `ArmPoller`, `[350..=3750]` + `> 900 mA` overcurrent soft-hold guard, and compile-time pre-encoded `ESTOP_BROADCAST_TORQUE_OFF` (`0xFE`) |
+| [`picker-ui`](crates/picker-ui/) | Zero-dependency embedded Mission Control Web UI (`/` + `/ui/*`) + 24-byte `PKJF` binary frame codec | 100% offline-capable dark telemetry dashboard compiled directly into `picker-server` via `include_str!` (`createImageBitmap` 1-slot camera canvases, 6-DOF SO-101 sliders, Rev-B2 sensor meters, E-STOP bar, LLM panel) |
+| [`picker-server`](crates/picker-server/) | Axum HTTP/JSON/MJPEG/WebSocket robot server + embedded Mission Control UI + unified OpenAI closed-loop controller | Serves Mission Control at `/`, binary `WS /ws/cam/{name}` (`PKJF`), ~15 Hz `WS /ws/telemetry` (instant E-STOP wakeup), `POST /cameras/{name}/control`, `POST /agent/{config,step}`, `POST /action` (`423 Locked` on E-STOP), and `--remote-pi` mode |
 | [`agy-openai-proxy`](crates/agy-openai-proxy/README.md) | Pure-Rust OpenAI-compatible HTTP proxy wrapping local `agy` CLI | Warm persistent `stream-json` worker pool, `/dev/shm` RAII base64 frame staging, strict `--sandbox` read-only rules, `json_schema` structured outputs, and SSE streaming |
 
 See [`pi-setup/README.md`](pi-setup/README.md) for headless Raspberry Pi 3B V1.2 SD-card provisioning (Tailscale auto-shred bootstrap, Ethernet/Wi-Fi, deterministic udev symlinks), 1-command static musl cross-deployment, and **[hands-free agentic ESP32 flashing (`OV7670` + `OV2640`)](pi-setup/README.md#7-hands-free-agentic-esp32-flashing-set-it-and-forget-it)**.
@@ -33,6 +34,8 @@ cd robot
 cargo run -p picker-server -- --mock-hardware --listen 127.0.0.1:8080
 # (`--mock` is an equivalent shorthand for `--mock-hardware`)
 ```
+
+Open **Mission Control Web UI** directly in your browser at **`http://127.0.0.1:8080/`** (or **`http://picker-pi:8080/`** over Tailscale on the Pi) for live zero-backlog binary camera streams (`WS /ws/cam/{name}`), ~15 Hz pushed telemetry (`WS /ws/telemetry` with instant E-STOP wakeup), 6-DOF SO-101 arm tick sliders & presets, Rev-B2 hand sensor meters, and unified LLM closed-loop controls (`POST /agent/config`, `POST /agent/step`).
 
 Test the live endpoints:
 
@@ -96,14 +99,21 @@ picker-server \
   --pcb-port /dev/picker-hand-pcb \
   --pcb-baud 921600 \
   --arm-port /dev/picker-so101 \
+  --upright-pose-path /home/pi/so101_upright_pose.json \
   --hand-port /dev/picker-hand-servos \
   --servo-baud 1000000 \
+  --ov2640-cam ov2640=/dev/ttyAMA0:2000000 \
+  --ov7670-cam ov7670=/dev/ttyUSB0:921600 \
   --v4l2-cam wrist=/dev/picker-cam-0:640x480@30 \
-  --v4l2-cam overhead=/dev/picker-cam-1:640x480@30 \
   --esp32-cam front=http://cam-front.local:81/stream \
-  --esp32-cam rear=http://cam-rear.local:81/stream \
   --rover-udp 192.168.4.1:4210
 ```
+
+> **Wired ESP32 Serial Cameras & Benchtesting:**
+> - `--ov2640-cam name=/dev/ttyAMA0[:2000000]` (`PICKER_OV2640_CAM`) spawns the pure-Rust UART `OV2640` driver (with live mid-stream `POST /cameras/{name}/control` resolution/quality/flash tuning).
+> - `--ov7670-cam name=/dev/ttyUSB0[:921600]` (`PICKER_OV7670_CAM`) spawns the `DTR=false, RTS=false` USB-Serial `OV7670` driver.
+> - Open **`http://picker-pi:8080/`** in any browser over Tailscale for Mission Control (`/ws/cam/{name}` + `/ws/telemetry`).
+> - Pass `--allow-no-pcb` only when benchtesting the SO-101 arm before the STM32 hand PCB is connected (manual E-STOP, action bounds, and `> 900 mA` servo overcurrent protection remain enforced).
 
 ### 3. Run the `$0`-Cost `agy` OpenAI Proxy + Split-Mode LLM Loop on Your Laptop
 
@@ -136,7 +146,7 @@ cargo test --workspace -- --nocapture
 # Verify zero compiler / clippy warnings
 cargo clippy --workspace --all-targets -- -D warnings
 
-# 1-command static cross-compile for Raspberry Pi 3B V1.2 (aarch64-unknown-linux-musl, ~4.1 MB static binary):
+# 1-command static cross-compile for Raspberry Pi 3B V1.2 (aarch64-unknown-linux-musl, ~5.2 MB static binary with embedded Mission Control UI):
 # Automatically configures rust-lld (-C linker-flavor=ld.lld -C target-feature=+crt-static) and
 # a zig-cc wrapper (stripping --target=*) for ring C/asm cross-compilation:
 ./pi-setup/build_and_deploy_pi.sh --build-only

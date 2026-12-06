@@ -6,6 +6,7 @@ members = [
     "crates/picker-safety",
     "crates/picker-cam",
     "crates/picker-servos",
+    "crates/picker-ui",
     "crates/picker-server",
     "crates/agy-openai-proxy",
 ]
@@ -22,6 +23,7 @@ picker-pcb = { path = "crates/picker-pcb" }
 picker-safety = { path = "crates/picker-safety" }
 picker-cam = { path = "crates/picker-cam" }
 picker-servos = { path = "crates/picker-servos" }
+picker-ui = { path = "crates/picker-ui" }
 
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio", "matched-path"] }
 base64 = "0.22"

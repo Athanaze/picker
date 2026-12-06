@@ -1,28 +1,43 @@
 //! Shared runtime state connecting PCB telemetry, `< 1 ms` safety supervisor,
-//! V4L2/ESP32/mock cameras, and Feetech arm/hand/rover actuators.
+//! V4L2/ESP32/serial/mock cameras, Feetech arm/hand/rover actuators, host system monitor,
+//! and the unified OpenAI/`agy-openai-proxy` LLM agent controller.
 
-use std::sync::atomic::AtomicU64;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use picker_cam::{
-    CameraRegistry, Esp32MjpegHandle, LatestFrameSlot, MockCamera, MockCameraConfig,
-    V4l2CameraHandle,
+    CameraRegistry, CameraStats, Esp32MjpegHandle, LatestFrameSlot, MockCamera, MockCameraConfig,
+    SerialOv2640Handle, SerialOv7670Handle, V4l2CameraHandle,
 };
-use picker_core::monotonic_us;
+use picker_core::{
+    monotonic_us, ArmHandState, CrashEvent, CrashReason, PcbTelemetry, RobotAction, SafetyError,
+    SafetySnapshot, ROVER_NEUTRAL_US,
+};
 use picker_pcb::{
-    CrashKind, MockPcbConfig, MockPcbSource, PcbReaderHandle, PcbTelemetryHub,
+    CrashKind, MockPcbConfig, MockPcbSource, PcbReaderHandle, PcbStatusJson, PcbTelemetryHub,
 };
 use picker_safety::{SafetyConfig, SafetySupervisor, WatchdogHandle};
 use picker_servos::{
-    MockRoverSink, MockServoBus, RobotActuator, ServoSeries,
+    ArmPoller, MockRoverSink, MockServoBus, RobotActuator, ServoSeries, DEFAULT_ARM_POLL_HZ,
 };
+use serde::{Deserialize, Serialize};
+use thiserror::Error;
+use tokio::sync::watch;
+
+use crate::agent::{AgentController, AgentStatus};
+use crate::sysmon::{SystemMonitor, SystemSnapshot};
 
 /// Background OS threads and async stream tasks kept alive for the server lifetime.
 pub struct RuntimeHandles {
     pub watchdog: Option<WatchdogHandle>,
     pub pcb_reader: Option<Mutex<PcbReaderHandle>>,
+    pub arm_poller: Option<Mutex<ArmPoller>>,
+    pub sys_monitor: Option<Mutex<SystemMonitor>>,
     pub v4l2_cameras: Mutex<Vec<V4l2CameraHandle>>,
     pub esp32_cameras: Mutex<Vec<Esp32MjpegHandle>>,
+    pub ov2640_cameras: Mutex<Vec<SerialOv2640Handle>>,
+    pub ov7670_cameras: Mutex<Vec<SerialOv7670Handle>>,
     pub mock_cameras: Mutex<Vec<MockCamera>>,
 }
 
@@ -31,14 +46,72 @@ impl Default for RuntimeHandles {
         Self {
             watchdog: None,
             pcb_reader: None,
+            arm_poller: None,
+            sys_monitor: None,
             v4l2_cameras: Mutex::new(Vec::new()),
             esp32_cameras: Mutex::new(Vec::new()),
+            ov2640_cameras: Mutex::new(Vec::new()),
+            ov7670_cameras: Mutex::new(Vec::new()),
             mock_cameras: Mutex::new(Vec::new()),
         }
     }
 }
 
-/// Complete shared application state mounted into Axum handlers & the local OpenAI loop.
+/// Concise Mission Control E-STOP summary included in `/ws/telemetry` and `/state`.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct EstopTelemetry {
+    pub latched: bool,
+    pub reason: Option<CrashReason>,
+    pub latency_us: Option<u64>,
+    pub crash_count: u64,
+    pub blocked_llm_actions: u64,
+    pub motion_active: bool,
+    pub pcb_age_us: Option<u64>,
+    pub last_crash: Option<CrashEvent>,
+}
+
+/// Unified telemetry snapshot served by both `GET /state` and `WS /ws/telemetry`.
+///
+/// Preserves 100% backwards-compatibility with legacy `StateResponse` fields (`safety`,
+/// `arm_hand.arm`, `pcb*`, `cameras`) while also carrying Mission Control's `estop`,
+/// `arm_hand.arm_joints`, `sys`, and `agent` fields.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct StateResponse {
+    pub mode: String,
+    pub host_us: u64,
+    pub uptime_us: u64,
+    pub pcb_online: bool,
+    pub pcb_rx_samples: u64,
+    pub pcb_bad_crc: u64,
+    pub pcb: Option<PcbTelemetry>,
+    pub pcb_status_json: Option<PcbStatusJson>,
+    pub arm_hand: ArmHandState,
+    pub safety: SafetySnapshot,
+    pub estop: EstopTelemetry,
+    pub cameras: Vec<CameraStats>,
+    pub sys: SystemSnapshot,
+    pub agent: AgentStatus,
+    pub action_count: u64,
+}
+
+/// Result of dispatching a single `RobotAction` through `SafetySupervisor` + `RobotActuator`.
+#[derive(Debug, Clone)]
+pub struct LocalActionDispatch {
+    pub dispatched_us: u64,
+    pub action_count: u64,
+    pub arm_hand: ArmHandState,
+}
+
+/// Errors returned when dispatching a local `RobotAction`.
+#[derive(Debug, Error)]
+pub enum LocalActionError {
+    #[error("{0}")]
+    Safety(#[from] SafetyError),
+    #[error("{0}")]
+    Actuator(String),
+}
+
+/// Complete shared application state mounted into Axum handlers, WebSockets & the OpenAI loop.
 pub struct AppState {
     pub mode: String,
     pub started_us: u64,
@@ -47,13 +120,31 @@ pub struct AppState {
     pub safety: Arc<SafetySupervisor>,
     pub actuator: Arc<RobotActuator>,
     pub cameras: Arc<CameraRegistry>,
+    pub agent: Arc<AgentController>,
     pub action_count: AtomicU64,
+    pub blocked_actions_count: AtomicU64,
+    pub estop_event_tx: watch::Sender<u64>,
+    pub estop_event_rx: watch::Receiver<u64>,
     pub handles: RuntimeHandles,
 }
 
 impl AppState {
+    /// Hooks a `watch` notification channel onto `SafetySupervisor` so any E-STOP latch or clear
+    /// wakes all `WS /ws/telemetry` streams instantaneously (zero polling lag).
+    pub fn wire_estop_notifier(
+        safety: &Arc<SafetySupervisor>,
+    ) -> (watch::Sender<u64>, watch::Receiver<u64>) {
+        let (tx, rx) = watch::channel(0u64);
+        let tx_cb = tx.clone();
+        safety.set_state_change_callback(Arc::new(move || {
+            tx_cb.send_modify(|rev| *rev = rev.wrapping_add(1));
+        }));
+        (tx, rx)
+    }
+
     /// Constructs a full deterministic mock robot harness (500 Hz mock PCB, 2x mock cameras,
-    /// 6x SO-101 arm + 8x Amazing Hand mock servos, mock rover, live `< 1 ms` safety supervisor).
+    /// 6x SO-101 arm + 8x Amazing Hand mock servos, 12 Hz arm telemetry poller, mock rover,
+    /// live `< 1 ms` safety supervisor, background system monitor, and shared LLM agent controller).
     pub fn new_mock(clear_token: impl Into<String>) -> std::io::Result<Arc<Self>> {
         let pcb_hub = Arc::new(PcbTelemetryHub::new());
         let arm_bus = MockServoBus::new(ServoSeries::Sts3215, &[1, 2, 3, 4, 5, 6], 2048);
@@ -65,11 +156,17 @@ impl AppState {
         let rover = MockRoverSink::new();
         let actuator = RobotActuator::new(arm_bus, hand_bus, rover);
 
+        // Prime arm joint telemetry synchronously so `arm_connected` & `arm_joints` are live at t=0,
+        // then start the ~12 Hz non-blocking background telemetry poller.
+        let _ = actuator.poll_telemetry();
+        let arm_poller = actuator.start_telemetry_poller(DEFAULT_ARM_POLL_HZ)?;
+
         let safety_cfg = SafetyConfig {
             clear_confirm_token: clear_token.into(),
             ..Default::default()
         };
         let safety = SafetySupervisor::new(safety_cfg, actuator.estop_sink());
+        let (estop_event_tx, estop_event_rx) = Self::wire_estop_notifier(&safety);
 
         // Direct synchronous zero-hop hook from PCB RX thread -> SafetySupervisor!
         let safety_cb = Arc::clone(&safety);
@@ -85,6 +182,7 @@ impl AppState {
         mock_pcb.start(MockPcbConfig { rate_hz: 500 })?;
 
         let watchdog = safety.start_watchdog()?;
+        let sys_monitor = SystemMonitor::spawn(Duration::from_secs(2))?;
 
         let cameras = CameraRegistry::new();
         let mut mock_cams = Vec::new();
@@ -111,15 +209,143 @@ impl AppState {
             safety,
             actuator,
             cameras,
+            agent: AgentController::new_default(),
             action_count: AtomicU64::new(0),
+            blocked_actions_count: AtomicU64::new(0),
+            estop_event_tx,
+            estop_event_rx,
             handles: RuntimeHandles {
                 watchdog: Some(watchdog),
                 pcb_reader: None,
+                arm_poller: Some(Mutex::new(arm_poller)),
+                sys_monitor: Some(Mutex::new(sys_monitor)),
                 v4l2_cameras: Mutex::new(Vec::new()),
                 esp32_cameras: Mutex::new(Vec::new()),
+                ov2640_cameras: Mutex::new(Vec::new()),
+                ov7670_cameras: Mutex::new(Vec::new()),
                 mock_cameras: Mutex::new(mock_cams),
             },
         }))
+    }
+
+    /// Subscribes to instant E-STOP latch/clear change notifications for `/ws/telemetry`.
+    pub fn subscribe_estop_events(&self) -> watch::Receiver<u64> {
+        self.estop_event_rx.clone()
+    }
+
+    /// Reads the latest cached system monitor snapshot without blocking on `/proc` or `vcgencmd`.
+    pub fn system_snapshot(&self) -> SystemSnapshot {
+        self.handles
+            .sys_monitor
+            .as_ref()
+            .and_then(|mx| mx.lock().ok().map(|m| m.snapshot()))
+            .unwrap_or_default()
+    }
+
+    /// Builds the unified non-blocking Mission Control + REST telemetry snapshot (`GET /state`
+    /// and `WS /ws/telemetry` share this exact builder with zero duplication).
+    pub fn telemetry_snapshot(&self) -> StateResponse {
+        let now = monotonic_us();
+        let safety = self.safety.snapshot();
+        let blocked_actions = self.blocked_actions_count.load(Ordering::Relaxed);
+        let estop = EstopTelemetry {
+            latched: safety.estop_latched,
+            reason: safety.last_crash.map(|c| c.reason),
+            latency_us: safety.last_crash.map(|c| c.latency_us),
+            crash_count: safety.crash_count,
+            blocked_llm_actions: blocked_actions,
+            motion_active: safety.motion_active,
+            pcb_age_us: (safety.pcb_age_us != u64::MAX).then_some(safety.pcb_age_us),
+            last_crash: safety.last_crash,
+        };
+
+        StateResponse {
+            mode: self.mode.clone(),
+            host_us: now,
+            uptime_us: now.saturating_sub(self.started_us),
+            pcb_online: self.pcb_hub.is_online(),
+            pcb_rx_samples: self.pcb_hub.rx_samples(),
+            pcb_bad_crc: self.pcb_hub.bad_crc_count(),
+            pcb: self.pcb_hub.latest(),
+            pcb_status_json: self.pcb_hub.last_status(),
+            arm_hand: self.actuator.latest_arm_state(),
+            safety,
+            estop,
+            cameras: self.cameras.list_stats(),
+            sys: self.system_snapshot(),
+            agent: self.agent.status(),
+            action_count: self.action_count.load(Ordering::Relaxed),
+        }
+    }
+
+    /// Single authoritative safety-gated action dispatcher shared by `POST /action` and
+    /// `AgentController` / `run_agent_step`.
+    pub fn dispatch_action(
+        &self,
+        action: &RobotAction,
+    ) -> Result<LocalActionDispatch, LocalActionError> {
+        // 1. Unoverridable safety gate checked BEFORE any servo/rover execution!
+        if let Err(err) = self.safety.authorize_action(action) {
+            if matches!(err, SafetyError::EstopLatched(_)) {
+                self.blocked_actions_count.fetch_add(1, Ordering::Relaxed);
+            }
+            return Err(LocalActionError::Safety(err));
+        }
+
+        // 2. Update motion watchdog state before executing physical motion.
+        match *action {
+            RobotAction::MoveArm { .. }
+            | RobotAction::MoveArmDelta { .. }
+            | RobotAction::GoPreset { .. }
+            | RobotAction::SetHand { .. } => {
+                self.safety.set_motion_active(true);
+            }
+            RobotAction::MoveArmTicks { ticks, .. } => {
+                if ticks.iter().any(Option::is_some) {
+                    self.safety.set_motion_active(true);
+                }
+            }
+            RobotAction::SetArmTorque { enabled } => {
+                if !enabled {
+                    self.safety.set_motion_active(false);
+                }
+            }
+            RobotAction::SetRover { throttle_us, .. } => {
+                let moving = throttle_us != ROVER_NEUTRAL_US;
+                self.safety
+                    .set_rover_motion(moving, throttle_us > ROVER_NEUTRAL_US);
+            }
+            RobotAction::Stop => {
+                self.safety.set_motion_active(false);
+                self.safety.set_rover_motion(false, true);
+            }
+            RobotAction::Wait { .. } => {}
+        }
+
+        // 3. Double-check latch right before hardware write to close any concurrent race window.
+        if self.safety.is_latched() {
+            self.blocked_actions_count.fetch_add(1, Ordering::Relaxed);
+            let ev = self.safety.last_crash().unwrap_or(CrashEvent {
+                reason: CrashReason::ManualOperator,
+                trigger_us: 0,
+                stop_dispatched_us: 0,
+                latency_us: 0,
+            });
+            return Err(LocalActionError::Safety(SafetyError::EstopLatched(ev)));
+        }
+
+        // 4. Execute authorized action on arm/hand/rover actuator.
+        let arm_hand = self
+            .actuator
+            .execute_authorized(action)
+            .map_err(|e| LocalActionError::Actuator(e.to_string()))?;
+        let count = self.action_count.fetch_add(1, Ordering::Relaxed) + 1;
+
+        Ok(LocalActionDispatch {
+            dispatched_us: monotonic_us(),
+            action_count: count,
+            arm_hand,
+        })
     }
 
     /// Clears hardware/mock PCB crash latches after human E-STOP clear succeeds.
