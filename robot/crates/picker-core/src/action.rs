@@ -5,6 +5,19 @@ use thiserror::Error;
 
 use crate::state::{AMAZING_HAND_JOINT_COUNT, ROVER_NEUTRAL_US, SO101_JOINT_COUNT};
 
+/// Maximum 12-bit register tick value for Feetech `STS3215` servos (`0..=4095`).
+pub const STS3215_MAX_TICKS: u16 = 4095;
+/// Maximum register torque limit for Feetech `STS3215` servos (`0..=1000`, `1000 = 100%`).
+pub const STS3215_MAX_TORQUE_LIMIT: u16 = 1000;
+
+/// Safe named pose presets for the 6-DOF SO-101 arm.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ArmPreset {
+    Upright,
+    Rest,
+}
+
 const fn default_speed_fraction() -> f32 {
     0.35
 }
@@ -25,6 +38,22 @@ pub enum RobotAction {
         #[serde(default = "default_speed_fraction")]
         speed_fraction: f32,
     },
+    /// Move selected 6-DOF SO-101 arm joints directly to target hardware ticks (`0..=4095`,
+    /// soft-clamped to `[350..=3750]` in `picker-servos`) with optional speed & torque limit.
+    #[serde(rename = "move_arm_ticks")]
+    MoveArmTicks {
+        ticks: [Option<u16>; SO101_JOINT_COUNT],
+        #[serde(default)]
+        speed: Option<u16>,
+        #[serde(default)]
+        torque_limit: Option<u16>,
+    },
+    /// Enable or relax torque across all 6 SO-101 arm joints.
+    #[serde(rename = "set_arm_torque")]
+    SetArmTorque { enabled: bool },
+    /// Move the 6-DOF SO-101 arm gently to a named pose preset (`upright` or `rest`).
+    #[serde(rename = "go_preset")]
+    GoPreset { preset: ArmPreset },
     /// Set the 8-servo Amazing Hand target joint angles (radians).
     SetHand {
         joints_rad: [f32; AMAZING_HAND_JOINT_COUNT],
@@ -112,6 +141,12 @@ pub enum ActionValidationError {
     RoverSteerOutOfRange { value: u16, min: u16, max: u16 },
     #[error("duration {value} ms exceeds max {max} ms")]
     DurationTooLarge { value: u32, max: u32 },
+    #[error("arm joint {joint} target ticks {value} outside [0, {max}]")]
+    ArmTicksOutOfRange { joint: usize, value: u16, max: u16 },
+    #[error("arm speed {value} ticks/s outside [1, {max}]")]
+    ArmSpeedTicksOutOfRange { value: u16, max: u16 },
+    #[error("arm torque limit {value} outside [1, {max}]")]
+    ArmTorqueLimitOutOfRange { value: u16, max: u16 },
 }
 
 impl RobotAction {
@@ -121,9 +156,13 @@ impl RobotAction {
         match self {
             RobotAction::MoveArm { .. }
             | RobotAction::MoveArmDelta { .. }
+            | RobotAction::GoPreset { .. }
             | RobotAction::SetHand { .. } => true,
+            RobotAction::MoveArmTicks { ticks, .. } => ticks.iter().any(Option::is_some),
             RobotAction::SetRover { throttle_us, .. } => *throttle_us != ROVER_NEUTRAL_US,
-            RobotAction::Stop | RobotAction::Wait { .. } => false,
+            RobotAction::SetArmTorque { .. } | RobotAction::Stop | RobotAction::Wait { .. } => {
+                false
+            }
         }
     }
 
@@ -171,6 +210,41 @@ impl RobotAction {
                 }
                 Ok(())
             }
+            RobotAction::MoveArmTicks {
+                ticks,
+                speed,
+                torque_limit,
+            } => {
+                for (i, maybe_t) in ticks.iter().enumerate() {
+                    if let Some(t) = *maybe_t {
+                        if t > STS3215_MAX_TICKS {
+                            return Err(ActionValidationError::ArmTicksOutOfRange {
+                                joint: i,
+                                value: t,
+                                max: STS3215_MAX_TICKS,
+                            });
+                        }
+                    }
+                }
+                if let Some(spd) = speed {
+                    if spd == 0 || spd > STS3215_MAX_TICKS {
+                        return Err(ActionValidationError::ArmSpeedTicksOutOfRange {
+                            value: spd,
+                            max: STS3215_MAX_TICKS,
+                        });
+                    }
+                }
+                if let Some(tq) = torque_limit {
+                    if tq == 0 || tq > STS3215_MAX_TORQUE_LIMIT {
+                        return Err(ActionValidationError::ArmTorqueLimitOutOfRange {
+                            value: tq,
+                            max: STS3215_MAX_TORQUE_LIMIT,
+                        });
+                    }
+                }
+                Ok(())
+            }
+            RobotAction::SetArmTorque { .. } | RobotAction::GoPreset { .. } => Ok(()),
             RobotAction::SetHand {
                 joints_rad,
                 speed_fraction,
@@ -278,5 +352,72 @@ mod tests {
             huge_delta.validate(&bounds),
             Err(ActionValidationError::ArmDeltaTooLarge { joint: 0, .. })
         ));
+    }
+
+    #[test]
+    fn mission_control_arm_actions_validate_and_track_motion() {
+        let bounds = ActionBounds::default();
+
+        let move_ticks = RobotAction::MoveArmTicks {
+            ticks: [Some(2047), None, Some(2081), None, None, None],
+            speed: Some(220),
+            torque_limit: Some(480),
+        };
+        assert!(move_ticks.validate(&bounds).is_ok());
+        assert!(move_ticks.causes_motion());
+
+        let noop_ticks = RobotAction::MoveArmTicks {
+            ticks: [None; SO101_JOINT_COUNT],
+            speed: None,
+            torque_limit: None,
+        };
+        assert!(noop_ticks.validate(&bounds).is_ok());
+        assert!(!noop_ticks.causes_motion());
+
+        let bad_ticks = RobotAction::MoveArmTicks {
+            ticks: [Some(5000), None, None, None, None, None],
+            speed: None,
+            torque_limit: None,
+        };
+        assert!(matches!(
+            bad_ticks.validate(&bounds),
+            Err(ActionValidationError::ArmTicksOutOfRange { joint: 0, .. })
+        ));
+
+        let bad_speed = RobotAction::MoveArmTicks {
+            ticks: [Some(2048), None, None, None, None, None],
+            speed: Some(0),
+            torque_limit: None,
+        };
+        assert!(matches!(
+            bad_speed.validate(&bounds),
+            Err(ActionValidationError::ArmSpeedTicksOutOfRange { value: 0, .. })
+        ));
+
+        let bad_torque = RobotAction::MoveArmTicks {
+            ticks: [Some(2048), None, None, None, None, None],
+            speed: Some(200),
+            torque_limit: Some(1001),
+        };
+        assert!(matches!(
+            bad_torque.validate(&bounds),
+            Err(ActionValidationError::ArmTorqueLimitOutOfRange { value: 1001, .. })
+        ));
+
+        let relax = RobotAction::SetArmTorque { enabled: false };
+        assert!(relax.validate(&bounds).is_ok());
+        assert!(!relax.causes_motion());
+
+        let upright = RobotAction::GoPreset {
+            preset: ArmPreset::Upright,
+        };
+        assert!(upright.validate(&bounds).is_ok());
+        assert!(upright.causes_motion());
+
+        let rest = RobotAction::GoPreset {
+            preset: ArmPreset::Rest,
+        };
+        assert!(rest.validate(&bounds).is_ok());
+        assert!(rest.causes_motion());
     }
 }
