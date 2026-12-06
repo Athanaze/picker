@@ -47,30 +47,18 @@ export function parsePkJfFrame(buffer) {
   };
 }
 
-function loadRotation(camName) {
-  try {
-    const saved = window.localStorage.getItem(`picker.ui.cam.rot.${camName}`);
-    const deg = Number.parseInt(saved || "0", 10);
-    return deg === 90 || deg === 180 || deg === 270 ? deg : 0;
-  } catch {
-    return 0;
-  }
-}
-
-function saveRotation(camName, deg) {
-  try {
-    window.localStorage.setItem(`picker.ui.cam.rot.${camName}`, String(deg));
-  } catch {
-    // ignore storage quota / private mode
-  }
+function sanitizeRotationDeg(deg) {
+  return deg === 90 || deg === 180 || deg === 270 ? deg : 0;
 }
 
 class CameraStreamCard {
-  constructor(camInfo, onFpsSample) {
+  constructor(camInfo, { onFpsSample, onControlSynced } = {}) {
     this.name = camInfo.name;
     this.info = camInfo;
     this.onFpsSample = onFpsSample;
-    this.rotation = loadRotation(this.name);
+    this.onControlSynced = onControlSynced;
+    this.rotation = sanitizeRotationDeg(camInfo.rotationDeg);
+    this.rotationSyncUntilMs = 0;
     this.flashOn = false;
 
     // 1-slot zero-backlog decode latch
@@ -124,28 +112,43 @@ class CameraStreamCard {
     const tools = document.createElement("div");
     tools.className = "cam-tools";
 
-    this.elBtnRot = document.createElement("button");
-    this.elBtnRot.type = "button";
-    this.elBtnRot.className = "btn btn-ghost btn-xs mono";
-    this.elBtnRot.title = "Cycle rotation 0° / 90° / 180° / 270° (saved per camera)";
-    this.elBtnRot.addEventListener("click", () => {
-      this.setRotation((this.rotation + 90) % 360);
+    const rotGroup = document.createElement("div");
+    rotGroup.className = "cam-rot-group";
+    rotGroup.title = "Synced to server & LLM harness";
+
+    this.elBtnRotCcw = document.createElement("button");
+    this.elBtnRotCcw.type = "button";
+    this.elBtnRotCcw.className = "btn btn-ghost btn-xs mono";
+    this.elBtnRotCcw.textContent = "↺ -90°";
+    this.elBtnRotCcw.title = "Rotate -90° (Synced to server & LLM harness)";
+    this.elBtnRotCcw.addEventListener("click", () => {
+      this.requestRotation((this.rotation + 270) % 360);
     });
 
-    this.elBtnSnap90 = document.createElement("button");
-    this.elBtnSnap90.type = "button";
-    this.elBtnSnap90.className = "btn btn-ghost btn-xs mono";
-    this.elBtnSnap90.textContent = "90°";
-    this.elBtnSnap90.title = "Quick-toggle 90° upright rotation (e.g. sideways OV7670)";
-    this.elBtnSnap90.addEventListener("click", () => {
-      this.setRotation(this.rotation === 90 ? 0 : 90);
+    this.elRotBadge = document.createElement("button");
+    this.elRotBadge.type = "button";
+    this.elRotBadge.className = "cam-rot-badge mono";
+    this.elRotBadge.title = "Canonical orientation (click to reset to 0°; Synced to server & LLM harness)";
+    this.elRotBadge.addEventListener("click", () => {
+      this.requestRotation(this.rotation === 0 ? 90 : 0);
     });
+
+    this.elBtnRotCw = document.createElement("button");
+    this.elBtnRotCw.type = "button";
+    this.elBtnRotCw.className = "btn btn-ghost btn-xs mono";
+    this.elBtnRotCw.textContent = "↻ +90°";
+    this.elBtnRotCw.title = "Rotate +90° (Synced to server & LLM harness)";
+    this.elBtnRotCw.addEventListener("click", () => {
+      this.requestRotation((this.rotation + 90) % 360);
+    });
+
+    rotGroup.append(this.elBtnRotCcw, this.elRotBadge, this.elBtnRotCw);
 
     const btnSnap = document.createElement("button");
     btnSnap.type = "button";
     btnSnap.className = "btn btn-ghost btn-xs";
-    btnSnap.textContent = "Snapshot";
-    btnSnap.title = "Download current frame";
+    btnSnap.textContent = "Snap";
+    btnSnap.title = "Download oriented snapshot";
     btnSnap.addEventListener("click", () => this.downloadSnapshot());
 
     const btnFs = document.createElement("button");
@@ -155,7 +158,7 @@ class CameraStreamCard {
     btnFs.title = "Toggle fullscreen feed";
     btnFs.addEventListener("click", () => this.toggleFullscreen());
 
-    tools.append(this.elBtnRot, this.elBtnSnap90, btnSnap, btnFs);
+    tools.append(rotGroup, btnSnap, btnFs);
     bar.append(idGroup, tools);
     card.appendChild(bar);
 
@@ -277,20 +280,51 @@ class CameraStreamCard {
     return v;
   }
 
-  setRotation(deg) {
-    this.rotation = deg;
-    saveRotation(this.name, deg);
+  applyRotationLocal(deg) {
+    const clean = sanitizeRotationDeg(deg);
+    const changed = this.rotation !== clean;
+    this.rotation = clean;
     this.applyRotationUi();
     // Re-render last frame immediately if cached
-    if (this.lastFrame && !this.busy) {
+    if (changed && this.lastFrame && !this.busy) {
       this.decodeAndRender(this.lastFrame);
     }
   }
 
+  async requestRotation(deg) {
+    const next = sanitizeRotationDeg(deg);
+    const prev = this.rotation;
+    // Optimistic UI update while POST /cameras/{name}/control syncs to server + LLM
+    this.rotationSyncUntilMs = performance.now() + 1500;
+    this.applyRotationLocal(next);
+
+    const url = `/cameras/${encodeURIComponent(this.name)}/control`;
+    try {
+      const res = await apiPostJson(url, { rotation_deg: next });
+      if (res.ok) {
+        const confirmed = sanitizeRotationDeg(res.data?.rotation_deg ?? next);
+        this.info = { ...this.info, rotationDeg: confirmed };
+        this.rotationSyncUntilMs = 0;
+        this.applyRotationLocal(confirmed);
+        if (this.onControlSynced) this.onControlSynced();
+        showToast(`${this.name}: rotation ${confirmed}° (synced to server & LLM)`, "ok", 2200);
+      } else {
+        this.rotationSyncUntilMs = 0;
+        this.applyRotationLocal(sanitizeRotationDeg(this.info?.rotationDeg ?? prev));
+        const detail = res.data?.detail || `HTTP ${res.status}`;
+        showToast(`${this.name} rotation failed: ${detail}`, "warn", 3000);
+      }
+    } catch (err) {
+      this.rotationSyncUntilMs = 0;
+      this.applyRotationLocal(sanitizeRotationDeg(this.info?.rotationDeg ?? prev));
+      showToast(`${this.name} rotation error: ${err.message}`, "danger", 3000);
+    }
+  }
+
   applyRotationUi() {
-    this.elBtnRot.textContent = `↻ ${this.rotation}°`;
-    this.elBtnSnap90.className =
-      this.rotation === 90 ? "btn btn-primary btn-xs mono" : "btn btn-ghost btn-xs mono";
+    this.elRotBadge.textContent = `${this.rotation}°`;
+    this.elRotBadge.className =
+      this.rotation !== 0 ? "cam-rot-badge mono rotated" : "cam-rot-badge mono";
   }
 
   async sendCameraControl(payload) {
@@ -361,6 +395,13 @@ class CameraStreamCard {
       this.elCtrlBar.classList.remove("hidden");
     } else {
       this.elCtrlBar.classList.add("hidden");
+    }
+    // Sync canonical rotation_deg from server telemetry (/ws/telemetry & /cameras)
+    const serverRot = sanitizeRotationDeg(info.rotationDeg);
+    if (serverRot === this.rotation) {
+      this.rotationSyncUntilMs = 0;
+    } else if (performance.now() >= this.rotationSyncUntilMs) {
+      this.applyRotationLocal(serverRot);
     }
     // Fill cam FPS from telemetry if WS hasn't delivered a header yet
     if (this.lastFrameAtMs === 0 && typeof info.fps === "number") {
@@ -497,9 +538,11 @@ class CameraStreamCard {
       if (this.onFpsSample) this.onFpsSample();
     }
 
-    const resW = frame.width || bw;
-    const resH = frame.height || bh;
-    this.elHudRes.textContent = `${resW}×${resH}${this.rotation ? ` ↻${this.rotation}°` : ""}`;
+    const rawW = frame.width || bw;
+    const rawH = frame.height || bh;
+    const dispW = rotated ? rawH : rawW;
+    const dispH = rotated ? rawW : rawH;
+    this.elHudRes.textContent = `${dispW}×${dispH}${this.rotation ? ` ↻${this.rotation}°` : ""}`;
     this.elHudSeq.textContent = `#${frame.seq}`;
     this.hudUiFps.textContent = `${this.clientFps.toFixed(1)} fps`;
     this.hudCamFps.textContent = `${frame.camFps.toFixed(1)} fps`;
@@ -561,14 +604,15 @@ class CameraStreamCard {
 }
 
 export class CameraGridManager {
-  constructor() {
+  constructor({ onControlSynced } = {}) {
     this.elGrid = document.getElementById("cam-grid");
     this.elEmpty = document.getElementById("cam-empty-state");
     this.elCountPill = document.getElementById("cam-count-pill");
     this.elAggFps = document.getElementById("cam-agg-fps");
+    this.onControlSynced = onControlSynced;
     this.cards = new Map();
 
-    // Layout toggle buttons (AUTO / 2-UP / 1-UP)
+    // Layout toggle buttons (AUTO / 3-UP / 2-UP / 1-UP)
     const layoutBtns = document.querySelectorAll("[data-cam-layout]");
     layoutBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -593,7 +637,10 @@ export class CameraGridManager {
       seen.add(cam.name);
       let card = this.cards.get(cam.name);
       if (!card) {
-        card = new CameraStreamCard(cam, () => this.updateAggregateFps());
+        card = new CameraStreamCard(cam, {
+          onFpsSample: () => this.updateAggregateFps(),
+          onControlSynced: this.onControlSynced,
+        });
         this.cards.set(cam.name, card);
         this.elGrid.appendChild(card.root);
       }
@@ -609,6 +656,7 @@ export class CameraGridManager {
     }
 
     const count = this.cards.size;
+    this.elGrid.dataset.count = String(count);
     this.elEmpty.classList.toggle("hidden", count > 0);
     this.elCountPill.textContent = `${count} ${count === 1 ? "CAM" : "CAMS"}`;
     this.elCountPill.className = count > 0 ? "pill pill-cyan mono" : "pill pill-neutral mono";

@@ -877,6 +877,7 @@ EOF
   # 6. Install picker-server.service ready for instant binary deployment
   log "6/6 Installing picker-server.service..."
   sed -e "s|^User=pi$|User=${USERNAME}|" -e "s|^Group=pi$|Group=${USERNAME}|" \
+    -e "s|^ReadWritePaths=-/home/pi$|ReadWritePaths=-/home/${USERNAME}|" \
     "${SCRIPT_DIR}/picker-server.service" > "${root_mnt}/etc/systemd/system/picker-server.service"
   chmod 0644 "${root_mnt}/etc/systemd/system/picker-server.service"
 
@@ -884,10 +885,15 @@ EOF
 # Runtime environment & CLI arguments for /usr/local/bin/picker-server
 PICKER_LISTEN="0.0.0.0:8080"
 PICKER_PCB_PORT="/dev/picker-hand-pcb"
-# Uncomment once servo adapters & webcams are plugged in:
+# Uncomment once servo adapters & cameras are plugged in:
 # PICKER_ARM_PORT="/dev/picker-so101"
 # PICKER_HAND_PORT="/dev/picker-hand-servos"
-# PICKER_SERVER_ARGS="--v4l2-cam wrist=/dev/picker-cam-0:640x480@30 --v4l2-cam overhead=/dev/picker-cam-1:640x480@30"
+# PICKER_OV2640_CAM="ov2640=/dev/ttyAMA0:2000000"
+# PICKER_OV7670_CAM="ov7670=/dev/ttyUSB0:921600"
+# PICKER_V4L2_CAM="webcam=/dev/picker-webcam:640x480@30"
+# PICKER_ESP32_CAM="front=http://cam-front.local:81/stream"
+# PICKER_UPRIGHT_POSE_PATH="/home/pi/so101_upright_pose.json"
+# PICKER_CAMERA_ORIENTATIONS_PATH="/home/pi/camera_orientations.json"
 PICKER_SERVER_ARGS=""
 RUST_LOG=info
 EOF

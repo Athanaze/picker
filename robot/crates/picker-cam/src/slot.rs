@@ -14,6 +14,11 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use tokio::sync::watch;
 
+use crate::orient::{
+    bytes_from_arc_vec, is_valid_rotation_deg, rotate_jpeg_cw, JpegRotateError, OrientedFrame,
+};
+use crate::serial_port::parse_jpeg_dimensions;
+
 /// Canonical transport identifier for Linux V4L2 MJPEG cameras.
 pub const TRANSPORT_V4L2: &str = "v4l2";
 /// Canonical transport identifier for Wi-Fi/HTTP ESP32-CAM MJPEG streams.
@@ -30,14 +35,17 @@ const FPS_EMA_ALPHA: f32 = 0.25;
 /// Upper clamp on single-interval instantaneous FPS to ignore duplicate/zero-delta timestamps.
 const MAX_INSTANT_FPS: f32 = 240.0;
 
-/// Live runtime camera tuning commands (e.g. for `serial-ov2640` via Mission Control).
+/// Live runtime camera tuning commands (e.g. for `serial-ov2640` hardware settings plus
+/// server-canonical `rotation_deg` orientation supported by ALL cameras).
 ///
-/// Uses untagged JSON so both concise UI payloads (`{"res":"VGA"}`, `{"qual":12}`,
-/// `{"flash":true}`, `{"baud":2000000}`) and tagged payloads (`{"cmd":"set_res","res":"VGA"}`)
-/// deserialize cleanly into the exact same enum.
+/// Uses untagged JSON so both concise UI payloads (`{"rotation_deg":90}`, `{"res":"VGA"}`,
+/// `{"qual":12}`, `{"flash":true}`, `{"baud":2000000}`) and tagged payloads
+/// (`{"cmd":"set_res","res":"VGA"}`) deserialize cleanly into the exact same enum.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum CameraControl {
+    /// Set canonical clockwise rotation (`0`, `90`, `180`, `270` degrees) synced across UI & LLM.
+    SetRotation { rotation_deg: u16 },
     /// Change capture resolution (`QQVGA`, `QVGA`, `CIF`, `HVGA`, `VGA`, `SVGA`, `XGA`, `SXGA`, `UXGA`).
     SetRes { res: String },
     /// Change JPEG quality (`4..=63`; lower value = higher image quality / larger bytes).
@@ -55,6 +63,15 @@ impl CameraControl {
     /// Validates command parameters against firmware-accepted ranges before enqueueing.
     pub fn validate(&self) -> Result<(), CameraControlError> {
         match self {
+            Self::SetRotation { rotation_deg } => {
+                if is_valid_rotation_deg(*rotation_deg) {
+                    Ok(())
+                } else {
+                    Err(CameraControlError::InvalidParam(format!(
+                        "unsupported rotation_deg {rotation_deg} (expected 0, 90, 180, or 270)"
+                    )))
+                }
+            }
             Self::SetRes { res } => {
                 let upper = res.trim().to_ascii_uppercase();
                 if matches!(
@@ -132,6 +149,9 @@ pub struct CameraStats {
     pub width: u16,
     /// Latest frame height in pixels.
     pub height: u16,
+    /// Canonical clockwise rotation in degrees (`0`, `90`, `180`, or `270`), shared by UI & LLM.
+    #[serde(default)]
+    pub rotation_deg: u16,
     /// Monotonic sequence number of the latest published frame.
     pub seq: u64,
     /// Host `CLOCK_MONOTONIC` capture timestamp of the latest frame in microseconds.
@@ -160,7 +180,10 @@ fn infer_transport(source: &str) -> &'static str {
         TRANSPORT_MOCK
     } else if source.starts_with("http://") || source.starts_with("https://") {
         TRANSPORT_ESP32_HTTP
-    } else if source.starts_with("/dev/video") {
+    } else if source.starts_with("/dev/video")
+        || source.contains("picker-webcam")
+        || source.contains("picker-cam")
+    {
         TRANSPORT_V4L2
     } else if source.contains("ttyAMA") || source.contains("ov2640") {
         TRANSPORT_SERIAL_OV2640
@@ -181,6 +204,7 @@ pub struct LatestFrameSlot {
     connected: AtomicBool,
     width: AtomicU16,
     height: AtomicU16,
+    rotation_deg: AtomicU16,
     wire_ms: AtomicU16,
     fps_bits: AtomicU32,
     frame_bytes: AtomicU32,
@@ -227,6 +251,7 @@ impl LatestFrameSlot {
             connected: AtomicBool::new(false),
             width: AtomicU16::new(width.min(u16::MAX as u32) as u16),
             height: AtomicU16::new(height.min(u16::MAX as u32) as u16),
+            rotation_deg: AtomicU16::new(0),
             wire_ms: AtomicU16::new(0),
             fps_bits: AtomicU32::new(0.0f32.to_bits()),
             frame_bytes: AtomicU32::new(0),
@@ -346,6 +371,100 @@ impl LatestFrameSlot {
         frame
     }
 
+    /// Returns the canonical clockwise rotation (`0`, `90`, `180`, or `270` degrees).
+    #[inline]
+    pub fn rotation_deg(&self) -> u16 {
+        self.rotation_deg.load(Ordering::Acquire)
+    }
+
+    /// Sets the canonical clockwise rotation (`0`, `90`, `180`, or `270` degrees).
+    pub fn set_rotation_deg(&self, deg: u16) -> Result<u16, CameraControlError> {
+        if !is_valid_rotation_deg(deg) {
+            return Err(CameraControlError::InvalidParam(format!(
+                "unsupported rotation_deg {deg} (expected 0, 90, 180, or 270)"
+            )));
+        }
+        self.rotation_deg.store(deg, Ordering::Release);
+        Ok(deg)
+    }
+
+    /// Returns the latest frame oriented according to [`Self::rotation_deg`].
+    ///
+    /// - When `rotation_deg == 0`: **zero-copy pass-through** (no pixel decode or memcpy).
+    /// - When `rotation_deg != 0`: pure-Rust CW pixel rotation & baseline JPEG encode (Q85).
+    pub fn latest_oriented_jpeg(&self) -> Option<Result<OrientedFrame, JpegRotateError>> {
+        let frame = self.latest()?;
+        let deg = self.rotation_deg();
+        if deg == 0 {
+            let (w, h) = parse_jpeg_dimensions(frame.jpeg.as_slice()).unwrap_or((
+                frame.width.min(u32::from(u16::MAX)) as u16,
+                frame.height.min(u32::from(u16::MAX)) as u16,
+            ));
+            return Some(Ok(OrientedFrame {
+                jpeg: bytes_from_arc_vec(frame.jpeg),
+                width: w,
+                height: h,
+                seq: frame.seq,
+                capture_us: frame.capture_us,
+                rotation_deg: 0,
+            }));
+        }
+        Some(
+            rotate_jpeg_cw(frame.jpeg.as_slice(), deg).map(|(jpeg, width, height)| {
+                OrientedFrame {
+                    jpeg,
+                    width,
+                    height,
+                    seq: frame.seq,
+                    capture_us: frame.capture_us,
+                    rotation_deg: deg,
+                }
+            }),
+        )
+    }
+
+    /// Async version of [`Self::latest_oriented_jpeg`]: stays inline zero-copy when `rotation_deg == 0`
+    /// and offloads JPEG pixel rotation to `tokio::task::spawn_blocking` when `rotation_deg != 0`.
+    pub async fn latest_oriented_jpeg_async(
+        self: &Arc<Self>,
+    ) -> Option<Result<OrientedFrame, JpegRotateError>> {
+        let frame = self.latest()?;
+        let deg = self.rotation_deg();
+        if deg == 0 {
+            let (w, h) = parse_jpeg_dimensions(frame.jpeg.as_slice()).unwrap_or((
+                frame.width.min(u32::from(u16::MAX)) as u16,
+                frame.height.min(u32::from(u16::MAX)) as u16,
+            ));
+            return Some(Ok(OrientedFrame {
+                jpeg: bytes_from_arc_vec(frame.jpeg),
+                width: w,
+                height: h,
+                seq: frame.seq,
+                capture_us: frame.capture_us,
+                rotation_deg: 0,
+            }));
+        }
+        match tokio::task::spawn_blocking(move || {
+            rotate_jpeg_cw(frame.jpeg.as_slice(), deg).map(|(jpeg, width, height)| {
+                OrientedFrame {
+                    jpeg,
+                    width,
+                    height,
+                    seq: frame.seq,
+                    capture_us: frame.capture_us,
+                    rotation_deg: deg,
+                }
+            })
+        })
+        .await
+        {
+            Ok(res) => Some(res),
+            Err(err) => Some(Err(JpegRotateError::Encode(format!(
+                "rotation worker join error: {err}"
+            )))),
+        }
+    }
+
     /// Subscribes to live latest-frame updates (for `/ws/cam/{name}` and `/stream.mjpg`)
     /// with zero polling (`rx.changed().await`) and drop-oldest semantics.
     pub fn subscribe(&self) -> watch::Receiver<Option<CapturedFrame>> {
@@ -391,8 +510,15 @@ impl LatestFrameSlot {
     }
 
     /// Validates and dispatches a live `CameraControl` command to this camera driver.
+    ///
+    /// `CameraControl::SetRotation` is handled canonically on the slot for ALL cameras
+    /// (including V4L2, OV7670, ESP32, and Mock) without requiring hardware sensor controls.
     pub fn send_control(&self, cmd: CameraControl) -> Result<(), CameraControlError> {
         cmd.validate()?;
+        if let CameraControl::SetRotation { rotation_deg } = cmd {
+            self.set_rotation_deg(rotation_deg)?;
+            return Ok(());
+        }
         let cb = self
             .control
             .read()
@@ -423,6 +549,7 @@ impl LatestFrameSlot {
             frame_bytes,
             width: self.width.load(Ordering::Relaxed),
             height: self.height.load(Ordering::Relaxed),
+            rotation_deg: self.rotation_deg.load(Ordering::Acquire),
             seq,
             capture_ts_us,
             drop_count: frames_overwritten.saturating_add(driver_drops),
@@ -464,6 +591,26 @@ impl CameraRegistry {
             .get(name)
             .ok_or_else(|| CameraControlError::NotFound(name.to_string()))?;
         slot.send_control(cmd)
+    }
+
+    /// Sets canonical clockwise rotation (`0 | 90 | 180 | 270`) on a registered camera.
+    pub fn set_rotation_deg(&self, name: &str, deg: u16) -> Result<u16, CameraControlError> {
+        let slot = self
+            .get(name)
+            .ok_or_else(|| CameraControlError::NotFound(name.to_string()))?;
+        slot.set_rotation_deg(deg)
+    }
+
+    /// Returns a map of canonical `rotation_deg` values across all registered cameras.
+    pub fn orientations(&self) -> BTreeMap<String, u16> {
+        self.slots
+            .read()
+            .map(|m| {
+                m.iter()
+                    .map(|(name, slot)| (name.clone(), slot.rotation_deg()))
+                    .collect()
+            })
+            .unwrap_or_default()
     }
 
     pub fn list_stats(&self) -> Vec<CameraStats> {
@@ -709,5 +856,20 @@ mod tests {
 
         slot.detach_control();
         assert!(!slot.supports_control());
+
+        // Rotation works on ALL cameras even without a hardware control callback attached!
+        reg.send_control("ov2640", CameraControl::SetRotation { rotation_deg: 90 })
+            .unwrap();
+        assert_eq!(slot.rotation_deg(), 90);
+        assert_eq!(slot.stats().rotation_deg, 90);
+        assert!(matches!(
+            reg.send_control("ov2640", CameraControl::SetRotation { rotation_deg: 45 }),
+            Err(CameraControlError::InvalidParam(_))
+        ));
+        let cmd_rot = CameraControl::deserialize(MapDeserializer::<_, DeError>::new(
+            [("rotation_deg", 270u16)].into_iter(),
+        ))
+        .unwrap();
+        assert_eq!(cmd_rot, CameraControl::SetRotation { rotation_deg: 270 });
     }
 }

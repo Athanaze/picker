@@ -6,6 +6,7 @@
 pub mod crc32;
 pub mod esp32_mjpeg;
 pub mod mock;
+pub mod orient;
 pub mod serial_ov2640;
 pub mod serial_ov7670;
 pub mod serial_port;
@@ -15,6 +16,10 @@ pub mod v4l2;
 pub use crc32::{crc32_ieee, crc32_ieee_update};
 pub use esp32_mjpeg::{Esp32MjpegConfig, Esp32MjpegHandle, MjpegStreamParser};
 pub use mock::{build_valid_test_jpeg, MockCamera, MockCameraConfig};
+pub use orient::{
+    build_asymmetric_test_jpeg, is_valid_rotation_deg, rotate_jpeg_cw, JpegRotateError,
+    OrientedFrame, DEFAULT_ORIENTED_JPEG_QUALITY,
+};
 pub use serial_ov2640::{
     encode_ov2640_packet, resolution_dimensions, Ov2640Packet, Ov2640ParseEvent,
     Ov2640StreamParser, SerialOv2640Config, SerialOv2640Handle, MSG_BOOT, MSG_JPEG, MSG_OTA_ACK,
@@ -35,4 +40,7 @@ pub use slot::{
     LatestFrameSlot, TRANSPORT_ESP32_HTTP, TRANSPORT_MOCK, TRANSPORT_SERIAL_OV2640,
     TRANSPORT_SERIAL_OV7670, TRANSPORT_V4L2,
 };
-pub use v4l2::{V4l2CameraConfig, V4l2CameraError, V4l2CameraHandle, V4L2_PIX_FMT_MJPEG};
+pub use v4l2::{
+    fourcc_to_string, is_supported_jpeg_fourcc, validate_and_trim_jpeg_frame, V4l2CameraConfig,
+    V4l2CameraError, V4l2CameraHandle, V4L2_PIX_FMT_JPEG, V4L2_PIX_FMT_MJPEG,
+};

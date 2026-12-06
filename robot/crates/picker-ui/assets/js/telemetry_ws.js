@@ -155,6 +155,7 @@ function normalizeCamera(cam) {
     frameBytes: s.frame_bytes ?? s.last_frame_bytes ?? 0,
     width: s.width ?? 0,
     height: s.height ?? 0,
+    rotationDeg: [0, 90, 180, 270].includes(s.rotation_deg) ? s.rotation_deg : 0,
     seq: s.seq ?? s.last_seq ?? 0,
     captureTsUs: s.capture_ts_us ?? s.last_capture_us ?? 0,
     dropCount: s.drop_count ?? s.frames_overwritten ?? 0,
@@ -176,7 +177,9 @@ function inferTransport(source, name) {
     return "serial-ov7670";
   }
   if (src.includes("mock")) return "mock";
-  if (src.startsWith("/dev/video")) return "v4l2";
+  if (src.startsWith("/dev/video") || src.includes("picker-webcam") || src.includes("picker-cam")) {
+    return "v4l2";
+  }
   if (src.startsWith("http")) return "esp32-http";
   return src || "camera";
 }

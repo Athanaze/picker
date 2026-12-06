@@ -9,7 +9,12 @@ import { SensorsPanel } from "/ui/sensors_panel.js";
 import { TelemetryClient } from "/ui/telemetry_ws.js";
 
 function bootMissionControl() {
-  const camGrid = new CameraGridManager();
+  let telemetryClient = null;
+  const camGrid = new CameraGridManager({
+    onControlSynced: () => {
+      if (telemetryClient) telemetryClient.fetchStateOnce();
+    },
+  });
   const llmPanel = new LlmPanel();
 
   let safetyBar = null;
@@ -52,7 +57,7 @@ function bootMissionControl() {
     },
   });
 
-  const telemetryClient = new TelemetryClient({
+  telemetryClient = new TelemetryClient({
     onStatus: (status) => {
       safetyBar.updateWsStatus(status);
     },

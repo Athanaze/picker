@@ -2,13 +2,15 @@
 //! V4L2/ESP32/serial/mock cameras, Feetech arm/hand/rover actuators, host system monitor,
 //! and the unified OpenAI/`agy-openai-proxy` LLM agent controller.
 
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, RwLock};
 use std::time::Duration;
 
 use picker_cam::{
-    CameraRegistry, CameraStats, Esp32MjpegHandle, LatestFrameSlot, MockCamera, MockCameraConfig,
-    SerialOv2640Handle, SerialOv7670Handle, V4l2CameraHandle,
+    is_valid_rotation_deg, CameraRegistry, CameraStats, Esp32MjpegHandle, LatestFrameSlot,
+    MockCamera, MockCameraConfig, SerialOv2640Handle, SerialOv7670Handle, V4l2CameraHandle,
 };
 use picker_core::{
     monotonic_us, ArmHandState, CrashEvent, CrashReason, PcbTelemetry, RobotAction, SafetyError,
@@ -24,6 +26,7 @@ use picker_servos::{
 use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use tokio::sync::watch;
+use tracing::{info, warn};
 
 use crate::agent::{AgentController, AgentStatus};
 use crate::sysmon::{SystemMonitor, SystemSnapshot};
@@ -125,13 +128,26 @@ pub struct AppState {
     pub blocked_actions_count: AtomicU64,
     pub estop_event_tx: watch::Sender<u64>,
     pub estop_event_rx: watch::Receiver<u64>,
+    pub camera_orientations_path: RwLock<Option<PathBuf>>,
+    pub saved_orientations: Mutex<BTreeMap<String, u16>>,
     pub handles: RuntimeHandles,
 }
 
 impl AppState {
-    /// Cleanly halts serial camera streams (`STREAM_OFF\n` / `'x'`) on graceful shutdown so
-    /// ESP32 cameras return to idle immediately even if WebSocket clients are still connected.
+    /// Cleanly halts V4L2, HTTP, and serial camera streams (`VIDIOC_STREAMOFF`, `STREAM_OFF\n`,
+    /// `'x'`) on graceful shutdown so camera devices return to idle immediately even if
+    /// WebSocket clients are still connected.
     pub fn shutdown_cameras(&self) {
+        if let Ok(mut cams) = self.handles.v4l2_cameras.lock() {
+            for cam in cams.iter_mut() {
+                cam.shutdown();
+            }
+        }
+        if let Ok(mut cams) = self.handles.esp32_cameras.lock() {
+            for cam in cams.drain(..) {
+                cam.abort();
+            }
+        }
         if let Ok(mut cams) = self.handles.ov2640_cameras.lock() {
             for cam in cams.iter_mut() {
                 cam.shutdown();
@@ -141,6 +157,120 @@ impl AppState {
             for cam in cams.iter_mut() {
                 cam.shutdown();
             }
+        }
+    }
+
+    /// Configures the optional JSON persistence path for per-camera 90° CW rotations and
+    /// immediately loads any saved orientations into currently registered camera slots.
+    pub fn set_camera_orientations_path(&self, path: Option<PathBuf>) {
+        if let Ok(mut guard) = self.camera_orientations_path.write() {
+            *guard = path;
+        }
+        self.load_camera_orientations();
+    }
+
+    /// Loads persisted per-camera `rotation_deg` entries from `camera_orientations_path` (if set
+    /// and present on disk) and applies them to all matching registered camera slots.
+    pub fn load_camera_orientations(&self) {
+        let Some(path) = self
+            .camera_orientations_path
+            .read()
+            .ok()
+            .and_then(|g| g.clone())
+        else {
+            return;
+        };
+        let raw = match std::fs::read_to_string(&path) {
+            Ok(s) => s,
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => return,
+            Err(err) => {
+                warn!(
+                    path = %path.display(),
+                    error = %err,
+                    "failed to read camera orientations file; continuing with default 0 deg"
+                );
+                return;
+            }
+        };
+        let parsed: BTreeMap<String, u16> = match serde_json::from_str(&raw) {
+            Ok(map) => map,
+            Err(err) => {
+                warn!(
+                    path = %path.display(),
+                    error = %err,
+                    "failed to parse camera orientations JSON; continuing with default 0 deg"
+                );
+                return;
+            }
+        };
+
+        let mut valid_map = BTreeMap::new();
+        let mut applied = 0usize;
+        for (name, deg) in parsed {
+            if !is_valid_rotation_deg(deg) {
+                warn!(
+                    camera = %name,
+                    rotation_deg = deg,
+                    "ignoring invalid saved camera rotation_deg (expected 0/90/180/270)"
+                );
+                continue;
+            }
+            valid_map.insert(name.clone(), deg);
+            if let Some(slot) = self.cameras.get(&name) {
+                if slot.set_rotation_deg(deg).is_ok() {
+                    applied += 1;
+                }
+            }
+        }
+        if let Ok(mut saved) = self.saved_orientations.lock() {
+            *saved = valid_map;
+        }
+        info!(
+            path = %path.display(),
+            applied,
+            "loaded persisted camera orientations"
+        );
+    }
+
+    /// Updates saved camera orientations and atomically persists them to `camera_orientations_path`
+    /// if configured (graceful no-op if path is unset).
+    pub fn persist_camera_orientation(&self, name: &str, deg: u16) {
+        let snapshot = {
+            let mut saved = self
+                .saved_orientations
+                .lock()
+                .expect("saved_orientations lock");
+            for (cam_name, cam_deg) in self.cameras.orientations() {
+                saved.entry(cam_name).or_insert(cam_deg);
+            }
+            saved.insert(name.to_string(), deg);
+            saved.clone()
+        };
+
+        let Some(path) = self
+            .camera_orientations_path
+            .read()
+            .ok()
+            .and_then(|g| g.clone())
+        else {
+            return;
+        };
+
+        if let Err(err) = write_orientations_atomic(&path, &snapshot) {
+            warn!(
+                path = %path.display(),
+                camera = %name,
+                rotation_deg = deg,
+                error = %err,
+                "failed to persist camera orientations JSON"
+            );
+        } else {
+            info!(
+                path = %path.display(),
+                camera = %name,
+                rotation_deg = deg,
+                "persisted camera orientations"
+            );
         }
     }
 
@@ -229,6 +359,8 @@ impl AppState {
             blocked_actions_count: AtomicU64::new(0),
             estop_event_tx,
             estop_event_rx,
+            camera_orientations_path: RwLock::new(None),
+            saved_orientations: Mutex::new(BTreeMap::new()),
             handles: RuntimeHandles {
                 watchdog: Some(watchdog),
                 pcb_reader: None,
@@ -374,4 +506,29 @@ impl AppState {
             }
         }
     }
+}
+
+fn write_orientations_atomic(path: &Path, map: &BTreeMap<String, u16>) -> std::io::Result<()> {
+    if let Some(parent) = path.parent() {
+        if !parent.as_os_str().is_empty() {
+            std::fs::create_dir_all(parent)?;
+        }
+    }
+    let json = serde_json::to_string_pretty(map)
+        .map_err(|e| std::io::Error::new(std::io::ErrorKind::InvalidData, e))?;
+    let file_name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("camera_orientations.json");
+    let tmp_name = format!(".{file_name}.tmp.{}", std::process::id());
+    let tmp_path = path.with_file_name(tmp_name);
+    {
+        use std::io::Write;
+        let mut f = std::fs::File::create(&tmp_path)?;
+        f.write_all(json.as_bytes())?;
+        f.write_all(b"\n")?;
+        let _ = f.sync_all();
+    }
+    std::fs::rename(&tmp_path, path)?;
+    Ok(())
 }

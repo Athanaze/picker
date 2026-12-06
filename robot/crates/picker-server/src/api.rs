@@ -5,7 +5,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::body::Body;
-use axum::extract::{Path, State};
+use axum::extract::{Path, Query, State};
 use axum::http::{header, HeaderMap, HeaderValue, StatusCode};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
@@ -15,6 +15,7 @@ use picker_cam::{CameraControl, CameraControlError, CameraStats};
 use picker_core::{monotonic_us, ArmHandState, CrashEvent, RobotAction, SafetyError};
 use picker_pcb::CrashKind;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 use tokio_stream::wrappers::WatchStream;
 use tokio_stream::StreamExt;
 
@@ -48,6 +49,8 @@ pub struct HealthResponse {
 pub struct CameraInfo {
     pub stats: CameraStats,
     pub latest_url: String,
+    #[serde(default)]
+    pub snapshot_url: String,
     pub stream_url: String,
     #[serde(default)]
     pub ws_url: String,
@@ -58,6 +61,23 @@ pub struct CameraControlResponse {
     pub ok: bool,
     pub camera: String,
     pub command: CameraControl,
+    #[serde(default)]
+    pub rotation_deg: u16,
+}
+
+#[derive(Debug, Default, Deserialize)]
+struct SnapshotQuery {
+    #[serde(default)]
+    raw: Option<String>,
+}
+
+impl SnapshotQuery {
+    fn is_raw(&self) -> bool {
+        matches!(
+            self.raw.as_deref().map(str::trim),
+            Some("1") | Some("true") | Some("TRUE") | Some("yes") | Some("YES")
+        )
+    }
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -96,6 +116,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/state", get(get_state))
         .route("/cameras", get(get_cameras))
         .route("/cameras/{name}/latest.jpg", get(get_camera_latest_jpeg))
+        .route("/cameras/{name}/snapshot.jpg", get(get_camera_snapshot_jpeg))
         .route("/cameras/{name}/stream.mjpg", get(get_camera_stream_mjpg))
         .route("/cameras/{name}/control", post(post_camera_control))
         .route("/action", post(post_action))
@@ -133,11 +154,13 @@ async fn get_cameras(State(state): State<Arc<AppState>>) -> Json<Vec<CameraInfo>
         .into_iter()
         .map(|stats| {
             let latest_url = format!("/cameras/{}/latest.jpg", stats.name);
+            let snapshot_url = format!("/cameras/{}/snapshot.jpg", stats.name);
             let stream_url = format!("/cameras/{}/stream.mjpg", stats.name);
             let ws_url = format!("/ws/cam/{}", stats.name);
             CameraInfo {
                 stats,
                 latest_url,
+                snapshot_url,
                 stream_url,
                 ws_url,
             }
@@ -149,8 +172,21 @@ async fn get_cameras(State(state): State<Arc<AppState>>) -> Json<Vec<CameraInfo>
 async fn get_camera_latest_jpeg(
     State(state): State<Arc<AppState>>,
     Path(name): Path<String>,
+    Query(query): Query<SnapshotQuery>,
 ) -> Response {
-    let Some(slot) = state.cameras.get(&name) else {
+    serve_camera_jpeg_snapshot(&state, &name, query.is_raw()).await
+}
+
+async fn get_camera_snapshot_jpeg(
+    State(state): State<Arc<AppState>>,
+    Path(name): Path<String>,
+    Query(query): Query<SnapshotQuery>,
+) -> Response {
+    serve_camera_jpeg_snapshot(&state, &name, query.is_raw()).await
+}
+
+async fn serve_camera_jpeg_snapshot(state: &AppState, name: &str, raw: bool) -> Response {
+    let Some(slot) = state.cameras.get(name) else {
         return (
             StatusCode::NOT_FOUND,
             Json(ErrorBody {
@@ -161,7 +197,48 @@ async fn get_camera_latest_jpeg(
         )
             .into_response();
     };
-    let Some(frame) = slot.latest() else {
+
+    if raw {
+        let Some(frame) = slot.latest() else {
+            return (
+                StatusCode::SERVICE_UNAVAILABLE,
+                Json(ErrorBody {
+                    error: "no_frame_yet".to_string(),
+                    detail: format!("camera '{name}' has not produced a frame yet"),
+                    crash: None,
+                }),
+            )
+                .into_response();
+        };
+
+        let mut headers = HeaderMap::new();
+        headers.insert(header::CONTENT_TYPE, HeaderValue::from_static("image/jpeg"));
+        headers.insert(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("no-store, no-cache, must-revalidate"),
+        );
+        if let Ok(v) = HeaderValue::from_str(&frame.seq.to_string()) {
+            headers.insert("x-frame-seq", v);
+        }
+        if let Ok(v) = HeaderValue::from_str(&frame.capture_us.to_string()) {
+            headers.insert("x-capture-us", v);
+        }
+        headers.insert("x-rotation-deg", HeaderValue::from_static("0"));
+        if let Ok(v) = HeaderValue::from_str(&slot.rotation_deg().to_string()) {
+            headers.insert("x-configured-rotation-deg", v);
+        }
+        if let Ok(v) = HeaderValue::from_str(&frame.width.to_string()) {
+            headers.insert("x-image-width", v);
+        }
+        if let Ok(v) = HeaderValue::from_str(&frame.height.to_string()) {
+            headers.insert("x-image-height", v);
+        }
+        // True zero-copy ownership transfer of Arc<Vec<u8>> into HTTP body Bytes!
+        let body = Bytes::from_owner(ArcBytes(frame.jpeg));
+        return (StatusCode::OK, headers, body).into_response();
+    }
+
+    let Some(oriented_res) = slot.latest_oriented_jpeg_async().await else {
         return (
             StatusCode::SERVICE_UNAVAILABLE,
             Json(ErrorBody {
@@ -173,24 +250,41 @@ async fn get_camera_latest_jpeg(
             .into_response();
     };
 
-    let mut headers = HeaderMap::new();
-    headers.insert(
-        header::CONTENT_TYPE,
-        HeaderValue::from_static("image/jpeg"),
-    );
-    headers.insert(
-        header::CACHE_CONTROL,
-        HeaderValue::from_static("no-store, no-cache, must-revalidate"),
-    );
-    if let Ok(v) = HeaderValue::from_str(&frame.seq.to_string()) {
-        headers.insert("x-frame-seq", v);
+    match oriented_res {
+        Ok(oriented) => {
+            let mut headers = HeaderMap::new();
+            headers.insert(header::CONTENT_TYPE, HeaderValue::from_static("image/jpeg"));
+            headers.insert(
+                header::CACHE_CONTROL,
+                HeaderValue::from_static("no-store, no-cache, must-revalidate"),
+            );
+            if let Ok(v) = HeaderValue::from_str(&oriented.seq.to_string()) {
+                headers.insert("x-frame-seq", v);
+            }
+            if let Ok(v) = HeaderValue::from_str(&oriented.capture_us.to_string()) {
+                headers.insert("x-capture-us", v);
+            }
+            if let Ok(v) = HeaderValue::from_str(&oriented.rotation_deg.to_string()) {
+                headers.insert("x-rotation-deg", v);
+            }
+            if let Ok(v) = HeaderValue::from_str(&oriented.width.to_string()) {
+                headers.insert("x-image-width", v);
+            }
+            if let Ok(v) = HeaderValue::from_str(&oriented.height.to_string()) {
+                headers.insert("x-image-height", v);
+            }
+            (StatusCode::OK, headers, oriented.jpeg).into_response()
+        }
+        Err(err) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(ErrorBody {
+                error: "jpeg_rotate_failed".to_string(),
+                detail: err.to_string(),
+                crash: None,
+            }),
+        )
+            .into_response(),
     }
-    if let Ok(v) = HeaderValue::from_str(&frame.capture_us.to_string()) {
-        headers.insert("x-capture-us", v);
-    }
-    // True zero-copy ownership transfer of Arc<Vec<u8>> into HTTP body Bytes!
-    let body = Bytes::from_owner(ArcBytes(frame.jpeg));
-    (StatusCode::OK, headers, body).into_response()
 }
 
 async fn get_camera_stream_mjpg(
@@ -233,44 +327,107 @@ async fn get_camera_stream_mjpg(
     (StatusCode::OK, headers, Body::from_stream(stream)).into_response()
 }
 
+fn camera_control_error_response(err: CameraControlError) -> Response {
+    let (status, code) = match &err {
+        CameraControlError::NotFound(_) => (StatusCode::NOT_FOUND, "camera_not_found"),
+        CameraControlError::Unsupported(_) => {
+            (StatusCode::BAD_REQUEST, "camera_control_unsupported")
+        }
+        CameraControlError::InvalidParam(_) => (StatusCode::BAD_REQUEST, "invalid_camera_control"),
+        CameraControlError::QueueFull(_) | CameraControlError::ChannelClosed(_) => {
+            (StatusCode::SERVICE_UNAVAILABLE, "camera_control_unavailable")
+        }
+    };
+    (
+        status,
+        Json(ErrorBody {
+            error: code.to_string(),
+            detail: err.to_string(),
+            crash: None,
+        }),
+    )
+        .into_response()
+}
+
 async fn post_camera_control(
     State(state): State<Arc<AppState>>,
     Path(name): Path<String>,
-    Json(cmd): Json<CameraControl>,
+    Json(mut body): Json<Value>,
 ) -> Response {
-    match state.cameras.send_control(&name, cmd.clone()) {
-        Ok(()) => (
-            StatusCode::OK,
-            Json(CameraControlResponse {
-                ok: true,
-                camera: name,
-                command: cmd,
-            }),
-        )
-            .into_response(),
+    // Handle canonical `rotation_deg` FIRST so ALL cameras (v4l2, ov7670, ov2640, esp32, mock)
+    // support synced orientation even when they have no hardware sensor controls attached!
+    let mut applied_rotation: Option<u16> = None;
+    let mut has_remaining_hw_fields = false;
+
+    if let Some(obj) = body.as_object_mut() {
+        if let Some(rot_val) = obj.remove("rotation_deg") {
+            if !rot_val.is_null() {
+                let Some(deg_u64) = rot_val.as_u64() else {
+                    return camera_control_error_response(CameraControlError::InvalidParam(
+                        format!("rotation_deg must be an unsigned integer 0/90/180/270 (got {rot_val})"),
+                    ));
+                };
+                let Ok(deg) = u16::try_from(deg_u64) else {
+                    return camera_control_error_response(CameraControlError::InvalidParam(
+                        format!("unsupported rotation_deg {deg_u64} (expected 0, 90, 180, or 270)"),
+                    ));
+                };
+                if let Err(err) = state.cameras.set_rotation_deg(&name, deg) {
+                    return camera_control_error_response(err);
+                }
+                state.persist_camera_orientation(&name, deg);
+                applied_rotation = Some(deg);
+            }
+        }
+        has_remaining_hw_fields = obj.keys().any(|k| k != "cmd");
+    }
+
+    if let Some(deg) = applied_rotation {
+        if !has_remaining_hw_fields {
+            return (
+                StatusCode::OK,
+                Json(CameraControlResponse {
+                    ok: true,
+                    camera: name,
+                    command: CameraControl::SetRotation { rotation_deg: deg },
+                    rotation_deg: deg,
+                }),
+            )
+                .into_response();
+        }
+    }
+
+    let cmd: CameraControl = match serde_json::from_value(body) {
+        Ok(c) => c,
         Err(err) => {
-            let (status, code) = match &err {
-                CameraControlError::NotFound(_) => (StatusCode::NOT_FOUND, "camera_not_found"),
-                CameraControlError::Unsupported(_) => {
-                    (StatusCode::BAD_REQUEST, "camera_control_unsupported")
-                }
-                CameraControlError::InvalidParam(_) => {
-                    (StatusCode::BAD_REQUEST, "invalid_camera_control")
-                }
-                CameraControlError::QueueFull(_) | CameraControlError::ChannelClosed(_) => {
-                    (StatusCode::SERVICE_UNAVAILABLE, "camera_control_unavailable")
-                }
-            };
+            return camera_control_error_response(CameraControlError::InvalidParam(format!(
+                "invalid camera control payload: {err}"
+            )));
+        }
+    };
+
+    match state.cameras.send_control(&name, cmd.clone()) {
+        Ok(()) => {
+            if let CameraControl::SetRotation { rotation_deg } = cmd {
+                state.persist_camera_orientation(&name, rotation_deg);
+            }
+            let rotation_deg = state
+                .cameras
+                .get(&name)
+                .map(|s| s.rotation_deg())
+                .unwrap_or(0);
             (
-                status,
-                Json(ErrorBody {
-                    error: code.to_string(),
-                    detail: err.to_string(),
-                    crash: None,
+                StatusCode::OK,
+                Json(CameraControlResponse {
+                    ok: true,
+                    camera: name,
+                    command: cmd,
+                    rotation_deg,
                 }),
             )
                 .into_response()
         }
+        Err(err) => camera_control_error_response(err),
     }
 }
 

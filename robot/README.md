@@ -15,7 +15,7 @@ Built with **zero system C library dependencies** (`rustls` + `webpki-roots`, pu
 | [`picker-core`](crates/picker-core/) | Shared telemetry, state, actions, monotonic clock, lock-free seqlock ring | `PcbTelemetry`, `ArmHandState`, `CrashEvent`, `CrashReason` are strictly `Copy` (zero heap alloc on hot path); `CapturedFrame` wraps `Arc<Vec<u8>>` for zero-copy fan-out |
 | [`picker-pcb`](crates/picker-pcb/) | Rev-B2 `STM32G431` serial reader (`termios`), CRC-16/CCITT-FALSE & JSON parser, `MockPcbSource` | Exact wire parity with `hardware/fsr_usb_stm32g431/firmware/src/protocol.c` (`0x01` 24 B, `0x02` text, `0x03` 42 B 4-tier binary, CSV, and `POST`/`STATUS` JSON); zero heap alloc on binary/CSV RX; direct synchronous hook into `picker-safety` |
 | [`picker-safety`](crates/picker-safety/) | Unoverridable `< 1 ms` crash & staleness E-STOP supervisor | Guards all 6 crash triggers (`INT1` hardware latch, `\|a\| > 3.5 g` or `\|Δa\| > 2.5 g`, acoustic mic spike, FSR over-force / short-circuit, `> 100 ms` PCB or `> 150 ms` corridor tag staleness, manual `/estop`); blocks ALL actions until explicit human `clear_estop(confirm_token)` |
-| [`picker-cam`](crates/picker-cam/) | Pure-Rust V4L2 MMAP hardware MJPEG + ESP32-CAM HTTP MJPEG + wired UART `OV2640` / USB-Serial `OV7670` + `MockCamera` | Dedicated OS thread per camera draining frames into a drop-oldest `LatestFrameSlot` (**zero frame queuing latency**) with live `CameraControl` and rolling FPS/wire-ms telemetry; zero `libv4l`/OpenCV deps |
+| [`picker-cam`](crates/picker-cam/) | Pure-Rust V4L2 MMAP hardware MJPEG/JPEG + ESP32-CAM HTTP MJPEG + wired UART `OV2640` / USB-Serial `OV7670` + `MockCamera` + on-demand 90° CW JPEG rotation | Dedicated OS thread per camera draining frames into a drop-oldest `LatestFrameSlot` (**zero frame queuing latency**) with live `CameraControl`, canonical `rotation_deg`, and rolling FPS/wire-ms telemetry; zero `libv4l`/OpenCV deps |
 | [`picker-servos`](crates/picker-servos/) | Feetech `STS3215` (LE) + `SCS0009` (BE) 1 Mbps half-duplex UART + rover UDP sink | Implements `PING`, `READ`, `WRITE`, `SYNC_READ`, `SYNC_WRITE`, `WritePosEx`, 12 Hz background `ArmPoller`, `[350..=3750]` + `> 900 mA` overcurrent soft-hold guard, and compile-time pre-encoded `ESTOP_BROADCAST_TORQUE_OFF` (`0xFE`) |
 | [`picker-ui`](crates/picker-ui/) | Zero-dependency embedded Mission Control Web UI (`/` + `/ui/*`) + 24-byte `PKJF` binary frame codec | 100% offline-capable dark telemetry dashboard compiled directly into `picker-server` via `include_str!` (`createImageBitmap` 1-slot camera canvases, 6-DOF SO-101 sliders, Rev-B2 sensor meters, E-STOP bar, LLM panel) |
 | [`picker-server`](crates/picker-server/) | Axum HTTP/JSON/MJPEG/WebSocket robot server + embedded Mission Control UI + unified OpenAI closed-loop controller | Serves Mission Control at `/`, binary `WS /ws/cam/{name}` (`PKJF`), ~15 Hz `WS /ws/telemetry` (instant E-STOP wakeup), `POST /cameras/{name}/control`, `POST /agent/{config,step}`, `POST /action` (`423 Locked` on E-STOP), and `--remote-pi` mode |
@@ -104,14 +104,18 @@ picker-server \
   --servo-baud 1000000 \
   --ov2640-cam ov2640=/dev/ttyAMA0:2000000 \
   --ov7670-cam ov7670=/dev/ttyUSB0:921600 \
-  --v4l2-cam wrist=/dev/picker-cam-0:640x480@30 \
+  --v4l2-cam webcam=/dev/picker-webcam:640x480@30 \
   --esp32-cam front=http://cam-front.local:81/stream \
+  --camera-orientations-path /home/pi/camera_orientations.json \
   --rover-udp 192.168.4.1:4210
 ```
 
-> **Wired ESP32 Serial Cameras & Benchtesting:**
+> **Wired Cameras, V4L2 JPEG & Unified 90° Orientation:**
 > - `--ov2640-cam name=/dev/ttyAMA0[:2000000]` (`PICKER_OV2640_CAM`) spawns the pure-Rust UART `OV2640` driver (with live mid-stream `POST /cameras/{name}/control` resolution/quality/flash tuning).
 > - `--ov7670-cam name=/dev/ttyUSB0[:921600]` (`PICKER_OV7670_CAM`) spawns the `DTR=false, RTS=false` USB-Serial `OV7670` driver.
+> - `--v4l2-cam name=/dev/picker-webcam:640x480@30` (`PICKER_V4L2_CAM`) supports both UVC `MJPG` and JFIF `JPEG` (`V4L2_PIX_FMT_JPEG`, e.g. `gspca_zc3xx` Logitech QuickCam).
+> - `--esp32-cam name=http://host/stream` (`PICKER_ESP32_CAM`) connects to Wi-Fi HTTP MJPEG cameras.
+> - **Synced Orientation:** `POST /cameras/{name}/control` accepts `{"rotation_deg": 0|90|180|270}` for **all** cameras (persisted via `--camera-orientations-path` / `PICKER_CAMERA_ORIENTATIONS_PATH`). Live `/ws/cam/{name}` stays zero-copy raw JPEG (rotated on browser `<canvas>`), while `GET /cameras/{name}/snapshot.jpg` (pass `?raw=1` for unrotated bytes) and the LLM harness deliver pixel-rotated JPEGs in the exact same orientation.
 > - Open **`http://picker-pi:8080/`** in any browser over Tailscale for Mission Control (`/ws/cam/{name}` + `/ws/telemetry`).
 > - Pass `--allow-no-pcb` only when benchtesting the SO-101 arm before the STM32 hand PCB is connected (manual E-STOP, action bounds, and `> 900 mA` servo overcurrent protection remain enforced).
 

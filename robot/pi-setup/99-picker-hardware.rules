@@ -9,8 +9,9 @@
 #   /dev/picker-so101           -> SO-101 Follower arm Feetech STS3215 USB-UART adapter
 #   /dev/picker-so101-leader    -> SO-101 passive Leader arm Feetech USB-UART adapter (optional)
 #   /dev/picker-hand-servos     -> Amazing Hand Feetech SCS0009 USB-UART adapter
-#   /dev/picker-cam-0..3        -> UVC webcam capture nodes (ATTR{index}=="0" only, never metadata)
-#   /dev/picker-cam-by-path-*   -> Stable path-keyed UVC camera symlinks across any USB hub topology
+#   /dev/picker-webcam          -> Logitech QuickCam for Notebooks (046d:08ae, gspca_zc3xx JPEG)
+#   /dev/picker-cam-0..3        -> UVC/V4L2 webcam capture nodes (ATTR{index}=="0" only, never metadata)
+#   /dev/picker-cam-by-path-*   -> Stable path-keyed V4L2 camera symlinks across any USB hub topology
 #
 # Notes:
 # - ENV{ID_MM_DEVICE_IGNORE}="1" prevents ModemManager from sending AT probes to MCU/servo ports.
@@ -87,12 +88,16 @@ SUBSYSTEM=="tty", KERNELS=="1-1.3*", ATTRS{idVendor}=="1a86|10c4|0403", \
   SYMLINK+="picker-hand-servos"
 
 # ==============================================================================
-# 3. USB Webcams (Native V4L2 MJPEG) -- Deterministic Path Symlinks
+# 3. USB Webcams (Native V4L2 MJPEG/JPEG) -- Deterministic Symlinks
 # ==============================================================================
 # Filter ATTR{index}=="0" so symlinks ALWAYS target the actual V4L2 video capture
 # device node and NEVER the paired metadata node (index 1).
 SUBSYSTEM=="video4linux", ATTR{index}=="0", \
   GROUP="video", MODE="0660", TAG+="uaccess"
+
+# Logitech QuickCam for Notebooks (046d:08ae, gspca_zc3xx, V4L2_PIX_FMT_JPEG) -> /dev/picker-webcam
+SUBSYSTEM=="video4linux", ATTRS{idVendor}=="046d", ATTRS{idProduct}=="08ae", ATTR{index}=="0", \
+  SYMLINK+="picker-webcam", GROUP="video", MODE="0660"
 
 # Stable path-keyed symlink for ANY USB port or external powered hub topology
 SUBSYSTEM=="video4linux", ATTR{index}=="0", ENV{ID_PATH}!="", \

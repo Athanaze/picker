@@ -9,6 +9,7 @@ description = "Zero-copy pure-Rust Linux V4L2 MJPEG, HTTP ESP32-CAM, UART OV2640
 picker-core.workspace = true
 bytes.workspace = true
 futures-util.workspace = true
+image.workspace = true
 libc.workspace = true
 reqwest.workspace = true
 serde.workspace = true

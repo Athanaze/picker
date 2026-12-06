@@ -36,6 +36,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
 ProtectHome=read-only
+ReadWritePaths=-/home/pi
 
 [Install]
 WantedBy=multi-user.target

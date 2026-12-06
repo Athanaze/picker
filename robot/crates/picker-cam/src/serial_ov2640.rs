@@ -766,6 +766,9 @@ fn apply_live_control<P: SerialIo>(
     slot: &LatestFrameSlot,
 ) -> io::Result<()> {
     match cmd {
+        CameraControl::SetRotation { rotation_deg } => {
+            let _ = slot.set_rotation_deg(rotation_deg);
+        }
         CameraControl::SetRes { res } => {
             let upper = res.trim().to_ascii_uppercase();
             let line = format!("SET_RES {upper}\n");

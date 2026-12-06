@@ -589,11 +589,11 @@ pub async fn run_agent_step(
 ) -> Result<AgentStepOutcome, AgentLoopError> {
     let step_start_us = monotonic_us();
 
-    // 1. Gather observation JSON + zero-copy latest JPEG frames (local or remote Pi).
+    // 1. Gather observation JSON + oriented latest JPEG frames (local or remote Pi).
     let (obs_json, frames_b64) = if let Some(pi_base) = &cfg.remote_pi {
         fetch_remote_pi_observation(client, pi_base, &cfg.camera_names).await?
     } else if let Some(state) = local_state {
-        gather_local_observation(state, &cfg.camera_names)
+        gather_local_observation(state, &cfg.camera_names).await
     } else {
         (json!({"error": "no local state or remote_pi configured"}), Vec::new())
     };
@@ -603,15 +603,18 @@ pub async fn run_agent_step(
         "type": "text",
         "text": format!("Current robot telemetry JSON:\n{}", obs_json)
     })];
-    for (cam_name, b64) in frames_b64 {
+    for frame in frames_b64 {
         user_content.push(json!({
             "type": "text",
-            "text": format!("Camera frame: {cam_name}")
+            "text": format!(
+                "Camera frame: {} ({}x{}, rotation_deg={})",
+                frame.name, frame.width, frame.height, frame.rotation_deg
+            )
         }));
         user_content.push(json!({
             "type": "image_url",
             "image_url": {
-                "url": format!("data:image/jpeg;base64,{b64}")
+                "url": format!("data:image/jpeg;base64,{}", frame.jpeg_b64)
             }
         }));
     }
@@ -756,10 +759,18 @@ pub async fn run_agent_loop(
     Ok(outcomes)
 }
 
-fn gather_local_observation(
+struct AgentCameraFrame {
+    name: String,
+    jpeg_b64: String,
+    width: u16,
+    height: u16,
+    rotation_deg: u16,
+}
+
+async fn gather_local_observation(
     state: &AppState,
     requested_cams: &[String],
-) -> (Value, Vec<(String, String)>) {
+) -> (Value, Vec<AgentCameraFrame>) {
     let b64 = base64::engine::general_purpose::STANDARD;
     let cam_names: Vec<String> = if requested_cams.is_empty() {
         state.cameras.names()
@@ -768,10 +779,51 @@ fn gather_local_observation(
     };
 
     let mut images = Vec::with_capacity(cam_names.len());
+    let mut cam_meta = Vec::with_capacity(cam_names.len());
     for name in &cam_names {
         if let Some(slot) = state.cameras.get(name) {
-            if let Some(frame) = slot.latest() {
-                images.push((name.clone(), b64.encode(frame.jpeg.as_slice())));
+            let stats = slot.stats();
+            match slot.latest_oriented_jpeg_async().await {
+                Some(Ok(oriented)) => {
+                    cam_meta.push(json!({
+                        "name": name,
+                        "transport": stats.transport,
+                        "connected": stats.connected,
+                        "width": oriented.width,
+                        "height": oriented.height,
+                        "rotation_deg": oriented.rotation_deg,
+                    }));
+                    images.push(AgentCameraFrame {
+                        name: name.clone(),
+                        jpeg_b64: b64.encode(oriented.jpeg.as_ref()),
+                        width: oriented.width,
+                        height: oriented.height,
+                        rotation_deg: oriented.rotation_deg,
+                    });
+                }
+                Some(Err(err)) => {
+                    warn!(camera = %name, error = %err, "failed to orient camera frame for LLM; falling back to raw JPEG");
+                    if let Some(frame) = slot.latest() {
+                        let w = frame.width.min(u32::from(u16::MAX)) as u16;
+                        let h = frame.height.min(u32::from(u16::MAX)) as u16;
+                        cam_meta.push(json!({
+                            "name": name,
+                            "transport": stats.transport,
+                            "connected": stats.connected,
+                            "width": w,
+                            "height": h,
+                            "rotation_deg": 0,
+                        }));
+                        images.push(AgentCameraFrame {
+                            name: name.clone(),
+                            jpeg_b64: b64.encode(frame.jpeg.as_slice()),
+                            width: w,
+                            height: h,
+                            rotation_deg: 0,
+                        });
+                    }
+                }
+                None => {}
             }
         }
     }
@@ -780,6 +832,7 @@ fn gather_local_observation(
         "pcb": state.pcb_hub.latest(),
         "arm_hand": state.actuator.latest_arm_state(),
         "safety": state.safety.snapshot(),
+        "cameras": cam_meta,
     });
     (obs, images)
 }
@@ -788,7 +841,7 @@ async fn fetch_remote_pi_observation(
     client: &reqwest::Client,
     pi_base: &str,
     requested_cams: &[String],
-) -> Result<(Value, Vec<(String, String)>), AgentLoopError> {
+) -> Result<(Value, Vec<AgentCameraFrame>), AgentLoopError> {
     let base = pi_base.trim_end_matches('/');
     let state_resp: StateResponse = client.get(format!("{base}/state")).send().await?.json().await?;
     let cam_names: Vec<String> = if requested_cams.is_empty() {
@@ -803,14 +856,53 @@ async fn fetch_remote_pi_observation(
 
     let b64 = base64::engine::general_purpose::STANDARD;
     let mut images = Vec::with_capacity(cam_names.len());
+    let mut cam_meta = Vec::with_capacity(cam_names.len());
     for name in &cam_names {
+        let stats = state_resp.cameras.iter().find(|c| &c.name == name);
         let resp = client
-            .get(format!("{base}/cameras/{name}/latest.jpg"))
+            .get(format!("{base}/cameras/{name}/snapshot.jpg"))
             .send()
             .await?;
         if resp.status().is_success() {
+            let hdr_w = resp
+                .headers()
+                .get("x-image-width")
+                .and_then(|v| v.to_str().ok())
+                .and_then(|s| s.parse::<u16>().ok());
+            let hdr_h = resp
+                .headers()
+                .get("x-image-height")
+                .and_then(|v| v.to_str().ok())
+                .and_then(|s| s.parse::<u16>().ok());
+            let hdr_rot = resp
+                .headers()
+                .get("x-rotation-deg")
+                .and_then(|v| v.to_str().ok())
+                .and_then(|s| s.parse::<u16>().ok());
+            let rotation_deg = hdr_rot.or_else(|| stats.map(|s| s.rotation_deg)).unwrap_or(0);
+            let swapped = rotation_deg == 90 || rotation_deg == 270;
+            let width = hdr_w
+                .or_else(|| stats.map(|s| if swapped { s.height } else { s.width }))
+                .unwrap_or(0);
+            let height = hdr_h
+                .or_else(|| stats.map(|s| if swapped { s.width } else { s.height }))
+                .unwrap_or(0);
             let bytes = resp.bytes().await?;
-            images.push((name.clone(), b64.encode(&bytes)));
+            cam_meta.push(json!({
+                "name": name,
+                "transport": stats.map(|s| s.transport.as_ref()).unwrap_or("unknown"),
+                "connected": stats.map(|s| s.connected).unwrap_or(true),
+                "width": width,
+                "height": height,
+                "rotation_deg": rotation_deg,
+            }));
+            images.push(AgentCameraFrame {
+                name: name.clone(),
+                jpeg_b64: b64.encode(&bytes),
+                width,
+                height,
+                rotation_deg,
+            });
         }
     }
 
@@ -818,6 +910,7 @@ async fn fetch_remote_pi_observation(
         "pcb": state_resp.pcb,
         "arm_hand": state_resp.arm_hand,
         "safety": state_resp.safety,
+        "cameras": cam_meta,
     });
     Ok((obs, images))
 }

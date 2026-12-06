@@ -6,9 +6,13 @@ use std::time::Duration;
 
 use axum::routing::post;
 use axum::{Json, Router};
+use base64::Engine;
 use futures_util::StreamExt;
-use picker_cam::{CameraControl, MjpegStreamParser};
-use picker_core::{ArmPreset, RobotAction, SO101_DEFAULT_UPRIGHT_TICKS};
+use picker_cam::{
+    build_asymmetric_test_jpeg, parse_jpeg_dimensions, CameraControl, LatestFrameSlot,
+    MjpegStreamParser, TRANSPORT_V4L2,
+};
+use picker_core::{monotonic_us, ArmPreset, CapturedFrame, RobotAction, SO101_DEFAULT_UPRIGHT_TICKS};
 use picker_pcb::CrashKind;
 use picker_safety::DEFAULT_CLEAR_TOKEN;
 use picker_server::api::{ActionResponse, EstopResponse, HealthResponse, StateResponse};
@@ -754,4 +758,208 @@ async fn camera_control_and_agent_controller_rest_endpoints_work_end_to_end() {
         .await
         .unwrap();
     assert!(!stop_loop.running);
+}
+
+#[tokio::test]
+async fn unified_camera_rotation_persists_rotates_snapshots_and_delivers_oriented_frames_to_llm() {
+    let (base, state) = spawn_test_server().await;
+    let client = reqwest::Client::new();
+
+    // Register a mock V4L2 camera with NO hardware sensor controls and a real 64x32 JPEG frame.
+    let v4l2_slot = LatestFrameSlot::with_transport(
+        "webcam",
+        "/dev/picker-webcam",
+        TRANSPORT_V4L2,
+        64,
+        32,
+    );
+    let raw_jpg = build_asymmetric_test_jpeg(64, 32);
+    v4l2_slot.publish(CapturedFrame {
+        jpeg: Arc::new(raw_jpg.clone()),
+        seq: 1,
+        capture_us: monotonic_us(),
+        width: 64,
+        height: 32,
+    });
+    state.cameras.register(Arc::clone(&v4l2_slot));
+
+    // Configure temporary persistence file path on AppState.
+    let persist_path = std::env::temp_dir().join(format!(
+        "picker_test_orientations_{}_{}.json",
+        std::process::id(),
+        monotonic_us()
+    ));
+    state.set_camera_orientations_path(Some(persist_path.clone()));
+
+    // 1. POST /cameras/webcam/control {"rotation_deg": 90} succeeds even with NO hardware controls!
+    let rot_resp = client
+        .post(format!("{base}/cameras/webcam/control"))
+        .json(&json!({ "rotation_deg": 90 }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(rot_resp.status().as_u16(), 200);
+    let rot_json: Value = rot_resp.json().await.unwrap();
+    assert_eq!(rot_json["ok"], true);
+    assert_eq!(rot_json["rotation_deg"], 90);
+
+    // Invalid rotation angle rejected with HTTP 400.
+    let bad_rot = client
+        .post(format!("{base}/cameras/webcam/control"))
+        .json(&json!({ "rotation_deg": 45 }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(bad_rot.status().as_u16(), 400);
+
+    // 2. GET /cameras and GET /state report rotation_deg == 90.
+    let cams: Value = client
+        .get(format!("{base}/cameras"))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let webcam_info = cams
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|c| c["stats"]["name"] == "webcam")
+        .expect("webcam listed");
+    assert_eq!(webcam_info["stats"]["rotation_deg"], 90);
+    assert_eq!(webcam_info["snapshot_url"], "/cameras/webcam/snapshot.jpg");
+
+    // 3. GET /cameras/webcam/snapshot.jpg returns rotated 32x64 JPEG; ?raw=1 returns 64x32 raw!
+    let snap_resp = client
+        .get(format!("{base}/cameras/webcam/snapshot.jpg"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(snap_resp.status().as_u16(), 200);
+    assert_eq!(
+        snap_resp
+            .headers()
+            .get("x-rotation-deg")
+            .unwrap()
+            .to_str()
+            .unwrap(),
+        "90"
+    );
+    let snap_bytes = snap_resp.bytes().await.unwrap();
+    assert_eq!(parse_jpeg_dimensions(&snap_bytes), Some((32, 64)));
+
+    let raw_resp = client
+        .get(format!("{base}/cameras/webcam/snapshot.jpg?raw=1"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(raw_resp.status().as_u16(), 200);
+    assert_eq!(
+        raw_resp
+            .headers()
+            .get("x-rotation-deg")
+            .unwrap()
+            .to_str()
+            .unwrap(),
+        "0"
+    );
+    let raw_bytes = raw_resp.bytes().await.unwrap();
+    assert_eq!(raw_bytes.as_ref(), raw_jpg.as_slice());
+    assert_eq!(parse_jpeg_dimensions(&raw_bytes), Some((64, 32)));
+
+    // 4. Persistence file written atomically and reloads into a fresh AppState!
+    let persisted_raw = std::fs::read_to_string(&persist_path).expect("persisted JSON exists");
+    let persisted_json: Value = serde_json::from_str(&persisted_raw).unwrap();
+    assert_eq!(persisted_json["webcam"], 90);
+
+    let state2 = AppState::new_mock(DEFAULT_CLEAR_TOKEN).unwrap();
+    let v4l2_slot2 = LatestFrameSlot::with_transport(
+        "webcam",
+        "/dev/picker-webcam",
+        TRANSPORT_V4L2,
+        64,
+        32,
+    );
+    state2.cameras.register(Arc::clone(&v4l2_slot2));
+    state2.set_camera_orientations_path(Some(persist_path.clone()));
+    assert_eq!(v4l2_slot2.rotation_deg(), 90);
+
+    // 5. LLM harness (`POST /agent/step`) delivers actual rotated 32x64 JPEG pixels + rotation_deg!
+    let saw_rotated_webcam = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let saw_flag = Arc::clone(&saw_rotated_webcam);
+    let mock_openai = Router::new().route(
+        "/v1/chat/completions",
+        post(move |Json(body): Json<Value>| {
+            let saw_flag = Arc::clone(&saw_flag);
+            async move {
+                let arr = body["messages"][1]["content"]
+                    .as_array()
+                    .expect("multimodal content array");
+                // Verify telemetry text mentions rotation_deg: 90 and webcam image has 32x64 dimensions!
+                let telemetry_text = arr[0]["text"].as_str().unwrap_or("");
+                assert!(
+                    telemetry_text.contains("\"rotation_deg\":90"),
+                    "telemetry JSON missing rotation_deg=90: {telemetry_text}"
+                );
+                for pair in arr.windows(2) {
+                    if let Some(lbl) = pair[0]["text"].as_str() {
+                        if lbl.contains("Camera frame: webcam") {
+                            assert!(lbl.contains("32x64") && lbl.contains("rotation_deg=90"));
+                            let data_url = pair[1]["image_url"]["url"].as_str().unwrap();
+                            let b64 = data_url.strip_prefix("data:image/jpeg;base64,").unwrap();
+                            let decoded = base64::engine::general_purpose::STANDARD
+                                .decode(b64)
+                                .unwrap();
+                            assert_eq!(parse_jpeg_dimensions(&decoded), Some((32, 64)));
+                            saw_flag.store(true, std::sync::atomic::Ordering::Release);
+                        }
+                    }
+                }
+                Json(json!({
+                    "id": "chatcmpl-orient-test",
+                    "object": "chat.completion",
+                    "choices": [{
+                        "index": 0,
+                        "message": {
+                            "role": "assistant",
+                            "content": "{\"type\":\"wait\",\"duration_ms\":50}"
+                        },
+                        "finish_reason": "stop"
+                    }]
+                }))
+            }
+        }),
+    );
+    let llm_listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let llm_addr = llm_listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        axum::serve(llm_listener, mock_openai).await.unwrap();
+    });
+
+    let cfg_resp = client
+        .post(format!("{base}/agent/config"))
+        .json(&json!({
+            "endpoint": format!("http://{llm_addr}/v1"),
+            "model": "mock-orient-vlm",
+            "running": false
+        }))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(cfg_resp.status().as_u16(), 200);
+
+    let step_resp = client
+        .post(format!("{base}/agent/step"))
+        .json(&json!({}))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(step_resp.status().as_u16(), 200);
+    assert!(
+        saw_rotated_webcam.load(std::sync::atomic::Ordering::Acquire),
+        "LLM request did not receive rotated 32x64 webcam frame"
+    );
+
+    let _ = std::fs::remove_file(&persist_path);
 }

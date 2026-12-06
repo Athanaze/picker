@@ -2,17 +2,19 @@
 //! embedded Mission Control Web UI (`/`), zero-copy binary camera WebSockets, and
 //! OpenAI-compatible closed-loop controller (locally on Pi or remotely over Tailscale).
 
+use std::collections::BTreeMap;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicU64;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, RwLock};
 use std::time::Duration;
 
 use clap::Parser;
 use picker_cam::{
     CameraRegistry, Esp32MjpegConfig, Esp32MjpegHandle, LatestFrameSlot, SerialOv2640Config,
     SerialOv2640Handle, SerialOv7670Config, SerialOv7670Handle, V4l2CameraConfig,
-    V4l2CameraHandle, TRANSPORT_SERIAL_OV2640, TRANSPORT_SERIAL_OV7670,
+    V4l2CameraHandle, TRANSPORT_ESP32_HTTP, TRANSPORT_SERIAL_OV2640, TRANSPORT_SERIAL_OV7670,
+    TRANSPORT_V4L2,
 };
 use picker_core::monotonic_us;
 use picker_pcb::{PcbReaderConfig, PcbReaderHandle, PcbTelemetryHub, DEFAULT_PCB_DEVICE};
@@ -70,12 +72,12 @@ struct Cli {
     #[arg(long, default_value_t = 1_000_000)]
     servo_baud: u32,
 
-    /// V4L2 MJPEG camera specs (`name=/dev/video0:640x480@30`), repeatable.
-    #[arg(long = "v4l2-cam")]
+    /// V4L2 MJPEG/JPEG camera specs (`webcam=/dev/picker-webcam:640x480@30`), repeatable.
+    #[arg(long = "v4l2-cam", env = "PICKER_V4L2_CAM", value_delimiter = ',')]
     v4l2_cams: Vec<String>,
 
     /// ESP32-CAM HTTP MJPEG specs (`front=http://cam-front.local:81/stream`), repeatable.
-    #[arg(long = "esp32-cam")]
+    #[arg(long = "esp32-cam", env = "PICKER_ESP32_CAM", value_delimiter = ',')]
     esp32_cams: Vec<String>,
 
     /// Wired UART AI-Thinker ESP32-CAM OV2640 specs (`ov2640=/dev/ttyAMA0[:2000000]`), repeatable.
@@ -85,6 +87,10 @@ struct Cli {
     /// Wired USB-Serial ESP32 DevKit OV7670 specs (`ov7670=/dev/ttyUSB0[:921600]`), repeatable.
     #[arg(long = "ov7670-cam", env = "PICKER_OV7670_CAM", value_delimiter = ',')]
     ov7670_cams: Vec<String>,
+
+    /// Optional JSON file persisting per-camera 90° CW rotations (`{"ov7670":90,"webcam":0}`).
+    #[arg(long, env = "PICKER_CAMERA_ORIENTATIONS_PATH")]
+    camera_orientations_path: Option<PathBuf>,
 
     /// Corridor rover ESP32 UDP target (`ip:port`) for 50 Hz ESC/steering heartbeats.
     #[arg(long)]
@@ -124,17 +130,24 @@ struct Cli {
 }
 
 fn parse_v4l2_spec(spec: &str) -> Option<V4l2CameraConfig> {
-    let (name, rest) = spec.split_once('=')?;
+    let (name_raw, rest) = spec.split_once('=')?;
+    let name = name_raw.trim();
+    if name.is_empty() {
+        return None;
+    }
     let mut parts = rest.split(':');
-    let dev = parts.next()?;
+    let dev = parts.next()?.trim();
+    if dev.is_empty() {
+        return None;
+    }
     let mut cfg = V4l2CameraConfig::new(name, dev);
-    if let Some(mode) = parts.next() {
+    if let Some(mode) = parts.next().map(str::trim).filter(|m| !m.is_empty()) {
         let (res, fps_opt) = match mode.split_once('@') {
-            Some((r, f)) => (r, f.parse::<u32>().ok()),
+            Some((r, f)) => (r.trim(), f.trim().parse::<u32>().ok()),
             None => (mode, None),
         };
         if let Some((w, h)) = res.split_once('x') {
-            if let (Ok(w), Ok(h)) = (w.parse(), h.parse()) {
+            if let (Ok(w), Ok(h)) = (w.trim().parse(), h.trim().parse()) {
                 cfg.width = w;
                 cfg.height = h;
             }
@@ -315,25 +328,52 @@ fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::
     let cameras = CameraRegistry::new();
     let mut v4l2_handles = Vec::new();
     for spec in &cli.v4l2_cams {
+        if spec.trim().is_empty() {
+            continue;
+        }
         if let Some(cfg) = parse_v4l2_spec(spec) {
-            let slot = LatestFrameSlot::new(
+            info!(
+                name = %cfg.name,
+                path = %cfg.device_path.display(),
+                width = cfg.width,
+                height = cfg.height,
+                fps = cfg.fps,
+                "spawning V4L2 MJPEG/JPEG camera driver"
+            );
+            let slot = LatestFrameSlot::with_transport(
                 cfg.name.clone(),
                 cfg.device_path.display().to_string(),
+                TRANSPORT_V4L2,
                 cfg.width,
                 cfg.height,
             );
             cameras.register(Arc::clone(&slot));
             v4l2_handles.push(V4l2CameraHandle::spawn(cfg, slot)?);
         } else {
-            warn!(spec = %spec, "ignoring invalid --v4l2-cam spec (expected name=/dev/video0:640x480@30)");
+            warn!(spec = %spec, "ignoring invalid --v4l2-cam spec (expected name=/dev/picker-webcam:640x480@30)");
         }
     }
 
     let mut esp32_handles = Vec::new();
     for spec in &cli.esp32_cams {
+        if spec.trim().is_empty() {
+            continue;
+        }
         if let Some((name, url)) = spec.split_once('=') {
+            let name = name.trim();
+            let url = url.trim();
+            if name.is_empty() || url.is_empty() {
+                warn!(spec = %spec, "ignoring invalid --esp32-cam spec (expected name=http://host/stream)");
+                continue;
+            }
             let cfg = Esp32MjpegConfig::new(name, url);
-            let slot = LatestFrameSlot::new(name, url, cfg.width, cfg.height);
+            let slot = LatestFrameSlot::with_transport(
+                name,
+                url,
+                TRANSPORT_ESP32_HTTP,
+                cfg.width,
+                cfg.height,
+            );
             cameras.register(Arc::clone(&slot));
             esp32_handles.push(Esp32MjpegHandle::spawn(cfg, slot));
         } else {
@@ -343,6 +383,9 @@ fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::
 
     let mut ov2640_handles = Vec::new();
     for spec in &cli.ov2640_cams {
+        if spec.trim().is_empty() {
+            continue;
+        }
         if let Some(cfg) = parse_ov2640_spec(spec) {
             info!(
                 name = %cfg.name,
@@ -366,6 +409,9 @@ fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::
 
     let mut ov7670_handles = Vec::new();
     for spec in &cli.ov7670_cams {
+        if spec.trim().is_empty() {
+            continue;
+        }
         if let Some(cfg) = parse_ov7670_spec(spec) {
             info!(
                 name = %cfg.name,
@@ -387,7 +433,7 @@ fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::
         }
     }
 
-    Ok(Arc::new(AppState {
+    let state = Arc::new(AppState {
         mode: "hardware".to_string(),
         started_us: monotonic_us(),
         pcb_hub,
@@ -400,6 +446,8 @@ fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::
         blocked_actions_count: AtomicU64::new(0),
         estop_event_tx,
         estop_event_rx,
+        camera_orientations_path: RwLock::new(cli.camera_orientations_path.clone()),
+        saved_orientations: Mutex::new(BTreeMap::new()),
         handles: RuntimeHandles {
             watchdog: Some(watchdog),
             pcb_reader: Some(Mutex::new(pcb_reader)),
@@ -411,7 +459,9 @@ fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::
             ov7670_cameras: Mutex::new(ov7670_handles),
             mock_cameras: Mutex::new(Vec::new()),
         },
-    }))
+    });
+    state.load_camera_orientations();
+    Ok(state)
 }
 
 #[tokio::main]
@@ -446,6 +496,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         mock_state
             .actuator
             .set_upright_pose_path(&cli.upright_pose_path);
+        mock_state.set_camera_orientations_path(cli.camera_orientations_path.clone());
         mock_state
     } else {
         build_hardware_state(&cli)?
@@ -483,7 +534,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             res?;
         }
         _ = shutdown_signal() => {
-            info!("received shutdown signal; halting serial camera streams cleanly");
+            info!("received shutdown signal; halting camera streams cleanly");
         }
     }
     state.shutdown_cameras();
@@ -542,5 +593,38 @@ mod tests {
 
         assert!(parse_ov2640_spec("missing_equals").is_none());
         assert!(parse_ov7670_spec("=/dev/ttyUSB0").is_none());
+    }
+
+    #[test]
+    fn parses_v4l2_specs_and_comma_delimited_cli_flags() {
+        let def = parse_v4l2_spec("webcam=/dev/picker-webcam").unwrap();
+        assert_eq!(def.name, "webcam");
+        assert_eq!(def.device_path, PathBuf::from("/dev/picker-webcam"));
+        assert_eq!((def.width, def.height, def.fps), (640, 480, 30));
+
+        let custom = parse_v4l2_spec("webcam=/dev/picker-webcam:320x240@15").unwrap();
+        assert_eq!(custom.name, "webcam");
+        assert_eq!((custom.width, custom.height, custom.fps), (320, 240, 15));
+
+        assert!(parse_v4l2_spec("=/dev/video0").is_none());
+        assert!(parse_v4l2_spec("webcam=").is_none());
+        assert!(parse_v4l2_spec("missing_equals").is_none());
+
+        let parsed = Cli::try_parse_from([
+            "picker-server",
+            "--v4l2-cam",
+            "webcam=/dev/picker-webcam:640x480@30,overhead=/dev/video2:320x240@15",
+            "--esp32-cam",
+            "front=http://cam1.local:81/stream,rear=http://cam2.local:81/stream",
+            "--camera-orientations-path",
+            "/tmp/orient.json",
+        ])
+        .expect("cli parse");
+        assert_eq!(parsed.v4l2_cams.len(), 2);
+        assert_eq!(parsed.esp32_cams.len(), 2);
+        assert_eq!(
+            parsed.camera_orientations_path,
+            Some(PathBuf::from("/tmp/orient.json"))
+        );
     }
 }

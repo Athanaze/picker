@@ -1,4 +1,7 @@
-//! Pure-Rust Linux V4L2 MMAP hardware MJPEG capture via `libc::ioctl` + `libc::mmap`.
+//! Pure-Rust Linux V4L2 MMAP hardware MJPEG/JPEG capture via `libc::ioctl` + `libc::mmap`.
+//!
+//! Supports both `V4L2_PIX_FMT_MJPEG` (`'MJPG'`, UVC webcams) and `V4L2_PIX_FMT_JPEG` (`'JPEG'`,
+//! JFIF JPEG webcams such as `gspca_zc3xx` Logitech QuickCam).
 //!
 //! ZERO `libv4l` or OpenCV C library dependencies — compiles cleanly and statically to
 //! `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-musl`, and `armv7-unknown-linux-gnueabihf`.
@@ -26,11 +29,65 @@ pub const fn v4l2_fourcc(a: u8, b: u8, c: u8, d: u8) -> u32 {
 
 /// Hardware MJPEG pixel format (`'M','J','P','G' = 0x47504A4D`).
 pub const V4L2_PIX_FMT_MJPEG: u32 = v4l2_fourcc(b'M', b'J', b'P', b'G');
+/// Hardware JFIF JPEG pixel format (`'J','P','E','G' = 0x4745504A`, e.g. `gspca_zc3xx`).
+pub const V4L2_PIX_FMT_JPEG: u32 = v4l2_fourcc(b'J', b'P', b'E', b'G');
 pub const V4L2_BUF_TYPE_VIDEO_CAPTURE: u32 = 1;
 pub const V4L2_MEMORY_MMAP: u32 = 1;
 pub const V4L2_FIELD_NONE: u32 = 1;
 pub const V4L2_CAP_VIDEO_CAPTURE: u32 = 0x0000_0001;
 pub const V4L2_CAP_STREAMING: u32 = 0x0400_0000;
+const V4L2_BUF_FLAG_TIMESTAMP_MASK: u32 = 0x0000_E000;
+const V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC: u32 = 0x0000_2000;
+
+/// Returns `true` if `fourcc` is an accepted compressed JPEG format (`MJPG` or `JPEG`).
+#[inline]
+pub const fn is_supported_jpeg_fourcc(fourcc: u32) -> bool {
+    fourcc == V4L2_PIX_FMT_MJPEG || fourcc == V4L2_PIX_FMT_JPEG
+}
+
+/// Formats a V4L2 FourCC value as a readable 4-character string (e.g. `"MJPG"`, `"JPEG"`).
+pub fn fourcc_to_string(fourcc: u32) -> String {
+    fourcc
+        .to_le_bytes()
+        .iter()
+        .map(|&b| {
+            if b.is_ascii_graphic() || b == b' ' {
+                b as char
+            } else {
+                '?'
+            }
+        })
+        .collect()
+}
+
+/// Validates and trims a raw V4L2 MJPEG/JFIF JPEG buffer.
+///
+/// Accepts complete frames starting with SOI (`0xFF 0xD8`) and ending with EOI (`0xFF 0xD9`),
+/// cleanly stripping trailing `0x00` or `0xFF` DMA/USB alignment padding after EOI while
+/// rejecting empty, non-JPEG, or truncated frames.
+pub fn validate_and_trim_jpeg_frame(raw: &[u8]) -> Option<&[u8]> {
+    if raw.len() < 4 || raw[0] != 0xFF || raw[1] != 0xD8 {
+        return None;
+    }
+
+    // Fast path: exact SOI..EOI framing with zero trailing padding.
+    let len = raw.len();
+    if raw[len - 2] == 0xFF && raw[len - 1] == 0xD9 {
+        return Some(raw);
+    }
+
+    // Strip trailing 0x00 / 0xFF padding bytes (safe because EOI ends with 0xD9).
+    let mut end = len;
+    while end > 2 && (raw[end - 1] == 0x00 || raw[end - 1] == 0xFF) {
+        end -= 1;
+    }
+
+    if end >= 4 && raw[end - 2] == 0xFF && raw[end - 1] == 0xD9 {
+        Some(&raw[..end])
+    } else {
+        None
+    }
+}
 
 // Linux <asm-generic/ioctl.h> request encoding (shared by x86_64, aarch64, armv7).
 const IOC_NONE: u32 = 0;
@@ -78,7 +135,7 @@ pub struct V4l2Capability {
 }
 
 #[repr(C)]
-#[derive(Clone, Copy)]
+#[derive(Debug, Clone, Copy)]
 pub struct V4l2PixFormat {
     pub width: u32,
     pub height: u32,
@@ -208,7 +265,7 @@ pub enum V4l2CameraError {
     InvalidPath(String),
     #[error("device {0} does not support V4L2 video capture streaming")]
     UnsupportedDevice(String),
-    #[error("device {0} refused hardware MJPEG format (negotiated fourcc=0x{1:08x})")]
+    #[error("device {0} refused hardware MJPEG/JPEG format (negotiated fourcc=0x{1:08x})")]
     MjpegUnsupported(String, u32),
     #[error("V4L2 {op} failed on {path}: {source}")]
     Ioctl {
@@ -298,7 +355,80 @@ struct V4l2DeviceSession {
     buffers: Vec<MappedBuf>,
     width: u32,
     height: u32,
+    pixelformat: u32,
     streaming: bool,
+}
+
+enum DequeueOutcome {
+    WouldBlock,
+    Dropped,
+    Frame { jpeg: Vec<u8>, wire_ms: u16 },
+}
+
+fn negotiate_jpeg_format<F>(
+    width: u32,
+    height: u32,
+    path_str: &str,
+    mut try_s_fmt: F,
+) -> Result<V4l2PixFormat, V4l2CameraError>
+where
+    F: FnMut(&mut V4l2Format) -> std::io::Result<()>,
+{
+    // 1. Try hardware MJPEG ('MJPG') first (standard UVC cameras).
+    //    Drivers like `gspca_zc3xx` may accept VIDIOC_S_FMT and immediately negotiate 'JPEG'.
+    let mut fmt: V4l2Format = unsafe { zeroed() };
+    fmt.type_ = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+    fmt.fmt.pix.width = width;
+    fmt.fmt.pix.height = height;
+    fmt.fmt.pix.pixelformat = V4L2_PIX_FMT_MJPEG;
+    fmt.fmt.pix.field = V4L2_FIELD_NONE;
+
+    match try_s_fmt(&mut fmt) {
+        Ok(()) => {
+            // SAFETY: `fmt.type_` is `V4L2_BUF_TYPE_VIDEO_CAPTURE` so `fmt.fmt.pix` is active.
+            let pix = unsafe { fmt.fmt.pix };
+            if is_supported_jpeg_fourcc(pix.pixelformat) {
+                return Ok(pix);
+            }
+            debug!(
+                path = %path_str,
+                negotiated = %fourcc_to_string(pix.pixelformat),
+                fourcc = format_args!("0x{:08x}", pix.pixelformat),
+                "V4L2 driver did not negotiate MJPG/JPEG; retrying with V4L2_PIX_FMT_JPEG"
+            );
+        }
+        Err(err) => {
+            debug!(
+                path = %path_str,
+                error = %err,
+                "V4L2 VIDIOC_S_FMT(MJPG) refused; retrying with V4L2_PIX_FMT_JPEG"
+            );
+        }
+    }
+
+    // 2. Fallback: explicitly request JFIF JPEG ('JPEG', e.g. gspca_zc3xx).
+    let mut jpeg_fmt: V4l2Format = unsafe { zeroed() };
+    jpeg_fmt.type_ = V4L2_BUF_TYPE_VIDEO_CAPTURE;
+    jpeg_fmt.fmt.pix.width = width;
+    jpeg_fmt.fmt.pix.height = height;
+    jpeg_fmt.fmt.pix.pixelformat = V4L2_PIX_FMT_JPEG;
+    jpeg_fmt.fmt.pix.field = V4L2_FIELD_NONE;
+
+    try_s_fmt(&mut jpeg_fmt).map_err(|e| V4l2CameraError::Ioctl {
+        op: "VIDIOC_S_FMT",
+        path: path_str.to_string(),
+        source: e,
+    })?;
+    // SAFETY: `jpeg_fmt.type_` is `V4L2_BUF_TYPE_VIDEO_CAPTURE` so `jpeg_fmt.fmt.pix` is active.
+    let pix = unsafe { jpeg_fmt.fmt.pix };
+    if is_supported_jpeg_fourcc(pix.pixelformat) {
+        Ok(pix)
+    } else {
+        Err(V4l2CameraError::MjpegUnsupported(
+            path_str.to_string(),
+            pix.pixelformat,
+        ))
+    }
 }
 
 impl V4l2DeviceSession {
@@ -327,6 +457,7 @@ impl V4l2DeviceSession {
             buffers: Vec::new(),
             width: cfg.width,
             height: cfg.height,
+            pixelformat: V4L2_PIX_FMT_MJPEG,
             streaming: false,
         };
 
@@ -346,27 +477,15 @@ impl V4l2DeviceSession {
             return Err(V4l2CameraError::UnsupportedDevice(path_str));
         }
 
-        // 2. VIDIOC_S_FMT -> request native hardware MJPEG!
-        let mut fmt: V4l2Format = unsafe { zeroed() };
-        fmt.type_ = V4L2_BUF_TYPE_VIDEO_CAPTURE;
-        fmt.fmt.pix.width = cfg.width;
-        fmt.fmt.pix.height = cfg.height;
-        fmt.fmt.pix.pixelformat = V4L2_PIX_FMT_MJPEG;
-        fmt.fmt.pix.field = V4L2_FIELD_NONE;
-        xioctl(fd, VIDIOC_S_FMT, &mut fmt).map_err(|e| V4l2CameraError::Ioctl {
-            op: "VIDIOC_S_FMT",
-            path: path_str.clone(),
-            source: e,
+        // 2. VIDIOC_S_FMT -> request hardware MJPEG first, falling back to JFIF JPEG ('JPEG').
+        let pix = negotiate_jpeg_format(cfg.width, cfg.height, &path_str, |fmt| {
+            xioctl(fd, VIDIOC_S_FMT, fmt)
         })?;
-        // SAFETY: `fmt.type_` is `V4L2_BUF_TYPE_VIDEO_CAPTURE` so `fmt.fmt.pix` is active.
-        let pix = unsafe { fmt.fmt.pix };
-        if pix.pixelformat != V4L2_PIX_FMT_MJPEG {
-            return Err(V4l2CameraError::MjpegUnsupported(path_str, pix.pixelformat));
-        }
         sess.width = pix.width;
         sess.height = pix.height;
+        sess.pixelformat = pix.pixelformat;
 
-        // 3. Best-effort VIDIOC_S_PARM to request target FPS.
+        // 3. Best-effort VIDIOC_S_PARM to request target FPS (ENOTTY/EINVAL is non-fatal).
         if cfg.fps > 0 {
             let mut parm: V4l2StreamParm = unsafe { zeroed() };
             parm.type_ = V4L2_BUF_TYPE_VIDEO_CAPTURE;
@@ -374,7 +493,15 @@ impl V4l2DeviceSession {
                 numerator: 1,
                 denominator: cfg.fps,
             };
-            let _ = xioctl(fd, VIDIOC_S_PARM, &mut parm);
+            if let Err(err) = xioctl(fd, VIDIOC_S_PARM, &mut parm) {
+                info!(
+                    camera = %cfg.name,
+                    path = %path_str,
+                    fps = cfg.fps,
+                    error = %err,
+                    "V4L2 VIDIOC_S_PARM unsupported by driver; continuing with driver default frame rate"
+                );
+            }
         }
 
         // 4. VIDIOC_REQBUFS (MMAP ring)
@@ -441,30 +568,57 @@ impl V4l2DeviceSession {
         Ok(sess)
     }
 
-    fn dequeue_and_copy(&self) -> std::io::Result<Option<Vec<u8>>> {
+    fn dequeue_and_copy(&self) -> std::io::Result<DequeueOutcome> {
         let mut buf: V4l2Buffer = unsafe { zeroed() };
         buf.type_ = V4L2_BUF_TYPE_VIDEO_CAPTURE;
         buf.memory = V4L2_MEMORY_MMAP;
         match xioctl(self.fd, VIDIOC_DQBUF, &mut buf) {
             Ok(()) => {}
-            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => return Ok(None),
+            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                return Ok(DequeueOutcome::WouldBlock)
+            }
             Err(e) => return Err(e),
         }
 
+        let now_us = monotonic_us();
+        let wire_ms =
+            if (buf.flags & V4L2_BUF_FLAG_TIMESTAMP_MASK) == V4L2_BUF_FLAG_TIMESTAMP_MONOTONIC
+                && buf.timestamp.tv_sec >= 0
+                && buf.timestamp.tv_usec >= 0
+            {
+                let buf_ts_us = (buf.timestamp.tv_sec as u64)
+                    .saturating_mul(1_000_000)
+                    .saturating_add(buf.timestamp.tv_usec as u64);
+                let age_us = now_us.saturating_sub(buf_ts_us);
+                if age_us <= 5_000_000 {
+                    (age_us / 1_000).min(u16::MAX as u64) as u16
+                } else {
+                    0
+                }
+            } else {
+                0
+            };
+
         let idx = buf.index as usize;
         let used = (buf.bytesused as usize).min(self.buffers.get(idx).map(|b| b.len).unwrap_or(0));
-        let frame_bytes = if used >= 4 {
+        let outcome = if used >= 4 {
             let mb = &self.buffers[idx];
             // SAFETY: `mb.ptr` is mmap'd for `mb.len >= used` bytes and dequeued by us.
             let slice = unsafe { std::slice::from_raw_parts(mb.ptr, used) };
-            Some(slice.to_vec())
+            match validate_and_trim_jpeg_frame(slice) {
+                Some(valid) => DequeueOutcome::Frame {
+                    jpeg: valid.to_vec(),
+                    wire_ms,
+                },
+                None => DequeueOutcome::Dropped,
+            }
         } else {
-            None
+            DequeueOutcome::Dropped
         };
 
         // Re-queue immediately so kernel DMA never stalls.
         xioctl(self.fd, VIDIOC_QBUF, &mut buf)?;
-        Ok(frame_bytes)
+        Ok(outcome)
     }
 }
 
@@ -521,7 +675,8 @@ fn v4l2_capture_loop(cfg: V4l2CameraConfig, stop: Arc<AtomicBool>, slot: Arc<Lat
             path = %cfg.device_path.display(),
             width = sess.width,
             height = sess.height,
-            "V4L2 hardware MJPEG stream started"
+            fourcc = %fourcc_to_string(sess.pixelformat),
+            "V4L2 hardware MJPEG/JPEG stream started"
         );
         slot.set_online(true);
 
@@ -544,18 +699,31 @@ fn v4l2_capture_loop(cfg: V4l2CameraConfig, stop: Arc<AtomicBool>, slot: Arc<Lat
             if prc == 0 {
                 continue;
             }
+            if (pfd.revents & (libc::POLLERR | libc::POLLHUP | libc::POLLNVAL)) != 0
+                && (pfd.revents & libc::POLLIN) == 0
+            {
+                warn!(camera = %cfg.name, revents = pfd.revents, "V4L2 device hung up; reconnecting");
+                break;
+            }
             match sess.dequeue_and_copy() {
-                Ok(Some(jpeg)) => {
+                Ok(DequeueOutcome::Frame { jpeg, wire_ms }) => {
                     seq = seq.wrapping_add(1);
-                    slot.publish(CapturedFrame {
-                        jpeg: Arc::new(jpeg),
-                        seq,
-                        capture_us: monotonic_us(),
-                        width: sess.width,
-                        height: sess.height,
-                    });
+                    slot.publish_with_wire_ms(
+                        CapturedFrame {
+                            jpeg: Arc::new(jpeg),
+                            seq,
+                            capture_us: monotonic_us(),
+                            width: sess.width,
+                            height: sess.height,
+                        },
+                        wire_ms,
+                    );
                 }
-                Ok(None) => {}
+                Ok(DequeueOutcome::Dropped) => {
+                    slot.record_drop();
+                    debug!(camera = %cfg.name, "dropped incomplete V4L2 JPEG frame");
+                }
+                Ok(DequeueOutcome::WouldBlock) => {}
                 Err(err) => {
                     warn!(camera = %cfg.name, error = %err, "V4L2 dequeue error; reconnecting");
                     break;
@@ -589,6 +757,12 @@ mod tests {
     #[test]
     fn v4l2_struct_abi_and_ioctl_numbers_match_linux_kernel() {
         assert_eq!(V4L2_PIX_FMT_MJPEG, 0x4750_4A4D);
+        assert_eq!(V4L2_PIX_FMT_JPEG, 0x4745_504A);
+        assert_eq!(fourcc_to_string(V4L2_PIX_FMT_MJPEG), "MJPG");
+        assert_eq!(fourcc_to_string(V4L2_PIX_FMT_JPEG), "JPEG");
+        assert!(is_supported_jpeg_fourcc(V4L2_PIX_FMT_MJPEG));
+        assert!(is_supported_jpeg_fourcc(V4L2_PIX_FMT_JPEG));
+        assert!(!is_supported_jpeg_fourcc(v4l2_fourcc(b'Y', b'U', b'Y', b'V')));
         assert_eq!(size_of::<V4l2Capability>(), 104);
         assert_eq!(size_of::<V4l2PixFormat>(), 48);
         assert_eq!(size_of::<V4l2RequestBuffers>(), 20);
@@ -613,5 +787,118 @@ mod tests {
             assert_eq!(VIDIOC_QBUF, 0xC058_560F);
             assert_eq!(VIDIOC_DQBUF, 0xC058_5611);
         }
+    }
+
+    #[test]
+    fn negotiate_jpeg_format_accepts_mjpg_and_gspca_jpeg_and_explicit_fallback() {
+        let yuyv = v4l2_fourcc(b'Y', b'U', b'Y', b'V');
+
+        // 1. Standard UVC camera accepts MJPG directly on first call.
+        let mut calls = Vec::new();
+        let pix = negotiate_jpeg_format(640, 480, "/dev/video0", |fmt| {
+            let req = unsafe { fmt.fmt.pix.pixelformat };
+            calls.push(req);
+            Ok(())
+        })
+        .expect("MJPG accepted");
+        assert_eq!(calls, vec![V4L2_PIX_FMT_MJPEG]);
+        assert_eq!(pix.pixelformat, V4L2_PIX_FMT_MJPEG);
+        assert_eq!((pix.width, pix.height), (640, 480));
+
+        // 2. gspca_zc3xx driver negotiates 'JPEG' directly when asked for 'MJPG'.
+        calls.clear();
+        let pix = negotiate_jpeg_format(640, 480, "/dev/picker-webcam", |fmt| {
+            let req = unsafe { fmt.fmt.pix.pixelformat };
+            calls.push(req);
+            fmt.fmt.pix.pixelformat = V4L2_PIX_FMT_JPEG;
+            Ok(())
+        })
+        .expect("gspca JPEG accepted");
+        assert_eq!(calls, vec![V4L2_PIX_FMT_MJPEG]);
+        assert_eq!(pix.pixelformat, V4L2_PIX_FMT_JPEG);
+
+        // 3. Driver returns YUYV when asked for MJPG, then accepts explicit JPEG fallback.
+        calls.clear();
+        let pix = negotiate_jpeg_format(320, 240, "/dev/video0", |fmt| {
+            let req = unsafe { fmt.fmt.pix.pixelformat };
+            calls.push(req);
+            if req == V4L2_PIX_FMT_MJPEG {
+                fmt.fmt.pix.pixelformat = yuyv;
+            } else {
+                fmt.fmt.pix.pixelformat = V4L2_PIX_FMT_JPEG;
+            }
+            Ok(())
+        })
+        .expect("explicit JPEG fallback accepted");
+        assert_eq!(calls, vec![V4L2_PIX_FMT_MJPEG, V4L2_PIX_FMT_JPEG]);
+        assert_eq!(pix.pixelformat, V4L2_PIX_FMT_JPEG);
+        assert_eq!((pix.width, pix.height), (320, 240));
+
+        // 4. Driver returns EINVAL for MJPG, then accepts explicit JPEG fallback.
+        calls.clear();
+        let pix = negotiate_jpeg_format(640, 480, "/dev/video0", |fmt| {
+            let req = unsafe { fmt.fmt.pix.pixelformat };
+            calls.push(req);
+            if req == V4L2_PIX_FMT_MJPEG {
+                return Err(std::io::Error::from_raw_os_error(libc::EINVAL));
+            }
+            Ok(())
+        })
+        .expect("EINVAL fallback to JPEG accepted");
+        assert_eq!(calls, vec![V4L2_PIX_FMT_MJPEG, V4L2_PIX_FMT_JPEG]);
+        assert_eq!(pix.pixelformat, V4L2_PIX_FMT_JPEG);
+
+        // 5. Driver only supports YUYV -> fails cleanly with MjpegUnsupported.
+        calls.clear();
+        let err = negotiate_jpeg_format(640, 480, "/dev/video0", |fmt| {
+            let req = unsafe { fmt.fmt.pix.pixelformat };
+            calls.push(req);
+            fmt.fmt.pix.pixelformat = yuyv;
+            Ok(())
+        })
+        .unwrap_err();
+        assert_eq!(calls, vec![V4L2_PIX_FMT_MJPEG, V4L2_PIX_FMT_JPEG]);
+        assert!(matches!(err, V4l2CameraError::MjpegUnsupported(_, f) if f == yuyv));
+    }
+
+    #[test]
+    fn validate_and_trim_jpeg_frame_handles_jfif_padding_and_rejects_corrupt() {
+        // Exact JFIF JPEG (like gspca_zc3xx live frames)
+        let exact = vec![0xFF, 0xD8, 0xFF, 0xDB, 0x00, 0x84, 0x12, 0x34, 0xFF, 0xD9];
+        assert_eq!(validate_and_trim_jpeg_frame(&exact), Some(exact.as_slice()));
+
+        // Trailing zero DMA padding after EOI
+        let mut zero_padded = exact.clone();
+        zero_padded.extend_from_slice(&[0x00, 0x00, 0x00, 0x00]);
+        assert_eq!(
+            validate_and_trim_jpeg_frame(&zero_padded),
+            Some(exact.as_slice())
+        );
+
+        // Mixed trailing 0xFF and 0x00 padding after EOI
+        let mut ff_zero_padded = exact.clone();
+        ff_zero_padded.extend_from_slice(&[0xFF, 0x00, 0xFF, 0x00]);
+        assert_eq!(
+            validate_and_trim_jpeg_frame(&ff_zero_padded),
+            Some(exact.as_slice())
+        );
+
+        // Missing SOI -> rejected
+        assert_eq!(validate_and_trim_jpeg_frame(&[0x00, 0xD8, 0xFF, 0xD9]), None);
+
+        // Truncated (missing EOI) -> rejected
+        assert_eq!(
+            validate_and_trim_jpeg_frame(&[0xFF, 0xD8, 0xFF, 0xDB, 0x11, 0x22, 0x00, 0x00]),
+            None
+        );
+
+        // Truncated main image after an earlier embedded thumbnail EOI -> rejected
+        let truncated_after_thumb = [
+            0xFF, 0xD8, 0xFF, 0xE1, 0xFF, 0xD8, 0xAA, 0xFF, 0xD9, 0xFF, 0xDA, 0x12, 0x34,
+        ];
+        assert_eq!(validate_and_trim_jpeg_frame(&truncated_after_thumb), None);
+
+        // Too short -> rejected
+        assert_eq!(validate_and_trim_jpeg_frame(&[0xFF, 0xD8]), None);
     }
 }
