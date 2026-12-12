@@ -1,0 +1,53 @@
+# Rev A design and manufacturing files
+
+Open [cam_io.kicad_pro](cam_io.kicad_pro) in KiCad 10. The [schematic](cam_io.kicad_sch), [layout](cam_io.kicad_pcb), [schematic PDF](production/schematic.pdf) and [assembled STEP](production/cam_io.step) describe the same design. Start with the [wiring guide](../media/guide.png), [reference map](../media/references.png) and [order and test checklist](../BRINGUP.md).
+
+The [downloadable kit](production/cam_io_A_JLCPCB.zip) contains three items. Upload the **inner Gerber ZIP** in PCB fabrication and the two CSV files in assembly. The board is a candidate for prototype assembly. No manufacturer has approved the files. Do not send the whole directory as the fabrication ZIP.
+
+## Circuit and layout
+
+- **USB domain** — J1 has separate 5.1 kΩ Rd resistors, paired data contacts, a grounded shell, D1 referenced to 3.3 V and no connection from VBUS to the actuator supply. U2 feeds only logic and current-limited switch accessories. There is no USB power negotiation. U1 uses internal HSI48 with clock recovery, a 10 kΩ BOOT pull-down and the internal reset bias with 100 nF. SW1 forces BOOT high and SW2 grounds reset. The [factory loader](../firmware/README.md) is independent of the application. The [pin assignment checks](../sourcing/pins.py) cover the two distinct supply domains on the F072 as well as the analog supply and every occupied pin.
+- **12 V entry** — J2 pin 1 feeds F1, a non-resettable fast 5 A fuse. Q1 uses the PMOS body diode toward VIN for start-up and blocks reversed steady DC. D5 is a transient suppressor on protected VIN. C20 is a 100 µF 35 V polymer reservoir chosen for ripple current. The gate does not limit inrush. Use a regulated current-limited adapter, connect while off, and keep the load within the [combined budget](../sim/power/README.md). A current-limited adapter may never blow a 5 A fuse under fault.
+- **Servo rails** — U3 and U4 are separate [TPS54302](https://www.ti.com/lit/ds/symlink/tps54302.pdf) converters. Each has a 10 µH inductor, two 22 µF input ceramics plus a 100 nF bypass, a 100 nF bootstrap capacitor and three 22 µF output ceramics. For each channel, 100 kΩ / 11 kΩ sets about 6.014 V and 68 pF provides feedforward. EN uses the internal bias. A short rear switching-node bridge with four vias at each end follows the layout concept in TI figure 7-16. The sense path returns separately from the output capacitor bank. Do not parallel PAN6 and TILT6.
+- **Signal translation** — Q6/Q7 and Q8/Q9 translate each 3.3 V PWM signal to a non-inverting nominal 4.9 V waveform with a 220 Ω output resistor. The input stage defaults off and the second stage pulls the header low while its servo rail is present. These are logic outputs for high-impedance RC servo inputs. Q4 and Q5 pull PB13 low together when both rails are present. This detects loss of power. It does not measure 6 V accuracy, stall current, motion or cable presence.
+- **Limit inputs** — J7–J14 use a 220 Ω feed from 3.3 V, ground and signal. D3/D4 protect the eight signal lines. A 1 kΩ series resistor, 10 kΩ pull-up and 100 nF filter feed each MCU input. Even with no modules connected the logic levels are defined. Each 1 mA drawn by a module drops about 0.22 V. Use a meter on the actual harness.
+- **Lighting** — PB0/PB1 drive Q2/Q3 through 470 Ω for adequate coil current. Each has a 10 kΩ base pull-down. D6/D7 clamp the two relay coils. Each contact switches protected VIN through a 1 A nominal hold-current resettable fuse. The **application limit is 0.5 A per output** for resistive DC loads. The fuses respond to heating and do not regulate output current. External inductive loads would need separate suppression and load qualification.
+- **Return paths** — both layers carry stitched ground. The wide 12 V trunk and local output pours stay away from the full-speed USB pair. The [DC extraction](../sim/power/copper.json) uses actual filled polygons. The [USB analysis](../sim/fields/results.md) includes the short narrow sections and the local gap in the rear reference near U1.
+
+## Mechanical interface
+
+The PCB is 98 × 90 × 1.6 mm, with 2 mm corner radii. Looking down on the components, measure from the lower-left corner with positive Y toward J2. Four Ø3.2 mm mounting holes are at (15, 4), (94, 4), (15, 86), (94, 86) mm. The mounting pattern is **offset** to leave space for the limit harness. The Ø1.152 mm holes belong to assembly tooling. Use insulating standoffs with adequate clearance under the through-hole tails. Reserve space for the cables, barrel plug and top access to both screws in each terminal.
+
+KiCad's [STEP model](production/cam_io.step) uses the same lower-left datum. Connector and relay envelopes are useful for packaging. The [FreeCAD screen](production/fit.txt) checks intersection of the 132 component bodies. It excludes external harnesses, tool access, placement tolerance and connector retention. The STEP export represents the insulating core separately from the nominal finished board thickness.
+
+## Reproduce and inspect
+
+Work in this directory in a complete checkout of the repository. The checked-in KiCad files and order kit are ready to inspect. No regeneration is required to open them. The generator reuses the adjacent hand project's symbol/footprint library and established KiCad writers. Common model paths are relative to that library. See [KiCad library terms](lib/KICAD_LIBRARY_LICENSE.md) and [model credits](../../fsr_usb_stm32g431/hardware/lib/3dmodels/LICENSES.md). [models.py](scripts/models.py) creates the additional nominal STEP bodies.
+
+The following checks use KiCad CLI 10.0.6, Bash, Python 3.12, uv, and the [firmware toolchain](../firmware/README.md#build-and-verification). The first firmware build retrieves pinned dependencies. The JLCPCB checks use a dated snapshot.
+
+```sh
+uv venv --python 3.12 /tmp/camera-tools
+source /tmp/camera-tools/bin/activate
+uv pip install shapely==2.2.0 gerbonara==1.6.3 cairosvg
+bash scripts/verify.sh
+(cd ../firmware && uv run tests/arm_smoke.py)
+```
+
+[ERC](erc.txt) and [DRC](drc.txt) use all severities enabled in the KiCad project, with no individual exclusions. The reports list KiCad checks disabled by the project. The [artwork audit](production/artwork-audit.txt) independently reconstructs connectivity from the archived Gerbers, removes the Excellon holes and joins plated barrels. Pad centres identify the resulting copper islands. It also checks mask and paste presence, drill dimensions, the outline and alignment. A second [supplier check](../sourcing/README.md) compares numbered pad centres with the placement file and checks both the exported schematic netlist and fitted codes. None of these tests predicts a solder defect.
+
+### Regeneration
+
+Use a clean working copy for regeneration. The Python sources are the editable generation inputs. Rebuilding overwrites manually edited KiCad outputs. Run in the order below with a C++17 compiler for the signal routing helper. Power, USB and local escape geometry are defined in [layout.py](scripts/layout.py). [router.py](scripts/router.py) and [grid.cpp](scripts/grid.cpp) complete the small-signal routes around those obstacles. Changes require a new design review.
+
+```sh
+bash scripts/sch.sh
+bash scripts/pcb.sh --route
+python3 ../sourcing/check.py --schematic
+bash scripts/export.sh
+python3 scripts/package.py | tee production/artwork-audit.txt
+PYTHONPATH=/usr/lib/freecad/lib /usr/bin/python3 scripts/fit.py | tee production/fit.txt
+bash scripts/render.sh
+```
+
+The FreeCAD line uses this workstation's library path. The release was rebuilt in a separate working directory to confirm the same PCB hash. KiCad export dates can change archive hashes. Repeat the [power](../sim/power/README.md), [USB](../sim/fields/README.md) and [openEMS harness](../sim/harness/README.md) analyses before relying on a revised board. Refresh availability with the [sourcing tools](../sourcing/README.md#reproduce-the-checks) immediately before purchase.
