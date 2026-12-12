@@ -758,6 +758,11 @@ const KITS = [
     ],
     gallery: [
       {
+        file: "hyper_arm_assembly_order.webp",
+        title: "START HERE — Exact Bracket Order (Root → 1 → 2 → 3 → Tip) & Both Red S2000ML Servos Orientation",
+        desc: "Visual cheat-sheet showing all 5 rod brackets in order from bottom servo hub to top camera deck (carved numbers 1, 2, 3 MUST face UP toward the camera!), plus how Pan Servo #1 and Pitch Servo #2 sit inside cam_arm_base and cam_arm_turret.",
+      },
+      {
         file: "hyper_arm_hero.webp",
         title: "Assembled 2-DOF 50 cm Ruled-Hyperboloid Arm (Home 45° & Overhead 78°)",
         desc: "Left: Home (45°) pose carrying a 1/4\"-20 USB webcam. Right: Overhead (78°) pose with front-cradled AI-Thinker ESP32-CAM. Complete arm mass w/ 2× S2000ML: 362.8 g (excl. camera).",
@@ -779,6 +784,70 @@ const KITS = [
       },
     ],
     refTables: [
+      {
+        title: "Quick-Start: Exact Bracket Stack Order & Red S2000ML Servo Orientation",
+        headers: ["Order / Part", "Distance Along Rods", "Which Way It Faces (Orientation Rule)", "How to Spot It"],
+        rows: [
+          {
+            cls: "ag-row-recommended",
+            cells: [
+              "<strong>Pan Servo #1</strong> (Red <code>S2000ML</code>) → <code>cam_arm_base</code>",
+              "Inside base pocket",
+              "Drops vertically: <strong>brass 25T spline UP</strong> inside Ø54 mm collar, <strong>cable out rear slot</strong>.",
+              "Center to 0° (1500 µs) BEFORE bolting turret",
+            ],
+          },
+          {
+            cls: "ag-row-recommended",
+            cells: [
+              "<strong>Pitch Servo #2</strong> (Red <code>S2000ML</code>) → <code>cam_arm_turret</code>",
+              "In <code>+Y</code> turret ear",
+              "Slides horizontally: <strong>brass 25T spline INWARD (-Y)</strong> toward center, <strong>cable rearward (-X)</strong>.",
+              "Opposite ear takes <code>M4 × 55</code> passive axle bolt",
+            ],
+          },
+          {
+            cells: [
+              "<strong>#0</strong> <code>cam_arm_hyper_root</code>",
+              "<code>0.0 cm</code> (Bottom)",
+              "Sits inside turret yoke (25T horn → Servo #2, <code>M4</code> nut → bolt); <strong>3× M3 pinch ears UP</strong>.",
+              "3 tilted Ø2.70 mm sockets, 18 mm deep",
+            ],
+          },
+          {
+            cells: [
+              "<strong>#1</strong> <code>cam_arm_hyper_ring_1</code>",
+              "<strong>11.6 cm</strong> above root",
+              "<strong>Carved '1' MUST face UP</strong> toward the camera tip! Smooth blank side faces Servo #2.",
+              "LARGEST ring (<code>47.0 × 47.1 mm</code>) · outer tab '1'",
+            ],
+          },
+          {
+            cells: [
+              "<strong>#2</strong> <code>cam_arm_hyper_ring_2</code>",
+              "<strong>23.2 cm</strong> above root",
+              "<strong>Carved '2' MUST face UP</strong> toward the camera tip! Tightest waist.",
+              "<code>43.2 × 37.1 mm</code> · smallest bore circle (24.9 mm)",
+            ],
+          },
+          {
+            cells: [
+              "<strong>#3</strong> <code>cam_arm_hyper_ring_3</code>",
+              "<strong>34.8 cm</strong> above root",
+              "<strong>Carved '3' MUST face UP</strong> toward the camera tip! Bores flare back out.",
+              "<code>40.4 × 36.2 mm</code> · slightly wider bores (25.5 mm)",
+            ],
+          },
+          {
+            cells: [
+              "<strong>#4</strong> <code>cam_arm_hyper_tip</code>",
+              "<strong>46.4 cm</strong> (Top end)",
+              "<strong>3 zip-tie rod sockets face DOWN</strong> onto rod tips (16 mm deep); flat 1/4\"-20 camera plate UP.",
+              "Flat square camera deck + front ESP32-CAM cradle",
+            ],
+          },
+        ],
+      },
       {
         title: "Fasteners, Hardware & Power BOM (Complete 2-DOF Hyperboloid Arm)",
         headers: ["Qty", "Fastener / Hardware", "Where Used", "Notes & Safety"],
@@ -991,14 +1060,15 @@ const KITS = [
       },
       {
         id: "cam-5",
-        title: "Thread the 3-Rod Ruled-Hyperboloid Boom (ZERO Cuts, ZERO Glue!)",
-        figure: "hyper_arm_lattice_closeup.webp",
-        text: "Wipe all 3× straight uncut Ø2.5 × 500 mm pultruded carbon-fiber rods clean with isopropyl alcohol (1 spare rod stays in your 4-pack!). Bottom all 3 rods squarely into cam_arm_hyper_root's tilted Ø2.70 mm sockets (18.0 mm deep) and snug the 3× M3 × 16 pinch ears evenly so the rods cannot slip or twist. Slide cam_arm_hyper_ring_1 (embossed '1' facing UP toward tip, R = 18.38 mm) down to ~116 mm above the root exit, then cam_arm_hyper_ring_2 (embossed '2' facing UP at the tight R = 12.46 mm hourglass waist), then cam_arm_hyper_ring_3 (embossed '3' facing UP, R = 12.73 mm flaring outward) — notice how the straight 4.79° skewed rods naturally self-locate each ring to its exact axial station! Press cam_arm_hyper_tip squarely onto all 3 rod ends (16.0 mm deep until bottomed) and cinch 12× mini 2.5 × 100 mm zip ties into the V-grooves of Rings 1–3 (9×) and the 3 tip sockets (3×) to lock every radial flexure slit.",
+        title: "Thread the 3 Carbon Rods Through All 5 Brackets in Exact Order (Root → 1 → 2 → 3 → Tip)",
+        figure: "hyper_arm_assembly_order.webp",
+        text: "Wipe all 3× uncut Ø2.5 × 500 mm rods with IPA. Thread the 5 brackets in STRICT order from base to tip: (0) First bottom all 3 rods 18 mm deep into cam_arm_hyper_root and tighten its 3× M3 × 16 pinch screws evenly. (1) Slide cam_arm_hyper_ring_1 (largest, 47 mm wide) down to 11.6 cm above the root shoulder with its carved '1' facing UP toward the camera! (2) Next slide cam_arm_hyper_ring_2 (tightest waist, 43.2 × 37.1 mm) to 23.2 cm above root with carved '2' facing UP! (3) Next slide cam_arm_hyper_ring_3 (40.4 × 36.2 mm, bores slightly wider than Ring 2) to 34.8 cm above root with carved '3' facing UP! (4) Finally press cam_arm_hyper_tip onto the top ends (the 3 zip-tie rod sockets MUST face DOWN toward the rods, flat 1/4\"-20 camera plate facing UP!). Lock Rings 1–3 (9× ties) and Tip (3× ties) with 12× mini 2.5 × 100 mm zip ties.",
         parts: [
-          "1× cam_arm_hyper_ring_1 (Plate 6)",
-          "1× cam_arm_hyper_ring_2 (Plate 6)",
-          "1× cam_arm_hyper_ring_3 (Plate 6)",
-          "1× cam_arm_hyper_tip (Plate 6)",
+          "1× cam_arm_hyper_root (0 cm — M3 pinch ears UP)",
+          "1× cam_arm_hyper_ring_1 (11.6 cm — carved '1' UP)",
+          "1× cam_arm_hyper_ring_2 (23.2 cm — carved '2' UP)",
+          "1× cam_arm_hyper_ring_3 (34.8 cm — carved '3' UP)",
+          "1× cam_arm_hyper_tip (46.4 cm — zip ears DOWN)",
         ],
         hardware: [
           "3× uncut Ø2.5 × 500 mm CF rods",
@@ -1006,7 +1076,7 @@ const KITS = [
           "Isopropyl alcohol wipe",
         ],
         watchout:
-          "RING ORDER & ORIENTATION: Always thread rings strictly in 1 → 2 → 3 order with every embossed/debossed number ('1', '2', '3') facing UP toward cam_arm_hyper_tip! Rings 2 and 3 have nearly identical radii (12.46 vs 12.73 mm) — verify the digit on the outer tab before cinching zip ties. Do not over-crush the root M3 pinch ears.",
+          "NO CONFUSION RULE: All three rings (1 → 2 → 3) MUST have their carved number ('1', '2', '3') on the outer tab facing UP toward the camera tip! Because the 3 straight rods twist in a hyperboloid (4.8° tilt), an upside-down or swapped Ring 2 vs Ring 3 won't line up smoothly without binding — test-slide cleanly before zip-tying!",
       },
       {
         id: "cam-6",

@@ -412,8 +412,8 @@ mod tests {
         let app: Router = router::<()>();
         assert_eq!(
             assembly_assets::ASSEMBLY_IMAGES.len(),
-            22,
-            "expected all 22 compressed CAD renders embedded"
+            23,
+            "expected all 23 compressed CAD renders embedded"
         );
 
         let mut total_bytes: usize = 0;
@@ -499,8 +499,8 @@ mod tests {
             }
         }
         assert!(
-            checked >= 22,
-            "expected at least 22 .webp references in assembly_guide.js"
+            checked >= 23,
+            "expected at least 23 .webp references in assembly_guide.js"
         );
         for &(file, _, _) in assembly_assets::ASSEMBLY_IMAGES {
             assert!(

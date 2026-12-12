@@ -5,6 +5,11 @@ Ultra-rigid, featherweight **2-DOF motorized `50 cm` overhead camera boom** (**O
 Every part is generated parametrically in FreeCAD (`freecadcmd`) from [`src/params.py`](src/params.py), prints **100 % support-free (`0.0 mm²` overhang `> 45°`, `ZMin = 0.000 mm`)** on **one single Creality K2 Plus PETG plate**, and passes **`85 / 85` `manifold3d` 3D boolean interference checks at `0.000 mm³`** across the full pan (`-90°..+90°`) and pitch (`0°..85°`) workspace.
 
 <p align="center">
+  <img src="media/hyper_arm_assembly_order.png" width="96%" alt="Visual bracket order (Root -> Ring 1 -> Ring 2 -> Ring 3 -> Tip) with carved digits 1/2/3 facing UP toward camera tip, plus both red S2000ML servo orientations.">
+</p>
+<p align="center"><sub><b>Quick-Start Visual Order &amp; Servo Orientation Cheat-Sheet:</b> Slide brackets strictly <code>Root → 1 → 2 → 3 → Tip</code> (carved digits <code>1 / 2 / 3</code> always face UP toward the camera); Servo #1 spline UP in base, Servo #2 spline INWARD with cable exiting rear.</sub></p>
+
+<p align="center">
   <img src="media/hyper_arm_hero.png" width="49%" alt="Assembled 2-DOF 50 cm 3-Rod Ruled-Hyperboloid Carbon-Fiber Camera Arm in Home (45 deg) pose with USB webcam and Overhead (78 deg) pose with AI-Thinker ESP32-CAM.">
   <img src="media/hyper_arm_lattice_closeup.png" width="49%" alt="Macro close-up of the sculpted 3-rod twisted ruled-hyperboloid waist passing straight through numbered spacer rings 1, 2, and 3 into the universal camera tip head.">
 </p>

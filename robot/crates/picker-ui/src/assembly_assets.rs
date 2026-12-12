@@ -1,7 +1,7 @@
 //! Embedded compressed CAD renders for the offline Mission Control Assembly Guide.
 //!
-//! All 22 WebP renders are compiled directly into `picker-server` via `include_bytes!`
-//! (total ~652 KB across all 5 mechanical kits and the K2 Plus print sheets)
+//! All 23 WebP renders are compiled directly into `picker-server` via `include_bytes!`
+//! (total ~746 KB across all 5 mechanical kits and the K2 Plus print sheets)
 //! and served at `/ui/assembly/{file}` with long-lived `Cache-Control` headers.
 
 use axum::extract::Path;
@@ -97,7 +97,12 @@ pub const ASSEMBLY_IMAGES: &[(&str, &str, &[u8])] = &[
         "image/webp",
         include_bytes!("../assets/assembly/puck_cross_section_and_print.webp"),
     ),
-    // 5. Hyperboloid Cam Arm (4 renders)
+    // 5. Hyperboloid Cam Arm (5 renders)
+    (
+        "hyper_arm_assembly_order.webp",
+        "image/webp",
+        include_bytes!("../assets/assembly/hyper_arm_assembly_order.webp"),
+    ),
     (
         "hyper_arm_hero.webp",
         "image/webp",
