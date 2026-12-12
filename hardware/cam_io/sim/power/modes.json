@@ -1,0 +1,37 @@
+{
+  "barrel_only": {
+    "pwm": 0.0343477,
+    "sense": 0.0144418,
+    "io_feed": 1.44418e-06,
+    "pan_feed": -0.0076159,
+    "tilt_feed": -0.000532568
+  },
+  "pan_only": {
+    "pwm": 0.0343477,
+    "sense": 0.392653,
+    "io_feed": 3.94534e-05,
+    "pan_feed": -0.00758275,
+    "tilt_feed": 7.11515e-14
+  },
+  "tilt_only": {
+    "pwm": 3.75392e-40,
+    "sense": 1.39028e-11,
+    "io_feed": 1.38821e-15,
+    "pan_feed": 8.92959e-16,
+    "tilt_feed": -0.000532954
+  },
+  "usb_high": {
+    "pwm": 4.90673e-12,
+    "sense": 3.3,
+    "io_feed": -6.60953e-12,
+    "pan_feed": 1.19667e-06,
+    "tilt_feed": 4.35534e-16
+  },
+  "usb_low": {
+    "pwm": 3.7753e-111,
+    "sense": 3.3,
+    "io_feed": -6.60953e-12,
+    "pan_feed": 5.95799e-13,
+    "tilt_feed": 4.35534e-16
+  }
+}

@@ -1,0 +1,31 @@
+One regulator from cold with a test fault, ideal current-capable protected input
+.include model.lib
+Vbus vin 0 PWL(0 0 2m 12)
+Rfeed vin local 50m
+Cin local 0 15u
+X1 boot en 0 sw local fb TPS54302_TRANS PARAMS: STEADY_STATE=0
+Cboot boot sw 100n
+Csw sw 0 100p
+L1 sw internal 10u
+Rdc internal rail 57m
+Rtop rail fb 100k
+Rbottom fb 0 11k
+Cff rail fb 68p
+Resr rail capacitor 3m
+Cout capacitor 0 43u
+Rbase rail 0 12
+Vfault ctrl 0 PULSE(0 1 8m 100n 100n 1m 20m)
+Sfault rail 0 ctrl 0 failure
+.model failure SW(Ron=.1 Roff=100Meg Vt=.5 Vh=.05)
+.ic v(en)=0
+.options itl4=150 rshunt=1000Meg method=gear reltol=.005 abstol=10n vntol=10u chgtol=1e-14
+.save v(rail) i(L1) v(local) v(sw)
+.tran 50n 8.5m 0 20n uic
+.meas tran ramp_high MAX v(rail) FROM=0 TO=8m
+.meas tran ramp_to_90 WHEN v(rail)=5.4 RISE=1
+.meas tran normal_avg AVG v(rail) FROM=7.5m TO=8m
+.meas tran normal_pp PP v(rail) FROM=7.5m TO=8m
+.meas tran peak_fault MAX i(L1) FROM=8m TO=8.5m
+.meas tran fault_avg AVG i(L1) FROM=8.4m TO=8.5m
+.meas tran fault_v AVG v(rail) FROM=8.4m TO=8.5m
+.end

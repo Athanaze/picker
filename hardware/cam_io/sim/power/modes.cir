@@ -1,0 +1,35 @@
+Power sequencing, unconfigured GPIOs and unpowered domains
+.include corner.inc
+.model small NPN(Is=8f Bf=100 Vaf=75 Ikf=.12 Br=5 Rb=12 Re=.6 Rc=1
++ Cje=9p Cjc=4p Tf=.35n Tr=100n)
+.model esd D(Is=1p N=1.25 Rs=10 Cjo=3p)
+Vpan pan 0 {vp}
+Vtilt tilt 0 {vt}
+Vio io 0 {usb}
+Vpin src 0 {gpio}
+Rpin src pin {driver}
+R32 pin b1 2.2k
+R33 b1 0 10k
+Q6 inv b1 0 small
+R34 pan inv 4.7k
+Q7 sig inv 0 small
+R35 pan sig 1k
+R36 sig 0 4.7k
+R37 sig pwm 220
+Rservo pwm 0 100k
+R21 io sense_n 10k
+R26 pan b4 10k
+R27 b4 0 2.2k
+Q4 sense_n b4 link small
+R28 tilt b5 10k
+R29 b5 0 2.2k
+Q5 link b5 0 small
+* Additional hypothetical clamp to test upper-bound backfeed.
+Dclamp sense_n io esd
+.tran 1u 5u
+.meas tran pwm FIND v(pwm) AT=5u
+.meas tran sense FIND v(sense_n) AT=5u
+.meas tran io_feed FIND i(Vio) AT=5u
+.meas tran pan_feed FIND i(Vpan) AT=5u
+.meas tran tilt_feed FIND i(Vtilt) AT=5u
+.end

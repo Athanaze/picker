@@ -1,0 +1,9 @@
+{
+  "short": {
+    "normal_avg": 6.0404,
+    "normal_pp": 0.0121629,
+    "peak_fault": 5.01183,
+    "fault_avg": 4.66996,
+    "fault_v": 0.455434
+  }
+}

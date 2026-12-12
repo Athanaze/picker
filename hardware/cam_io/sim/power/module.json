@@ -1,0 +1,35 @@
+{
+  "nominal": {
+    "lim_lo": 0.301646,
+    "lim_hi": 3.29912,
+    "mod_closed": 2.96762,
+    "mod_open": 3.29998,
+    "current_closed": 0.00151083,
+    "current_open": 8.61286e-08,
+    "shorted": 0.015,
+    "close": 0.000133996,
+    "release": 0.000876914
+  },
+  "strong_pullup": {
+    "lim_lo": 0.289516,
+    "lim_hi": 3.15,
+    "mod_closed": 2.44994,
+    "mod_open": 3.15,
+    "current_closed": 0.00318208,
+    "current_open": 2.83856e-09,
+    "shorted": 0.0143182,
+    "close": 0.000161098,
+    "release": 0.000494673
+  },
+  "weak_pullup": {
+    "lim_lo": 0.315201,
+    "lim_hi": 3.31081,
+    "mod_closed": 3.14036,
+    "mod_open": 3.44967,
+    "current_closed": 0.00140747,
+    "current_open": 1.48186e-06,
+    "shorted": 0.0156818,
+    "close": 0.000134101,
+    "release": 0.0019301
+  }
+}

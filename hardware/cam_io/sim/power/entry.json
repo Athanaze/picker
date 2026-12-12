@@ -1,0 +1,47 @@
+{
+  "cold": {
+    "i2t": 0.00131209,
+    "i_peak": 2.21644,
+    "i_min": -1.09228e-17,
+    "bus_max": 12.0,
+    "bus_min": -1.74556e-18,
+    "bus_end": 12.0,
+    "clamp_peak": 0.0
+  },
+  "reverse": {
+    "i2t": 3.01417e-14,
+    "i_peak": 6.74819e-07,
+    "i_min": -1.2502e-05,
+    "bus_max": -1.61661e-18,
+    "bus_min": -6.43269e-05,
+    "bus_end": -6.43269e-05,
+    "clamp_peak": 0.0
+  },
+  "hot_short": {
+    "i2t": 0.140431,
+    "i_peak": 94.7937,
+    "i_min": -1.10377,
+    "bus_max": 12.7692,
+    "bus_min": 9.83501e-19,
+    "bus_end": 12.6,
+    "clamp_peak": 0.0
+  },
+  "hot_high_esr": {
+    "i2t": 0.0445447,
+    "i_peak": 44.99,
+    "i_min": -1.30512e-17,
+    "bus_max": 13.7314,
+    "bus_min": -1.7498e-18,
+    "bus_end": 12.6,
+    "clamp_peak": 0.0
+  },
+  "hot_long": {
+    "i2t": 0.0844109,
+    "i_peak": 56.3694,
+    "i_min": -9.31656,
+    "bus_max": 15.0101,
+    "bus_min": 9.3052e-19,
+    "bus_end": 12.6,
+    "clamp_peak": 0.0
+  }
+}

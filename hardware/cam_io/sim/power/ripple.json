@@ -1,0 +1,38 @@
+{
+  "nominal": {
+    "rms_idle": 0.200022,
+    "rms_peak": 0.400046,
+    "rms_step": 0.354458,
+    "input_min": 11.3947,
+    "input_max": 11.6952,
+    "input_pp": 0.125374,
+    "jack_max": 4.27135
+  },
+  "reduced": {
+    "rms_idle": 0.394593,
+    "rms_peak": 0.789326,
+    "rms_step": 0.653027,
+    "input_min": 10.2623,
+    "input_max": 10.8407,
+    "input_pp": 0.241847,
+    "jack_max": 4.56727
+  },
+  "low_esr": {
+    "rms_idle": 0.66477,
+    "rms_peak": 1.32666,
+    "rms_step": 1.03232,
+    "input_min": 10.2828,
+    "input_max": 10.8314,
+    "input_pp": 0.203032,
+    "jack_max": 4.56007
+  },
+  "staggered": {
+    "rms_idle": 0.00919684,
+    "rms_peak": 0.018483,
+    "rms_step": 0.164086,
+    "input_min": 12.2129,
+    "input_max": 12.4374,
+    "input_pp": 0.0621519,
+    "jack_max": 4.22634
+  }
+}

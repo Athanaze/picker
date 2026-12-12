@@ -1,0 +1,5 @@
+KiCad STEP • nominal component envelopes. Units mm.
+Board BoundBox (-1.55431e-15, -1.55431e-15, 0, 98, 90, 1.51)
+Assembly BoundBox (-1.55431e-15, -0.305, -2.405, 98, 91.92, 17.395)
+132 parts, 0 pairwise volume intersections above 0.00001 mm³.
+Excludes contact with the PCB, tolerances, external plugs, wiring and tool access.

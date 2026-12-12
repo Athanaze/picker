@@ -1,0 +1,33 @@
+Optional powered mechanical endstop, assumed external circuit
+.include corner.inc
+* 3.3 V limited outlet, independent logic pullup and board RC.
+Vlogic io 0 {supply}
+Vsense io outlet 0
+Rsource outlet vmod 220
+Rpull io lim 10k
+Rseries lim ext 1k
+Cboard lim 0 {filter}
+* Red LED and series resistor from local V+ to the switched signal,
+* shunted by a pullup. Close a mechanical contact to ground.
+Rled vmod anode {rl}
+Dled anode ext red
+.model red D(Is=1f N=2.4 Rs=20)
+Rup vmod ext {ru}
+Cmod ext 0 {cm}
+Vcontrol cmd 0 PULSE(0 1 1m 20n 20n 5m 20m)
+S1 ext 0 cmd 0 contact
+.model contact SW(Ron=1 Roff=1G Vt=.5 Vh=.1)
+* A separate test port with V+ directly shorted to ground.
+Rshort io return 220
+Vshort return 0 0
+.tran .5u 15m
+.meas tran lim_lo FIND v(lim) AT=4m
+.meas tran lim_hi FIND v(lim) AT=14m
+.meas tran mod_closed FIND v(vmod) AT=4m
+.meas tran mod_open FIND v(vmod) AT=14m
+.meas tran current_closed FIND i(Vsense) AT=4m
+.meas tran current_open FIND i(Vsense) AT=14m
+.meas tran shorted FIND i(Vshort) AT=4m
+.meas tran close TRIG v(cmd) VAL=.5 RISE=1 TARG v(lim) VAL={.3*supply} FALL=1
+.meas tran release TRIG v(cmd) VAL=.5 FALL=1 TARG v(lim) VAL={.7*supply} RISE=1
+.end

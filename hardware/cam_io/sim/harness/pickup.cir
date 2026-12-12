@@ -1,0 +1,34 @@
+Camera limit input coupled to one servo pair. Numeric values from report.py
+.include case.inc
+.options reltol=1e-7 vntol=1n abstol=1p method=gear
+* Imposed differential current edge. Independent voltage step for capacitive pickup.
+Iedge 0 primary PULSE(0 {sign*3} 2u {rise} {rise} 10u 1m)
+Lp primary 0 {ls}
+Vedge step 0 PULSE(0 {kick} 2u {rise} {rise} 10u 1m)
+Ccouple step ext {cm}
+* Cable inductance and DC contact. Missing/open contact remains high-impedance.
+Lv ext wire {lv}
+Kpair Lp Lv {kpair}
+Rwire wire sw .2
+Rcontact sw 0 {contact}
+Cwire ext 0 20p
+Cfar sw 0 2p
+* Board front end, one of S1..S8. Modelling ESD as small-signal capacitance.
+Vlogic vdd 0 3.3
+Cesd ext 0 3p
+Rseries ext lim 1k
+Rpull vdd lim 10k
+Rinternal vdd lim {pull}
+Cpin lim 0 5p
+Lfilter lim a 1n
+Rfilter a b .03
+Cfilter b 0 {filter}
+.tran 5n 50u 0 5n
+.control
+set numdgt=13
+set wr_singlescale
+run
+wrdata wave.txt v(lim) v(ext)
+quit
+.endc
+.end

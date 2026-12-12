@@ -1,0 +1,34 @@
+Final shared input, synthesized switching currents, no controller model
+.include corner.inc
+Vdc src 0 {vs}
+Rsource src lead {lead+.024}
+Llead lead bus 1u
+Rbulk bus a {esr}
+Lbulk a b 3n
+C20 b 0 100u
+Raux bus 0 12
+Rcoils bus 0 200
+* Each effective ceramic bank includes two 22 uF parts and local feed.
+Rfeed1 bus local1 10m
+Resr1 local1 x1 3m
+Lcer1 x1 z1 .4n
+Cin1 z1 0 {cin}
+Rfeed2 bus local2 10m
+Resr2 local2 x2 3m
+Lcer2 x2 z2 .4n
+Cin2 z2 0 {cin}
+* Square input pulses of converter 1 and converter 2, optional phase offset.
+Vchop1 ph1 0 PULSE(0 1 .1u 25n 25n {on*period-25n} {period})
+Vchop2 ph2 0 PULSE(0 1 {.1u+phase} 25n 25n {on*period-25n} {period})
+Vload load 0 PULSE(1.5 3 250u 10u 10u 225u 2m)
+B1 local1 0 I={v(ph1)*v(load)}
+B2 local2 0 I={v(ph2)*v(load)}
+.tran 10n 700u 0 10n
+.meas tran rms_idle RMS i(Lbulk) FROM=120u TO=245u
+.meas tran rms_peak RMS i(Lbulk) FROM=350u TO=475u
+.meas tran rms_step RMS i(Lbulk) FROM=120u TO=700u
+.meas tran input_min MIN v(local1) FROM=120u TO=700u
+.meas tran input_max MAX v(local1) FROM=120u TO=700u
+.meas tran input_pp PP v(local1) FROM=350u TO=475u
+.meas tran jack_max MAX i(Llead) FROM=120u TO=700u
+.end

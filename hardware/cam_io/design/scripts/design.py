@@ -90,6 +90,80 @@ frame('08     Mechanical',214,173,325,201,'Four 3.2 mm mounting holes   •   th
 for i in range(7):
     C.append(dict(ref='H'+str(i+1),at=(222+15*i,189,0),sym='MountingHole',fp='M3' if i<4 else 'ToolingHole_JLC_1.152mm_NPTH',pins={},value='M3' if i<4 else 'Tool',lcsc='',mpn='',bom=False))
 TEXTS.append(((7,6),'PICKER      /      CAMERA ARM                                        USB • PWM • 12 V DC                                          01     ELECTRICAL DESIGN',2.3))
+# Connect the functional chains explicitly. Labels identify the test nodes.
+byref={a['ref']:a for a in C}
+def move(ref,x,y,angle=0,flip=False):
+    byref[ref].update(at=(x,y,angle),mirror=flip)
+def wire(*taps):
+    for t in taps:
+        if isinstance(t,str):
+            ref,num=t.split('.')
+            byref[ref].setdefault('wired',set()).add(num)
+    WIRES.append(taps)
+def label(n,x,y,theta=0):LABELS.append((n,(x,y),theta))
+for k in ('D1','D3','D4'):
+    byref[k].update(rp=(-17,-16),vp=(-17,-13.6))
+byref['U2'].update(rp=(-6,-8),vp=(-8,-5.25))
+for k in ('C2','C3'):
+    x,y,_=byref[k]['at']
+    move(k,x,y+1.5,90)
+wire('C2.1',(11,54.5),(11,49),(22,49),(22,53),'U2.3')
+label('VBUS',11,49,180)
+wire('U2.2',(38,53),(38,54.5),'C3.1')
+label('+3V3',38,53)
+move('J2',227,26,0,True)
+wire('J2.1','F1.1');label('JACK',235,26)
+wire('F1.2',(264,26));label('FUSED',254,26)
+wire((264,23),(264,29))
+for j in range(4):wire('Q1.'+str(j+5),(264,23+j*2))
+wire((282,23),(282,27))
+for j in range(3):wire('Q1.'+str(j+1),(282,23+j*2))
+wire((282,25),(292,25));wire((292,22),(292,34))
+label('VIN',285,25)
+wire('D5.1',(292,22));wire('C20.1',(292,34))
+for i in range(8):
+    y=21+i*8.5; j='J'+str(7+i); m='R'+str(5+2*i); u='R'+str(6+2*i); cap='C'+str(12+i)
+    move(j,117,y,0,True);move(cap,150,y+3.5,90);move('R'+str(46+i),168,y,90)
+    wire(j+'.3',(127,y+2),(127,y),m+'.1')
+    label('EXT'+str(i+1),127,y)
+    wire(m+'.2',u+'.1');label('LIM'+str(i+1),138,y)
+    wire((142,y),(142,y+3.5),cap+'.1')
+for i,axis in enumerate(['PAN','TILT']):
+    y=92+63*i;idx=str(i+1)
+    cap=lambda j:'C'+str(21+8*i+j)
+    res=lambda j:'R'+str(30+8*i+j)
+    u='U'+str(3+i);l='L'+idx;v=axis+'6'
+    for a in range(3):
+        wire(cap(a)+'.1',(12,y+12+a*8));wire(cap(a)+'.2',(26,y+12+a*8))
+        wire(cap(a+4)+'.1',(104,y+12+a*8));wire(cap(a+4)+'.2',(121,y+12+a*8))
+    for x in [12,26,104,121]:wire((x,y+12),(x,y+28))
+    label('GND',26,y+20);label('VIN',12,y+20,180);label('GND',121,y+20)
+    move(l,84,y+19)
+    wire(u+'.6',(58,y+17),(58,y+12),cap(3)+'.1');label('BST'+idx,59,y+12)
+    wire(u+'.2',l+'.1');label('SW'+idx,63,y+19)
+    wire(cap(3)+'.2',(75,y+12),(75,y+19))
+    wire(l+'.2',(104,y+19));label(v,96,y+19)
+    move(cap(7),90,y+26,270);move(res(0),90,y+33,270);move(res(1),68,y+33,270)
+    wire(u+'.4',(56,y+21),(56,y+26),cap(7)+'.2')
+    label('FB'+idx,63,y+26)
+    wire((79,y+26),(79,y+33))
+    wire(res(1)+'.1',res(0)+'.2')
+    wire(cap(7)+'.1',(98,y+26));wire(res(0)+'.1',(98,y+33),(98,y+19))
+    q='Q'+str(6+2*i);qq='Q'+str(7+2*i)
+    move(res(3),19,y+51,270)
+    wire(res(2)+'.2',(33,y+41),(33,y+51),res(3)+'.1')
+    wire(q+'.1',(33,y+46));label('BASE'+idx,33,y+46)
+    wire(q+'.3',(54,y+45),(54,y+48),(77,y+48),(77,y+44),res(4)+'.2')
+    wire(qq+'.1',(77,y+46));label('INV'+idx,77,y+46)
+    wire(qq+'.3',(101,y+45),(101,y+46),res(7)+'.1');label('SIG'+idx,110,y+46)
+    wire(res(5)+'.2',(123,y+41),(123,y+46))
+    wire(res(6)+'.1',(107,y+51),(107,y+46))
+    wire(res(7)+'.2',(153,y+46),(153,y+48),'J'+str(5+i)+'.3');label('PWM'+idx,154,y+48)
+    y=65+i*32; relay='K'+idx; tr='Q'+str(2+i)
+    a='R'+str(22+i*2);b='R'+str(23+i*2)
+    move(b,226,y+9,270)
+    wire(a+'.2',tr+'.1');wire(b+'.1',(234,y+9),(234,y));label('RB'+idx,232,y)
+    wire(relay+'.1',(303,y+1),(303,y-1),'J'+str(3+i)+'.1');label('OUT'+idx,297,y+1)
 if __name__=='__main__':
     groups=collections.defaultdict(list)
     for row in C:

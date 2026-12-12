@@ -1,0 +1,13 @@
+Cam IO A  |  Independent artwork audit
+Outer package  3 files    •    Inner fabrication ZIP  8 Gerbers + 2 drill files
+Board  98 x 90 mm   |   datum lower left   |   0.10 mm outline stroke
+311 plated positions including 7 slots and 262 vias. 9 non-plated holes.
+333 SMT pad records on mask and paste including duplicate USB pin names.
+382 pad records on 98 nets including no-connects. Zero opens and zero shorts.
+Reconstructed from Gerbonara 1.6.3 copper contours, drilled voids and assumed conductive PTH barrels.
+KiCad pad centres label the resulting islands. This checks plot geometry, not plating or assembly quality.
+dcf28f9593165b39c0b69c338107b1697835b129bb931d193e237a04947aeb09 cam_io.kicad_pcb
+8d2ca865808ffed19d97c400cc4c3b40e0d1e86252400e7b62b8299029302b67 bom_jlcpcb.csv
+b12e5e7af3d1567bfaa6283dcbf1e04a96fefe0256d5cd2dda230a9028bb5025 cpl_jlcpcb.csv
+44f39538e815e7878bf7d236c88ff7ac28f3ea27872ca5fb83eafa8d6ec90509 cam_io_A_gerbers.zip
+cebd06bafe68fa3eb6b2f9a613aa12b3121a0102d09f0c547f36b4560e6be7a4 cam_io_A_JLCPCB.zip

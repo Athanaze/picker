@@ -1,0 +1,76 @@
+Camera arm low-voltage interfaces, functional models
+.include corner.inc
+* Gummel-Poon approximation, not manufacturer-fitted. BF=60..300.
+.model small NPN(Is=8f Bf={gain} Vaf=75 Ikf=.12 Br=5 Rb=12 Re=.6 Rc=1
++ Cje=9p Cjc=4p Tf=.35n Tr=100n)
+.model fly D(Is=1u N=1.2 Rs=.12 Cjo=100p Tt=5n)
+.model contact SW(Ron=1 Roff=1G Vt=.5 Vh=.1)
+* One of the PA6/PA7 level shifters and the servo's assumed load.
+Vlocal rail 0 {servo}
+Vdrive pin 0 PULSE(0 {gpio} 100u 10n 10n 1500u 20m)
+R32 pin b1 2.2k
+R33 b1 0 10k
+Q6 inv b1 0 small
+R34 rail inv 4.7k
+Q7 sig inv 0 small
+R35 rail sig 1k
+R36 sig 0 4.7k
+R37 sig pwm 220
+Rservo pwm 0 {rload}
+Cservo pwm 0 {cload}
+
+* One of the PB0/PB1 low-side drivers. Coil inductance is a sweep
+* assumption. A linear winding omits contact movement and saturation.
+Vbus vin 0 {supply}
+Vgate rel 0 PULSE(0 {gpio} 500u 10n 10n 15m 40m)
+R22 rel rb 470
+R23 rb 0 10k
+Q2 coil rb 0 small
+Rwind vin l {winding}
+Lwind l coil {ind}
+D6 coil vin fly
+
+* One end switch with 1 ohm contact and representative cable capacitance.
+* The tiny ESD capacitance is lumped into the cable, no ESD pulse modeled.
+Vio io 0 3.3
+Vcontact cmd 0 PULSE(0 1 1m 10n 10n 6m 15m)
+R6 io lim 10k
+R5 lim ext 1k
+C12 lim 0 {filter}
+Ccable ext 0 {cload}
+Slimit ext 0 cmd 0 contact
+
+* Stacked NPN rail monitor. Test the four static input combinations and
+* the voltage at which identical rising rails assert the monitor.
+Vpan pan 0 PWL(0 0 1m 0 1.01m {servo} 2m {servo} 2.01m 0 3m 0 3.01m {servo}
++ 4m {servo} 4.01m 0 5m 0 11m 6)
+Vtilt tilt 0 PWL(0 0 2m 0 2.01m {servo} 4m {servo} 4.01m 0 5m 0 11m 6)
+R21 io sense_n 10k
+R26 pan b4 10k
+R27 b4 0 2.2k
+Q4 sense_n b4 link small
+R28 tilt b5 10k
+R29 b5 0 2.2k
+Q5 link b5 0 small
+
+.tran .2u 32m 0 .5u
+.meas tran pwm_lo FIND v(pwm) AT=50u
+.meas tran pwm_hi FIND v(pwm) AT=800u
+.meas tran pwm_width TRIG v(pwm) VAL=2.5 RISE=1 TARG v(pwm) VAL=2.5 FALL=1
+.meas tran pwm_delay TRIG v(pin) VAL=1.5 RISE=1 TARG v(pwm) VAL=2.5 RISE=1
+.meas tran gpio_pwm AVG i(Vdrive) FROM=200u TO=1500u
+.meas tran gpio_rel AVG i(Vgate) FROM=14m TO=15m
+.meas tran coil_i FIND i(Lwind) AT=15.49m
+.meas tran vce FIND v(coil) AT=15.49m
+.meas tran fly_peak MAX v(coil) FROM=15.5m TO=32m
+.meas tran demag TRIG v(rel) VAL=1.5 FALL=1 TARG i(Lwind) VAL=3m FALL=1
+.meas tran lim_lo FIND v(lim) AT=5m
+.meas tran lim_hi FIND v(lim) AT=15m
+.meas tran close TRIG v(cmd) VAL=.5 RISE=1 TARG v(lim) VAL=.99 FALL=1
+.meas tran release TRIG v(cmd) VAL=.5 FALL=1 TARG v(lim) VAL=2.31 RISE=1
+.meas tran neither FIND v(sense_n) AT=.5m
+.meas tran pan_only FIND v(sense_n) AT=1.5m
+.meas tran tilt_only FIND v(sense_n) AT=2.5m
+.meas tran both FIND v(sense_n) AT=3.5m
+.meas tran sense_at FIND v(pan) WHEN v(sense_n)=.99 FALL=2
+.end

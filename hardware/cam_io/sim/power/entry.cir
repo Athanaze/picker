@@ -1,0 +1,32 @@
+Camera board entry, no servos or relay contacts closed
+.include corner.inc
+* No current limiting applied to the source. Hot insertion is a stress case.
+Vsource supply 0 PWL(0 0 10u 0 {10u+rise} {vs})
+Rsource supply lead {lead}
+Llead lead jack {ind}
+Rfuse jack fused 11m
+* Q1 starts via body diode. Conductance vs source voltage is a smooth
+* approximation, not a gate-charge or transient SOA model.
+Dbody fused bus pm_body
+.model pm_body D(Is=1u N=1.4 Rs=.018 Cjo=1n)
+Bq fused bus I={V(fused,bus)*(.5+.5*tanh((V(bus)-3.5)/.25))/.013}
+* D5 nominal upper knee and slope to its 21.5 V, 27.91 A clamp point.
+Btvs bus 0 I={max(0,V(bus)-15.9)/.2006}
+Dneg 0 bus pm_body
+Rbulk bus bulk {bulk_esr}
+C20 bulk 0 100u
+Rcer bus local 4m
+Ccer local 0 {cin}
+Roff bus 0 100k
+Bi2 i2 0 V={i(Llead)*i(Llead)}
+Bclamp clamp 0 V={max(0,V(bus)-15.9)/.2006}
+.options method=gear reltol=.0001
+.tran 20n 3m 0 50n
+.meas tran i2t INTEG v(i2) FROM=0 TO=3m
+.meas tran i_peak MAX i(Llead) FROM=0 TO=3m
+.meas tran i_min MIN i(Llead) FROM=0 TO=3m
+.meas tran bus_max MAX v(bus) FROM=0 TO=3m
+.meas tran bus_min MIN v(bus) FROM=0 TO=3m
+.meas tran bus_end FIND v(bus) AT=3m
+.meas tran clamp_peak MAX v(clamp) FROM=0 TO=3m
+.end

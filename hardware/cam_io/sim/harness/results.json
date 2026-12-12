@@ -1,0 +1,430 @@
+{
+  "close": {
+    "distance_mm": 5.0,
+    "turns": 0,
+    "tail_mm": 0.0,
+    "sigma_max": 1.0008078139019636,
+    "reciprocity_abs": 6.66732747834e-05,
+    "servo_nH": 196.056027661584,
+    "limit_nH": 196.0565204874226,
+    "mutual_nH": 4.608247430438261,
+    "mutual_band_nH": [
+      3.91707453292687,
+      5.316002428695678
+    ],
+    "neumann_nH": 5.5768102667864525,
+    "single_ended_pF": 1.4421674321231381,
+    "s31_100MHz_dB": -36.89544313409606,
+    "responses": [
+      {
+        "direction": 1,
+        "closed": true,
+        "stress": false,
+        "baseline_V": 0.36705772563658,
+        "min_V": 0.36703097083259,
+        "max_V": 0.36718878109671,
+        "deviation_uV": 131.0554601299807,
+        "ext_deviation_mV": 2.5555554629880897,
+        "margin_V": 0.6228112189032899
+      },
+      {
+        "direction": 1,
+        "closed": true,
+        "stress": true,
+        "baseline_V": 0.40568968783548,
+        "min_V": 0.40561269423716,
+        "max_V": 0.40593398792934,
+        "deviation_uV": 244.30009386000594,
+        "ext_deviation_mV": 255.90867050135364,
+        "margin_V": 0.58406601207066
+      },
+      {
+        "direction": 1,
+        "closed": false,
+        "stress": false,
+        "baseline_V": 3.2999736002354,
+        "min_V": 3.2999732283238,
+        "max_V": 3.2999809447468,
+        "deviation_uV": 7.344511399942633,
+        "ext_deviation_mV": 0.20643690899957434,
+        "margin_V": 0.9899732283237999
+      },
+      {
+        "direction": 1,
+        "closed": false,
+        "stress": true,
+        "baseline_V": 3.2999764287614,
+        "min_V": 3.2999497046533,
+        "max_V": 3.3001241303028,
+        "deviation_uV": 147.70154139975844,
+        "ext_deviation_mV": 93.10033365470005,
+        "margin_V": 0.9899497046532999
+      },
+      {
+        "direction": -1,
+        "closed": true,
+        "stress": false,
+        "baseline_V": 0.36705772563658,
+        "min_V": 0.36692668656263,
+        "max_V": 0.36708447708052,
+        "deviation_uV": 131.03907395001224,
+        "ext_deviation_mV": 2.55511564160159,
+        "margin_V": 0.62291552291948
+      },
+      {
+        "direction": -1,
+        "closed": true,
+        "stress": true,
+        "baseline_V": 0.40568968783548,
+        "min_V": 0.40544578249996,
+        "max_V": 0.40576653609239,
+        "deviation_uV": 243.9053355199894,
+        "ext_deviation_mV": 255.52376250436637,
+        "margin_V": 0.58423346390761
+      },
+      {
+        "direction": -1,
+        "closed": false,
+        "stress": false,
+        "baseline_V": 3.2999736002354,
+        "min_V": 3.2999732723613,
+        "max_V": 3.2999809088095,
+        "deviation_uV": 7.308574099695875,
+        "ext_deviation_mV": 0.2757874018000095,
+        "margin_V": 0.9899732723612997
+      },
+      {
+        "direction": -1,
+        "closed": false,
+        "stress": true,
+        "baseline_V": 3.2999764287614,
+        "min_V": 3.29994998747,
+        "max_V": 3.3001238573223,
+        "deviation_uV": 147.42856089977607,
+        "ext_deviation_mV": 105.87326732259994,
+        "margin_V": 0.9899499874699997
+      }
+    ]
+  },
+  "spaced": {
+    "distance_mm": 10.0,
+    "turns": 0,
+    "tail_mm": 0.0,
+    "sigma_max": 1.0006899309095254,
+    "reciprocity_abs": 4.3231289143015845e-05,
+    "servo_nH": 195.88300416338603,
+    "limit_nH": 195.87585112849206,
+    "mutual_nH": 1.4474648445111995,
+    "mutual_band_nH": [
+      1.012882195400135,
+      1.8232911186094765
+    ],
+    "neumann_nH": 1.3038111729863715,
+    "single_ended_pF": 0.6281467752450192,
+    "s31_100MHz_dB": -47.171095618904516,
+    "responses": [
+      {
+        "direction": 1,
+        "closed": true,
+        "stress": false,
+        "baseline_V": 0.36705772563658,
+        "min_V": 0.36704931923571,
+        "max_V": 0.36709889407068,
+        "deviation_uV": 41.168434100014025,
+        "ext_deviation_mV": 0.8019733382898901,
+        "margin_V": 0.6229011059293199
+      },
+      {
+        "direction": 1,
+        "closed": true,
+        "stress": true,
+        "baseline_V": 0.40568968783548,
+        "min_V": 0.40566423408016,
+        "max_V": 0.40576770987754,
+        "deviation_uV": 78.02204206003304,
+        "ext_deviation_mV": 80.38858234437036,
+        "margin_V": 0.5842322901224599
+      },
+      {
+        "direction": 1,
+        "closed": false,
+        "stress": false,
+        "baseline_V": 3.2999736002354,
+        "min_V": 3.2999734618663,
+        "max_V": 3.299976777261,
+        "deviation_uV": 3.1770255999319374,
+        "ext_deviation_mV": 0.0674398758997441,
+        "margin_V": 0.9899734618662999
+      },
+      {
+        "direction": 1,
+        "closed": false,
+        "stress": true,
+        "baseline_V": 3.2999764287614,
+        "min_V": 3.2999674444509,
+        "max_V": 3.3000381126143,
+        "deviation_uV": 61.683852899729885,
+        "ext_deviation_mV": 39.63169179020021,
+        "margin_V": 0.9899674444509001
+      },
+      {
+        "direction": -1,
+        "closed": true,
+        "stress": false,
+        "baseline_V": 0.36705772563658,
+        "min_V": 0.36701656434878,
+        "max_V": 0.36706613058437,
+        "deviation_uV": 41.16128780001782,
+        "ext_deviation_mV": 0.80181480271845,
+        "margin_V": 0.62293386941563
+      },
+      {
+        "direction": -1,
+        "closed": true,
+        "stress": true,
+        "baseline_V": 0.40568968783548,
+        "min_V": 0.40561186072759,
+        "max_V": 0.40571506064249,
+        "deviation_uV": 77.82710789000502,
+        "ext_deviation_mV": 80.22058015001365,
+        "margin_V": 0.58428493935751
+      },
+      {
+        "direction": -1,
+        "closed": false,
+        "stress": false,
+        "baseline_V": 3.2999736002354,
+        "min_V": 3.2999734745513,
+        "max_V": 3.2999767642018,
+        "deviation_uV": 3.1639663999882828,
+        "ext_deviation_mV": 0.09742503359966292,
+        "margin_V": 0.9899734745513
+      },
+      {
+        "direction": -1,
+        "closed": false,
+        "stress": true,
+        "baseline_V": 3.2999764287614,
+        "min_V": 3.2999675108959,
+        "max_V": 3.3000380428479,
+        "deviation_uV": 61.61408649996147,
+        "ext_deviation_mV": 43.311663368100106,
+        "margin_V": 0.9899675108958998
+      }
+    ]
+  },
+  "twisted": {
+    "distance_mm": 5.0,
+    "turns": 4,
+    "tail_mm": 0.0,
+    "sigma_max": 1.0010526824344947,
+    "reciprocity_abs": 3.0588824503692802e-06,
+    "servo_nH": 196.06146736308364,
+    "limit_nH": 204.24556537374934,
+    "mutual_nH": 0.06576045741136508,
+    "mutual_band_nH": [
+      0.04775208168059772,
+      0.09147702024874424
+    ],
+    "neumann_nH": null,
+    "single_ended_pF": 1.0158769528749645,
+    "s31_100MHz_dB": -71.25942319457775,
+    "responses": [
+      {
+        "direction": 1,
+        "closed": true,
+        "stress": false,
+        "baseline_V": 0.36705772563658,
+        "min_V": 0.36705734262234,
+        "max_V": 0.36705960154217,
+        "deviation_uV": 1.875905589976412,
+        "ext_deviation_mV": 0.03699365593486001,
+        "margin_V": 0.62294039845783
+      },
+      {
+        "direction": 1,
+        "closed": true,
+        "stress": true,
+        "baseline_V": 0.40568968783548,
+        "min_V": 0.40568638289175,
+        "max_V": 0.4056954666677,
+        "deviation_uV": 5.778832220026953,
+        "ext_deviation_mV": 7.36775459606176,
+        "margin_V": 0.5843045333323
+      },
+      {
+        "direction": 1,
+        "closed": false,
+        "stress": false,
+        "baseline_V": 3.2999736002354,
+        "min_V": 3.2999734738844,
+        "max_V": 3.2999786456891,
+        "deviation_uV": 5.045453699725755,
+        "ext_deviation_mV": 0.05581580629998584,
+        "margin_V": 0.9899734738844002
+      },
+      {
+        "direction": 1,
+        "closed": false,
+        "stress": true,
+        "baseline_V": 3.2999764287614,
+        "min_V": 3.2999745002538,
+        "max_V": 3.300063621499,
+        "deviation_uV": 87.19273759982826,
+        "ext_deviation_mV": 59.76356262409999,
+        "margin_V": 0.9899745002537998
+      },
+      {
+        "direction": -1,
+        "closed": true,
+        "stress": false,
+        "baseline_V": 0.36705772563658,
+        "min_V": 0.36705586129212,
+        "max_V": 0.36705810628941,
+        "deviation_uV": 1.8643444600341397,
+        "ext_deviation_mV": 0.03674265499917001,
+        "margin_V": 0.62294189371059
+      },
+      {
+        "direction": -1,
+        "closed": true,
+        "stress": true,
+        "baseline_V": 0.40568968783548,
+        "min_V": 0.40568221056645,
+        "max_V": 0.40569486659589,
+        "deviation_uV": 7.477269029998457,
+        "ext_deviation_mV": 6.69026369017324,
+        "margin_V": 0.58430513340411
+      },
+      {
+        "direction": -1,
+        "closed": false,
+        "stress": false,
+        "baseline_V": 3.2999736002354,
+        "min_V": 3.2999734738846,
+        "max_V": 3.299978645686,
+        "deviation_uV": 5.04545059998307,
+        "ext_deviation_mV": 0.05581498340001545,
+        "margin_V": 0.9899734738846
+      },
+      {
+        "direction": -1,
+        "closed": false,
+        "stress": true,
+        "baseline_V": 3.2999764287614,
+        "min_V": 3.2999744979386,
+        "max_V": 3.3000636251074,
+        "deviation_uV": 87.19634599962944,
+        "ext_deviation_mV": 59.69918548790032,
+        "margin_V": 0.9899744979385998
+      }
+    ]
+  },
+  "tail": {
+    "distance_mm": 5.0,
+    "turns": 4,
+    "tail_mm": 16.0,
+    "sigma_max": 1.0012865247030056,
+    "reciprocity_abs": 4.942729253227893e-05,
+    "servo_nH": 196.09134498787952,
+    "limit_nH": 204.5984056596565,
+    "mutual_nH": 0.3596484272075393,
+    "mutual_band_nH": [
+      0.3235763560792847,
+      0.3830306946575552
+    ],
+    "neumann_nH": null,
+    "single_ended_pF": 1.058506000799782,
+    "s31_100MHz_dB": -60.57900948536169,
+    "responses": [
+      {
+        "direction": 1,
+        "closed": true,
+        "stress": false,
+        "baseline_V": 0.36705772563658,
+        "min_V": 0.36705563717073,
+        "max_V": 0.36706795846742,
+        "deviation_uV": 10.232830840006812,
+        "ext_deviation_mV": 0.19932997769934,
+        "margin_V": 0.62293204153258
+      },
+      {
+        "direction": 1,
+        "closed": true,
+        "stress": true,
+        "baseline_V": 0.40568968783548,
+        "min_V": 0.40568277082023,
+        "max_V": 0.40570974496309,
+        "deviation_uV": 20.057127609995895,
+        "ext_deviation_mV": 21.34710171840236,
+        "margin_V": 0.58429025503691
+      },
+      {
+        "direction": 1,
+        "closed": false,
+        "stress": false,
+        "baseline_V": 3.2999736002354,
+        "min_V": 3.2999734595154,
+        "max_V": 3.2999788636902,
+        "deviation_uV": 5.26345480000856,
+        "ext_deviation_mV": 0.05815976749978802,
+        "margin_V": 0.9899734595154
+      },
+      {
+        "direction": 1,
+        "closed": false,
+        "stress": true,
+        "baseline_V": 3.2999764287614,
+        "min_V": 3.299973675729,
+        "max_V": 3.3000680879063,
+        "deviation_uV": 91.65914489983606,
+        "ext_deviation_mV": 62.7848854952,
+        "margin_V": 0.9899736757289999
+      },
+      {
+        "direction": -1,
+        "closed": true,
+        "stress": false,
+        "baseline_V": 0.36705772563658,
+        "min_V": 0.36704750485172,
+        "max_V": 0.36705981164566,
+        "deviation_uV": 10.220784860015542,
+        "ext_deviation_mV": 0.19909180858065997,
+        "margin_V": 0.62294018835434
+      },
+      {
+        "direction": -1,
+        "closed": true,
+        "stress": true,
+        "baseline_V": 0.40568968783548,
+        "min_V": 0.40566929682036,
+        "max_V": 0.40569711995088,
+        "deviation_uV": 20.391015119969325,
+        "ext_deviation_mV": 20.99596944699264,
+        "margin_V": 0.58430288004912
+      },
+      {
+        "direction": -1,
+        "closed": false,
+        "stress": false,
+        "baseline_V": 3.2999736002354,
+        "min_V": 3.2999734597072,
+        "max_V": 3.2999788625869,
+        "deviation_uV": 5.262351499890627,
+        "ext_deviation_mV": 0.07030299329979783,
+        "margin_V": 0.9899734597071999
+      },
+      {
+        "direction": -1,
+        "closed": false,
+        "stress": true,
+        "baseline_V": 3.2999764287614,
+        "min_V": 3.2999736743957,
+        "max_V": 3.3000680914981,
+        "deviation_uV": 91.66273670002667,
+        "ext_deviation_mV": 62.652227633900104,
+        "margin_V": 0.9899736743957002
+      }
+    ]
+  }
+}

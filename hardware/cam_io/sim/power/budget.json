@@ -1,0 +1,85 @@
+{
+  "divider_V": [
+    5.758227722772277,
+    6.014181818181818,
+    6.277758494031221
+  ],
+  "crossover_no_ff_Hz": 19720.828991938713,
+  "ff_formula_pF": 80.70398214849546,
+  "minimum_cap_uF_for_40kHz": 22.142229543262246,
+  "ripple_nominal_pp_A": 0.7499958099173554,
+  "ripple_sweep_pp_A": 1.357758620689655,
+  "peak_with_3A_load_A": 3.6788793103448274,
+  "regen_margin_nominal_mJ": 0.3996767667438018,
+  "regen_margin_corner_mJ": 0.23024622435928294,
+  "loads": {
+    "12V_0.1ohm_1.5A_each_lights_True": {
+      "input_A": 3.0000704827808455,
+      "protected_V": 11.627991260135175
+    },
+    "12V_0.1ohm_1.5A_each_lights_False": {
+      "input_A": 1.9136474751623915,
+      "protected_V": 11.762707713079864
+    },
+    "12V_0.1ohm_2.5A_each_lights_True": {
+      "input_A": 4.314630864873055,
+      "protected_V": 11.46498577275574
+    },
+    "12V_0.1ohm_2.5A_each_lights_False": {
+      "input_A": 3.213012183335915,
+      "protected_V": 11.601586489266346
+    },
+    "12V_0.1ohm_3A_each_lights_True": {
+      "input_A": 4.986653736366152,
+      "protected_V": 11.381654936690598
+    },
+    "12V_0.1ohm_3A_each_lights_False": {
+      "input_A": 3.876911877045338,
+      "protected_V": 11.519262927246379
+    },
+    "11.4V_0.2ohm_1.5A_each_lights_True": {
+      "input_A": 3.1617202651838143,
+      "protected_V": 10.691774660598826
+    },
+    "11.4V_0.2ohm_1.5A_each_lights_False": {
+      "input_A": 2.0553759952702535,
+      "protected_V": 10.939595777059463
+    },
+    "11.4V_0.2ohm_2.5A_each_lights_True": {
+      "input_A": 4.652786528396687,
+      "protected_V": 10.357775817639142
+    },
+    "11.4V_0.2ohm_2.5A_each_lights_False": {
+      "input_A": 3.509197343737158,
+      "protected_V": 10.613939795002876
+    },
+    "11.4V_0.2ohm_3A_each_lights_True": {
+      "input_A": 5.438843437234464,
+      "protected_V": 10.18169907005948
+    },
+    "11.4V_0.2ohm_3A_each_lights_False": {
+      "input_A": 4.273483054883052,
+      "protected_V": 10.442739795706197
+    }
+  },
+  "bulk_1p5A_each_rms_A": {
+    "400kHz_15uF_0.08ohm": 0.22818873265177017,
+    "400kHz_15uF_0.04ohm": 0.41648492258073494,
+    "290kHz_10uF_0.08ohm": 0.42420511189593807,
+    "290kHz_10uF_0.04ohm": 0.7129009285216745
+  },
+  "thermal": {
+    "1.5A": {
+      "regulator_W": 0.4199249099379459,
+      "junction_C_EVM": 64.0197048484505,
+      "junction_C_generic": 89.92907179162177,
+      "winding_W": 0.1802719279503567
+    },
+    "3A": {
+      "regulator_W": 1.197322409937946,
+      "junction_C_EVM": 108.48684184845051,
+      "junction_C_generic": 182.36163454162178,
+      "winding_W": 0.6865219279503567
+    }
+  }
+}

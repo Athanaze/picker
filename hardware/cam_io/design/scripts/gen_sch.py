@@ -172,8 +172,8 @@ for c in D.C:
         ref_pos, val_pos = (X + c["rp"][0], Y + c["rp"][1]), (X + c["vp"][0], Y + c["vp"][1])
     elif two_pin and rot == 0:
         ref_pos, val_pos = (X + 2.0, Y - 0.8), (X + 2.0, Y + 1.6)
-    elif two_pin and rot == 90:
-        ref_pos, val_pos = (X - 2.0, Y - 2.2), (X - 2.0, Y + 3.0)
+    elif two_pin and rot in (90,270):
+        ref_pos, val_pos = (X - 2.7, Y - 3.2), (X - 2.0, Y + 3.2)
     place_symbol(c["sym"], c["ref"], c["value"], X, Y, rot, fields, [p["num"] for p in pins],
                  in_bom=c.get("bom", True), dnp=c.get("dnp", False),
                  ref_pos=ref_pos, val_pos=val_pos, mirror=mir)

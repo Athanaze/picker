@@ -1,0 +1,29 @@
+Single regulator, 0.1 ohm servo short, no lead inductance
+.include model.lib
+Vdc input 0 12
+Rfeed input vin 100m
+Cin vin 0 15u ic=11.91
+X1 boot en 0 sw vin fb TPS54302_TRANS PARAMS: STEADY_STATE=1
+Cboot boot sw 100n ic=5
+Csw sw 0 100p
+L1 sw internal 10u ic=1.5
+Rdc internal rail 57m
+Rtop rail fb 100k
+Rbottom fb 0 11k
+Cff rail fb 68p ic=5.45
+Resr rail capacitor 3m
+Cout capacitor 0 43u ic=6.05
+Rbase rail 0 4
+Vfault ctrl 0 PULSE(0 1 450u 100n 100n 1m 20m)
+Sfault rail 0 ctrl 0 failure
+.model failure SW(Ron=.1 Roff=100Meg Vt=.5 Vh=.05)
+.ic v(en)=0
+.options itl4=150 rshunt=1000Meg method=gear reltol=.005 abstol=10n vntol=10u chgtol=1e-14
+.save v(rail) i(L1) v(vin) v(sw)
+.tran 10n 950u 0 5n uic
+.meas tran normal_avg AVG v(rail) FROM=350u TO=450u
+.meas tran normal_pp PP v(rail) FROM=350u TO=450u
+.meas tran peak_fault MAX i(L1) FROM=450u TO=950u
+.meas tran fault_avg AVG i(L1) FROM=850u TO=950u
+.meas tran fault_v AVG v(rail) FROM=850u TO=950u
+.end
