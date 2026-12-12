@@ -2,6 +2,8 @@
 
 Ultra-rigid, featherweight **2-DOF motorized `50 cm` overhead camera boom** (**Option A: Base Pan `±90°` + Base Pitch `0°–85°`**) powered by **`2× Surpass Hobby S2000ML`** 20 kg digital metal-gear servos (`40.4 × 20.0 × 43.5 mm`, 25T spline, `≥ 27 kgf·cm` @ `7.4 V`) and **`3×` straight, UNCUT `Ø 2.5 × 500 mm` pultruded carbon-fiber rods** (leaving **1 spare** from a standard 4-pack — **ZERO carbon-fiber cuts required!**).
 
+**Electronics** · [Rev A USB controller](../../cam_io/README.md) · [Board renders](../../cam_io/media/README.md) · [Servo wiring](#7-servo-wiring) · [First power-up](../../cam_io/BRINGUP.md)
+
 Every part is generated parametrically in FreeCAD (`freecadcmd`) from [`src/params.py`](src/params.py), prints **100 % support-free (`0.0 mm²` overhang `> 45°`, `ZMin = 0.000 mm`)** on **one single Creality K2 Plus PETG plate**, and passes **`85 / 85` `manifold3d` 3D boolean interference checks at `0.000 mm³`** across the full pan (`-90°..+90°`) and pitch (`0°..85°`) workspace.
 
 <p align="center">
@@ -119,7 +121,7 @@ All 8 native `.step` parts fit comfortably on **one single Creality K2 Plus plat
 | **1** | **`M4 × 55 mm` (or `M4 × 60 mm`) bolt** + **`1× M4` nut** + **`2× M4` washers** | Coaxial passive pitch pivot (`-Y` turret ear → root hub) | Use `1` washer under head (`Y = -38`) + `1` thrust washer between ear & root (`Y = -24.5`); add extra washers under head if using `M4 × 60` |
 | **4** | **`M4` bolts** *(or workbench C-clamp)* | `cam_arm_base` `44 × 44 mm` flange square | Bolts straight onto `rover_cage` decks or a bench plate |
 | **12–14** | **Mini `2.5 × 100 mm` nylon zip ties** | `9×` Rings `1–3` flexure locks + `3×` Tip socket locks + `2×` `ESP32-CAM` / cable | Zero glue required (thin CA glue optional) |
-| **1** | **Dedicated `6.0–7.4 V` `≥ 5 A` UBEC** | Powers both `S2000ML` servos | **Never** power 20 kg servos from Raspberry Pi 5 V! |
+| **1** | **Servo controller and supply** | [Rev A USB board](../../cam_io/README.md) with a verified 12 V adapter, or Pi PWM with a dedicated servo UBEC | [Choose one wiring configuration](#7-servo-wiring). Rev A supplies both 6 V rails. |
 
 ---
 
@@ -131,7 +133,7 @@ All 8 native `.step` parts fit comfortably on **one single Creality K2 Plus plat
 2. **Prepare captive nuts & mount Pan Servo #1 (`cam_arm_base`):**
    - Slide `4× M3` hex nuts into the side-entry gabled traps on `cam_arm_base`.
    - Thread Pan Servo #1's 3-pin JR plug straight out the rear wire tunnel, drop the servo into the `40.8 × 20.4 mm` pocket (output shaft centered in the `Ø 54 mm` collar!), and tighten `4× M3 × 16` screws evenly.
-   - **Center Pan Servo #1 to `0°` (`1500 µs` PWM)** before installing the pan horn!
+   - Centre the unloaded pan servo at its measured forward position before installing the horn. Verify the centre pulse on the individual servo.
 3. **Assemble the Pan Turntable (`cam_arm_turret`) & Pitch Servo #2:**
    - Seat your aluminum 25T clamp disc (or stock 4-arm cross horn) into `cam_arm_turret`'s underside recess and fasten with `4× M3 × 10` screws from above.
    - Press `4× M3` hex nuts into the inner hex traps of the `+Y` active pitch ear, slide Pitch Servo #2 horizontally into the open-top U-pocket from `+Y` (shaft pointing `-Y` toward center, wire exiting rearward `-X`), and fasten with `4× M3 × 16` screws.
@@ -153,9 +155,25 @@ All 8 native `.step` parts fit comfortably on **one single Creality K2 Plus plat
 
 ---
 
-## 7. Raspberry Pi Hardware PWM Wiring & Power Safety
+## 7. Servo wiring
 
-Matches the pure-Rust `picker-servos` (`pwm_cam_arm.rs`) hardware PWM stack (`50 Hz`, `20 ms` period, `500–2500 µs` pulse, relaxed `enable = 0` at boot):
+Use one power and control arrangement at a time. **Never connect an external UBEC or a Pi PWM output in parallel with J5 or J6.** Support the boom independently and disconnect power before changing cables.
+
+### Rev A USB controller
+
+| Arm connection | Rev A port | Pins from top to bottom in the [connector guide](../../cam_io/media/guide.png) |
+|---|---|---|
+| Pan servo #1 at the base | J5 · PAN | GND, +6 V, PWM |
+| Pitch servo #2 at the yoke | J6 · TILT | GND, +6 V, PWM |
+| Optional switches | J7–J14 · S1–S8 | Resistor-fed 3.3 V, GND, signal. [Two-wire example](../../cam_io/media/switch.svg) |
+
+The [prototype controller](../../cam_io/README.md) takes 12 V at J2 and provides two separate regulated 6 V outputs. Connect J2 with the adapter **off**. J1 connects to the Linux computer for [USB programming and commands](../../cam_io/firmware/README.md). The camera itself still needs its own data and power connection.
+
+Complete the [unloaded tests](../../cam_io/BRINGUP.md) before attaching the arm. Verify the travel limits, supply current and braking voltage at **6 V**. The torque estimates at 7.4 V above do not apply to Rev A.
+
+### Legacy direct Raspberry Pi PWM
+
+The existing Rust `picker-servos` driver (`pwm_cam_arm.rs`) uses the Pi pins below at 50 Hz. Its 500–2500 µs software range requires calibration for each axis. The presets in this table belong to that driver.
 
 | Axis | Pi Pin / PWM Channel | Mechanical Range | Mission Control Presets |
 |---|---|---|---|
@@ -163,7 +181,7 @@ Matches the pure-Rust `picker-servos` (`pwm_cam_arm.rs`) hardware PWM stack (`50
 | **Pitch Servo #2** (Yoke) | **`GPIO13`** (`Pin 33`, `pwmchip0/pwm1`, ALT0) | **`0° .. 85°`** | `Forward = 20°` · `Home = 45°` · `Overhead = 75°` |
 
 > [!CAUTION]
-> **External `6.0–7.4 V` UBEC required!** Two `S2000ML` 20 kg servos draw up to **`2.5–3.5 A` peak** during simultaneous starts or stall. **NEVER** connect servo `V+` (red wire) to the Raspberry Pi's `5 V` header — it will immediately brown out the Pi and corrupt the SD card. Power both servos from a dedicated **`6.0–7.4 V` (`≥ 5 A`) switching UBEC** (or `2S` LiPo), and connect **ONLY `GND` (black/brown)** and the **PWM signal wires (`GPIO12`, `GPIO13`)** to the Raspberry Pi (`dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4`).
+> For direct Pi PWM, power both servos from a dedicated regulated UBEC within the servo voltage rating. Size it for measured simultaneous peaks. Never use the Pi 5 V header for servo power. Connect only the common ground and the two PWM signals to the Pi (`dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4`). Keep the Rev A outputs disconnected in this configuration.
 
 ---
 

@@ -1,26 +1,43 @@
 # Camera arm USB controller · Rev A
 
-A 98 × 90 mm, two-layer controller for the [camera arm](../mechanical/cam_arm_hyperboloid/README.md). The central computer sends pan, tilt and lighting commands over one USB cable. The board generates both servo waveforms, reads eight optional limit switches and shuts down commands if the host stops responding.
+The [50 cm camera arm](../mechanical/cam_arm_hyperboloid/README.md) has two red S2000ML servos. This 98 × 90 mm board lets a Linux computer control pan, tilt and two lights over USB-C. The STM32F072 generates the servo pulses and monitors up to eight end switches.
 
-**Prototype status** · Design and simulation checks complete. No PCB has been purchased, assembled, flashed or tested on a bench. **Connect the barrel plug with the adapter switched off.** Read the [first-article checklist](BRINGUP.md) before ordering.
+[**Full render gallery**](media/README.md) · [Wiring](#what-plugs-in) · [USB setup](firmware/README.md) · [Ordering](#order-and-cost) · [Bench checklist](BRINGUP.md) · [Verification](#what-the-checks-establish)
 
-[Download the three-file JLCPCB kit](design/production/cam_io_A_JLCPCB.zip) · [Order and test](BRINGUP.md) · [Schematic PDF](design/production/schematic.pdf) · [KiCad project](design) · [STEP](design/production/cam_io.step) · [Firmware and USB recovery](firmware/README.md) · [Host control](host/cam_io.py)
+| USB-C and programming buttons | Barrel jack and lighting terminals |
+|:---:|:---:|
+| [![Component side from the USB-C edge with BOOT and RESET in front](media/assembled.png)](media/assembled.png) | [![Opposite edge showing the DC jack, green terminals and blue relays](media/ports.png)](media/ports.png) |
 
-[![Annotated top view of the camera controller with numbered ports and both pin orders](media/guide.png)](media/guide.png)
+**Rev A is a prototype.** These are KiCad renders. Physical fit, USB recovery and loaded motion still need bench tests. Use the [first-board checklist](BRINGUP.md) before ordering or powering the board. **Turn the adapter off before inserting or removing the barrel plug.**
 
-[Assembled view](media/assembled.png) · [Front](media/top.png) · [Back](media/back.png) · [Placement references](media/references.png)
+| I want to… | Start here |
+|---|---|
+| Inspect the circuit or mount the board | [Schematic PDF](design/production/schematic.pdf) · [KiCad project](design/README.md) · [3D STEP](design/production/cam_io.step) · [Mounting dimensions](design/README.md#mechanical-interface) |
+| Review the JLCPCB order | [Download assembly kit](https://raw.githubusercontent.com/Athanaze/picker/main/hardware/cam_io/design/production/cam_io_A_JLCPCB.zip) · [Placement map](media/references.png) · [Estimated cost](sourcing/budget.md) · [Factory checklist](sourcing/README.md) |
+| Connect a switch | [Two-wire diagram](media/switch.svg) · [Measured wire pairs](BRINGUP.md#measured-switch-cable) · [Test the stop response](firmware/README.md#bench-checks) |
+| Flash and control the board | [USB recovery](firmware/README.md#first-installation-and-recovery) · [Firmware image](firmware/release/cam_io.bin) · [Python client](host/cam_io.py) · [Command reference](firmware/README.md#wire-protocol-cam1) |
 
 ## What plugs in
+
+Read the pin orders **from the component side, with USB-C at the bottom**. Open the drawing for the full-resolution view.
+
+[![Connector guide with the eight switches at left, both servos at right, power at top and USB-C below](media/guide.png)](media/guide.png)
 
 | Port | Connection | How to use it |
 |---|---|---|
 | J1 | USB-C data and logic power | USB alone powers the controller for programming, status and switch tests. It cannot run the servos or relays. |
 | J2 | 12 V centre positive, 5.5 × 2.1 mm target | The photographed adapter is 12 V, 5 A, 60 W. Confirm plug size against the [SO-101 style jack](https://docs.waveshare.com/Bus_Servo_Adapter_A). No hot plugging. |
-| J3, J4 | Two green screw terminals | Each supplies switched positive 12 V and common ground. Normally open. Limit each to 0.5 A resistive DC. Check lighting inrush. No mains, dry-contact use or separate supply. |
-| J5, J6 | Red S2000ML servos, pan and tilt | Each has a separate nominal 6.0 V regulator and 50 Hz PWM. From top to bottom in the guide, the pins are ground, +6 V and signal. |
+| J3, J4 | Two green screw terminals | **Left terminal GND, right terminal switched +12 V** on each block. Normally open. Limit each to 0.5 A resistive DC. Check lighting inrush. No mains, dry-contact use or separate supply. |
+| J5, J6 | Pan at the base (J5), tilt at the yoke (J6) | Each has a separate nominal 6.0 V regulator and 50 Hz PWM. From top to bottom in the guide, the pins are ground, +6 V and signal. |
 | J7–J14 | S1–S8 limit modules | From top to bottom, the pins are 3.3 V through 220 Ω, ground and signal. Use ground and signal only for a passive contact. Unused ports can stay empty. |
 
-**The servo and limit headers have different power pin orders.** The limit ports use unkeyed 2.54 mm pins with 11 mm spacing between ports. Reported continuity on the photographed sample is consistent with a changeover switch. **White is common (S), black normally closed (G), red normally open (V if used)**. Start with black and white alone and the red lead insulated. Follow the [contact checks](BRINGUP.md#measured-switch-cable) before using all three wires. Plug fit and powered module behaviour remain unverified. The [wiring notes](sourcing/README.md#connector-and-harness-checks) cover adapter options.
+**The servo and switch headers have different power pin orders.** Rev A provides both power and PWM to each servo. Keep an external UBEC and direct Pi PWM disconnected from these leads. The [legacy Pi wiring](../mechanical/cam_arm_hyperboloid/README.md#7-servo-wiring) is a separate configuration.
+
+### First switch on J7
+
+On the [measured sample](BRINGUP.md#measured-switch-cable), the white and black wires have continuity when the switch is released. Connect **white to signal** and **black to ground**. Insulate the red wire separately. With just S1 installed, the USB monitor should show `closed=1` at rest and `closed=0` when pressed or unplugged. Repeat the continuity check on other cables before wiring. The headers are unkeyed, with 2.54 mm pin pitch and 11 mm between ports. [Check plug fit](sourcing/README.md#connector-and-harness-checks) before insertion.
+
+[![Two-wire S1 connection with black on G, white on S, V unused and red isolated](media/switch.svg)](media/switch.svg)
 
 ## USB recovery and control
 
@@ -28,7 +45,14 @@ U1 is an [STM32F072C8T6](https://www.st.com/en/microcontrollers-microprocessors/
 
 With **only USB connected**, isolate this board from other STM32 DFU devices. Hold BOOT, tap RESET and release BOOT. Use the [USB installation guide](firmware/README.md#first-installation-and-recovery) and [prebuilt image](firmware/release/cam_io.bin). The same sequence re-enters ROM after a broken application flash, assuming intact hardware and factory option bytes. The installer checks the flash map and verifies readback. It leaves option bytes alone.
 
-The [Linux Python API and CLI](firmware/README.md#central-computer) control both axes and both relays in one command. Switch masks configure which channels are installed, their polarity and which trigger a stop. On a selected trip, loss of host communication, loss of either monitored supply or a 350 ms command timeout, both PWM outputs and both relay commands turn off. Reconfiguration and re-arming are explicit. The servo rails remain live while J2 is powered. These controls cannot guarantee a mechanical stop.
+After installing the firmware, run the following from `hardware/cam_io/` with only USB and the tested S1 contact connected. Exit `watch` with Ctrl+C before starting any other client.
+
+```sh
+python3 host/cam_io.py status
+python3 host/cam_io.py watch
+```
+
+The [Linux Python API and CLI](firmware/README.md#central-computer) control both axes and both relays in one command. The CLI defaults to **no switch trips**. For the measured S1 alone, use `--enabled 0x01 --nc 0x01 --trip 0x01` in the [powered, unloaded test](firmware/README.md#bench-checks). On a selected trip, loss of host communication, loss of either monitored supply or a 350 ms command timeout, both PWM outputs and both relay commands turn off. Reconfiguration and re-arming are explicit. The servo rails remain live while J2 is powered. These controls cannot guarantee a mechanical stop.
 
 ## Power limits to verify
 
@@ -44,11 +68,30 @@ Worst-case budget calculations give **5.44 A at the jack** if both servos pull 3
 
 ## Order and cost
 
-Unpack [the kit](design/production/cam_io_A_JLCPCB.zip) once. It contains the [fabrication ZIP](design/production/cam_io_A_gerbers.zip), [BOM](design/production/bom_jlcpcb.csv) and [placement CSV](design/production/cpl_jlcpcb.csv). The files specify **132 installed parts** on top, including all through-hole connectors and both relays. There are no optional unpopulated components. The MCU still needs its first USB flash.
+Unpack [`cam_io_A_JLCPCB.zip`](design/production/cam_io_A_JLCPCB.zip) once. The MCU needs its first flash over USB after assembly.
 
-All 35 exact codes were available for JLCPCB Economic assembly in the 12 December 2026 [catalog check](sourcing/budget.md). Estimated parts and assembly are **$63.26 for two** or **$88.21 for five**. Allow another $12.28 per batch if the through-hole feeder fees apply. Add bare boards, freight, taxes and any services selected at checkout. The quoted stock is a snapshot. Before payment confirm all 132 placements, existing tooling holes and soldering of the four short USB shell tabs in the 1.6 mm board. See the [factory review](sourcing/README.md).
+| File in the kit | Where to use it |
+|---|---|
+| [`cam_io_A_gerbers.zip`](design/production/cam_io_A_gerbers.zip) | Upload intact for fabrication. Check 98 × 90 mm, two layers, 1.6 mm FR-4 and the plated USB slots. |
+| [`bom_jlcpcb.csv`](design/production/bom_jlcpcb.csv) | Match all 35 part codes in Economic PCBA, including the relays and connectors. |
+| [`cpl_jlcpcb.csv`](design/production/cpl_jlcpcb.csv) | Check all 132 top-side placements against the [reference map](media/references.png). Expect 117 surface-mount and 15 through-hole parts. |
+
+| Component side · compare with the placement preview | Underside · check labels and through-hole joints |
+|:---:|:---:|
+| [![Component-side render showing U1 and the two regulator sections](media/top.png)](media/top.png) | [![KiCad underside view with printed connector and programming instructions](media/back.png)](media/back.png) |
+
+All 35 part codes met the stock threshold for JLCPCB Economic assembly in the [12 December 2026 catalogue check](sourcing/budget.md). The estimate for parts and assembly was **USD 63.26 for two boards** or **USD 88.21 for five**. Allow another USD 12.28 per batch if the through-hole feeder fees apply. Add bare boards, freight, taxes and any services selected at checkout. The quoted stock is a snapshot. Before payment confirm all 132 placements, existing tooling holes and soldering of the four short USB shell tabs in the 1.6 mm board. See the [factory review](sourcing/README.md).
 
 ## What the checks establish
+
+[![Front and back copper plotted from the fabrication archive, viewed through the component side](media/copper.png)](media/copper.png)
+
+Both copper layers use the **same component-side orientation**. Orange traces carry 12 V and the switched outputs. Green traces carry the two 6 V rails. The [artwork audit](design/production/artwork-audit.txt) checks the exported Gerbers and drill files independently of the layout editor.
+
+| [USB differential pair](sim/fields/results.md) | [Servo and switch harnesses](sim/harness/results.md) |
+|:---:|:---:|
+| [![USB electric potential and differential impedance along the routed traces](sim/fields/section.png)](sim/fields/section.png) | [![Modelled coupling for four different servo and switch cable layouts](sim/harness/pickup.png)](sim/harness/pickup.png) |
+| 91.5 Ω mean on the longest 4 mm parallel run. | Twisting the switch pair reduced pickup in the model. |
 
 | Check | Result and boundary |
 |---|---|

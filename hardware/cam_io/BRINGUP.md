@@ -2,6 +2,8 @@
 
 **Rev A prototype.** Keep a copy of the assembled board photographs, JLCPCB placement preview, actual BOM, adapter label and measurements for each serial number. The [wiring guide](media/guide.png) shows the component side. [Assembly references](media/references.png) and the [electrical drawing](design/production/schematic.pdf) identify probe points.
 
+[Board guide](README.md) · [Render gallery](media/README.md) · [Measured switch](#measured-switch-cable) · [USB checks](#1-inspection-and-isolated-usb) · [Power tests](#2-controlled-12-v-tests) · [Motion tests](#3-motion-and-acceptance)
+
 ## Before ordering
 
 - [ ] Check the actual 12 V plug against a 5.5 mm OD / 2.1 mm ID jack. The supplied image confirms 12.0 V, 5.0 A, 60 W and the centre-positive symbol. It cannot establish plug diameter, supply ramp, short-circuit protection or cable resistance.
@@ -18,7 +20,9 @@ Use the existing 12 V adapter after checking its plug, the two S2000ML leads and
 
 ## Measured switch cable
 
-The owner checked all three wire pairs on the sample with a continuity meter. The results match a changeover switch with white as common.
+Continuity tests on the sample match a changeover switch with white as common. The drawing shows the two-wire connection for S1. Repeat the checks on each additional cable with all power disconnected.
+
+[![Normally closed two-wire connection on S1 with a separate insulated red lead](media/switch.svg)](media/switch.svg)
 
 | Pair | Released | Pressed |
 |---|---|---|
@@ -26,7 +30,7 @@ The owner checked all three wire pairs on the sample with a continuity meter. Th
 | White–red | Silent¹ | Beep |
 | Red–black | Silent | Silent |
 
-¹ The white–red report is interpreted as open at rest. The red–black test found no continuity in either steady position. A silent meter can still allow current through the module’s indicator circuit. Check plug fit and the powered logic levels separately. Repeat the continuity check with each additional module disconnected.
+¹ The white–red report is interpreted as open at rest. The red–black test found no continuity in either steady position. The indicator circuit may pass current below the meter’s continuity threshold. Check plug fit and the powered logic levels separately.
 
 | Cable | Contact | Rev A header |
 |---|---|---|
@@ -40,17 +44,19 @@ For S1 alone use `io.configure(enabled=0x01, nc=0x01, trip=0x01)`. Use 0x03 for 
 
 ## 1. Inspection and isolated USB
 
+[![Component-side inspection guide with power, return and signal pins labelled](media/guide.png)](media/guide.png)
+
 1. Leave all connectors empty. Check for reversed components, bridges at U1 and J1, polarity at D2/D5/D6/D7 and C20, the Q1 dot, solder on all through-hole leads and shell anchors. Check continuity between J2 centre and F1, sleeve and ground with an **unpowered** mating plug. Verify no persistent shorts from VBUS, 3V3, VIN or either servo rail to ground or between rails. Capacitors can cause a transient reading.
 2. Connect USB alone through a current-monitored port. Measure about 3.3 V at S1 V relative to S1 G with no module attached. Verify zero usable power at J5/J6 centre pins and at the screw terminals. Disconnect for unexpected current, heating or rail voltage.
 3. Install the [firmware using BOOT and RESET](firmware/README.md#first-installation-and-recovery). Re-enter ROM DFU after installing the application to verify recovery. Check USB enumeration with both plug orientations. Confirm the application returns after RESET with BOOT released. Leave option bytes and read protection unchanged.
-4. Run `python3 host/cam_io.py status` from this directory. Expect disarmed outputs, zero commanded pulse widths and no actuator power. Run `python3 host/cam_io.py watch`. Short **G to S** briefly on one empty input at a time. Never jumper V. Verify the corresponding closed bit, then attach one electrically verified switch at a time with power off. Record the rest and pressed states. Choose the normally closed mask from those observations. For a closed-at-rest channel, verify wire removal trips its configured interlock.
+4. Run `python3 host/cam_io.py status` from this directory. Expect disarmed outputs, zero commanded pulse widths and no actuator power. Run `python3 host/cam_io.py watch`. Short **G to S** briefly on one empty input at a time. Never jumper V. Verify the corresponding closed bit, then attach one electrically verified switch at a time with power off. Record the rest and pressed states. Choose the normally closed mask from those observations. For the two-wire sample, check that unplugging gives the same open reading as pressing it. Exit `watch` with Ctrl+C. This verifies the contact state only. The stop test requires a configured, armed board and both rails in step 2 below.
 
 ## 2. Controlled 12 V tests
 
 1. Support the arm independently and keep both servos and loads disconnected. **Turn the supply off before connecting or removing J2.** The input is reverse-polarity protected but has no controlled hot-swap or braking clamp. The low-impedance live insertion model exceeded Q1's pulse rating. The fuse cannot guarantee protection against that pulse. Even a connected adapter with a fast rise can enter current limit. See the [adapter ramp sweep](sim/power/README.md#adapter-rise-time).
 2. Start with the adjustable supply and a slow ramp, a conservative current limit and no external load. Scope C20 positive to ground and each servo centre pin to its own return. Check for overshoot, repeated restarts, excessive current or heating. Expect approximately 6.0 V on both outputs when regulated. The calculated steady-state reference and divider range is 5.76–6.28 V, before wiring losses. Reject abnormal startup or readings outside the actual servo specification. With USB absent verify that PWM stays low, contacts are open and USB VBUS stays unpowered.
 3. Connect USB. Confirm `power=1` after both rails rise. A coarse transistor monitor can assert below 6 V. Use the scope to judge regulation. Verify both relay outputs and both pulse lines remain off before the first command.
-4. Follow the [unloaded command tests](firmware/README.md#bench-checks). Verify 50 Hz on each PWM pin, positive pulses at the requested widths and a high level around 4.9 V into a high-impedance probe. Exercise one relay at a time with a small known 12 V resistive load. Verify GND on the left and switched positive on the right looking down as in the guide. Verify that the other output stays off.
+4. Follow the [unloaded command tests](firmware/README.md#bench-checks). Verify 50 Hz on each PWM pin, positive pulses at the requested widths and a high level around 4.9 V into a high-impedance probe. With both servos still disconnected, use the S1 normally closed example. Start released, press S1 during the pulse train and check both outputs stop. Repeat by unplugging the S1 contact while both pulses are present. Verify neither output restarts on its own. Exercise one relay at a time with a small known 12 V resistive load. Verify GND on the left and switched positive on the right looking down as in the guide. Verify that the other output stays off.
 5. Force a trip, stop commands, unplug USB and cycle actuator power separately, using dummy loads. Confirm pulse and relay commands clear on each fault, including host silence beyond 350 ms. Check that power restoration alone cannot restart a move. Mechanical release and servo response have their own delays. A servo that loses pulses may hold or release. A welded contact cannot be detected by this board.
 6. Increase dummy load gradually, one channel at a time and together. Record adapter and header currents, min/max voltage at the cable ends, ripple and stabilized component temperatures. Begin below 1.5 A average per channel. Test brief peaks only within the combined limits. Do not deliberately stall a servo or short an output. Repeat the unloaded startup capture with the actual adapter connected before AC power is applied.
 

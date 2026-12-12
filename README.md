@@ -1,14 +1,37 @@
 # picker
 
-**A raspberry-harvesting robot — end-to-end hardware, multiphysics verification, and 3D browser simulator.** An SO-101 arm carrying a Pollen Robotics [Amazing Hand](https://github.com/pollen-robotics/AmazingHand) on an elevated 3K carbon-fiber Absima 1:10 rover picks raspberries under camera-driven LLM/vision pilots, backed by a **4-tier `STM32G431CBT6` hand sensor board** (`4×` fingertip FSR400B tactile grasp, `< 1 ms` `7.68 kHz` IMU crash stop, `32 kHz` anti-aliased acoustic predictive maintenance, and per-finger `220 Ω` short-circuit protection).
+**A raspberry-harvesting robot with a 3D browser simulator.** An SO-101 arm carries a Pollen Robotics [Amazing Hand](https://github.com/pollen-robotics/AmazingHand) on a carbon-fibre frame above an Absima 1:10 rover. The hand board measures grip, impact and vibration. A separate USB controller drives the overhead camera arm.
+
+[Simulator](#try-the-3d-simulator-2-minutes-no-hardware-needed) · [Hardware](hardware/README.md) · [Robot software](robot/) · [Project status](#project-status) · [Repository map](#repository-map)
+
+## Camera arm USB controller
+
+[**Rev A board guide**](hardware/cam_io/README.md) · [All renders](hardware/cam_io/media/README.md) · [Schematic](hardware/cam_io/design/production/schematic.pdf) · [JLCPCB files](hardware/cam_io/README.md#order-and-cost) · [First power-up](hardware/cam_io/BRINGUP.md) · [USB programming](hardware/cam_io/firmware/README.md)
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="hardware/cam_io/media/assembled.png"><img src="hardware/cam_io/media/assembled.png" width="100%" alt="KiCad render of the camera controller from the USB-C edge, with the two relays and servo headers"></a><br/>
+      <b>Rev A · 98 × 90 mm</b><br/>
+      <sub><a href="hardware/cam_io/media/ports.png">Power connectors</a> · <a href="hardware/cam_io/media/back.png">Underside</a> · <a href="hardware/cam_io/media/copper.png">Copper layers</a></sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="hardware/cam_io/media/guide.png"><img src="hardware/cam_io/media/guide.png" width="100%" alt="Annotated connector map with the pan, tilt, end switch and lighting pin orders"></a><br/>
+      <b>Connector guide</b><br/>
+      <sub><a href="hardware/cam_io/BRINGUP.md#measured-switch-cable">Switch wiring</a> · <a href="hardware/mechanical/cam_arm_hyperboloid/README.md">Arm assembly</a></sub>
+    </td>
+  </tr>
+</table>
+
+The STM32F072 controls two S2000ML servos and two 12 V lighting outputs. It can also monitor eight end switches. **Rev A is a prototype awaiting bench tests.** See the [simulation results and open tests](hardware/cam_io/README.md#what-the-checks-establish) before connecting the arm.
 
 ---
 
 ## Start Here — Quick Links
 
 ### 1. Order, Build & Verify Hardware
-- [Camera-arm USB controller](hardware/cam_io/README.md) · Two PWM servos, eight end switches and two switched 12 V outputs. Rev A prototype.
-- **[Shopping List (Remaining Items) & No-Melt FSR400B Wiring Guide](hardware/SHOPPING_LIST.md)** · **[One-Stop Day-1 Bring-Up & Order Checklist](hardware/fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)** — **`fsr_usb_stm32g431` Rev-B2 PCB ordered at JLCPCB** (pre-power multimeter check, DFU flash, self-test, kitchen-scale cal & future Economic reorder notes); remaining items to buy are `JST GH 1.25 mm` locking cables (`NOT MX1.25`), zero-heat Dupont/mounting supplies, and optional crawler motor / TPU upgrades · **[Finger Routing Guide](hardware/docs/fsr_wiring.md)**
+- **[Camera controller · Rev A](hardware/cam_io/README.md)** · [KiCad and STEP](hardware/cam_io/design/README.md) · [Assembly cost](hardware/cam_io/sourcing/budget.md) · [Host commands](hardware/cam_io/firmware/README.md#central-computer)
+- **[Hand Board Shopping List & No-Melt FSR400B Wiring Guide](hardware/SHOPPING_LIST.md)** · **[One-Stop Day-1 Bring-Up & Order Checklist](hardware/fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)** — **`fsr_usb_stm32g431` Rev-B2 PCB ordered at JLCPCB** (pre-power multimeter check, DFU flash, self-test, kitchen-scale cal & future Economic reorder notes); remaining items to buy are `JST GH 1.25 mm` locking cables (`NOT MX1.25`), zero-heat Dupont/mounting supplies, and optional crawler motor / TPU upgrades · **[Finger Routing Guide](hardware/docs/fsr_wiring.md)**
 - **[`STM32G431CBT6` Rev-B2 4-Tier Sensor PCB & JLCPCB Production Files](hardware/fsr_usb_stm32g431/README.md)** — `28 × 34 mm` MEMS-hardened Economic PCBA (`PT=0`, `xrayFlag=False`, **`0` vias / `0` stray copper under `U3` IMU & `MK1` mic**, **[`497/497` pinout & polarity audit](hardware/fsr_usb_stm32g431/hardware/scripts/verify_pinouts_and_polarity.py)**), `LSM6DSVETR` IMU, `ZTS6216` mic + `R23 1 kΩ / C21 10 nF` AA filter, JLCPCB-populated `J6` Qwiic I²C (`C53055320`), AN2606 Pattern 15 ROM USB-DFU, **[High-Level Component Guide](hardware/fsr_usb_stm32g431/media/top_annotated.png)**, and ready-to-upload [`production/`](hardware/fsr_usb_stm32g431/hardware/production/) Gerbers/BOM/CPL
 - **[Bare-Metal `STM32G431` 4-Tier Bring-Up & Production Firmware](hardware/fsr_usb_stm32g431/firmware/README.md)** & **[Day-1 Bring-Up / Scale Calibration CLI (`bringup_check.py`)](hardware/fsr_usb_stm32g431/bringup_check.py)** — zero-SDK C11 Cortex-M4F firmware (`22.6 KB` Flash, `196/196` host unit tests, `< 1 ms` `INT1` crash latch, `256 → 32 kSPS` 129-tap FIR, USB CDC `POST`/`STATUS`) + automated DFU flasher, rail/sensor self-test, and 60-second kitchen-scale LUT calibrator (`37/37` tests)
 - **[Multiphysics Verification Suites](hardware/fsr_usb_stm32g431/sim/em_spice/README.md):**
@@ -25,7 +48,7 @@
 - **[TPU Amazing Hand Fingertip `FSR400B` Actuator Puck & Flex-Tail Sleeves (STLs / STEP)](hardware/mechanical/fsr_fingertip_puck/README.md)** — `5/5` watertight zero-support TPU/PETG parts (`Ø 4.40 mm` concentric boss inside `Ø 5.08 mm` active zone, eliminates bare `~20 g` dead-zone → `0.016 g` preloaded resolution, paired `+X`/`-X` `R = 7.20 mm` flex-tail sleeves — **`3×` std + `1×` mirror** for clean Right-Hand routing, 2-cavity `Shore 00-30 / 10A` silicone mold, `14/14` pairs `0.000 mm³` interference)
 - **[3K Carbon-Fiber Elevated Rover Cage for SO-101 (STLs / STEP)](hardware/mechanical/rover_cage/README.md)** — zero-support PETG truss clamps, 4-way SO-101 deck (`~373 mm` elevation), dual-braced rear mast collar, and universal Absima Hot Shot lower deck (`14 × 12 mm` tubes)
 - **[Modular 3K Carbon-Fiber Camera Mast Kit (STLs / STEP)](hardware/mechanical/camera_mast/README.md)** — split-pinch couplers, gusseted base, rigid `48.4°` & adjustable `0°–60°` tilt heads, fit gauge, and cable clips
-- **[2-DOF `50 cm` 3-Rod Ruled-Hyperboloid `S2000ML` Camera Arm (STLs / STEP)](hardware/mechanical/cam_arm_hyperboloid/README.md)** — `3×` uncut `Ø 2.5 × 500 mm` CF rods (`18.4×` Euler buckling boost), dual-supported pan/pitch servos (`GPIO12`/`GPIO13`), `0.000 mm³` interference across `85/85` checks (`184 g` single K2 Plus PETG plate)
+- **[2-DOF `50 cm` 3-Rod Ruled-Hyperboloid `S2000ML` Camera Arm (STLs / STEP)](hardware/mechanical/cam_arm_hyperboloid/README.md)** — `3×` uncut `Ø 2.5 × 500 mm` CF rods (`18.4×` Euler buckling boost), dual-supported pan/pitch servos with [USB or direct Pi control](hardware/mechanical/cam_arm_hyperboloid/README.md#7-servo-wiring), `0.000 mm³` interference across `85/85` checks (`184 g` single K2 Plus PETG plate)
 - **[Simulator-Exact TPU Christmas-Tree Harvestable Raspberries (6 STLs)](hardware/mechanical/tpu_berries/README.md)** — exact 62-drupelet `RaspberryFruit.ts` hollow vented shells across variants `0/1/2` with calibrated wishbone tree-branch snap-hooks (`~0.60 / 1.34 / 2.74 N`, `16.3 g` `CR-TPU` single K2 Plus plate)
 - **[Printable 6-Page A4 AprilTag & Checkerboard Pack (PDF)](hardware/apriltags/apriltag_sheet_a4.pdf)** & **[Calibration Guide](hardware/apriltags/README.md)** — 27 verified `tag36h11` / `tag25h9` tags (robot/bin/hand + FRONT & REAR corridor `136 mm` singles and rigid `2×2` `56 mm` boards) + **Page 6 `9×6` (`25.0 mm`) camera calibration checkerboard**
 - **[Workbench Corridor Buggy & `ESP32` Camera Guide (`OV2640` + `OV7670`)](hardware/corridor_buggy/README.md)** — Absima "Hot Shot" 1:10 architecture, on-hand **`ESP32-CAM` (`OV2640`) + `ESP32 DevKit` (`OV7670`)** wired Pi 3B setup & **[hands-free agentic flashing](hardware/corridor_buggy/README.md#5-on-hand-esp32-camera-boards-ov7670--ov2640-wired-pi-3b-connection--hands-free-flashing)**, turnkey [`calibrate_esp32cam.py`](hardware/corridor_buggy/calibrate_esp32cam.py) + [`checkerboard_a4_25mm.pdf`](hardware/corridor_buggy/checkerboard_a4_25mm.pdf), `150–200 ms` watchdog, `55T/80T` crawler swap & physical end-chock safety
@@ -43,7 +66,7 @@
 
 ## Visual Hardware & Multiphysics Showcase
 
-### High-Level Rev-B2 PCB Component Guide *(58 Placed Parts, 0 DNP, 100% JLCPCB Economic PCBA)*
+### Hand sensor board · Rev-B2 component guide *(58 Placed Parts, 0 DNP, 100% JLCPCB Economic PCBA)*
 
 <p align="center">
   <a href="hardware/fsr_usb_stm32g431/README.md">
@@ -84,7 +107,7 @@
   <tr>
     <td width="50%" align="center">
       <a href="hardware/mechanical/cam_arm_hyperboloid/README.md"><img src="hardware/mechanical/cam_arm_hyperboloid/media/hyper_arm_hero.png" width="100%" alt="Blender Cycles render of the 2-DOF 50 cm 3-rod ruled-hyperboloid S2000ML camera boom arm"></a><br/>
-      <sub><b>2-DOF <code>50 cm</code> 3-Rod Ruled-Hyperboloid Camera Arm</b> — <code>3×</code> uncut <code>Ø 2.5 × 500 mm</code> rods (<code>174.4 N</code> / <code>9.9×</code> buckling SF), dual-supported <code>S2000ML</code> servos on <code>GPIO12/13</code>, <code>0.183 mm</code> tip droop (<a href="hardware/mechanical/cam_arm_hyperboloid/README.md">8 STLs/STEPs</a> · <a href="hardware/mechanical/cam_arm_hyperboloid/media/hyper_arm_exploded_base.png">Exploded Base</a>)</sub>
+      <sub><b>2-DOF <code>50 cm</code> 3-Rod Ruled-Hyperboloid Camera Arm</b> — <code>3×</code> uncut <code>Ø 2.5 × 500 mm</code> rods (<code>174.4 N</code> / <code>9.9×</code> buckling SF), dual-supported <code>S2000ML</code> servos with <a href="hardware/cam_io/README.md">Rev A USB control</a> or direct Pi PWM, <code>0.183 mm</code> tip droop (<a href="hardware/mechanical/cam_arm_hyperboloid/README.md">8 STLs/STEPs</a> · <a href="hardware/mechanical/cam_arm_hyperboloid/media/hyper_arm_exploded_base.png">Exploded Base</a>)</sub>
     </td>
     <td width="50%" align="center">
       <a href="hardware/mechanical/tpu_berries/README.md"><img src="hardware/mechanical/tpu_berries/media/tpu_berries_cutaway_and_branch.png" width="100%" alt="Blender Cycles render of simulator-exact TPU Christmas-tree raspberries showing hollow interior cutaway and compliant wishbone snap-hook clipped to a branch"></a><br/>
@@ -174,8 +197,9 @@ The Three.js + Rapier simulator runs the SO-101 arm and Amazing Hand on a wheele
 
 ## Project Status
 
-| Subsystem | State (2026-12-02) | Where |
+| Subsystem | State | Where |
 |---|---|---|
+| **Camera arm · STM32F072 Rev A** | KiCad checks, Gerber connectivity and firmware tests passed. Physical USB recovery, power-up and loaded motion still need testing. | [Board and renders](hardware/cam_io/README.md) · [Test plan](hardware/cam_io/BRINGUP.md) |
 | **`STM32G431CBT6` Rev-B2 4-Tier PCB (MEMS-Hardened)** | Complete & verified: 0 ERC / 0 DRC, `206/206` netlist parity, **`497/497` pinout/polarity & MEMS keepout audit (`0` vias & `0` stray copper under `U3` IMU / `MK1` mic)**, `100%` unbroken `B.Cu` GND under USB, **58/58 placed CPL parts `< 0.10 mm` (`0 DNP`, incl. populated `J6` Qwiic I²C `C53055320` at `0.0001 mm`)**, `PT=0` Economic PCBA (`$53.75` JLC / `~54.2–56.1 CHF` landed for 2 pcs, safely `< CHF 61.73` VAT cliff). **Ordered — ready for Day-1 bring-up.** | [`hardware/fsr_usb_stm32g431/`](hardware/fsr_usb_stm32g431/README.md) · [`BRINGUP_AND_ORDER_CHECKLIST.md`](hardware/fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) |
 | **Bare-Metal `STM32G431` Firmware & Day-1 `bringup_check.py`** | Cross-compiled zero-SDK C11 firmware (`22.6 KB` Flash = `17.2%`, `2.9 KB` static SRAM, **`196/196` host unit tests PASS**, `< 1 ms` `INT1` crash latch, `256 → 32 kSPS` 129-tap FIR, USB CDC `POST`/`STATUS`) + turnkey Day-1 DFU flasher, self-test & kitchen-scale LUT calibrator (**`37/37` `pytest` PASS**). | [`firmware/`](hardware/fsr_usb_stm32g431/firmware/README.md) · [`bringup_check.py`](hardware/fsr_usb_stm32g431/bringup_check.py) |
 | **Multiphysics EM + SPICE/DSP, `openEMS` & FEA/Crash Suites** | Analytically validated CUDA 3D FDTD, official upstream `openEMS v0.37.0` 20-port (2-end) PCB + `2 g–10 N` FSR weak-signal suite, 3D MoM/PEEC, `ngspice-47`, Q9-SRI Mindlin FEA, and 32 kHz SO-101 crash dynamics with Rev-B2 `R23/C21` AA filter applied. | [`sim/em_spice/`](hardware/fsr_usb_stm32g431/sim/em_spice/README.md) · [`sim/openems/`](hardware/fsr_usb_stm32g431/sim/openems/README.md) · [`sim/mech_crash/`](hardware/fsr_usb_stm32g431/sim/mech_crash/README.md) |
@@ -205,7 +229,17 @@ npm run dev
 
 Open the printed local URL and click **Run Demo Policy** in the harness controls. See [`simulator/README.md`](simulator/README.md) for type-checking, headless tests, and [`simulator/proxy/README.md`](simulator/proxy/README.md) for external LLM pilots / MCP.
 
-### Build & Bring Up the Rev-B2 Hardware
+### Camera controller · Rev A
+
+Start with the [connector guide](hardware/cam_io/media/guide.png) and [inspection checklist](hardware/cam_io/BRINGUP.md). Leave 12 V and all loads disconnected for [USB installation](hardware/cam_io/firmware/README.md#first-installation-and-recovery). After flashing, check the idle state from the repository root on Linux.
+
+```sh
+python3 hardware/cam_io/host/cam_io.py status
+```
+
+With USB alone, expect `power`, `armed`, `pan_us`, `tilt_us` and `relays` to be zero. Use the [unloaded tests](hardware/cam_io/firmware/README.md#bench-checks) before attaching the mechanism.
+
+### Build & Bring Up the Rev-B2 Hand Sensor Board
 
 1. **Order the remaining unbought parts ([`hardware/SHOPPING_LIST.md`](hardware/SHOPPING_LIST.md)):** The `fsr_usb_stm32g431` Rev-B2 PCB is **already ordered at JLCPCB** (see [`BRINGUP_AND_ORDER_CHECKLIST.md`](hardware/fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) for Day-1 bring-up & future reorder notes); remaining required parts are `10 × JST GH 1.25 mm 2-pin` locking cables (`NOT MX1.25`) + no-melt Dupont/mounting supplies (`~CHF 8–16`), plus optional `55T/80T` crawler motor or `TPU` / silicone upgrades.
 2. **Print the mechanical kits & AprilTag PDF:** Print [`hand_saddle/`](hardware/mechanical/hand_saddle/README.md), [`fsr_fingertip_puck/`](hardware/mechanical/fsr_fingertip_puck/README.md) (TPU `85A–95A` + PETG shim/mold), [`rover_cage/`](hardware/mechanical/rover_cage/README.md), and [`camera_mast/`](hardware/mechanical/camera_mast/README.md) (`0.20 mm`, zero supports), plus print [`apriltag_sheet_a4.pdf`](hardware/apriltags/apriltag_sheet_a4.pdf) at 100% scale.
@@ -277,6 +311,7 @@ Confirm reported `Z` agrees within `±5–10 mm` and `Z_bumper = Z - d_bumper_mm
 | Path | What's Inside |
 |---|---|
 | [`hardware/`](hardware/README.md) | Hardware landing page, 4-tier architecture overview, visual gallery & quick start |
+| [`hardware/cam_io/`](hardware/cam_io/README.md) | **Rev A camera controller** · [Renders and wiring](hardware/cam_io/media/README.md) · [PCB and order files](hardware/cam_io/design/README.md) · [USB firmware and Python control](hardware/cam_io/firmware/README.md) · [Verification](hardware/cam_io/README.md#what-the-checks-establish) |
 | [`hardware/SHOPPING_LIST.md`](hardware/SHOPPING_LIST.md) | Remaining unbought parts (`JST GH 1.25 mm` cables, no-melt supplies, optional upgrades) & zero-heat FSR400B wiring guide *(Rev-B2 PCB ordered)* |
 | [`hardware/fsr_usb_stm32g431/`](hardware/fsr_usb_stm32g431/README.md) | **Rev-B2 `STM32G431CBT6` 4-Tier Sensor PCB (MEMS-Hardened):** |
 | └ [`BRINGUP_AND_ORDER_CHECKLIST.md`](hardware/fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) | One-stop JLCPCB order remarks (`J5` + `MK1`), 6-point preview, pre-power multimeter check & Day-1 bring-up guide |

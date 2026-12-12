@@ -4,6 +4,18 @@ Open [cam_io.kicad_pro](cam_io.kicad_pro) in KiCad 10. The [schematic](cam_io.ki
 
 The [downloadable kit](production/cam_io_A_JLCPCB.zip) contains three items. Upload the **inner Gerber ZIP** in PCB fabrication and the two CSV files in assembly. The board is a candidate for prototype assembly. No manufacturer has approved the files. Do not send the whole directory as the fabrication ZIP.
 
+## Board views
+
+[Full gallery](../media/README.md) · [Connector guide](../media/guide.png) · [Order checklist](../BRINGUP.md#before-ordering) · [Reproduce the views](#render-the-board)
+
+| KiCad · component side | Placement file · 132 references |
+|:---:|:---:|
+| [![Board with the USB connector at the bottom](../media/top.png)](../media/top.png) | [![Placement map showing all references and first pads](../media/references.png)](../media/references.png) |
+
+[![Copper from the released fabrication ZIP plotted in component-side coordinates on both layers](../media/copper.png)](../media/copper.png)
+
+The two copper plots share an origin and orientation. Read the right panel through the board from above. Compare the wide 12 V feeds with the two separate 6 V output pours and the rear switching-node bridges. The [solder-side render](../media/back.png) shows the physical flip.
+
 ## Circuit and layout
 
 - **USB domain** — J1 has separate 5.1 kΩ Rd resistors, paired data contacts, a grounded shell, D1 referenced to 3.3 V and no connection from VBUS to the actuator supply. U2 feeds only logic and current-limited switch accessories. There is no USB power negotiation. U1 uses internal HSI48 with clock recovery, a 10 kΩ BOOT pull-down and the internal reset bias with 100 nF. SW1 forces BOOT high and SW2 grounds reset. The [factory loader](../firmware/README.md) is independent of the application. The [pin assignment checks](../sourcing/pins.py) cover the two distinct supply domains on the F072 as well as the analog supply and every occupied pin.
@@ -35,6 +47,16 @@ bash scripts/verify.sh
 ```
 
 [ERC](erc.txt) and [DRC](drc.txt) use all severities enabled in the KiCad project, with no individual exclusions. The reports list KiCad checks disabled by the project. The [artwork audit](production/artwork-audit.txt) independently reconstructs connectivity from the archived Gerbers, removes the Excellon holes and joins plated barrels. Pad centres identify the resulting copper islands. It also checks mask and paste presence, drill dimensions, the outline and alignment. A second [supplier check](../sourcing/README.md) compares numbered pad centres with the placement file and checks both the exported schematic netlist and fitted codes. None of these tests predicts a solder defect.
+
+### Render the board
+
+From `hardware/cam_io/design/` with the environment above active, use the checked-in PCB and fabrication archive. The following command updates only the generated images in [`../media/`](../media/README.md).
+
+```sh
+bash scripts/render.sh
+```
+
+[KiCad CLI](scripts/render.sh) renders both sides and two oblique views. [illustrate.py](scripts/illustrate.py) draws the connector guide and reference map. [copper_preview.py](scripts/copper_preview.py) reads the exported Gerber and drill files directly. Run `python3 scripts/copper_preview.py` on its own to update only the copper plot. The [switch diagram](../media/switch.svg) is an editable SVG based on the measured cable.
 
 ### Regeneration
 

@@ -1,14 +1,41 @@
-# picker Hardware — Unified 4-Tier Sensing, Structural CAD & Corridor Vision
+# Picker hardware
 
 Complete electronics, multiphysics simulations, 3D-printable PETG / 3K carbon-fiber mechanical kits, printable AprilTag calibration targets, corridor buggy guide, and host CLI for the **picker** raspberry-harvesting robot (SO-101 arm + Pollen Robotics [Amazing Hand](https://github.com/pollen-robotics/AmazingHand) on an Absima "Hot Shot" 1:10 4WD rover).
 
-> **Quick links:** [Shopping List & No-Melt FSR Guide](SHOPPING_LIST.md) · [**Weekend 3D Print Pack Guide (`23/23` Native STEPs)**](mechanical/WEEKEND_PRINT_GUIDE.md) · [`STM32G431` Rev-B2 PCB & JLCPCB Files](fsr_usb_stm32g431/README.md) · [Order & Day-1 Bring-Up Checklist](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) · [Bare-Metal Firmware](fsr_usb_stm32g431/firmware/README.md) · [3D EM + `ngspice`/DSP Sim](fsr_usb_stm32g431/sim/em_spice/README.md) · [PCB FEA & 32 kHz Crash Sim](fsr_usb_stm32g431/sim/mech_crash/README.md) · [Amazing Hand Saddle (STLs)](mechanical/hand_saddle/README.md) · [TPU Fingertip FSR Puck & Sleeves (STLs)](mechanical/fsr_fingertip_puck/README.md) · [3K CF Rover Cage (STLs)](mechanical/rover_cage/README.md) · [3K CF Camera Mast (STLs)](mechanical/camera_mast/README.md) · [6-Page AprilTag Pack](apriltags/README.md) · [Corridor Buggy & `ESP32-CAM` Guide](corridor_buggy/README.md) · [`fsr-hand` Host CLI](host/README.md)
+## Camera arm · Rev A USB controller
 
-[Camera-arm USB controller](cam_io/README.md) · Power, control and assembly notes for the two S2000ML servos, eight end switches and two auxiliary outputs.
+The [50 cm arm](mechanical/cam_arm_hyperboloid/README.md) uses one red S2000ML at the base for pan and another at the yoke for pitch. The [Rev A PCB](cam_io/README.md) supplies a separate 6 V rail and a 50 Hz PWM signal to each servo. The Linux host sends commands over USB-C. Eight switches and two light outputs are optional.
 
----
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="cam_io/media/ports.png"><img src="cam_io/media/ports.png" width="100%" alt="DC input and the two green switched 12 V output terminals beside the relays"></a><br/>
+      <b>Controller · power edge</b><br/>
+      <sub><a href="cam_io/media/README.md">Render gallery</a> · <a href="cam_io/media/guide.png">Connector map</a> · <a href="cam_io/media/switch.svg">NC switch wiring</a></sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="mechanical/cam_arm_hyperboloid/README.md"><img src="mechanical/cam_arm_hyperboloid/media/hyper_arm_hero.png" width="100%" alt="Mechanical render of the carbon-fibre camera arm at two pitch angles"></a><br/>
+      <b>Pan and tilt mechanism</b><br/>
+      <sub><a href="mechanical/cam_arm_hyperboloid/media/hyper_arm_assembly_order.png">Bracket order and servo orientation</a> · <a href="mechanical/cam_arm_hyperboloid/README.md#7-servo-wiring">Wiring options</a></sub>
+    </td>
+  </tr>
+</table>
 
-## Visual Hardware Overview *(KiCad & Blender Cycles Renders — Rev-B2 PCB Ordered)*
+| Task | Rev A files |
+|---|---|
+| Inspect the design | [Schematic PDF](cam_io/design/production/schematic.pdf) · [KiCad](cam_io/design/README.md) · [STEP](cam_io/design/production/cam_io.step) · [Copper layers](cam_io/media/copper.png) |
+| Review an assembly order | [JLCPCB kit](cam_io/design/production/cam_io_A_JLCPCB.zip) · [Parts and pricing](cam_io/sourcing/budget.md) · [Placement map](cam_io/media/references.png) · [Order checklist](cam_io/BRINGUP.md#before-ordering) |
+| Check the first board | [Power-up procedure](cam_io/BRINGUP.md) · [USB flash and recovery](cam_io/firmware/README.md#first-installation-and-recovery) · [Bench tests](cam_io/firmware/README.md#bench-checks) |
+| Control it from Linux | [Python API](cam_io/firmware/README.md#central-computer) · [USB protocol](cam_io/firmware/README.md#wire-protocol-cam1) · [CLI](cam_io/host/cam_io.py) |
+| Review the models | [Power budget](cam_io/sim/power/README.md) · [USB fields](cam_io/sim/fields/results.md) · [Switch harness coupling](cam_io/sim/harness/results.md) |
+
+**Prototype awaiting bench tests.** Start with USB alone. Connect or remove the barrel plug only with the adapter switched off. The [measured switch cable](cam_io/BRINGUP.md#measured-switch-cable) needs a different pin order from the servo leads.
+
+## Hand sensor board and mechanical kits
+
+[Rev-B2 hand board](fsr_usb_stm32g431/README.md) · [Hand parts and FSR wiring](SHOPPING_LIST.md) · [Day-one checklist](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) · [STM32G431 firmware](fsr_usb_stm32g431/firmware/README.md) · [Host CLI](host/README.md) · [EM and SPICE](fsr_usb_stm32g431/sim/em_spice/README.md) · [Crash simulation](fsr_usb_stm32g431/sim/mech_crash/README.md)
+
+[Print pack](mechanical/WEEKEND_PRINT_GUIDE.md) · [Hand saddle](mechanical/hand_saddle/README.md) · [Fingertips](mechanical/fsr_fingertip_puck/README.md) · [Rover cage](mechanical/rover_cage/README.md) · [Camera mast](mechanical/camera_mast/README.md) · [AprilTags](apriltags/README.md) · [Corridor buggy](corridor_buggy/README.md)
 
 <table>
   <tr>
@@ -50,11 +77,22 @@ flowchart LR
     CAM_M["Overhead Mast Cam<br/>48.4° / 0-60° head"]
     ESP["Dual ESP32-CAM (OV2640)<br/>FRONT/REAR AprilTag<br/>+ 150-200 ms Watchdog"]
   end
+  subgraph ARM["Camera arm · Rev A prototype"]
+    CTRL["STM32F072"]
+    LIMIT["Up to 8 end switches"] --> CTRL
+    DC["12 V input"] --> REG["Two 6 V converters"]
+    DC --> REL["Two relay outputs"]
+    CTRL -- "PWM" --> AXES["S2000ML pan and tilt"]
+    REG --> AXES
+    CTRL -- "Coil drivers" --> REL
+  end
   subgraph PC["Linux Host PC"]
+    CAMCTL["cam_io.py"]
     HOST["fsr_hand / Telemetry Fusion<br/>TIM2 1 us clock sync · PdM FFT"]
     LOOP["Fast Grasp & E-Stop Loop"]
     PILOT["LLM / Vision Pilot"]
   end
+  CAMCTL <-->|USB-C| CTRL
   FSR --> MCU
   IMU --> MCU
   MIC --> MCU
@@ -110,7 +148,9 @@ Full design, schematic, pinout, and live JLCPCB `PT=0` BOM: **[`fsr_usb_stm32g43
 
 ---
 
-## 3. Quick Start (Order → Print → Wire → Flash → Stream)
+## 3. Hand board and rover quick start
+
+The steps below use the **STM32G431 hand board**. For the **STM32F072 camera controller**, follow the [Rev A checklist](cam_io/BRINGUP.md) and use [its own USB installer](cam_io/firmware/README.md).
 
 1. **Order the remaining unbought parts ([`SHOPPING_LIST.md`](SHOPPING_LIST.md)):** The `fsr_usb_stm32g431` Rev-B2 PCB is **already ordered at JLCPCB** (see [`BRINGUP_AND_ORDER_CHECKLIST.md`](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) for Day-1 bench bring-up & future reorder notes); remaining required parts are `10 × JST GH 1.25 mm 2-pin` locking cables (`NOT MX1.25`) + no-melt Dupont/mounting supplies (`~CHF 8–16`), plus optional `55T/80T` crawler motor or `TPU` / silicone upgrades.
 2. **Print the PETG/TPU kits & AprilTag PDF:** Print [`hand_saddle/`](mechanical/hand_saddle/README.md), [`fsr_fingertip_puck/`](mechanical/fsr_fingertip_puck/README.md) (TPU `85A–95A` + PETG backing shim/mold), [`rover_cage/`](mechanical/rover_cage/README.md), and [`camera_mast/`](mechanical/camera_mast/README.md) (`0.20 mm`, zero supports), and print [`apriltags/apriltag_sheet_a4.pdf`](apriltags/apriltag_sheet_a4.pdf) at 100% scale.
@@ -142,6 +182,14 @@ hardware/
   README.md                 this hardware overview
   SHOPPING_LIST.md          remaining parts to buy (GH1.25 cables, no-melt supplies, optional upgrades) & FSR400B guide
   THIRD_PARTY.md            third-party KiCad, CAD & test-vector licence inventory
+  cam_io/                   Rev A STM32F072 USB camera controller
+    media/                  renders, wiring diagrams and placement map
+    design/production/      JLCPCB kit, schematic PDF, STEP and artwork audit
+    firmware/               MCU source, tests, USB installer and release binary
+    host/                   Linux Python controller and udev rule
+    sourcing/               component checks, placement review and assembly estimate
+    sim/                    power, USB fields and openEMS harness simulations
+    BRINGUP.md              order checks, first power-up and unloaded tests
   fsr_usb_stm32g431/        Rev-B2 STM32G431CBT6 4-tier sensor PCB:
     BRINGUP_AND_ORDER_CHECKLIST.md  one-stop JLCPCB order, 6-point check & Day-1 bench bring-up guide
     bringup_check.py        turnkey DFU flasher, rail/sensor POST self-tester & kitchen-scale calibrator

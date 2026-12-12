@@ -1,6 +1,8 @@
 # Camera arm firmware and USB host
 
-This directory includes the [ready-to-flash image](release/cam_io.bin), [checksum](release/SHA256SUMS), [USB installer](flash.py), [source](src) and [tests](tests). The [Linux controller](../host/cam_io.py) uses Python 3.10+ and the standard library. The board has no application bootloader or programming connector. **Hardware validation is outstanding.** Start with a bare, unloaded board.
+This directory includes the [ready-to-flash image](release/cam_io.bin), [checksum](release/SHA256SUMS), [USB installer](flash.py), [source](src) and [tests](tests). The [Linux controller](../host/cam_io.py) uses Python 3.10+ and the standard library. J1 handles both USB control and factory DFU. No dedicated programmer is required. **Hardware validation is outstanding.** Start with a bare, unloaded board.
+
+[Board and renders](../README.md) · [Connector guide](../media/guide.png) · [Power-up checklist](../BRINGUP.md) · [Bench checks](#bench-checks) · [Python API](#central-computer) · [Wire protocol](#wire-protocol-cam1)
 
 ## First installation and recovery
 
@@ -16,20 +18,42 @@ This directory includes the [ready-to-flash image](release/cam_io.bin), [checksu
 
 The controller discovers a CDC ACM device with the product string `Picker Cam IO` and development IDs `cafe:4001`. Provide `--port /dev/serial/by-id/…` before the subcommand to select one of several. The USB serial number comes from the unique MCU ID. Obtain an assigned VID/PID before distribution. An optional [udev rule](../host/98-picker-cam-io.rules) for Linux hosts with a dialout group grants tty access, avoids ModemManager probing and adds a serial-specific symlink. Place the file under `/etc/udev/rules.d`, reload rules and reconnect. This rule applies to the application only.
 
-- Run `python3 ../host/cam_io.py watch`. First exercise the empty S1–S8 headers individually using a dry contact between **pin 3 (white signal)** and **pin 2 (black GND)**. Keep **pin 1 (red +3.3 V through 220 Ω)** clear. With no other switches closed, expect `closed` values 1, 2, 4, 8, 16, 32, 64 and 128. An unplugged header reads open.
-- Verify each module’s pinout and 3.3 V compatibility before plugging it in. Pin 1 drops 0.22 V per mA, so check the actual supply and logic levels with the module attached. The wire colours describe the intended cable and are not proof of polarity. Never drive the input from 5 V or 12 V. With the arm unloaded and 12 V disconnected, compare `closed` at rest and pressed, one switch at a time. A bit changing **0 → 1** is logically normally open. A bit changing **1 → 0** is logically normally closed, so include that bit in `nc`. This also handles an inverting module. A bit that never changes is a wiring, compatibility or threshold fault to investigate before arming. Unplug each NC module and verify the intended trip. Quit with Ctrl+C.
-- With no loads attached, verify the power circuitry as described in the board test plan. Apply the external supply. Confirm both rails with a meter before relying on `power=1`. PB13 is a coarse active-low indication that both rail transistors conduct. It cannot detect every undervoltage or a missing servo.
-- With a scope on J5 and J6 **and no servos connected**, try the following from this directory. Expect 50 Hz positive pulses at the requested widths, then idle low. Close S1 during the second test. Both channels must stop, bit 0 of `tripped` must set and opening the switch must leave the outputs off. Check each relay separately with a meter and no accessory connected.
+### USB only
+
+Leave 12 V disconnected. From `hardware/cam_io/firmware/` run `python3 ../host/cam_io.py watch`. This reads the contact states without configuring or arming the board. On an empty header, connect **pin 3 (S)** to **pin 2 (G)** briefly. Leave **pin 1 (V)** clear. With one closure at a time, S1 to S8 give `closed` values of 1, 2, 4, 8, 16, 32, 64 and 128.
+
+[![S1 wiring from the measured switch, shown released with white on S and black on G](../media/switch.svg)](../media/switch.svg)
+
+For the [measured two-wire sample](../BRINGUP.md#measured-switch-cable), fit S1 alone. Expect `closed=1` when released and `closed=0` when pressed or unplugged. For each additional switch, a transition of 1 → 0 on press means include its bit in `nc`. For 0 → 1 leave its `nc` bit clear. Investigate an unchanging input before arming.
+
+If using powered modules, verify the pinout and 3.3 V compatibility separately. Pin 1 drops 0.22 V per mA. The [USB configuration](src/usb.c) advertises 100 mA for the **whole board**, including any modules. Never drive a switch input from 5 V or 12 V.
+
+**Exit `watch` with Ctrl+C** before starting another client. Only one process can own the port at a time.
+
+### Powered tests with servos disconnected
+
+1. Leave the servos and lights unplugged. Follow [controlled 12 V tests](../BRINGUP.md#2-controlled-12-v-tests) through the supply checks. Confirm both 6 V outputs with a meter and scope. `power=1` only reports that both monitor transistors conduct.
+2. Connect a scope to J5 and J6. With the measured S1 fitted and released, run the following from this directory. Expect positive 50 Hz pulses at 1500 µs and 1300 µs, then both outputs idle low after two seconds.
 
 ```sh
-python3 ../host/cam_io.py drive --seconds 2 --pan-us 1500 --tilt-us 1300
-python3 ../host/cam_io.py drive --seconds 5 --pan-us 1500 --trip 0x01
+python3 ../host/cam_io.py drive --seconds 2 --pan-us 1500 --tilt-us 1300 --enabled 0x01 --nc 0x01 --trip 0x01
+```
+
+3. Start with S1 released again. Run the command below and press S1 while both pulses are present. Both pulse trains should stop. Expect `armed=0`, `tripped=1` and both widths zero. If the next `SET` arrives after the trip, the CLI exits with `NOT_ARMED` and status 1. Look for `fault=5` and `reason=END_STOP` in the JSON reply. Releasing S1 must leave both outputs off. Repeat the test by unplugging the two-wire S1 contact while pulses are present. Use `0x03` for all three masks only if both S1 and S2 are installed as normally closed interlocks.
+
+```sh
+python3 ../host/cam_io.py drive --seconds 5 --pan-us 1500 --tilt-us 1300 --enabled 0x01 --nc 0x01 --trip 0x01
+```
+
+4. With no accessories connected, measure each terminal block in turn. Only the selected output should switch on for one second. Both PWM channels stay off in these commands.
+
+```sh
 python3 ../host/cam_io.py drive --seconds 1 --relays 1
 python3 ../host/cam_io.py drive --seconds 1 --relays 2
 ```
 
-- Confirm loss of USB, host timeout, STOP, a missing supply and reset all remove pulse commands and relay drive with a representative dummy load. Measure the actual switching delay. A USB disconnect also removes MCU power. A missing PWM signal may let a servo drop a load or leave it holding its last position. Support the boom independently and disconnect power before wiring. Software interlocks are unsuitable for personnel protection.
-- Calibrate each unloaded mechanism before mounting. Default limits of 1000–2000 µs are examples. Determine the allowed ranges on the actual arm, especially tilt. The CLI accepts `--pan-limits LO HI` and `--tilt-limits LO HI`. A pulse of 1500 µs is not necessarily a safe target.
+5. Return to the [dummy-load and fault tests](../BRINGUP.md#2-controlled-12-v-tests). Measure the delay for commands to stop on USB loss, timeout, STOP, a missing supply and reset. A missing PWM signal may let a servo drop a load or leave it holding its last position. Support the boom independently and disconnect power before wiring. Software interlocks are unsuitable for personnel protection.
+6. Calibrate each unloaded mechanism before mounting. Determine the allowed pulse range on the actual arm, especially tilt. The CLI accepts `--pan-limits LO HI` and `--tilt-limits LO HI`. The default 1000–2000 µs range and 1500 µs test pulse do not establish safe travel.
 
 ## Central computer
 
@@ -41,7 +65,7 @@ from cam_io import CamIO
 
 def run(control_frames, pan_limits, tilt_limits):
     with CamIO() as io:
-        io.configure(enabled=0xFF, nc=0x03, trip=0x03,
+        io.configure(enabled=0x03, nc=0x03, trip=0x03,
                      pan_limits=pan_limits, tilt_limits=tilt_limits)
         io.arm()  # S1 and S2 must both be closed in this example.
         for pan_us, tilt_us, relays in control_frames:  # supplied by a 20 Hz loop

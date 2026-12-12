@@ -9,4 +9,6 @@ render_board() {
 render_board top 1800 1650 .9
 render_board back 1600 1430 .9 --side bottom
 render_board assembled 1780 1260 .91 --rotate '-33,0,-24'
+render_board ports 1780 1260 1.10 --rotate '-57,0,-161'
 python3 scripts/illustrate.py
+python3 scripts/copper_preview.py
