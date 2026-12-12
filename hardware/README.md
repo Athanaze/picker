@@ -4,6 +4,8 @@ Complete electronics, multiphysics simulations, 3D-printable PETG / 3K carbon-fi
 
 > **Quick links:** [Shopping List & No-Melt FSR Guide](SHOPPING_LIST.md) · [**Weekend 3D Print Pack Guide (`23/23` Native STEPs)**](mechanical/WEEKEND_PRINT_GUIDE.md) · [`STM32G431` Rev-B2 PCB & JLCPCB Files](fsr_usb_stm32g431/README.md) · [Order & Day-1 Bring-Up Checklist](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) · [Bare-Metal Firmware](fsr_usb_stm32g431/firmware/README.md) · [3D EM + `ngspice`/DSP Sim](fsr_usb_stm32g431/sim/em_spice/README.md) · [PCB FEA & 32 kHz Crash Sim](fsr_usb_stm32g431/sim/mech_crash/README.md) · [Amazing Hand Saddle (STLs)](mechanical/hand_saddle/README.md) · [TPU Fingertip FSR Puck & Sleeves (STLs)](mechanical/fsr_fingertip_puck/README.md) · [3K CF Rover Cage (STLs)](mechanical/rover_cage/README.md) · [3K CF Camera Mast (STLs)](mechanical/camera_mast/README.md) · [6-Page AprilTag Pack](apriltags/README.md) · [Corridor Buggy & `ESP32-CAM` Guide](corridor_buggy/README.md) · [`fsr-hand` Host CLI](host/README.md)
 
+[Camera-arm USB controller](cam_io/README.md) · Power, control and assembly notes for the two S2000ML servos, eight end switches and two auxiliary outputs.
+
 ---
 
 ## Visual Hardware Overview *(KiCad & Blender Cycles Renders — Rev-B2 PCB Ordered)*
