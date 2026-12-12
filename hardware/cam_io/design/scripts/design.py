@@ -42,14 +42,15 @@ for i,v in enumerate(('100n','100n','100n','100n','4u7','4u7','10n','1u')):
     c(4+i,16+i%4*19,68+i//4*10,v,'+3V3')
 PWR_FLAGS.extend([('VBUS',(88,72)),('GND',(100,72)),('VIN',(89,82))])
 TEXTS.extend([((9,61),'C4–C7   VBAT / VDD24 / VDD48 / VDDIO2     •     C8–C9   bulk     •     C10–C11   VDDA',1.35),((9,84),'GPIO pins with no function are left open. Keep ROM serial inputs free of external drive.',1.35)])
-frame('02     Dry contacts  /  optional, active low',112,11,212,90,'Pin 1 is ground. Close pin 2 to pin 1. Configure polarity and interlocks on the host.')
+frame('02     End switches  /  optional, active low',112,11,212,90,'1   limited 3V3    •    2   ground    •    3   signal    •    close 2 to 3 for passive switches')
 for i in range(8):
     y=21+i*8.5
     j=str(i+1);ext='EXT'+j;lim='LIM'+j
-    part('J'+str(i+7),122,y,'Conn_01x02',53151897,'GND '+ext,'S'+j)
-    r(5+2*i,134,y,'1k',ext,lim); r(6+2*i,153,y,'10k',lim,'+3V3'); c(12+i,171,y,'100n',lim)
-part('D3',195,33,'SRV05-4',7420376,'EXT1 GND EXT2 EXT3 +3V3 EXT4')
-part('D4',195,66,'SRV05-4',7420376,'EXT5 GND EXT6 EXT7 +3V3 EXT8')
+    part('J'+str(i+7),122,y,'Stop',49257,'VSW'+j+' GND '+ext,'S'+j)
+    r(46+i,202,y,'220R','+3V3','VSW'+j)
+    r(5+2*i,133,y,'1k',ext,lim); r(6+2*i,150,y,'10k',lim,'+3V3'); c(12+i,166,y,'100n',lim)
+part('D3',183,33,'SRV05-4',7420376,'EXT1 GND EXT2 EXT3 +3V3 EXT4')
+part('D4',183,66,'SRV05-4',7420376,'EXT5 GND EXT6 EXT7 +3V3 EXT8')
 frame('03     DC power entry  /  common return',214,11,325,49,'Regulated 12 V DC, 5 A max   •   5.5 × 2.1 mm centre positive   •   insert before energising')
 part('J2',227,26,'Jack',381116,'JACK GND NC','DC-005')
 part('F1',248,26,'Fuse',57525,'JACK FUSED','5A fast')

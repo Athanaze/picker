@@ -53,6 +53,7 @@ block('PMOS','Q',[(i,'D') for i in (5,6,7,8)],[(1,'S'),(2,'S'),(3,'S'),(4,'G')],
 block('Relay','K',[(4,'COIL+'),(2,'COIL-')],[(3,'COM'),(1,'NO')])
 block('Terminal','J',[(1,'+12V'),(2,'GND')],[],2)
 block('Servo','J',[(1,'GND'),(2,'+6V'),(3,'PWM')],[],2)
+block('Stop','J',[(1,'V'),(2,'G'),(3,'S')],[],1)
 for k,ref,l,r in [('Diode','D','K','A'),('Polar','C','+','-'),('Inductor','L','L','L'),('Fuse','F','F','F')]:
     block(k,ref,[(1,l)],[(2,r)],1.5)
 sexp.save(S(':kicad_symbol_lib',S(':version',20251024),S(':generator','cam_io'),*syms),'lib/cam_io.kicad_sym')
