@@ -8,7 +8,7 @@ static const tusb_desc_device_t dev = {
     .bcdUSB = 0x0200, .bDeviceClass = TUSB_CLASS_MISC,
     .bDeviceSubClass = MISC_SUBCLASS_COMMON, .bDeviceProtocol = MISC_PROTOCOL_IAD,
     .bMaxPacketSize0 = 64, .idVendor = 0xcafe, .idProduct = 0x4001,
-    .bcdDevice = 0x0100, .iManufacturer = 1, .iProduct = 2,
+    .bcdDevice = 0x0101, .iManufacturer = 1, .iProduct = 2,
     .iSerialNumber = 3, .bNumConfigurations = 1,
 };
 static const uint8_t cfg[] = {

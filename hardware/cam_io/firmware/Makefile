@@ -30,6 +30,8 @@ test:
 	./build/test
 	cc $(HOSTFLAGS) -fPIC -shared src/controller.c tests/sim.c -o build/sim.so
 	python3 tests/host_test.py
+	python3 tests/test_update.py
+	bash tests/remote_test.sh
 
 check: all test
 	python3 tests/check_image.py build/cam_io.bin

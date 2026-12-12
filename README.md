@@ -6,7 +6,7 @@
 
 ## Camera arm USB controller
 
-[**Rev A board guide**](hardware/cam_io/README.md) · [All renders](hardware/cam_io/media/README.md) · [Schematic](hardware/cam_io/design/production/schematic.pdf) · [JLCPCB files](hardware/cam_io/README.md#order-and-cost) · [First power-up](hardware/cam_io/BRINGUP.md) · [USB programming](hardware/cam_io/firmware/README.md)
+[**Rev A board guide**](hardware/cam_io/README.md) · [All renders](hardware/cam_io/media/README.md) · [Schematic](hardware/cam_io/design/production/schematic.pdf) · [JLCPCB files](hardware/cam_io/README.md#order-and-cost) · [First power-up](hardware/cam_io/BRINGUP.md) · [First flash](hardware/cam_io/firmware/README.md#first-installation-and-recovery) · [Remote updates](hardware/cam_io/firmware/README.md#unattended-updates)
 
 <table>
   <tr>
@@ -23,7 +23,7 @@
   </tr>
 </table>
 
-The STM32F072 controls two S2000ML servos and two 12 V lighting outputs. It can also monitor eight end switches. **Rev A is a prototype awaiting bench tests.** See the [simulation results and open tests](hardware/cam_io/README.md#what-the-checks-establish) before connecting the arm.
+The STM32F072 controls two S2000ML servos and two 12 V lighting outputs. It can also monitor eight end switches. After the first installation, the robot computer can update the firmware through the same USB cable without pressing BOOT or RESET. **Rev A is a prototype awaiting bench tests.** See the [simulation results and open tests](hardware/cam_io/README.md#what-the-checks-establish) before connecting the arm.
 
 ---
 
@@ -238,6 +238,14 @@ python3 hardware/cam_io/host/cam_io.py status
 ```
 
 With USB alone, expect `power`, `armed`, `pan_us`, `tilt_us` and `relays` to be zero. Use the [unloaded tests](hardware/cam_io/firmware/README.md#bench-checks) before attaching the mechanism.
+
+**Later updates from the laptop** use the [SSH installer](hardware/cam_io/firmware/README.md#unattended-updates). Park and secure the arm and release the control port first. Replace `pi@picker-pi` with the robot computer’s SSH destination.
+
+```sh
+hardware/cam_io/firmware/update-remote.sh pi@picker-pi
+```
+
+The installer checks the chip identity and flash contents, then confirms disarmed outputs. Keep the buttons accessible for first installation and recovery if the application can no longer respond.
 
 ### Build & Bring Up the Rev-B2 Hand Sensor Board
 

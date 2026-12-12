@@ -33,6 +33,10 @@ class State:
     def __str__(self):
         return json.dumps(dict(asdict(self), reason=CAUSE[self.fault]))
 
+    def require_idle(self):
+        if self.fault or self.armed or self.pan_us or self.tilt_us or self.relays:
+            raise RuntimeError(f'Expected idle, fault-free outputs, got {self}')
+
 
 class Rejected(RuntimeError):
     def __init__(self, state):
@@ -40,16 +44,31 @@ class Rejected(RuntimeError):
         super().__init__(f'{CAUSE[state.result]} {state}')
 
 
+@dataclass(frozen=True)
+class Device:
+    port: Path
+    path: str  # Linux USB bus-port topology, unchanged across DFU re-enumeration.
+    uid: str
+
+
+def devices(tty_root=Path('/sys/class/tty'), dev_root=Path('/dev')):
+    """Discover the application by USB descriptors, even if tty numbers change."""
+    for tty_path in tty_root.glob('ttyACM*'):
+        try:
+            for node in (tty_path/'device').resolve().parents:
+                if (node/'idVendor').is_file():
+                    if all((node/key).read_text().strip() == val
+                           for key, val in [('idVendor', 'cafe'), ('idProduct', '4001'),
+                                            ('product', 'Picker Cam IO')]):
+                        yield Device(dev_root/tty_path.name, node.name,
+                                     (node/'serial').read_text().strip())
+                    break
+        except FileNotFoundError:
+            continue  # A device disappeared or omits a descriptor.
+
+
 def discover():
-    ports = []
-    for tty_path in Path('/sys/class/tty').glob('ttyACM*'):
-        for node in (tty_path/'device').resolve().parents:
-            if (node/'idVendor').is_file():
-                if all((node/key).is_file() and (node/key).read_text().strip() == val
-                       for key, val in [('idVendor', 'cafe'), ('idProduct', '4001'),
-                                        ('product', 'Picker Cam IO')]):
-                    ports.append('/dev/'+tty_path.name)
-                break
+    ports = [str(d.port) for d in devices()]
     if len(ports) != 1:
         raise RuntimeError(f'Expected one Picker Cam IO, found {ports}. Specify --port.')
     return ports[0]
@@ -144,6 +163,11 @@ class CamIO:
         state = self._exchange('STOP')
         self.owns = False
         return state
+
+    def enter_dfu(self):
+        """Disarm and request ROM mode. Only the installer should do this."""
+        self.stop().require_idle()
+        self._exchange('DFU').require_idle()
 
 
 def main(argv=None):

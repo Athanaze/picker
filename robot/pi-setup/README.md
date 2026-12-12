@@ -12,7 +12,7 @@ Turnkey headless setup for running the Picker robot server on a **Raspberry Pi 3
 |---|---|
 | [`flash_and_provision_pi.sh`](flash_and_provision_pi.sh) | Downloads & SHA-256 verifies official Raspberry Pi OS Lite + static Tailscale ARM binaries, safely flashes a removable SD card, and pre-provisions SSH, Tailscale, multi-Wi-Fi, udev rules, `config.txt`, and systemd units **offline before first boot**. |
 | [`build_and_deploy_pi.sh`](build_and_deploy_pi.sh) | Cross-compiles `picker-server` into a statically linked ARM musl binary on the x86\_64 laptop (`rust-lld` + optional `zig cc`), atomically `scp`s it to `pi@picker-pi`, restarts `picker-server.service`, and probes `/health`. |
-| [`99-picker-hardware.rules`](99-picker-hardware.rules) | Deterministic udev symlinks + `dialout`/`video`/`gpio`/DFU permissions for the Rev-B2 `STM32G431` hand PCB (`/dev/picker-hand-pcb`), Feetech servo buses (`/dev/picker-so101`, `/dev/picker-hand-servos`), V4L2 MJPEG/JPEG webcams (`/dev/picker-webcam`, `/dev/picker-cam-0..3`), and Hardware PWM (`/sys/class/pwm/pwmchip*`). |
+| [`99-picker-hardware.rules`](99-picker-hardware.rules) | Deterministic udev symlinks + `dialout`/`video`/`gpio`/DFU permissions for the [Rev A camera controller](../../hardware/cam_io/firmware/README.md#unattended-updates), Rev-B2 `STM32G431` hand PCB (`/dev/picker-hand-pcb`), Feetech servo buses (`/dev/picker-so101`, `/dev/picker-hand-servos`), V4L2 MJPEG/JPEG webcams (`/dev/picker-webcam`, `/dev/picker-cam-0..3`), and Hardware PWM (`/sys/class/pwm/pwmchip*`). |
 | [`picker-server.service`](picker-server.service) | Hardened, low-latency systemd service unit for `/usr/local/bin/picker-server` (`ConditionPathExists` prevents crash-loops before first deploy). |
 | [`picker-tailscale-bootstrap.service`](picker-tailscale-bootstrap.service) + [`picker-tailscale-bootstrap.sh`](picker-tailscale-bootstrap.sh) | One-shot Tailscale enrollment daemon that waits for network, joins with `--ssh --hostname=picker-pi --accept-dns=true`, **securely shreds `/etc/picker/tailscale.authkey`**, and disables itself. |
 | [`flash_esp32_handsfree.sh`](flash_esp32_handsfree.sh) | Zero-touch ESP32 firmware flasher on the Pi (`--mode usb-auto` for micro-USB `OV7670` DevKit, `--mode rst-pin` or `--mode power-cycle` for no-USB `ESP32-CAM OV2640`; see [corridor buggy §5](../../hardware/corridor_buggy/README.md#5-on-hand-esp32-camera-boards-ov7670--ov2640-wired-pi-3b-connection--hands-free-flashing)). |
@@ -166,11 +166,20 @@ ls -l /dev/picker-*
 | Symlink | Hardware | Matching Rule |
 |---|---|---|
 | `/dev/picker-hand-pcb` | Rev-B2 `STM32G431` hand sensor PCB ([hardware README](../../hardware/fsr_usb_stm32g431/README.md)) | USB CDC-ACM `0483:5740`, product `"FSR Hand Sensor"` (plus `0483:df11` DFU permissions for passwordless `dfu-util`) |
+| `/dev/picker-cam-io-<UID>` | [Rev A camera arm controller](../../hardware/cam_io/README.md) | `cafe:4001`, product `Picker Cam IO` and 24-digit silicon ID. Uses `0483:df11` only while programming. |
 | `/dev/picker-so101` | SO-101 6-DOF `STS3215` Feetech servo bus | CH343/CH340/CP2102/FT232 on Pi 3B USB port `1-1.2` (or pinned by `ATTRS{serial}`) |
 | `/dev/picker-hand-servos` | Amazing Hand 8-servo `SCS0009` Feetech bus | CH343/CH340/CP2102/FT232 on Pi 3B USB port `1-1.3` (or pinned by `ATTRS{serial}`) |
 | `/dev/picker-webcam` | Logitech QuickCam for Notebooks (`gspca_zc3xx`, `V4L2_PIX_FMT_JPEG`) | USB VID:PID `046d:08ae`, `ATTR{index}=="0"`, `GROUP="video"`, `MODE="0660"` |
 | `/dev/picker-cam-0` .. `3` | USB UVC/V4L2 MJPEG/JPEG webcams (`ATTR{index}=="0"` only) | Pi 3B USB ports `1-1.4`, `1-1.5` (and 4-port hub ports `1-1.4.1..4`) + `/dev/picker-cam-by-path-*` |
-| `/sys/class/pwm/pwmchip0/pwm0..1` | 2-DOF Camera Arm (`Surpass Hobby S2000ML`, `GPIO12`=Pan `pwm0`, `GPIO13`=Pitch `pwm1`) | `dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4` + `gpio` group write permissions on `export`, `period`, `duty_cycle`, `enable` (power servos from external 6–7.4 V UBEC + shared GND) |
+| `/sys/class/pwm/pwmchip0/pwm0..1` | Legacy direct Pi PWM only, separate from the USB controller (`Surpass Hobby S2000ML`, `GPIO12`=Pan `pwm0`, `GPIO13`=Pitch `pwm1`) | `dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4` + `gpio` group write permissions on `export`, `period`, `duty_cycle`, `enable` (power servos from external 6–7.4 V UBEC + shared GND) |
+
+### Camera controller updates over SSH
+
+Install `dfu-util` 0.11 on the Pi once. The account running the update needs `dialout` for the application and `plugdev` for the ST loader. The Pi provisioning script assigns both groups to its cloud-init user. This rule set restricts headless access to the shared STM32 loader to `plugdev`. Check both groups if you use a different service account.
+
+After [first installation on the bench](../../hardware/cam_io/firmware/README.md#first-installation-and-recovery), park and secure the arm, stop the camera client, then run `hardware/cam_io/firmware/update-remote.sh pi@picker-pi` from the laptop checkout. Substitute your SSH destination. [Routine updates](../../hardware/cam_io/firmware/README.md#unattended-updates) use the existing USB cable. Leave the hand out of DFU mode. The installer leaves all outputs disarmed.
+
+### Servo adapter serial numbers
 
 To pin your two Feetech USB-UART adapters permanently by serial number regardless of USB port:
 

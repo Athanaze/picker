@@ -1,18 +1,70 @@
 # Camera arm firmware and USB host
 
-This directory includes the [ready-to-flash image](release/cam_io.bin), [checksum](release/SHA256SUMS), [USB installer](flash.py), [source](src) and [tests](tests). The [Linux controller](../host/cam_io.py) uses Python 3.10+ and the standard library. J1 handles both USB control and factory DFU. No dedicated programmer is required. **Hardware validation is outstanding.** Start with a bare, unloaded board.
+**Routine updates use USB-C without pressing BOOT or RESET.** This requires the camera firmware with USB device revision 1.01 or later. A blank board and the original 1.00 release need a [one-time installation](#first-installation-and-recovery). Keep the buttons accessible for physical recovery. No external programmer is needed.
 
-[Board and renders](../README.md) · [Connector guide](../media/guide.png) · [Power-up checklist](../BRINGUP.md) · [Bench checks](#bench-checks) · [Python API](#central-computer) · [Wire protocol](#wire-protocol-cam1)
+[Board and renders](../README.md) · [Unattended updates](#unattended-updates) · [Recovery](#interrupted-updates) · [Bench checks](#bench-checks) · [Python API](#central-computer) · [Protocol](#wire-protocol-cam1) · [Tests](#build-and-verification)
+
+**Prototype status.** The firmware and installer have passed software tests. Test the complete procedure on the [unloaded first board](../BRINGUP.md#1-inspection-and-isolated-usb) before relying on remote updates. The USB connection powers the MCU independently of 12 V.
+
+## Unattended updates
+
+Park the mechanism where it is supported even if the servos release. Stop the process using the USB control port. Keep USB power stable. The installer stops servo pulses and relay commands. It does **not** disconnect the 6 V rails. Use independent actuator isolation if loss of holding torque or unexpected movement can cause harm. Leave the hand board in its normal application mode.
+
+Run **one** of these from `hardware/cam_io/firmware/` in a trusted checkout after [host setup](#one-time-host-setup).
+
+| Run on | Command |
+|---|---|
+| Laptop, over SSH | `./update-remote.sh pi@picker-pi` |
+| Robot’s Linux computer, connected to J1 | `python3 flash.py --update` |
+
+Replace `pi@picker-pi` with your SSH destination. The [SSH wrapper](update-remote.sh) uses key-based batch access. It stages just the [image](release/cam_io.bin), [checksum](release/SHA256SUMS), [installer](flash.py), [image checker](tests/check_image.py) and [client](../host/cam_io.py) on the robot before touching USB. It prints the installer log when it finishes and removes the temporary copy. No checkout, compiler or network listener for MCU programming is needed on the robot. For firmware development, run `make release` on the laptop first. The updater always uses `release/cam_io.bin`.
+
+If several camera boards are connected, add `--port /dev/picker-cam-io-<UID>` to either command, replacing `<UID>` with the recorded 24-digit serial. The port is on the robot. A single board is discovered automatically.
+
+A successful update ends with `Cam IO … is idle` and exit status 0. The robot software must explicitly configure and arm again. The installer never restarts motion or replays a previous position. A failed or lost SSH session gives an unknown outcome. Check device status before another attempt.
+
+### One-time host setup
+
+On the robot computer, install Python 3.10+, `tar` and `dfu-util` 0.11. For the repository’s [Raspberry Pi setup](../../../robot/pi-setup/README.md#camera-controller-updates-over-ssh), the [udev rules](../../../robot/pi-setup/99-picker-hardware.rules) provide the application symlink and group access to the USB loader. The SSH account needs `dialout` and `plugdev` respectively. Check with `id -nG` in a fresh login. The STM32 programming permission is shared with the hand board. Grant access only to trusted operators. On a Pi with these rules already installed, no rules change is needed.
+
+For an existing Raspberry Pi OS installation, the following commands run on the **robot**. The last two are for installing the project rules from a checkout on a Pi that does not yet have them. Review existing custom serial mappings before replacing a local rules file.
+
+```sh
+sudo apt-get install dfu-util
+dfu-util --version
+sudo install -m 0644 ../../../robot/pi-setup/99-picker-hardware.rules /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+```
+
+Use the next USB connection for the new rules. For a direct USB connection to a Manjaro laptop, check the tty’s `uucp` group and desktop USB permissions instead. A laptop that runs the SSH wrapper only needs Bash, tar and SSH. Verify SSH key access and the host fingerprint before automation. There is no firmware signature check in the MCU. The SHA-256 file detects corruption. Obtain the image and checksum from a trusted source.
 
 ## First installation and recovery
 
-1. Disconnect 12 V, both servos and all accessory loads. Disconnect any other STM32 device in DFU mode, including the hand board. Install `dfu-util` 0.11 and ensure your account can access ST DFU devices. Use a USB-C **data** cable to connect to the computer.
-2. Hold **BOOT** (SW1), press and release **RESET** (SW2), then release BOOT. On a blank board you can also hold BOOT while plugging in USB. This selects factory ROM independently of any application.
-3. From this directory run `python3 flash.py`. Inspect the listing for a single ST device, `0483:df11`, internal flash at `0x08000000`. The loader checks the release hash and interrupt table. It also checks the port count and a 64 KiB flash map. DFU identifiers are shared across ST parts, so physically verify that this is the camera board. If the ROM reports a different layout, stop and investigate.
-4. Run `python3 flash.py --write`. Wait for the readback comparison to pass. Keep BOOT released, then tap RESET. Check `python3 ../host/cam_io.py status`. With only USB connected the expected values include `armed=0`, `power=0`, both pulse widths zero and `relays=0`. A slowly blinking LED means idle, solid means armed and fast blinking indicates a fault.
-5. Repeat steps 1–4 if flashing is interrupted or the application fails. First check the cable, 3.3 V rail, reset and BOOT pin if the ROM fails to enumerate. Never change readout protection, nBOOT1 or option bytes. The app never writes flash. Recovery assumes intact hardware and factory boot options. There is no guarantee against incorrect protection settings or hardware damage.
+1. Follow [inspection and isolated USB](../BRINGUP.md#1-inspection-and-isolated-usb). Disconnect 12 V and all loads. Isolate the camera board from other STM32 devices in DFU mode. Several families share the same USB programming ID.
+2. Hold **BOOT** (SW1) while connecting a USB-C data cable to J1. Release BOOT once connected. If USB is already connected, hold BOOT, tap **RESET** (SW2) and release BOOT. This selects the factory ROM independently of the application.
+3. From this directory run `python3 flash.py`. This lists devices without writing. Confirm one `0483:df11` with internal flash at `0x08000000` and physically identify the camera board. The ROM may advertise a family-wide flash map. The installer checks the silicon’s actual 64 KiB capacity before writing.
+4. With BOOT released, run `python3 flash.py --write`. The installer verifies the flash, exits DFU and checks the application automatically. Record the **24-digit Cam IO UID** it prints. USB alone should give `power=0`, `armed=0`, both pulse widths zero and `relays=0`. The LED blinks slowly when idle, stays on when armed and blinks fast on a fault.
+5. Run the [routine update](#unattended-updates) twice using just the cable. Verify the same UID returns each time before closing the enclosure.
 
-[ST AN2606, section 19 and table 42](https://www.st.com/resource/en/application_note/an2606-stm32-microcontroller-system-memory-boot-mode-stmicroelectronics.pdf) specifies pattern 2 (BOOT0 high, nBOOT1 set), HSI48 + clock recovery, USB PA11/12, internal D+ pull-up and no crystal. PA9/10, PA14/15 and PB6/7 are kept free for the ROM's alternate interfaces. See the [STM32F072 data sheet](https://www.st.com/resource/en/datasheet/stm32f072cb.pdf), [pin map](inc/board_pins.h) and [reference manual RM0091](https://www.st.com/resource/en/reference_manual/rm0091-stm32f0x1stm32f0x2stm32f0x8-advanced-armbased-32bit-mcus-stmicroelectronics.pdf).
+### Interrupted updates
+
+| Observation | Action |
+|---|---|
+| The application still responds | Check `python3 ../host/cam_io.py status`. Resolve the reported error and retry `--update` if needed. Revision 1.00 rejects `DFU` and requires the one-time installation above. |
+| The camera is still in ROM DFU | Keep USB powered. After confirming the previous updater has exited and resolving the fault, use `./update-remote.sh pi@picker-pi --resume UID` or `python3 flash.py --resume UID` with the saved camera UID. The installer compares it against the chip before rewriting the complete image. |
+| No working app or DFU device is visible | Check host permissions, data cable, 3.3 V, reset and BOOT. Use the physical procedure above. Rev A has no independent USB circuit to drive BOOT and RESET if the app cannot start. |
+| A write fails despite successful enumeration | Keep loads disconnected. ST documents a host timing issue on ROM V10.1. Qualify the intended USB hub or another controller on the bench. See [AN2606, table 43](https://www.st.com/resource/en/application_note/an2606-stm32-microcontroller-system-memory-boot-mode-stmicroelectronics.pdf#page=117). |
+
+No automatic rollback is available. Leave readout protection, nBOOT1 and all option bytes at their factory settings. A power failure during a write can require physical recovery.
+
+### What the update checks
+
+1. The installer verifies the SHA-256 checksum, vectors, product and USB device revision. It refuses an ambiguous STM32 loader or camera port. It gets an exclusive advisory lock, sends `STOP`, checks idle outputs and requests `DFU`.
+2. The [application](src/main.c) waits for transmission of the final status and disconnects D+ for 100 ms. A [single-use RAM request](src/startup.c) and software reset transfer control to ST system memory at `0x1FFFC800` before the watchdog starts. The Cortex-M0 maps the ROM vectors at zero. Neither the application nor its reset handler writes flash.
+3. The updater follows the same physical USB port, pins the DFU device number, and compares the MCU’s 96-bit UID with the application serial. It checks ROM ID `0xA1` and the 64 KiB signature. The ROM’s USB serial alone is insufficient. The `:force` modifier is used only for a 300-byte **read** from system memory outside the ordinary flash descriptor.
+4. Only internal flash at `0x08000000` is programmed. The installer compares every touched 2 KiB page, including erased padding, before issuing a separate DFU leave command. A mismatch prevents that command. The returned application must have the same UID, use the same port and report no faults or active outputs. Linux may assign a new `ttyACM` number.
+
+See [ST AN2606 section 19](https://www.st.com/resource/en/application_note/an2606-stm32-microcontroller-system-memory-boot-mode-stmicroelectronics.pdf#page=114) for physical boot pattern 2, HSI48, CRS and USB PA11/12. PA9/10, PA14/15 and PB6/7 are kept free for the alternate interfaces. [AN3156 sections 4–5](https://www.st.com/resource/en/application_note/an3156-usb-dfu-protocol-used-in-the-stm32-bootloader-stmicroelectronics.pdf) covers upload, download and leaving DFU. [RM0091](https://www.st.com/resource/en/reference_manual/DM00031936.pdf) covers memory remapping and device signatures. See also the [STM32F072 data sheet](https://www.st.com/resource/en/datasheet/stm32f072cb.pdf) and [pin map](inc/board_pins.h).
 
 ## Bench checks
 
@@ -85,6 +137,7 @@ CDC ACM, DTR asserted, 115200 8N1 nominal. Send printable ASCII separated by sin
 | `ARM` | Requires accepted CFG, both supplies present for 100 consecutive 1 ms samples and no active selected interlocks. Outputs remain off. |
 | `SET pan_us tilt_us relays` | Refresh the 350 ms lease. Zero suppresses one pulse channel. Relay masks 0/1/2/3 command neither, K1, K2 or both. |
 | `STOP` | Disarm and clear the fault code. Re-arming requires fresh CFG and ARM. Trip bits remain until CFG. |
+| `DFU` | Idle only. Return one last CAM1 reply, then enter the factory USB loader. An armed or configured request returns BUSY and disarms without rebooting. Use the installer for updates. |
 
 Each reply is `CAM1 result fault power armed closed active tripped pan_us tilt_us relays` followed by LF. Values describe the command state, without independent relay or servo feedback. `result` applies to this request and `fault` records a stop cause. A successful GET can still show a fault.
 
@@ -108,8 +161,12 @@ cmp build/cam_io.bin release/cam_io.bin
 (cd release && sha256sum -c SHA256SUMS)
 ```
 
-`make release` updates both the binary and its hash after the checks pass. The checked-in build used Clang 23.1.1. A different toolchain can produce different bytes. See [third-party notices](release/NOTICE.txt). The native tests exercise the C parser, debounce, all 256 switch polarities, arming, limits, trips, lease timeout, the Python client through a pseudo-terminal and synthetic DFU listings. They cannot verify the physical USB bus, suspend current, ROM flash map, clock, pin levels, PWM timing or mechanical response. Verify those on the first article.
+`make release` updates both the binary and its hash after the checks pass. The checked-in build used Clang 23.1.1. A different toolchain can produce different bytes. See [third-party notices](release/NOTICE.txt). The native tests exercise the C parser, debounce, all 256 switch polarities, arming, limits, trips and lease timeout. [Updater tests](tests/test_update.py) use the compiled parser over a Linux pseudo-terminal with synthetic sysfs and DFU devices. They cover tty renumbering, interrupted updates, wrong devices, idle checks and corrupt readback. The [SSH test](tests/remote_test.sh) runs the staging and cleanup logic locally with substitute transports.
+
+For a separate test of the actual `dfu-util` 0.11 transfer code, run `python3 tests/dfuse/check.py` or pass a local `dfu-util-0.11.tar.gz` as the first argument. The [test](tests/dfuse/check.py) needs a native C compiler, `pkg-config`, libusb development headers, `readelf` and curl for the download. It links the utility to a simulated USB device with no physical USB access. The 11,564-byte release exercises six page erases, 12,288 bytes of readback and a separate exit from DFU.
+
+None of these tests can verify the physical USB bus, suspend current, ROM behavior, clock, pin levels, PWM timing or mechanical response. Verify those on the first article.
 
 ### Cortex-M0 execution check
 
-After the byte comparison passes, run `uv run tests/arm_smoke.py` with [uv](https://docs.astral.sh/uv/) installed. This optional test executes the released Thumb instructions using Unicorn's Cortex-M0 model. It starts from the reset vector, runs the real startup and TinyUSB initialization, checks the D+ pull-up request, GPIO modes, timer compare and prescaler writes, and exercises the main loop and SysTick handler. Each of the eight input bits must stop active PWM and relay commands. The test also injects power loss, 350 ticks of host silence and a DTR drop. CPU registers and RAM are emulated. Peripheral registers are memory-backed, clock readiness is immediate, USB CDC calls are mocked after initialization and interrupts are manually invoked. This does not simulate the electrical USB interface, real oscillators, watchdog expiry, pin waveforms or interrupt timing.
+After the byte comparison passes, run `uv run tests/arm_smoke.py` with [uv](https://docs.astral.sh/uv/) installed. This optional test executes the released Thumb instructions using Unicorn's Cortex-M0 model. It starts from the reset vector, runs the real startup and TinyUSB initialization, checks the D+ pull-up request, GPIO modes, timer compare and prescaler writes, and exercises the main loop and SysTick handler. Each of the eight input bits must stop active PWM and relay commands. The test also injects power loss, 350 ticks of host silence and a DTR drop. The test also checks a rejected update, missing transmit completion, D+ detach, reset cause and retained request, MSP and vector handoff to a synthetic ROM entry, plus startup after DFU. It stops at the ROM entry point. CPU registers and RAM are emulated. Peripheral registers are memory-backed, clock readiness is immediate, USB CDC calls are mocked after initialization and interrupts are manually invoked. This does not simulate the electrical USB interface, real oscillators, watchdog expiry, pin waveforms or interrupt timing.

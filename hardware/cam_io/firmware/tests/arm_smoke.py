@@ -11,7 +11,7 @@ from unicorn import Uc, UC_ARCH_ARM, UC_MODE_THUMB, UC_MODE_MCLASS
 from unicorn import UC_HOOK_MEM_READ, UC_HOOK_MEM_WRITE, UC_HOOK_CODE
 from unicorn.arm_const import (
     UC_ARM_REG_PC, UC_ARM_REG_LR, UC_ARM_REG_SP, UC_CPU_ARM_CORTEX_M0,
-    UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2,
+    UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_PRIMASK,
 )
 
 root = Path(__file__).resolve().parents[1]
@@ -63,6 +63,8 @@ def cdc(cpu,addr,size,name):
         return
     if name=='tud_cdc_n_available':
         result = len(rx)
+    elif name=='tud_cdc_n_write_flush':
+        result = len(tx)
     elif name=='tud_cdc_n_read':
         assert cpu.reg_read(UC_ARM_REG_R2)==1
         cpu.mem_write(cpu.reg_read(UC_ARM_REG_R1),bytes([rx.pop(0)]))
@@ -168,3 +170,84 @@ ticks(1)
 outputs(0,0,0)
 print('OK Cortex-M0 release image, startup, USB pull-up, timer and GPIO writes, '
       'eight physical input mappings, timeout, power loss and DTR loss')
+
+# USB maintenance. Pause at the mocked USB task while waiting for TX complete.
+# The DFU request must not switch modes when the host never collects the reply.
+USB_BCDR, AIRCR, SYSCFG = 0x40005c58, 0xe000ed0c, 0x40010000
+request = sym['boot_request']
+def finish_usb_task():
+    assert cpu.reg_read(UC_ARM_REG_PC)==sym['tud_task_ext']
+    ticks(101)
+    return cpu.reg_read(UC_ARM_REG_LR)
+
+
+command('GET')  # establish a fresh session after the simulated DTR drop
+run()
+command('DFU',9)
+outputs(0,0,0)
+command('STOP')
+command('DFU')
+resume(finish_usb_task())
+assert read(USB_BCDR)&0x8000 and read(request)==read(AIRCR)==0
+command('GET')
+command('STOP')
+idle = command('DFU')
+assert idle[3]==0 and idle[7:]==[0,0,0]
+invoke('tud_cdc_tx_complete_cb',0)
+invoke('tud_cdc_line_state_cb',0,0,0)  # expected on host close after ACK
+
+
+def detached_tick(cpu,access,address,size,value,user):
+    if not read(USB_BCDR)&0x8000:
+        write(address,read(address)+1)
+
+
+pc = finish_usb_task()
+hook = cpu.hook_add(UC_HOOK_MEM_READ,detached_tick,begin=sym['millis'],end=sym['millis'])
+cpu.emu_start(pc|1,SENTINEL,count=5000)
+cpu.hook_del(hook)
+outputs(0,0,0)
+assert not read(USB_BCDR)&0x8000
+assert read(AIRCR)==0x05fa0004
+key = read(request)
+assert key and read(request+4)==key^0xffffffff
+
+# Model peripheral reset with retained SRAM. The CPU runs the actual handler
+# up to a synthetic ROM reset vector. No ST bootloader bytes are executed.
+ROM, ROM_SP, ROM_ENTRY = 0x1fffc800, 0x20001800, 0x1fffc980
+cpu.mem_map(0x1fffc000,0x4000)
+write(ROM,ROM_SP)
+write(ROM+4,ROM_ENTRY|1)
+def system_reset(cause):
+    for base,length in [(0x40000000,0x24000),(PA,0x1000),(0xe000e000,0x1000)]:
+        cpu.mem_write(base,bytes(length))
+    write(RCC+0x24,cause)
+    cpu.reg_write(UC_ARM_REG_SP,sp)
+    cpu.reg_write(UC_ARM_REG_PRIMASK,0)
+
+
+soft = (1<<28) | (1<<26)
+system_reset(soft)
+cpu.emu_start(reset,ROM_ENTRY,count=5000)
+assert cpu.reg_read(UC_ARM_REG_PC)==ROM_ENTRY and cpu.reg_read(UC_ARM_REG_SP)==ROM_SP
+assert cpu.reg_read(UC_ARM_REG_PRIMASK)==0 and read(SYSCFG)&3==1
+assert read(request)==read(request+4)==read(0x40003000)==0
+
+# A direct return from ROM with mapped vectors or pending USB must take a
+# clean reset before starting the app. The consumed request cannot recur.
+for reg,value in [(SYSCFG,1),(0xe000e200,1<<31),(RCC+0x1c,1<<23)]:
+    system_reset(soft)
+    write(reg,value)
+    cpu.emu_start(reset,SENTINEL,count=5000)
+    assert read(AIRCR)==0x05fa0004 and not read(USB_BCDR)&0x8000
+for cause,first,second in [(soft,0,0), (soft,key,0), (1<<26,key,~key),
+                           (soft|1<<27,key,~key), (soft|1<<29,key,~key)]:
+    system_reset(cause)
+    write(request,first)
+    write(request+4,second&0xffffffff)
+    resume(reset)
+    assert read(request)==read(request+4)==read(SYSCFG)==0
+    assert read(USB_BCDR)&0x8000 and cpu.reg_read(UC_ARM_REG_PRIMASK)==0
+    outputs(0,0,0)
+print('OK idle-only DFU, TX failure, detach, one-shot software reset, ROM vector '
+      'handoff, clean return and stale-request rejection')

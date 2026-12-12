@@ -4,7 +4,7 @@ The [50 cm camera arm](../mechanical/cam_arm_hyperboloid/README.md) has two red 
 
 [**Full render gallery**](media/README.md) · [Wiring](#what-plugs-in) · [USB setup](firmware/README.md) · [Ordering](#order-and-cost) · [Bench checklist](BRINGUP.md) · [Verification](#what-the-checks-establish)
 
-| USB-C and programming buttons | Barrel jack and lighting terminals |
+| USB-C and recovery buttons | Barrel jack and lighting terminals |
 |:---:|:---:|
 | [![Component side from the USB-C edge with BOOT and RESET in front](media/assembled.png)](media/assembled.png) | [![Opposite edge showing the DC jack, green terminals and blue relays](media/ports.png)](media/ports.png) |
 
@@ -15,7 +15,7 @@ The [50 cm camera arm](../mechanical/cam_arm_hyperboloid/README.md) has two red 
 | Inspect the circuit or mount the board | [Schematic PDF](design/production/schematic.pdf) · [KiCad project](design/README.md) · [3D STEP](design/production/cam_io.step) · [Mounting dimensions](design/README.md#mechanical-interface) |
 | Review the JLCPCB order | [Download assembly kit](https://raw.githubusercontent.com/Athanaze/picker/main/hardware/cam_io/design/production/cam_io_A_JLCPCB.zip) · [Placement map](media/references.png) · [Estimated cost](sourcing/budget.md) · [Factory checklist](sourcing/README.md) |
 | Connect a switch | [Two-wire diagram](media/switch.svg) · [Measured wire pairs](BRINGUP.md#measured-switch-cable) · [Test the stop response](firmware/README.md#bench-checks) |
-| Flash and control the board | [USB recovery](firmware/README.md#first-installation-and-recovery) · [Firmware image](firmware/release/cam_io.bin) · [Python client](host/cam_io.py) · [Command reference](firmware/README.md#wire-protocol-cam1) |
+| Flash and control the board | [Remote updates](firmware/README.md#unattended-updates) · [USB recovery](firmware/README.md#first-installation-and-recovery) · [Firmware image](firmware/release/cam_io.bin) · [Python client](host/cam_io.py) · [Command reference](firmware/README.md#wire-protocol-cam1) |
 
 ## What plugs in
 
@@ -43,7 +43,16 @@ On the [measured sample](BRINGUP.md#measured-switch-cable), the white and black 
 
 U1 is an [STM32F072C8T6](https://www.st.com/en/microcontrollers-microprocessors/stm32f072c8.html) in LQFP48, JLCPCB C80488. The catalog snapshot lists it at $2.756 per unit. It combines hardware PWM, USB FS and a [factory DFU loader](https://www.st.com/resource/en/application_note/an2606-stm32microcontroller-system-memory-boot-mode-stmicroelectronics.pdf#page=114). There is no external programmer, USB bridge, application bootloader or crystal to install.
 
-With **only USB connected**, isolate this board from other STM32 DFU devices. Hold BOOT, tap RESET and release BOOT. Use the [USB installation guide](firmware/README.md#first-installation-and-recovery) and [prebuilt image](firmware/release/cam_io.bin). The same sequence re-enters ROM after a broken application flash, assuming intact hardware and factory option bytes. The installer checks the flash map and verifies readback. It leaves option bytes alone.
+**Routine firmware updates need no button presses.** The robot computer can use USB-C for both programming and control. Park and support the arm, close the control client and keep USB power stable. Use one of the following commands from a repository checkout.
+
+| Where you are | Command from the repository root |
+|---|---|
+| Laptop with SSH to the robot | `hardware/cam_io/firmware/update-remote.sh pi@picker-pi` |
+| Linux host connected to J1 | `python3 hardware/cam_io/firmware/flash.py --update` |
+
+The [update procedure](firmware/README.md#unattended-updates) checks the controller’s silicon ID, verifies the programmed pages, restarts the application and confirms all commands are off. The 6 V rails stay live if J2 has power.
+
+**First installation and recovery** use the buttons. On a blank board or the older 1.00 firmware, hold BOOT while connecting **USB only**, release it and follow the [first installation guide](firmware/README.md#first-installation-and-recovery). If already connected, hold BOOT, tap RESET and release BOOT. Keep both buttons accessible in case damaged firmware can no longer accept USB commands. See [interrupted updates](firmware/README.md#interrupted-updates) before cycling power.
 
 After installing the firmware, run the following from `hardware/cam_io/` with only USB and the tested S1 contact connected. Exit `watch` with Ctrl+C before starting any other client.
 
@@ -103,6 +112,6 @@ Both copper layers use the **same component-side orientation**. Orange traces ca
 | [DC copper](sim/power/copper.json) | At 4.70 A modeled input, the fine grid gave 27 and 35 mV drop to the two converters. External cables and component losses are additional. |
 | [USB field solver](sim/fields/results.md) | About 92 Ω at the centre of the longest parallel region. Some short escapes exceed 120 Ω locally. This is a 2-D field estimate. USB interoperability needs a real host and cable. |
 | [3-D openEMS and ngspice](sim/harness/results.md) | Four harness geometries and 32 passive-switch cases. Twisting signal and return reduced coupling in the modeled geometry. Actual wired modules, common-ground noise and emissions need measurement. |
-| [Firmware tests](firmware/README.md#build-and-verification) | Host integration, all 256 polarity masks, fault handling, binary checks and Cortex-M0 execution with modeled peripherals passed. Physical DFU and motion have not been tested. |
+| [Firmware tests](firmware/README.md#build-and-verification) | Host integration, all 256 polarity masks, fault handling, binary checks, simulated USB updates and Cortex-M0 execution with modeled peripherals passed. Physical DFU and motion still need testing. |
 
 See [design details and reproduction](design/README.md) for the generation scripts, verification commands and model assumptions. The previous hand board supplied design conventions. Its operation is still unverified and was not used as experimental evidence.

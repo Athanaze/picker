@@ -106,8 +106,8 @@ class Integration(unittest.TestCase):
         line = ('Found DFU: [0483:df11] ver=2200, devnum=7, cfg=1, intf=0, '
                 'path="2-1.3", alt=0, name="@Internal Flash  /0x08000000/032*0002Kg", '
                 'serial="ABCD"\n')
-        self.assertEqual(flash.target(line+line.replace('alt=0','alt=1')),'2-1.3')
-        for bad in ('',line*2,line.replace('032*','064*'),line.replace('df11','5740'),
+        self.assertEqual(flash.target(line+line.replace('alt=0','alt=1')),('2-1.3','7'))
+        for bad in ('',line*2,line.replace('032*','016*'),line.replace('df11','5740'),
                     line.replace('0x08000000','0x1FFF0000')):
             with self.assertRaises(ValueError):
                 flash.target(bad)

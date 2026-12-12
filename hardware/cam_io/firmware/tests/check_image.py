@@ -13,8 +13,12 @@ def inspect(data):
         raise ValueError('exception table outside Thumb code')
     if len(set(vectors[i] for i in (1,3,15,47))) != 4:
         raise ValueError('reset, fault, timebase and USB must have their own vectors')
-    if b'Picker Cam IO' not in data or b'\xfe\xca\x01\x40' not in data:
+    descriptor = data.find(bytes.fromhex('12010002ef020140feca0140'))
+    if b'Picker Cam IO' not in data or descriptor < 0 or descriptor+18 > len(data):
         raise ValueError('missing camera identity')
+    # The original bcdDevice 1.00 release cannot re-enter DFU on command.
+    if struct.unpack_from('<H', data, descriptor+12)[0] < 0x0101:
+        raise ValueError('Refusing a legacy image without remote update support')
     print(f'OK {len(data)} B, valid Cortex-M0 vector table and USB identity')
 
 if __name__ == '__main__':

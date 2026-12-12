@@ -78,6 +78,15 @@ int main(void) {
     setup(); controller_feed(&c,&p,0,out); off(); cmd("ARM",BAD_FRAME);
     setup(); for (unsigned i=0;i<500;i++) controller_feed(&c,&p,'0',out);
     off(); cmd("ARM",BAD_FRAME);
+    // Maintenance requires exact framing and an idle session. A rejection
+    // stops the motion but never transfers control to the ROM.
+    setup(); cmd("DFU",BUSY); off(); assert(!c.dfu_requested);
+    cmd(cfg,OK); cmd("DFU",BUSY); off(); assert(!c.dfu_requested);
+    cmd("DFU ",BAD_FRAME); cmd("DFU 1",BAD_FRAME); cmd("DFU\r",BAD_FRAME);
+    assert(!c.dfu_requested);
+    setup(); cmd("STOP",OK); cmd("DFU",OK); off(); assert(c.dfu_requested);
+    cmd(cfg,BUSY); off(); assert(!c.dfu_requested);
+    tick(1,0,false); cmd("DFU",OK); off(); assert(c.dfu_requested);
     // All switch polarity combinations, raw trips, debounce and session isolation.
-    puts("OK controller state, watchdog lease, 256 NC masks, malformed/overflow inputs");
+    puts("OK controller state, watchdog lease, 256 NC masks, malformed/overflow inputs, idle-only DFU");
 }

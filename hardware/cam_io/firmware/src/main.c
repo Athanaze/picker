@@ -2,12 +2,14 @@
 #include "tusb.h"
 #include "device/dcd.h"
 #include "board_pins.h"
+#include "boot.h"
 #include "controller.h"
 
 static Controller ctl;
 static Parser parser;
 static volatile uint32_t millis;
 static volatile bool link_lost;
+static bool tx_complete;
 uint32_t SystemCoreClock = TIM_HZ;
 uint32_t tusb_time_millis_api(void) { return millis; }
 
@@ -92,9 +94,14 @@ void tud_cdc_line_state_cb(uint8_t index, bool dtr, bool rts) {
     if (!dtr) link_lost = true;
 }
 void tud_umount_cb(void) { link_lost = true; }
+void tud_cdc_tx_complete_cb(uint8_t index) {
+    (void)index;
+    tx_complete = true;
+}
 
 static void reset_session(void) {
     __disable_irq();
+    ctl.dfu_requested = false;
     if (ctl.armed || ctl.configured) controller_stop(&ctl, LINK_LOST);
     apply();
     parser.n = 0;
@@ -103,6 +110,20 @@ static void reset_session(void) {
     __enable_irq();
     tud_cdc_read_flush();
     tud_cdc_write_clear();
+}
+
+// Do not process further commands during the handover. Service EP0 while
+// Linux reads the final reply and closes the tty (which may drop DTR).
+static void finish_dfu_request(void) {
+    uint32_t start = millis;
+    while (millis - start < 100u) tud_task_ext(0,false);
+    if (!tx_complete) return;
+    NVIC_DisableIRQ(USB_IRQn);
+    tud_disconnect();
+    IWDG->KR = 0xaaaa;
+    start = millis;
+    while (millis - start < 100u) __NOP();  // visible D+ disconnect before ROM
+    reboot_to_dfu();
 }
 
 int main(void) {
@@ -134,7 +155,14 @@ int main(void) {
                 if (n && !link_lost) {
                     if (tud_cdc_write_available() < n || tud_cdc_write(reply,n) != n)
                         reset_session();
-                    else tud_cdc_write_flush();
+                    else {
+                        tx_complete = false;
+                        uint32_t sent = tud_cdc_write_flush();
+                        if (ctl.dfu_requested) {
+                            if (sent == n) finish_dfu_request();
+                            reset_session();  // no confirmed reply, stay in the app
+                        }
+                    }
                 }
             }
         }

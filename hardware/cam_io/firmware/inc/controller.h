@@ -13,7 +13,7 @@ typedef struct {
     Limits limits;
     uint16_t pulse[2], remaining;
     uint8_t relays, raw, closed, debounce[8], power_ms, tripped;
-    bool configured, armed;
+    bool configured, armed, dfu_requested;
     Result fault;
 } Controller;
 typedef struct { char data[MAX_FRAME]; uint8_t n; bool reject; } Parser;

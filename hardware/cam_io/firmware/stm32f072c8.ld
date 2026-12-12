@@ -11,6 +11,7 @@ SECTIONS {
   .data : { . = ALIGN(4); _data_start = .; *(.data*) . = ALIGN(4); _data_end = .; } > RAM AT > FLASH
   _data_src = LOADADDR(.data);
   .bss (NOLOAD) : { . = ALIGN(4); _bss_start = .; *(.bss*) *(COMMON) . = ALIGN(4); _bss_end = .; } > RAM
+  .noinit (NOLOAD) : { . = ALIGN(4); KEEP(*(.noinit)) } > RAM
   ASSERT(SIZEOF(.vectors) == 192, "Wrong vector table")
-  ASSERT(_stack - _bss_end >= 4096, "Too little stack space")
+  ASSERT(_stack - (ADDR(.noinit) + SIZEOF(.noinit)) >= 4096, "Too little stack space")
 }

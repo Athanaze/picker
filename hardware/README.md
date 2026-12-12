@@ -26,6 +26,7 @@ The [50 cm arm](mechanical/cam_arm_hyperboloid/README.md) uses one red S2000ML a
 | Inspect the design | [Schematic PDF](cam_io/design/production/schematic.pdf) · [KiCad](cam_io/design/README.md) · [STEP](cam_io/design/production/cam_io.step) · [Copper layers](cam_io/media/copper.png) |
 | Review an assembly order | [JLCPCB kit](cam_io/design/production/cam_io_A_JLCPCB.zip) · [Parts and pricing](cam_io/sourcing/budget.md) · [Placement map](cam_io/media/references.png) · [Order checklist](cam_io/BRINGUP.md#before-ordering) |
 | Check the first board | [Power-up procedure](cam_io/BRINGUP.md) · [USB flash and recovery](cam_io/firmware/README.md#first-installation-and-recovery) · [Bench tests](cam_io/firmware/README.md#bench-checks) |
+| Update over USB or SSH | [One-command updates](cam_io/firmware/README.md#unattended-updates) · [SSH installer](cam_io/firmware/update-remote.sh) · [Recovery](cam_io/firmware/README.md#interrupted-updates) |
 | Control it from Linux | [Python API](cam_io/firmware/README.md#central-computer) · [USB protocol](cam_io/firmware/README.md#wire-protocol-cam1) · [CLI](cam_io/host/cam_io.py) |
 | Review the models | [Power budget](cam_io/sim/power/README.md) · [USB fields](cam_io/sim/fields/results.md) · [Switch harness coupling](cam_io/sim/harness/results.md) |
 

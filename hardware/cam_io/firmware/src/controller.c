@@ -6,7 +6,7 @@ static uint8_t active(const Controller *c, uint8_t closed) {
 }
 
 void controller_stop(Controller *c, Result cause) {
-    c->armed = c->configured = false;
+    c->armed = c->configured = c->dfu_requested = false;
     c->remaining = c->pulse[0] = c->pulse[1] = 0;
     c->relays = 0;
     c->fault = cause;
@@ -68,7 +68,17 @@ static bool fields(const char *s, unsigned *v, unsigned count) {
 
 static Result dispatch(Controller *c, const char *s) {
     unsigned v[7];
+    if (c->dfu_requested) return BUSY;
     if (match(&s, "GET")) return *s ? BAD_FRAME : OK;
+    if (match(&s, "DFU")) {
+        if (*s) return BAD_FRAME;
+        // Maintenance is only accepted from idle. A rejected request trips
+        // the normal stop path, never a reboot in the middle of a move.
+        if (c->configured || c->armed) return BUSY;
+        controller_stop(c, OK);
+        c->dfu_requested = true;
+        return OK;
+    }
     if (match(&s, "STOP")) {
         if (*s) return BAD_FRAME;
         controller_stop(c, OK);

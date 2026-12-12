@@ -6,7 +6,7 @@ The four board views come from the [KiCad layout](../design/cam_io.kicad_pcb). T
 
 ## USB and programming edge
 
-The USB-C socket at the front supplies logic power and data. BOOT and RESET sit beside it for [USB-only installation and recovery](../firmware/README.md#first-installation-and-recovery).
+The USB-C socket at the front supplies logic power and data. BOOT and RESET sit beside it for [first installation and recovery](../firmware/README.md#first-installation-and-recovery). [Routine updates](../firmware/README.md#unattended-updates) use only the USB connection.
 
 [![Controller viewed from J1, with BOOT and RESET in the foreground](assembled.png)](assembled.png)
 
