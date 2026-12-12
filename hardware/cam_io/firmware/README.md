@@ -85,3 +85,7 @@ cmp build/cam_io.bin release/cam_io.bin
 ```
 
 `make release` updates both the binary and its hash after the checks pass. The checked-in build used Clang 23.1.1. A different toolchain can produce different bytes. See [third-party notices](release/NOTICE.txt). The native tests exercise the C parser, debounce, all 256 switch polarities, arming, limits, trips, lease timeout, the Python client through a pseudo-terminal and synthetic DFU listings. They cannot verify the physical USB bus, suspend current, ROM flash map, clock, pin levels, PWM timing or mechanical response. Verify those on the first article.
+
+### Cortex-M0 execution check
+
+After the byte comparison passes, run `uv run tests/arm_smoke.py` with [uv](https://docs.astral.sh/uv/) installed. This optional test executes the released Thumb instructions using Unicorn's Cortex-M0 model. It starts from the reset vector, runs the real startup and TinyUSB initialization, checks the D+ pull-up request, GPIO modes, timer compare and prescaler writes, and exercises the main loop and SysTick handler. Each of the eight input bits must stop active PWM and relay commands. The test also injects power loss, 350 ticks of host silence and a DTR drop. CPU registers and RAM are emulated. Peripheral registers are memory-backed, clock readiness is immediate, USB CDC calls are mocked after initialization and interrupts are manually invoked. This does not simulate the electrical USB interface, real oscillators, watchdog expiry, pin waveforms or interrupt timing.
