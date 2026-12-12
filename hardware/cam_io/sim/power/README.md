@@ -90,6 +90,17 @@ Connect and disconnect the barrel only with the source switched off and discharg
 
 The behavioral model **imposes** the output ramp. It estimates source current and cannot establish closed-loop startup, overshoot, regulator UVLO recovery or adapter foldback. A fast source could enter current limit even with the cable connected before AC is applied. Measure actual inrush, supply ramp and rail startup without mechanical loads before using this adapter. A supply that cycles or causes overshoot needs a different supply or input protection design.
 
+## Measured contact arrangement
+
+The [sample continuity observations](../../BRINGUP.md#measured-switch-cable) support testing a changeover contact in addition to the illustrative powered module below. Run `ngspice -b changeover.cir` from this directory. [This deck](changeover.cir) includes the Rev A filter, a nominal 40 kΩ internal pull-up and a 1 Ω closed contact. It excludes the module's unknown LED and passive circuitry.
+
+| Modeled MCU voltage | Released | Pressed | Released again | Unplugged |
+|---|---:|---:|---:|---:|
+| Red connected to V through the board feed | 0.367 V | 3.300 V | 0.367 V | 3.294 V |
+| Red isolated | 0.367 V | 3.280 V | 0.367 V | 3.294 V |
+
+The two-wire arrangement uses the board pull-up and leaves the red lead unused. Check the actual logic levels on USB alone. The contact model cannot certify the module's wiring, indicator operation or supply rating.
+
 ## Signals and power states
 
 [Signal netlist](signals.cir) and [measurements](signals.json) sweep an approximate NPN model over gain 60–300, GPIO high 2.75–3.4 V, output 5.75–6.28 V, receiver 10 kΩ–1 MΩ and 100 pF–2 nF. Pulse width is measured at 2.5 V. The models represent plausible operating conditions. They are generic approximations of the [MMBT3904](https://datasheet.lcsc.com/datasheet/pdf/9335632bcfa83df8351353eab379720e.pdf) and [flyback diode](https://datasheet.lcsc.com/datasheet/pdf/4ac2c059be7c462694ab0715ce987a85.pdf).

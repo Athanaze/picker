@@ -16,6 +16,20 @@
 
 Use the existing 12 V adapter after checking its plug, the two S2000ML leads and the optional limit modules. Supply one data-capable USB-C cable matching the computer. Use insulated mounting hardware, strain relief, and suitable stranded wire for each optional light. For the KF350 terminals use the [supplier's strip length and wire limits](sourcing/README.md#connector-and-harness-checks). For initial testing use a multimeter, current-limited adjustable supply, oscilloscope and controllable dummy loads. USB programming needs only the data cable and host software.
 
+## Measured switch cable
+
+On the sample cable, white–black conducts at rest and opens on a press. White–red was reported to close on a press, interpreted as open at rest. These results support a changeover switch with white as common. Confirm the white–red reading at rest and check that red–black has no sustained low-resistance path in either position with the assembly disconnected. Test the loose cable end and repeat for each module.
+
+| Cable | Contact | Rev A header |
+|---|---|---|
+| White | Common | S, pin 3 |
+| Black | Normally closed | G, pin 2 |
+| Red | Normally open | Leave insulated for two-wire use. For verified three-wire use, V, pin 1 through 220 Ω |
+
+For the first check use a two-wire adapter with white and black only. The board pulls S high when the contact opens. With only S1 fitted and USB alone, run `python3 host/cam_io.py watch`. Expect `closed=1` released and `closed=0` pressed or unplugged. Confirm this with the real switch. The [changeover simulation](sim/power/changeover.cir) covers ideal contacts. The module's indicator and other circuitry can affect actual readings.
+
+For S1 alone use `io.configure(enabled=0x01, nc=0x01, trip=0x01)`. Use 0x03 for all three masks if S1 and S2 are the only installed switches and both should stop motion. Exclude empty headers. A break in the white wire or isolated black return should trigger the same response as pressing the switch. A short from S to G can hide a press. A broken red lead is undetectable. The default CLI trip mask is zero. Verify the [interlock behaviour](firmware/README.md#bench-checks) before attaching the arm.
+
 ## 1. Inspection and isolated USB
 
 1. Leave all connectors empty. Check for reversed components, bridges at U1 and J1, polarity at D2/D5/D6/D7 and C20, the Q1 dot, solder on all through-hole leads and shell anchors. Check continuity between J2 centre and F1, sleeve and ground with an **unpowered** mating plug. Verify no persistent shorts from VBUS, 3V3, VIN or either servo rail to ground or between rails. Capacitors can cause a transient reading.

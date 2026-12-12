@@ -20,7 +20,7 @@ A 98 × 90 mm, two-layer controller for the [camera arm](../mechanical/cam_arm_h
 | J5, J6 | Red S2000ML servos, pan and tilt | Each has a separate nominal 6.0 V regulator and 50 Hz PWM. From top to bottom in the guide, the pins are ground, +6 V and signal. |
 | J7–J14 | S1–S8 limit modules | From top to bottom, the pins are 3.3 V through 220 Ω, ground and signal. Use ground and signal only for a passive contact. Unused ports can stay empty. |
 
-**The servo and limit headers have different power pin orders.** The limit ports use unkeyed 2.54 mm pins with 11 mm spacing between ports. The pictured OpenBuilds-style module has a three-wire cable and onboard components. Its pinout, exact plug pitch and operation at 3.3 V remain unconfirmed. Check these on one sample before ordering. The [wiring notes](sourcing/README.md#connector-and-harness-checks) cover adapter options.
+**The servo and limit headers have different power pin orders.** The limit ports use unkeyed 2.54 mm pins with 11 mm spacing between ports. Reported continuity on the photographed sample is consistent with a changeover switch. **White is common (S), black normally closed (G), red normally open (V if used)**. Start with black and white alone and the red lead insulated. Follow the [contact checks](BRINGUP.md#measured-switch-cable) before using all three wires. Plug fit and powered module behaviour remain unverified. The [wiring notes](sourcing/README.md#connector-and-harness-checks) cover adapter options.
 
 ## USB recovery and control
 

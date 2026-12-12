@@ -1,0 +1,31 @@
+Rev A input with the reported changeover contact, three wires and NC-only
+* Common is white, normally closed black, normally open red.
+* No model of unknown circuitry inside the actual switch module.
+Vdd io 0 3.3
+* Open both contacts briefly on each transition. Unplug at 12 ms.
+Vnc nc 0 PWL(0 1 1.99m 1 2m 0 7.1m 0 7.11m 1 11.99m 1 12m 0)
+Vno no 0 PWL(0 0 2.1m 0 2.11m 1 6.99m 1 7m 0)
+.model contact SW(Ron=1 Roff=1G Vt=.5 Vh=.1)
+.subckt channel white pin io
+Rseries white pin 1k
+Rpull io pin 10k
+* Illustrative internal MCU pull-up in parallel with board pull-up
+Rint io pin 40k
+Cpin pin 0 100n
+.ends channel
+Xthree white lim io channel
+Rfeed io red 220
+Sblack white 0 nc 0 contact
+Sred white red no 0 contact
+Xtwo dry lim2 io channel
+Sdry dry 0 nc 0 contact
+.tran 1u 18m
+.meas tran rest3 FIND v(lim) AT=1m
+.meas tran press3 FIND v(lim) AT=6m
+.meas tran return3 FIND v(lim) AT=11m
+.meas tran unplug3 FIND v(lim) AT=17m
+.meas tran rest2 FIND v(lim2) AT=1m
+.meas tran press2 FIND v(lim2) AT=6m
+.meas tran return2 FIND v(lim2) AT=11m
+.meas tran unplug2 FIND v(lim2) AT=17m
+.end
