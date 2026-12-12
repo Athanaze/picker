@@ -1,0 +1,121 @@
+"""Local symbols and footprints, adapted from the adjacent hand controller and manufacturer drawings."""
+from pathlib import Path
+import math,sexp,design
+from sexp import S,Sym,find,findall
+old=Path('../../fsr_usb_stm32g431/hardware/lib')
+pretty=Path('lib/cam_io.pretty')
+G=2.54
+def font(size=1.27):
+    return S(":effects", S(":font", S(":size", size, size)))
+
+
+def sprop(name, val, x, y, hide=False, justify=None):
+    p = S(":property", name, val, S(":at", x, y, 0), S(":show_name", ":no"), S(":do_not_autoplace", ":no"))
+    if hide:
+        p.append(S(":hide", ":yes"))
+    eff = font()
+    if justify:
+        eff.append(S(":justify", Sym(justify)))
+    p.append(eff)
+    return p
+
+
+def spin(etype, x, y, ang, name, num, length=2.54):
+    return S(":pin", Sym(etype), ":line", S(":at", x, y, ang), S(":length", length),
+             S(":name", name, font()), S(":number", num, font()))
+
+
+# ====================================================================== 1. SYMBOLS
+base={s[1]:s for s in findall(sexp.load(next(old.glob('*.kicad_sym'))),'symbol')}
+needed={c['sym'] for c in design.C}|{'PWR_FLAG'}
+syms=[base[k] for k in sorted(needed & base.keys())]
+def block(name,ref,left,right,w=3,types=None,step=2):
+    items=[]
+    h=(max(len(left),len(right))-1)*step/2+1
+    for side,pins in enumerate([left,right]):
+        for i,(n,s) in enumerate(pins):
+            items.append(spin((types or {}).get(n,'passive'), G*(w+1)*(1 if side else -1),
+                              G*((len(pins)-1)/2-i)*step,180*side,s,str(n)))
+    syms.append(S(":symbol",name,S(":pin_names",S(":offset",0.7)),S(":exclude_from_sim",":no"),S(":in_bom",":yes"),
+        S(":on_board",":yes"),S(":in_pos_files",":yes"),S(":duplicate_pin_numbers_are_jumpers",":no"),
+        sprop("Reference",ref,0,(h+1.5)*G),sprop("Value",name,0,(h+.65)*G),
+        *[sprop(k,'',0,0,hide=True) for k in ('Footprint','Datasheet','Description')],
+        S(":symbol",name+"_0_1",S(":rectangle",S(":start",-w*G,h*G),S(":end",w*G,-h*G),
+        S(":stroke",S(":width",0.254),S(":type",":default")),S(":fill",S(":type",":background")))),
+        S(":symbol",name+"_1_1",*items),S(":embedded_fonts",":no")))
+names='VBAT PC13 PC14 PC15 PF0 PF1 NRST VSSA VDDA PA0 PA1 PA2 PA3 PA4 PA5 PA6_TIM3_CH1 PA7_TIM3_CH2 PB0 PB1 PB2 PB10 PB11 VSS VDD PB12 PB13 PB14 PB15 PA8 PA9 PA10 PA11_DM PA12_DP PA13_SWDIO VSS VDDIO2 PA14_SWCLK PA15 PB3 PB4 PB5 PB6 PB7 BOOT0 PB8 PB9 VSS VDD'.split()
+pins=list(enumerate(names,1))
+block('F072','U',pins[:24],pins[24:][::-1],8,{i:'power_in' if k.startswith('V') else 'input' if i in (7,44) else 'bidirectional' for i,k in pins},1)
+block('NPN','Q',[(1,'B')],[(3,'C'),(2,'E')],2)
+block('Jack','J',[(1,'TIP')],[(2,'SLEEVE'),(3,'SW')])
+block('Buck','U',[(3,'VIN'),(5,'EN'),(1,'GND')],[(6,'BOOT'),(2,'SW'),(4,'FB')],3,{1:'power_in',2:'power_out',3:'power_in',4:'input',5:'input'})
+block('PMOS','Q',[(i,'D') for i in (5,6,7,8)],[(1,'S'),(2,'S'),(3,'S'),(4,'G')],2)
+block('Relay','K',[(4,'COIL+'),(2,'COIL-')],[(3,'COM'),(1,'NO')])
+block('Terminal','J',[(1,'+12V'),(2,'GND')],[],2)
+block('Servo','J',[(1,'GND'),(2,'+6V'),(3,'PWM')],[],2)
+for k,ref,l,r in [('Diode','D','K','A'),('Polar','C','+','-'),('Inductor','L','L','L'),('Fuse','F','F','F')]:
+    block(k,ref,[(1,l)],[(2,r)],1.5)
+sexp.save(S(':kicad_symbol_lib',S(':version',20251024),S(':generator','cam_io'),*syms),'lib/cam_io.kicad_sym')
+def save(fp):
+    sexp.save(fp,pretty/(fp[1]+'.kicad_mod'))
+for f in next(old.glob('*.pretty')).glob('*.kicad_mod'):
+    if f.stem not in {c['fp'] for c in design.C}:continue
+    fp=sexp.load(f)
+    for m in findall(fp,'model'):
+        m[1]=m[1].replace('${KIPRJMOD}/lib','${KIPRJMOD}/../../fsr_usb_stm32g431/hardware/lib')
+    save(fp)
+    if f.stem=='SOT-23-6':
+        fp[1]='TPS_DDC'
+        for p in findall(fp,'pad'):
+            a=find(p,'at');a[1]=math.copysign(1.35,a[1]);find(p,'size')[1]=1.1
+        for e in findall(fp,'fp_line'):
+            if find(e,'layer')[1]=='F.CrtYd':
+                for k in ['start','end']:
+                    a=find(e,k);a[1]=math.copysign(2.15,a[1])
+        for e in findall(fp,'fp_rect'):
+            if find(e,'layer')[1]=='F.CrtYd':
+                find(e,'start')[1]=-2.15;find(e,'end')[1]=2.15
+        save(fp)
+def line(x,y,u,v,layer='F.SilkS',thick=.15):
+    return S(':fp_line',S(':start',x,y),S(':end',u,v),S(':stroke',S(':width',thick),S(':type',':default')),S(':layer',layer))
+def new(code,body,lands,marks=()):
+    name=design.P[code] if code else 'M3'
+    hole=bool(len(lands[0])>5)
+    fp=S(':footprint',name,S(':version',20260206),S(':generator','cam_io'),S(':layer','F.Cu'))
+    for n,val,y,lay in [('Reference','REF**',body[1]-1.5,'F.SilkS'),('Value',name,body[3]+1.5,'F.Fab')]:
+        fp.append(S(':property',n,val,S(':at',0,y,0),S(':layer',lay),S(':effects',S(':font',S(':size',1,1),S(':thickness',.15)))))
+    if code:fp.append(S(':attr',':through_hole' if hole else ':smd'))
+    else:fp.append(S(':attr',':exclude_from_pos_files',':exclude_from_bom'))
+    x1,y1,x2,y2=body
+    def box(x,y,u,v,lay,t):
+        fp.append(S(':fp_rect',S(':start',x,y),S(':end',u,v),S(':stroke',S(':width',t),S(':type',':default')),S(':fill',':no'),S(':layer',lay)))
+    if code:box(*body,'F.Fab',.1)
+    for p in lands:
+        n,x,y,w,h=p[:5]
+        x1=min(x1,x-w/2);x2=max(x2,x+w/2);y1=min(y1,y-h/2);y2=max(y2,y+h/2)
+        if hole:
+            dr=S(':drill',p[5]) if len(p)==6 else S(':drill',':oval',*p[5:])
+            shape=':oval' if len(p)==7 else ':rect' if n==1 else ':circle'
+            fp.append(S(':pad',str(n),':thru_hole' if code else ':np_thru_hole',shape,S(':at',x,y),S(':size',w,h),dr,S(':layers','*.Cu','*.Mask')))
+        else:
+            fp.append(S(':pad',str(n),':smd',':roundrect',S(':at',x,y),S(':size',w,h),S(':layers','F.Cu','F.Paste','F.Mask'),S(':roundrect_rratio',.12)))
+    box(x1-.25,y1-.25,x2+.25,y2+.25,'F.CrtYd',.05)
+    for m in marks:fp.append(line(*m))
+    if code:
+        fp.append(S(':model','${KIPRJMOD}/lib/3dmodels/C%d.step'%code,S(':offset',S(':xyz',0,0,0)),S(':scale',S(':xyz',1,1,1)),S(':rotate',S(':xyz',0,0,0))))
+    else:
+        fp.append(S(':fp_circle',S(':center',0,0),S(':end',3.1,0),S(':stroke',S(':width',.15),S(':type',':default')),S(':fill',':no'),S(':layer','F.SilkS')))
+    save(fp)
+new(None,(-3,-3,3,3),[('',0,0,3.2,3.2,3.2)])
+new(381116,(-10.6,-6.85,3.4,2.15),[(1,3,-2.35,1.8,4.3,1,3.5),(2,-2.90,-2.35,1.8,4.3,1,3.5),(3,0,2.35,4.3,1.8,3.5,1)],[(-8,-7,3.5,-7),(-8,2.35,-2.6,2.35)])
+new(474892,(-3.5,-3.5,3.5,3.4),[(1,-1.75,0,2,2,1),(2,1.75,0,2,2,1)],[(-3.5,-3.65,3.5,-3.65),(-3.5,-3.65,-3.5,2.8),(3.5,-3.65,3.5,2.8)])
+new(49257,(-3.81,-1.27,3.81,1.27),[(i+2,i*2.54,0,1.6,1.6,1.1) for i in (-1,0,1)],[(-3.9,-1.35,3.9,-1.35),(-3.9,1.35,3.9,1.35),(-3.9,-1.35,-3.9,1.35)])
+new(93716,(-10.5,-7.8,8.8,7.8),[(n,x,y,2.3,2.3,1.5) for n,x,y in [(3,7.1,0),(2,5.1,6),(1,-7.1,-6),(4,5.1,-6)]],[(-10.6,-7.9,8.9,-7.9),(-10.6,7.9,8.9,7.9),(-10.6,-7.9,-10.6,7.9),(8.9,-7.9,8.9,7.9)])
+new(16072,(-2.5,-1.95,2.5,1.95),[(i+1,(i-1.5)*1.27,2.6,.6,1.8) for i in range(4)]+[(8-i,(i-1.5)*1.27,-2.6,.6,1.8) for i in range(4)],[(-2.6,-1.95,-2.6,3.5),(2.6,-1.95,2.6,1.95)])
+for code,x,y,p,w,h in [(46550402,3.3,3.3,2.67,3.8,1.2),(2983092,3.55,3.3,3.2,3,3.5),(57525,1.65,.85,1.445,1.2,1.73),(910830,1.65,.85,1.445,1.2,1.73),(19077567,2.3,1.8,2.59,2.05,2.25),(8598,1.4,.85,1.7,1.2,.95),(12891,1.6,.85,1.59,1.48,1.73)]:
+    marks=[]
+    if code in (46550402,19077567,8598):
+        edge=-p-w*.5-.3
+        marks=[(edge,-y,edge,y),(edge,-y,-x+.25,-y),(edge,y,-x+.25,y)]
+        if code==46550402:marks.extend([(-4,1.7,-4,2.7),(-4.5,2.2,-3.5,2.2)])
+    new(code,(-x,-y,x,y),[(1,-p,0,w,h),(2,p,0,w,h)],marks)

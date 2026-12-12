@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+firmware/build/
+firmware/vendor/
+design/layout.xml
+design/production/gerbers/
+design/*-backups/
+*.kicad_prl
+~*.lck
