@@ -5978,7 +5978,7 @@
 		(at 116.84 60.96)
 		(uuid "1d1e5910-7511-5d52-ab94-6c6bf0d7fc4a")
 	)
-	(label "VBUS"
+	(label "+3V3"
 		(at 104.14 48.26 90)
 		(fields_autoplaced yes)
 		(effects
@@ -5987,7 +5987,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "55ae2e69-c754-502e-bb35-26f1a90a517b")
+		(uuid "42bb6ea6-3ef0-5b7e-a42a-25d2e5c1ceae")
 	)
 	(label "USB_DP"
 		(at 119.38 66.04 0)
@@ -14345,7 +14345,7 @@
 				)
 			)
 		)
-		(property "Value" "100u/25"
+		(property "Value" "100u/35"
 			(at 772.16 82.169 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14388,7 +14388,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C46550402"
+		(property "LCSC" "C2982822"
 			(at 772.16 86.36 0)
 			(hide yes)
 			(show_name no)
@@ -14399,7 +14399,7 @@
 				)
 			)
 		)
-		(property "MPN" "JVJ25V100M6x5"
+		(property "MPN" "KNM2100UF35V149EC0055"
 			(at 772.16 86.36 0)
 			(hide yes)
 			(show_name no)

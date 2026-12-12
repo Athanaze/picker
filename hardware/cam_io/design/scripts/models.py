@@ -11,6 +11,7 @@ from pathlib import Path
 import os
 import re
 import subprocess
+import argparse
 import tempfile
 
 OUT = Path(__file__).resolve().parents[1] / "lib" / "3dmodels"
@@ -97,13 +98,17 @@ def relay():
     body(box(7.1, 0, -3.5, .5, 1.1, 3.5))
 
 
-def electrolytic():
-    body(box(0, 0, .18, 6.6, 6.6, .48), BLACK)
-    body(cyl(0, 0, .66, 3.15, 4.7), METAL)
-    # Negative stripe to the right, positive pin 1 at the left.
-    body(cyl(0, 0, 5.36, 3.15, .04).common(box(2.6, 0, 5.35, 1.65, 6, .1)), BLACK)
-    for x in (-2.42, 2.42):
-        body(box(x, 0, 0, 3.3, .78, .18))
+def polymer():
+    # KNSCHA 149EC0055, positive lead and bevels at left, stripe at right.
+    outline = [(-3.25, -2.1), (-2.1, -3.25), (3.25, -3.25),
+               (3.25, 3.25), (-2.1, 3.25), (-3.25, 2.1)]
+    wire = Part.makePolygon([V(x, -y, .18) for x, y in outline + outline[:1]])
+    body(Part.Face(wire).extrude(V(0, 0, .48)), BLACK)
+    body(cyl(0, 0, .66, 3.15, 6.3), METAL)
+    stripe = cyl(0, 0, 6.96, 3.15, .04).common(box(2.6, 0, 6.95, 1.65, 6, .1))
+    body(stripe, (.75, .12, .16))
+    for x in (-2.4, 2.4):
+        body(box(x, 0, 0, 2.4, .7, .18))
 
 
 def inductor():
@@ -141,7 +146,7 @@ def chip(length, width, height, rgb):
 
 MODELS = {
     "C381116": jack, "C474892": terminal, "C49257": header, "C93716": relay,
-    "C46550402": electrolytic, "C2983092": inductor, "C16072": so8,
+    "C2982822": polymer, "C2983092": inductor, "C16072": so8,
     "C57525": lambda: chip(3.175, 1.65, .66, LIGHT),
     "C910830": lambda: chip(3.3, 1.7, 1.6, (.25, .39, .22)),
     "C12891": lambda: chip(3.2, 1.6, 1.6, (.65, .43, .26)),
@@ -150,13 +155,14 @@ MODELS = {
 }
 
 
-def build(folder):
+def build(folder, selected):
     global App, Part, V
     import FreeCAD as App
     import Part
     import ImportGui
     V = App.Vector
-    for code, generate in MODELS.items():
+    for code in selected:
+        generate = MODELS[code]
         doc = App.newDocument(code)
         generate()
         doc.recompute()
@@ -169,11 +175,16 @@ def build(folder):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("codes", nargs="*", help="only replace these models, e.g. C2982822")
+    selected = parser.parse_args().codes or list(MODELS)
+    if not set(selected) <= MODELS.keys():
+        parser.error("unknown model code")
     with tempfile.TemporaryDirectory() as work:
         macro = Path(work) / "build.FCMacro"
         macro.write_text(
             "import runpy, traceback\ntry:\n"
-            f"    runpy.run_path({str(Path(__file__).resolve())!r})['build']({work!r})\n"
+            f"    runpy.run_path({str(Path(__file__).resolve())!r})['build']({work!r}, {selected!r})\n"
             "except Exception:\n"
             f"    open({str(Path(work)/'error')!r},'w').write(traceback.format_exc())\n"
             "Gui.getMainWindow().close()\n")
@@ -183,9 +194,9 @@ def main():
         if (Path(work) / "error").exists():
             raise RuntimeError((Path(work) / "error").read_text())
         OUT.mkdir(parents=True, exist_ok=True)
-        for code in MODELS:
+        for code in selected:
             data = (Path(work) / (code + ".step")).read_text()
-            # Normalize the STEP header so regeneration only changes real geometry.
+            # Normalize timestamp. FreeCAD can still reorder STEP colour entries.
             data = re.sub(r"'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d'", "'2026-12-12T00:00:00'", data)
             (OUT / (code + ".step")).write_text(data)
             print(code, len(data), "bytes")
