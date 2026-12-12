@@ -18,7 +18,15 @@ Use the existing 12 V adapter after checking its plug, the two S2000ML leads and
 
 ## Measured switch cable
 
-On the sample cable, white–black conducts at rest and opens on a press. White–red was reported to close on a press, interpreted as open at rest. These results support a changeover switch with white as common. Confirm the white–red reading at rest and check that red–black has no sustained low-resistance path in either position with the assembly disconnected. Test the loose cable end and repeat for each module.
+The owner checked all three wire pairs on the sample with a continuity meter. The results match a changeover switch with white as common.
+
+| Pair | Released | Pressed |
+|---|---|---|
+| White–black | Beep | Silent |
+| White–red | Silent¹ | Beep |
+| Red–black | Silent | Silent |
+
+¹ The white–red report is interpreted as open at rest. The red–black test found no continuity in either steady position. A silent meter can still allow current through the module’s indicator circuit. Check plug fit and the powered logic levels separately. Repeat the continuity check with each additional module disconnected.
 
 | Cable | Contact | Rev A header |
 |---|---|---|
