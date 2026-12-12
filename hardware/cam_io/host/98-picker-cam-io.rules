@@ -1,0 +1,1 @@
+SUBSYSTEM=="tty", KERNEL=="ttyACM*", ATTRS{idVendor}=="cafe", ATTRS{idProduct}=="4001", ATTRS{product}=="Picker Cam IO", ENV{ID_MM_DEVICE_IGNORE}="1", GROUP="dialout", MODE="0660", TAG+="uaccess", SYMLINK+="picker-cam-io-%s{serial}"

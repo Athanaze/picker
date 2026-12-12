@@ -1,0 +1,87 @@
+# Camera arm firmware and USB host
+
+This directory includes the [ready-to-flash image](release/cam_io.bin), [checksum](release/SHA256SUMS), [USB installer](flash.py), [source](src) and [tests](tests). The [Linux controller](../host/cam_io.py) uses Python 3.10+ and the standard library. The board has no application bootloader or programming connector. **Hardware validation is outstanding.** Start with a bare, unloaded board.
+
+## First installation and recovery
+
+1. Disconnect 12 V, both servos and all accessory loads. Disconnect any other STM32 device in DFU mode, including the hand board. Install `dfu-util` 0.11 and ensure your account can access ST DFU devices. Use a USB-C **data** cable to connect to the computer.
+2. Hold **BOOT** (SW1), press and release **RESET** (SW2), then release BOOT. On a blank board you can also hold BOOT while plugging in USB. This selects factory ROM independently of any application.
+3. From this directory run `python3 flash.py`. Inspect the listing for a single ST device, `0483:df11`, internal flash at `0x08000000`. The loader checks the release hash and interrupt table. It also checks the port count and a 64 KiB flash map. DFU identifiers are shared across ST parts, so physically verify that this is the camera board. If the ROM reports a different layout, stop and investigate.
+4. Run `python3 flash.py --write`. Wait for the readback comparison to pass. Keep BOOT released, then tap RESET. Check `python3 ../host/cam_io.py status`. With only USB connected the expected values include `armed=0`, `power=0`, both pulse widths zero and `relays=0`. A slowly blinking LED means idle, solid means armed and fast blinking indicates a fault.
+5. Repeat steps 1–4 if flashing is interrupted or the application fails. First check the cable, 3.3 V rail, reset and BOOT pin if the ROM fails to enumerate. Never change readout protection, nBOOT1 or option bytes. The app never writes flash. Recovery assumes intact hardware and factory boot options. There is no guarantee against incorrect protection settings or hardware damage.
+
+[ST AN2606, section 19 and table 42](https://www.st.com/resource/en/application_note/an2606-stm32-microcontroller-system-memory-boot-mode-stmicroelectronics.pdf) specifies pattern 2 (BOOT0 high, nBOOT1 set), HSI48 + clock recovery, USB PA11/12, internal D+ pull-up and no crystal. PA9/10, PA14/15 and PB6/7 are kept free for the ROM's alternate interfaces. See the [STM32F072 data sheet](https://www.st.com/resource/en/datasheet/stm32f072cb.pdf), [pin map](inc/board_pins.h) and [reference manual RM0091](https://www.st.com/resource/en/reference_manual/rm0091-stm32f0x1stm32f0x2stm32f0x8-advanced-armbased-32bit-mcus-stmicroelectronics.pdf).
+
+## Bench checks
+
+The controller discovers a CDC ACM device with the product string `Picker Cam IO` and development IDs `cafe:4001`. Provide `--port /dev/serial/by-id/…` before the subcommand to select one of several. The USB serial number comes from the unique MCU ID. Obtain an assigned VID/PID before distribution. An optional [udev rule](../host/98-picker-cam-io.rules) for Linux hosts with a dialout group grants tty access, avoids ModemManager probing and adds a serial-specific symlink. Place the file under `/etc/udev/rules.d`, reload rules and reconnect. This rule applies to the application only.
+
+- Run `python3 ../host/cam_io.py watch`. First exercise the empty S1–S8 headers individually using a dry contact between **pin 3 (white signal)** and **pin 2 (black GND)**. Keep **pin 1 (red +3.3 V)** clear. With no other switches closed, expect `closed` values 1, 2, 4, 8, 16, 32, 64 and 128. An unplugged header reads open.
+- Verify each module's pinout and 3.3 V compatibility before plugging it in. The wire colours describe the intended cable and are not proof of polarity. Never drive the input from 5 V or 12 V. With the arm unloaded and 12 V disconnected, compare `closed` at rest and pressed, one switch at a time. A bit changing **0 → 1** is logically normally open. A bit changing **1 → 0** is logically normally closed, so include that bit in `nc`. This also handles an inverting module. A bit that never changes is a wiring, compatibility or threshold fault to investigate before arming. Unplug each NC module and verify the intended trip. Quit with Ctrl+C.
+- With no loads attached, verify the power circuitry as described in the board test plan. Apply the external supply. Confirm both rails with a meter before relying on `power=1`. PB13 is a coarse active-low indication that both rail transistors conduct. It cannot detect every undervoltage or a missing servo.
+- With a scope on J5 and J6 **and no servos connected**, try the following from this directory. Expect 50 Hz positive pulses at the requested widths, then idle low. Close S1 during the second test. Both channels must stop, bit 0 of `tripped` must set and opening the switch must leave the outputs off. Check each relay separately with a meter and no accessory connected.
+
+```sh
+python3 ../host/cam_io.py drive --seconds 2 --pan-us 1500 --tilt-us 1300
+python3 ../host/cam_io.py drive --seconds 5 --pan-us 1500 --trip 0x01
+python3 ../host/cam_io.py drive --seconds 1 --relays 1
+python3 ../host/cam_io.py drive --seconds 1 --relays 2
+```
+
+- Confirm loss of USB, host timeout, STOP, a missing supply and reset all remove pulse commands and relay drive with a representative dummy load. Measure the actual switching delay. A USB disconnect also removes MCU power. A missing PWM signal may let a servo drop a load or leave it holding its last position. Support the boom independently and disconnect power before wiring. Software interlocks are unsuitable for personnel protection.
+- Calibrate each unloaded mechanism before mounting. Default limits of 1000–2000 µs are examples. Determine the allowed ranges on the actual arm, especially tilt. The CLI accepts `--pan-limits LO HI` and `--tilt-limits LO HI`. A pulse of 1500 µs is not necessarily a safe target.
+
+## Central computer
+
+Use one owner and one thread for the port. Commands are synchronous. Calling `set` sends all outputs together. Repeat at 20 Hz even when holding position. The library never retries motion, renews commands in a background thread or arms automatically. Handle `Rejected` (with a `.state` field), timeout and disconnection as a stop. Recheck the physical cause and request a fresh session explicitly. This module is independent of the old Raspberry Pi GPIO driver.
+
+```python
+# Run with hardware/cam_io/host on PYTHONPATH.
+from cam_io import CamIO
+
+def run(control_frames, pan_limits, tilt_limits):
+    with CamIO() as io:
+        io.configure(enabled=0xFF, nc=0x03, trip=0x03,
+                     pan_limits=pan_limits, tilt_limits=tilt_limits)
+        io.arm()  # S1 and S2 must both be closed in this example.
+        for pan_us, tilt_us, relays in control_frames:  # supplied by a 20 Hz loop
+            state = io.set(pan_us, tilt_us, relays)
+            # state.closed and state.active contain the latest switch bits.
+        # A clean context exit sends STOP.
+```
+
+## Wire protocol CAM1
+
+CDC ACM, DTR asserted, 115200 8N1 nominal. Send printable ASCII separated by single spaces, unsigned decimal integers and **LF only**. Maximum 63 bytes before LF. Send one command at a time and read the complete reply before sending the next. No EEPROM writes or persistent motion presets.
+
+| Request | Effect |
+| --- | --- |
+| `GET` | Snapshot only. Does not extend the command timeout. |
+| `CFG enabled nc trip pan_lo pan_hi tilt_lo tilt_hi` | While disarmed, install switch masks and two inclusive pulse ranges in RAM. Each range satisfies 500 ≤ low < high ≤ 2500 µs. Clears previous fault and trip history. |
+| `ARM` | Requires accepted CFG, both supplies present for 100 consecutive 1 ms samples and no active selected interlocks. Outputs remain off. |
+| `SET pan_us tilt_us relays` | Refresh the 350 ms lease. Zero suppresses one pulse channel. Relay masks 0/1/2/3 command neither, K1, K2 or both. |
+| `STOP` | Disarm and clear the fault code. Re-arming requires fresh CFG and ARM. Trip bits remain until CFG. |
+
+Each reply is `CAM1 result fault power armed closed active tripped pan_us tilt_us relays` followed by LF. Values describe the command state, without independent relay or servo feedback. `result` applies to this request and `fault` records a stop cause. A successful GET can still show a fault.
+
+| Code | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Meaning | OK | BAD_FRAME | BAD_RANGE | NO_CONFIG | NO_POWER | END_STOP | NOT_ARMED | TIMEOUT | LINK_LOST | BUSY |
+
+- Switch masks are 0–255, S1 = bit 0 through S8 = bit 7. `nc` and `trip` must be subsets of `enabled`. `closed` reports low inputs after five stable samples regardless of configuration. `active = (closed XOR nc) AND enabled`. A selected NC input trips when the wire opens. Initially `enabled=0`. The CLI drive default reports all eight as normally open with no automatic trip. Configure explicit interlocks for installed switches.
+- A selected raw or debounced trip disables **both** servos and both relays. An open NC wire blocks re-arming. `tripped` latches the triggering bits. Filtering and timing add latency, including the analog switch filter and mechanical relay release.
+- Faults, a malformed or out-of-range command, link loss, USB suspend/reset, missed SET or absent rail indication while armed force disarm. After a trip the MCU requires new CFG and ARM. An independent LSI watchdog has a nominal 400 ms timeout if main or SysTick stalls. Its period varies with the oscillator.
+- TIM3 uses a 1 MHz counter with 20,000 ticks per frame. Compare writes load together at rollover. Disarming forces a timer update immediately and can truncate a pulse. This is a command inhibit. The regulators stay powered as long as 12 V is present.
+
+## Build and verification
+
+From this directory use GNU Make, curl, Python 3.10+, a native C compiler and LLVM with ARM support (Clang, LLD, llvm-size, llvm-objcopy). The first `make check` fetches hash-pinned [TinyUSB](https://github.com/hathach/tinyusb), [CMSIS Core](https://github.com/ARM-software/CMSIS_6) and [ST F0 device headers](https://github.com/STMicroelectronics/cmsis-device-f0) via [fetch.py](fetch.py). No vendor IDE is needed.
+
+```sh
+make test                  # native C tests and Linux pseudo-terminal integration
+make check                 # build for Cortex-M0, inspect vectors and run tests
+cmp build/cam_io.bin release/cam_io.bin
+(cd release && sha256sum -c SHA256SUMS)
+```
+
+`make release` updates both the binary and its hash after the checks pass. The checked-in build used Clang 23.1.1. A different toolchain can produce different bytes. See [third-party notices](release/NOTICE.txt). The native tests exercise the C parser, debounce, all 256 switch polarities, arming, limits, trips, lease timeout, the Python client through a pseudo-terminal and synthetic DFU listings. They cannot verify the physical USB bus, suspend current, ROM flash map, clock, pin levels, PWM timing or mechanical response. Verify those on the first article.
