@@ -20,7 +20,7 @@ A 98 × 90 mm, two-layer controller for the [camera arm](../mechanical/cam_arm_h
 | J5, J6 | Red S2000ML servos, pan and tilt | Each has a separate nominal 6.0 V regulator and 50 Hz PWM. From top to bottom in the guide, the pins are ground, +6 V and signal. |
 | J7–J14 | S1–S8 limit modules | From top to bottom, the pins are 3.3 V through 220 Ω, ground and signal. Use ground and signal only for a passive contact. Unused ports can stay empty. |
 
-**The servo and limit headers have different power pin orders.** The limit ports use unkeyed 2.54 mm pins with 11 mm spacing between ports. The pictured OpenBuilds-style module has a three-wire cable and onboard components. Its pinout, exact plug pitch and operation at 3.3 V remain unconfirmed. Check these on one sample before ordering. See the [connector notes](sourcing/README.md#connector-and-harness-checks). The photos stay out of the repository.
+**The servo and limit headers have different power pin orders.** The limit ports use unkeyed 2.54 mm pins with 11 mm spacing between ports. The pictured OpenBuilds-style module has a three-wire cable and onboard components. Its pinout, exact plug pitch and operation at 3.3 V remain unconfirmed. Check these on one sample before ordering. The [wiring notes](sourcing/README.md#connector-and-harness-checks) cover adapter options.
 
 ## USB recovery and control
 
@@ -56,7 +56,7 @@ All 35 exact codes were available for JLCPCB Economic assembly in the 12 Decembe
 | [Parts and placement](sourcing/README.md) | 375 schematic pin assignments and 132 component placements checked against explicit expectations and supplier pad geometry. The assembler still needs to confirm its own rotations. |
 | [Fabrication artwork](design/production/artwork-audit.txt) | Reopened the archive and reconstructed 98 nets from copper and drill files, including unused pads. Zero opens or shorts. Seven plated slots and nine non-plated holes. |
 | [STEP fit](design/production/fit.txt) | No intersections between component models. Actual cable fit and housing tolerances need inspection. |
-| [Power, signals and thermal estimates](sim/power/README.md) | Two TI model instances in ngspice stayed within 5.748–6.330 V at the board during nominal and low-input stress pulses. The cold-start and original high-input staggered cases hit numerical limits. A low-impedance hot-plug model exceeded Q1's pulse rating. |
+| [Power, signals and thermal estimates](sim/power/README.md) | Two TI model instances in ngspice stayed within 5.748–6.330 V at the board during nominal and low-input stress pulses. The [high-input case](sim/power/extra/README.md) completed after changing solver settings. The TI cold-start case still did not converge. A low-impedance hot-plug model exceeded Q1’s pulse rating. The [adapter ramp sweep](sim/power/README.md#adapter-rise-time) also shows why cold startup needs a bench capture. |
 | [DC copper](sim/power/copper.json) | At 4.70 A modeled input, the fine grid gave 27 and 35 mV drop to the two converters. External cables and component losses are additional. |
 | [USB field solver](sim/fields/results.md) | About 92 Ω at the centre of the longest parallel region. Some short escapes exceed 120 Ω locally. This is a 2-D field estimate. USB interoperability needs a real host and cable. |
 | [3-D openEMS and ngspice](sim/harness/results.md) | Four harness geometries and 32 passive-switch cases. Twisting signal and return reduced coupling in the modeled geometry. Actual wired modules, common-ground noise and emissions need measurement. |

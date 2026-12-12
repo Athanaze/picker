@@ -1,0 +1,82 @@
+Camera arm servo rails, two TI TPS54302 switching models, common loaded input
+* Run with model.lib from SLVMBL9A and ngbehavior=ps. Steady-state mode
+* presupposes charged capacitors. Discard the initialization interval.
+.param vs=12.6 lead=.05 bulk_esr=.08 cin=10u cout=30u ind=12u dcr=57m wire=.08 esr=.003 iset=.75 lag=75u
+.include model.lib
+.param idle={vs-(lead+.024)*(1.06+iset*1.1)}
+Vdc adapter 0 {vs}
+Rlead adapter a {lead}
+Llead a b 1u ic={1.06+iset*1.1}
+Rfuse b d 11m
+Ron d bus 13m
+Rbulk bus bulk {bulk_esr}
+Cbulk bulk 0 100u ic={idle}
+Rlight1 bus 0 24
+Rlight2 bus 0 24
+Rcoils bus 0 200
+
+* Each pair of 22 uF input ceramics and three 22 uF output ceramics
+* are lumped at their DC-biased effective values.
+Rfeed1 bus v1 10m
+Rin1 v1 ca 3m
+Cin1 ca 0 {cin+100n} ic={idle}
+X1 boot1 en1 0 sw1 v1 fb1 TPS54302_TRANS PARAMS: STEADY_STATE=1
+Cboot1 boot1 sw1 100n ic=5
+Csw1 sw1 0 75p
+Csw2 sw2 0 80p
+L1 sw1 lout1 {ind} ic={iset}
+Rdc1 lout1 rail1 {dcr}
+Rtop1 rail1 fb1 100k
+Rbot1 fb1 0 11k
+Cff1 rail1 fb1 68p ic=5.45
+Resr1 rail1 cap1 {esr}
+Cout1 cap1 0 {cout} ic=6.05
+Rwire1 rail1 harness1 {wire}
+Lwire1 harness1 servo1 400n ic={iset}
+I1 servo1 0 PULSE({iset} 3 255u 10u 10u 225u 2m)
+
+Rfeed2 bus v2 10m
+Rin2 v2 cb 3m
+Cin2 cb 0 {cin+100n} ic={idle}
+X2 boot2 en2 0 sw2 v2 fb2 TPS54302_TRANS PARAMS: STEADY_STATE=1
+Cboot2 boot2 sw2 100n ic=5
+L2 sw2 lout2 {ind} ic={iset}
+Rdc2 lout2 rail2 {dcr}
+Rtop2 rail2 fb2 100k
+Rbot2 fb2 0 11k
+Cff2 rail2 fb2 68p ic=5.45
+Resr2 rail2 cap2 {esr}
+Cout2 cap2 0 {cout} ic=6.05
+Rwire2 rail2 harness2 {wire}
+Lwire2 harness2 servo2 400n ic={iset}
+I2 servo2 0 PULSE({iset} 3 {255u+lag} 10u 10u 225u 2m)
+
+* Mirror the vendor initial condition on both external EN nodes explicitly.
+.ic v(en1)=0 v(en2)=0
+.options itl4=100 rshunt=100Meg method=gear reltol=.01 abstol=10n vntol=10u chgtol=1e-14
+.save v(bus) v(rail1) v(rail2) v(servo1) v(servo2) i(L1) i(L2) i(Llead) v(sw1) v(sw2)
+.tran 10n 735u 0 10n uic
+.meas tran bus_min MIN v(bus) FROM=205u TO=735u
+.meas tran line_peak MAX i(Llead) FROM=205u TO=735u
+.meas tran line_full AVG i(Llead) FROM=417u TO=482u
+.meas tran rail1_pre AVG v(rail1) FROM=205u TO=250u
+.meas tran rail1_pre_pp PP v(rail1) FROM=205u TO=250u
+.meas tran rail1_min MIN v(rail1) FROM=205u TO=735u
+.meas tran rail2_min MIN v(rail2) FROM=205u TO=735u
+.meas tran rail1_max MAX v(rail1) FROM=205u TO=735u
+.meas tran rail2_max MAX v(rail2) FROM=205u TO=735u
+.meas tran far1_min MIN v(servo1) FROM=205u TO=735u
+.meas tran far2_min MIN v(servo2) FROM=205u TO=735u
+.meas tran far1_max MAX v(servo1) FROM=205u TO=735u
+.meas tran far2_max MAX v(servo2) FROM=205u TO=735u
+.meas tran il1_peak MAX i(L1) FROM=205u TO=735u
+.meas tran il2_peak MAX i(L2) FROM=205u TO=735u
+.meas tran il1_full AVG i(L1) FROM=417u TO=482u
+.meas tran il2_full AVG i(L2) FROM=417u TO=482u
+.meas tran rail1_full AVG v(rail1) FROM=417u TO=482u
+.meas tran rail2_full AVG v(rail2) FROM=417u TO=482u
+.meas tran rail1_full_pp PP v(rail1) FROM=417u TO=482u
+.meas tran rail2_full_pp PP v(rail2) FROM=417u TO=482u
+.meas tran rail1_post AVG v(rail1) FROM=685u TO=735u
+.meas tran rail2_post AVG v(rail2) FROM=685u TO=735u
+.end

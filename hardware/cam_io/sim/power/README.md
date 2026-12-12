@@ -31,6 +31,8 @@ Each [TPS54302](https://www.ti.com/lit/ds/symlink/tps54302.pdf) is fed independe
 
 ### Switching tests
 
+The [supplemental high-input runs](extra/README.md) use the C20 target of 80 mΩ and explicitly record the test durations and numerical settings.
+
 [Dual converter netlist](dual.cir) and [measurements](dual.json) use two instances of TI's [SLVMBL9A unencrypted PSpice model](https://www.ti.com/lit/zip/SLVMBL9). Each step rises to 3 A over 10 µs, holds 225 µs, then falls over 10 µs. Two 24 Ω accessory loads and both 400 Ω coils remain energized as a stress test. The linear source can exceed the real adapter rating. The separate conservative budget above governs operation.
 
 | Case | Source, loop resistance | L, effective input / output C | Initial current per channel | Servo lead | Delay of second step |
@@ -39,7 +41,7 @@ Each [TPS54302](https://www.ti.com/lit/ds/symlink/tps54302.pdf) is fed independe
 | Low input | 11.4 V, 200 mΩ | 8 µH, 10 / 30 µF | 0.75 A | 130 mΩ | 0 |
 | Staggered | 12.6 V, 50 mΩ | 12 µH, 10 / 30 µF | 0.75 A | 80 mΩ | 75 µs |
 
-The nominal and low-input runs use the selected 80 mΩ bulk ESR. The high-input staggered sensitivity run uses 100 mΩ effective bulk resistance, the original solver tolerances and no added switch-node capacitance. The 80 mΩ staggered rerun encountered a timestep error at 505 µs, so the high-input base case is unresolved. All cases use 1 µH adapter cable inductance and 400 nH per servo loop. Results combine both channels over 350–1000 µs. The first 350 µs are excluded because the library's steady-state initialization assumes precharged capacitors and imposes an initial controller state. These runs test load steps from an operating supply.
+The nominal and low-input runs use the selected 80 mΩ bulk ESR. The high-input staggered sensitivity run uses 100 mΩ effective bulk resistance, the original solver tolerances and no added switch-node capacitance. The 80 mΩ staggered rerun encountered a timestep error at 505 µs, and later completed with [two alternate numerical settings](extra/README.md) for the full 225 µs. All cases use 1 µH adapter cable inductance and 400 nH per servo loop. Results combine both channels over 350–1000 µs. The first 350 µs are excluded because the library's steady-state initialization assumes precharged capacitors and imposes an initial controller state. These runs test load steps from an operating supply.
 
 | Case | Output pads | Servo end of lead | Peak inductor | Peak source |
 | --- | ---: | ---: | ---: | ---: |
@@ -74,6 +76,19 @@ The barrel pin feeds a [5 A 1206 fuse](https://datasheet.lcsc.com/datasheet/pdf/
 [Input netlist](entry.cir) and [results](entry.json) use an unloaded capacitor bank, a simplified body diode, a smooth conductance curve, a piecewise-linear TVS and an ideal source behind a cable. A 2 ms supply rise with 100 mΩ and 1 µH gave 2.22 A peak. Reversed cold polarity kept the bus within 1 mV of zero in the approximation. A pre-energized 12.6 V source, 100 ns edge, 50 mΩ, 0.5 µH and 40 mΩ bulk ESR gave **94.8 A**. This deliberately severe case exceeds Q1's 60 A pulse rating even though the 0.14 A²s estimate is below F1's nominal melting integral of 2.5 A²s. No MOSFET safe operating area or source current-limit model is included. The adapter's output capacitor can discharge before its current limit responds. A gate delay on Q1 alone still leaves its body diode conducting.
 
 Connect and disconnect the barrel only with the source switched off and discharged. Do not rely on a 5 A adapter to blow a 5 A fuse. The [branch resettable fuses](https://datasheet.lcsc.com/datasheet/pdf/536516336d784fb8e1d4d3f7dabf668c.pdf) are 1 A hold, 1.8 A trip at room temperature. Their 0.3 s figure applies at 8 A, above the adapter rating. At lower current the trip can be much slower. Use small 12 V DC resistive loads of at most 0.5 A each. Check LED driver inrush before use. No mains, external voltage source or unsuppressed inductive load belongs on these outputs.
+
+### Adapter rise time
+
+[Additional supply screen](startup.py) and [32 ngspice cases](startup.json) apply the same protective components to a 12 V source with 0.1 Ω and 1 µH in the lead, 100 µF bulk and 45 µF combined effective ceramics. The source is deliberately ideal before the lead so the current estimates show demand without assuming how a particular adapter limits current. The circuit draws the average energy required to charge two 43 or 66 µF outputs into 100 kΩ or 12 Ω per channel, assuming 85% conversion efficiency, 5 mA background and a 3 or 5 ms linear soft start above approximately 4.5 V. TI specifies [5 ms typical soft start](https://www.ti.com/lit/ds/symlink/tps54302.pdf#page=14). The 3 ms case tests sensitivity. Reproduce with `python3 startup.py`.
+
+| Assumed 12 V rise time | Highest modeled initial current |
+|---|---:|
+| 0.25 ms | 9.60 A |
+| 1 ms | 3.71 A |
+| 2 ms | 2.41 A |
+| 5 ms | 1.33 A |
+
+The behavioral model **imposes** the output ramp. It estimates source current and cannot establish closed-loop startup, overshoot, regulator UVLO recovery or adapter foldback. A fast source could enter current limit even with the cable connected before AC is applied. Measure actual inrush, supply ramp and rail startup without mechanical loads before using this adapter. A supply that cycles or causes overshoot needs a different supply or input protection design.
 
 ## Signals and power states
 
