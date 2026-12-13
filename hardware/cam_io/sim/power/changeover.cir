@@ -1,4 +1,4 @@
-Rev A input with the reported changeover contact, three wires and NC-only
+Switch input with the reported changeover contact, three wires and NC-only
 * Common is white, normally closed black, normally open red.
 * No model of unknown circuitry inside the actual switch module.
 Vdd io 0 3.3

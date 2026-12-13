@@ -14,13 +14,25 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TI_SHA256 = "52a568f08f1eed44961238a1ff10b68c2ce1faa1cdf2c24659b17b1f820f0026"
+GATE = " rgate=2.2k vz=12 vth=3 cg=2760p"
+GATE_SLOW = " rgate=2222 vz=12.6 vth=4 cg=18n"
 CASES = {
     "entry": {
-        "cold": "vs=12 rise=2m lead=.10 ind=1u bulk_esr=.08 cin=30u",
-        "reverse": "vs=-12.6 rise=2m lead=.10 ind=1u bulk_esr=.08 cin=30u",
-        "hot_short": "vs=12.6 rise=.1u lead=.05 ind=.5u bulk_esr=.04 cin=60u",
-        "hot_high_esr": "vs=12.6 rise=.1u lead=.05 ind=2u bulk_esr=.3 cin=30u",
-        "hot_long": "vs=12.6 rise=.1u lead=.05 ind=2u bulk_esr=.08 cin=30u",
+        "cold": "vs=12 rise=2m lead=.10 ind=1u bulk_esr=.038 cin=30u" + GATE,
+        "cold_fast_gate": "vs=12 rise=2m lead=.10 ind=1u bulk_esr=.038 cin=30u rgate=2178 vz=11.4 vth=2 cg=2760p",
+        "cold_slow_gate": "vs=12 rise=2m lead=.10 ind=1u bulk_esr=.038 cin=30u" + GATE_SLOW,
+        "reverse": "vs=-12.6 rise=2m lead=.10 ind=1u bulk_esr=.038 cin=30u" + GATE,
+        "hot_short": "vs=12.6 rise=.1u lead=.05 ind=.5u bulk_esr=.038 cin=60u" + GATE,
+        "hot_slow_gate": "vs=12.6 rise=.1u lead=.05 ind=.5u bulk_esr=.038 cin=60u" + GATE_SLOW,
+        "hot_low_esr": "vs=12.6 rise=.1u lead=.05 ind=.5u bulk_esr=.015 cin=60u" + GATE,
+        "hot_long": "vs=12.6 rise=.1u lead=.05 ind=2u bulk_esr=.038 cin=30u" + GATE,
+    },
+    "gate": {
+        "nominal": GATE,
+        "low_zener": "rgate=2178 vz=11.4 cg=2760p",
+        "high_zener": GATE_SLOW,
+        "cold_zener": "rgate=2178 vz=10.75 cg=2760p",
+        "hot_zener": "rgate=2222 vz=13.6 cg=2760p",
     },
     "signals": {
         "nominal": "gain=100 servo=6.014 gpio=3.3 rload=100k cload=200p supply=12 winding=400 ind=.3 filter=100n",
@@ -41,18 +53,29 @@ CASES = {
         "usb_low": "vp=0 vt=0 usb=3.3 gpio=0 driver=1",
     },
     "ripple": {
-        "nominal": "vs=12 lead=.10 esr=.08 cin=15u period=2.5u on=.54 phase=0",
-        "reduced": "vs=11.4 lead=.20 esr=.08 cin=10u period=3.448276u on=.60 phase=0",
-        "low_esr": "vs=11.4 lead=.20 esr=.04 cin=10u period=3.448276u on=.60 phase=0",
-        "staggered": "vs=12.6 lead=.05 esr=.08 cin=10u period=2.5u on=.51 phase=1.25u",
+        "nominal": "vs=12 lead=.10 esr=.038 esl=10n bulk=100u cin=15u period=2.5u on=.54 phase=0",
+        "reduced": "vs=11.4 lead=.20 esr=.038 esl=10n bulk=100u cin=10u period=3.448276u on=.60 phase=0",
+        "staggered": "vs=12.6 lead=.05 esr=.038 esl=10n bulk=100u cin=10u period=2.5u on=.51 phase=1.25u",
+        **{
+            f"{esr}mohm_{esl}nH_{cap}uF":
+                f"vs=11.4 lead=.20 esr={esr}m esl={esl}n bulk={cap}u cin=10u period=3.448276u on=.60 phase=0"
+            for esr in (38, 25, 15, 10)
+            for esl in (3, 10, 20)
+            for cap in (80, 100, 120)
+            if (esr, esl, cap) != (38, 10, 100)
+        },
     },
     "fault": {"short": ""},
     "dual": {
-        "nominal": "vs=12 lead=.10 bulk_esr=.08 cin=15u cout=43u ind=10u dcr=57m wire=.08 esr=.003 iset=1.5 lag=0",
-        "low": "vs=11.4 lead=.20 bulk_esr=.08 cin=10u cout=30u ind=8u dcr=75m wire=.13 esr=.006 iset=.75 lag=0",
-        "offset": "vs=12.6 lead=.05 bulk_esr=.1 cin=10u cout=30u ind=12u dcr=57m wire=.08 esr=.003 iset=.75 lag=75u",
+        "nominal": "vs=12 lead=.10 bulk_esr=.038 cin=15u cout=43u ind=10u dcr=57m wire=.08 esr=.003 iset=1.5 lag=0",
+        "low": "vs=11.4 lead=.20 bulk_esr=.038 cin=10u cout=30u ind=8u dcr=75m wire=.13 esr=.006 iset=.75 lag=0",
+        # The offset case uses both full-duration decks in extra/long_results.
+        # Reproduction of the original solver failure is in extra/README.md.
     },
+    "extra/results": {"staggered_110p": "", "staggered_75p": ""},
+    "extra/long_results": {"staggered_110p_225us": "", "staggered_75p_225us": ""},
 }
+SWITCHING = {"dual", "fault", "extra/results", "extra/long_results"}
 
 
 def check_design():
@@ -67,10 +90,12 @@ def check_design():
         if actual != value or (nodes and observed != nodes):
             raise ValueError(f"Review simulation for {ref}: found {actual} on {observed}")
 
-    expect("Q1", "C16072", "VIN VIN VIN GND FUSED FUSED FUSED FUSED")
+    expect("Q1", "C2564", "GATE FUSED VIN")
+    expect("D8", "C19077410", "VIN GATE")
+    expect("R54", "C25879", "GATE GND")
     expect("D5", "C19077567", "VIN GND")
     expect("F1", "C57525", "JACK FUSED")
-    expect("C20", "C2982822", "VIN GND")
+    expect("C20", "C48970442", "VIN GND")
     expect("R21", "10k", "SENSE_N +3V3")
     for i, axis in enumerate(["PAN", "TILT"]):
         n = str(1 + i)
@@ -121,14 +146,9 @@ def read_log(log, circuit):
 
 
 def deck(group, name):
-    circuit = (HERE / (group + ".cir")).read_text()
-    if group == "dual" and name == "offset":
-        # This ESR sensitivity case used the original solver tolerances
-        # and no additional switch-node parasitic capacitances.
-        circuit = re.sub(r"^Csw[12] .*\n", "", circuit, flags=re.M)
-        circuit = re.sub(r"^\.options .*", ".options method=gear reltol=0.005 abstol=1n vntol=1u",
-                         circuit, flags=re.M)
-    return circuit
+    if group.startswith("extra/"):
+        return (HERE / "extra" / (name + ".cir")).read_text()
+    return (HERE / (group + ".cir")).read_text()
 
 
 def simulate(group, name, library):
@@ -138,7 +158,7 @@ def simulate(group, name, library):
         if CASES[group][name]:
             (path / "corner.inc").write_text(".param " + CASES[group][name] + "\n")
         (path / "test.cir").write_text(circuit)
-        if group in {"dual", "fault"}:
+        if group in SWITCHING:
             (path / "model.lib").write_bytes(library)
             (path / ".spiceinit").write_text("set ngbehavior=ps\n")
         proc = subprocess.run(["ngspice", "-b", "test.cir"], cwd=tmp, text=True,
@@ -149,6 +169,11 @@ def simulate(group, name, library):
 
 
 def check(group, data):
+    if group == "ripple":
+        peak = max(data, key=lambda case: data[case]["rms_peak"])
+        rms = data[peak]["rms_peak"]
+        if rms >= 2.25:
+            print(f"WARNING {peak} peak-window C20 RMS {rms:.2f} A exceeds the continuous rating.")
     for n, v in data.items():
         if group == "signals":
             checks = {
@@ -162,8 +187,16 @@ def check(group, data):
             checks = {"inactive PWM": v["pwm"] < .4}
         elif group == "ripple":
             checks = {
-                "bulk steady": v["rms_idle"] < 1.516,
+                "bulk steady": v["rms_idle"] < 2.25,
                 "converter input": v["input_min"] > 4.5 and v["input_max"] < 28,
+            }
+        elif group == "gate":
+            checks = {
+                "direct connection would exceed rating": v["direct_min"] < -20,
+                "clamped gate": -20 < v["vgs_min"] <= v["vgs_max"] < 20,
+                "sufficient drive": v["vgs_hold"] < -10,
+                "R54 plateau": v["r54_hold"] < .0625,
+                "D8 plateau": v["d8_hold"] < .35,
             }
         elif group == "fault":
             checks = {
@@ -176,26 +209,33 @@ def check(group, data):
                 "delay": max(v["close"], v["release"]) < .0025,
                 "single short": v["shorted"] < .016,
             }
-        elif group == "dual":
+        elif group == "dual" or group.startswith("extra/"):
             checks = {
                 "inductor saturation": max(v["il1_peak"], v["il2_peak"]) < 8,
                 "servo voltage": min(v["far1_min"], v["far2_min"]) > 4.8
                     and max(v["far1_max"], v["far2_max"]) < 7.4,
                 "pulse achieved": max(abs(v[f"il{i}_full"] - 3) for i in (1, 2)) < .15,
             }
-        else:
+        elif group == "entry":
             checks = {"input envelope": v["bus_min"] > -.3 and v["bus_max"] < 25}
-            if n == "cold":
+            checks["gate rating"] = -20 < v["vgs_min"] <= v["vgs_max"] < 20
+            if n.startswith("cold"):
+                checks["drive"] = v["vgs_end"] < -10
                 checks["cold rise"] = v["i_peak"] < 5 and 11.9 < v["bus_end"] < 12.1
             if n == "reverse":
                 checks["reverse"] = abs(v["bus_end"]) < .01
+        else:
+            raise ValueError(f"No checks for {group}")
         for criterion, passed in checks.items():
             if not passed:
                 raise AssertionError(f"Review {group}/{n} {criterion} {v}")
-        if group == "entry" and v["i_peak"] >= 60:
-            print(f"WARNING {n} {v['i_peak']:.1f} A exceeds Q1 pulsed rating. Prohibit hot insertion.")
-        if group == "dual" and v["line_peak"] >= 5:
-            print(f"WARNING {n} model exceeds 5 A. Derate simultaneous loads.")
+        if group == "entry" and v["i_peak"] >= 5:
+            print(f"WARNING {n} {v['i_peak']:.1f} A exceeds the adapter limit. Prohibit hot insertion.")
+        if group == "dual" or group.startswith("extra/"):
+            if v["line_peak"] >= 5:
+                print(f"WARNING {n} model exceeds 5 A. Derate simultaneous loads.")
+            if v["bulk_full"] >= 2.25:
+                print(f"WARNING {n} C20 RMS during the overlap exceeds the continuous rating.")
 
 
 def audit():
@@ -213,10 +253,30 @@ def audit():
     copper = json.loads((HERE / "copper.json").read_text())
     if hashlib.sha256(board.read_bytes()).hexdigest() != copper["sha256"]:
         raise ValueError("PCB changed. Rerun copper.py.")
-    budget = runpy.run_path(str(HERE / "budget.py"))["budget"]()
+    estimates = runpy.run_path(str(HERE / "budget.py"))
+    allowance_mV = 4700 * estimates["COPPER_ALLOWANCE"]
+    for grid in ("0.125", "0.1", "0.075"):
+        summary = copper[grid]["summary"]
+        for rail in ("PAN6", "TILT6"):
+            drop = summary[rail]["jack_to_regulator_copper_mV"]
+            if not 0 < drop <= allowance_mV:
+                raise ValueError(f"Review {rail} board drop {drop} mV vs {allowance_mV} mV allowance.")
+    budget = estimates["budget"]()
     if budget != json.loads((HERE / "budget.json").read_text()):
         raise ValueError("Regenerate budget.json.")
-    print(f"Verified {sum(map(len, CASES.values()))} stored cases, board identity and power budget.")
+    ramps = json.loads((HERE / "startup.json").read_text())
+    required = {(t, r, c, d) for t in (.25, 1, 2, 5) for r in (100000, 12)
+                for c in (43, 66) for d in (3, 5)}
+    for row in ramps:
+        required.remove(tuple(row[k] for k in ("supply_rise_ms", "load_ohm", "rail_cap_uF", "assumed_soft_start_ms")))
+        if not all(map(math.isfinite, row.values())) or abs(row["final_vo"] - 6.014) > .001:
+            raise ValueError("Incomplete startup measurements.")
+        if row["supply_rise_ms"] >= 2 and row["peak"] > 5:
+            raise ValueError("Review slow supply ramp current.")
+    if required:
+        raise ValueError("Incomplete startup sweep.")
+    print(f"Verified {sum(map(len, CASES.values()))} stored cases, {len(ramps)} supply ramps,"
+          " board identity, DC copper allowance and power budget.")
 
 
 def main():
@@ -242,7 +302,7 @@ def main():
         print("No --ti archive supplied. Skipping switching runs.")
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as workers:
         for group, cases in CASES.items():
-            if group in {"dual", "fault"} and not lib:
+            if group in SWITCHING and not lib:
                 continue
             print(f"Running {group}", flush=True)
             pending = {n: workers.submit(simulate, group, n, lib) for n in cases}

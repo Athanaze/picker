@@ -25,7 +25,7 @@ def route(B,X,Y,W,H,fanouts):
             rect(a-X,b-Y,a-X,b-Y,2,find(item,'net')[1],.3)
     # Reserve both switch loops, rear USB return and input pours.
     rect(30.1,71.9,34.6,84.3,1)
-    rect(52.3,19.2,56.8,32.4,0)
+    rect(51.9,19.2,57.1,32.4,0)
     for y in (24,58):
         rect(65,y-4.7,90.5,y+11.55,2)
     jobs=[]
@@ -41,15 +41,13 @@ def route(B,X,Y,W,H,fanouts):
         obstacles.append((rail,0,*a,*pos,.15,0))
         pads[rail]=[(cn,'1',*pos)]+[r for r in pads[rail] if r[0].startswith('R') and int(r[0][1:]) not in (30,38)]
     for net,rows in pads.items():
-        if net.startswith(('/USB','/CC','/GND','/JACK','/VIN','/FUSED','/BST','/FB','/SW','/COIL','/VSW','/AUX','/OUT','unconnected')):continue
-        if net=='/VBUS':rows=[p for p in rows if p[0]!='J1' or p[1] in ['A4','B4']]
+        if net.startswith(('/USB','/CC','/GND','/JACK','/VIN','/FUSED','/GATE','/BST','/FB','/SW','/COIL','/VSW','/AUX','/OUT','unconnected')):continue
+        if net=='/VBUS':rows=[p for p in rows if p[0]!='J1']  # J1 to C2 is hand-routed
         nodes=[(x,y) for _,_,x,y in rows]
         if not nodes:continue
         visited=[0];remaining=set(range(1,len(rows)))
         while remaining:
             d,i,j=min((math.dist(nodes[i],nodes[j]),i,j) for i in visited for j in sorted(remaining))
-            if net=='/VBUS' and len(visited)==1:
-                visited.append(1);remaining.remove(1);continue
             remaining.remove(j);visited.append(j)
             if net in ('/+3V3','/NRST') and {rows[i][0],rows[j][0]} & {'U1'} and {rows[i][0],rows[j][0]} & {'C4','C5','C6','C7','C10','C1'}:continue
             width=.27 if net in ('/+3V3','/VBUS') else .18

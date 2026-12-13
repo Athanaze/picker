@@ -11,6 +11,13 @@ SMT = "SMT Assembly"
 QUANTITIES = (2, 5)
 # JLCPCB public web quote on 13 Dec 2026, USD. See sourcing/README.md.
 BARE_LOT = Decimal("4.00") + Decimal("1.30")
+FEEDER = Decimal("3.07")
+# Protect the reviewed parts, including the two independent 5.1 kΩ sink resistors.
+REVIEWED = {
+    "J1": ("C5291559", SMT), "Q1": ("C2564", WAVE), "C20": ("C48970442", WAVE),
+    "D8": ("C19077410", SMT), "R54": ("C25879", SMT),
+    "R1": ("C25905", SMT), "R2": ("C25905", SMT),
+}
 
 
 def money(value):
@@ -28,6 +35,9 @@ def purchase(item, installed):
 def audit(bom, parts, lands):
     if not set(bom) == set(parts) == set(lands):
         raise ValueError(f"Refresh snapshots for {set(bom) ^ set(parts)} and {set(bom) ^ set(lands)}")
+    for ref, (code, process) in REVIEWED.items():
+        if ref not in bom.get(code, {}).get("refs", []) or parts[code]["process"] != process:
+            raise ValueError(f"{ref}: expected {code} with {process}")
     for code, row in bom.items():
         item = parts[code]
         if row["mpn"] != item["mpn"]:
@@ -36,6 +46,16 @@ def audit(bom, parts, lands):
             raise ValueError(f"{code}: Economic PCBA eligibility unconfirmed")
         if item["process"] not in (SMT, WAVE) or item["xray"] or item["audit"]:
             raise ValueError(f"{code}: update assembly assumptions")
+        if item["tier"] not in ("Basic", "Preferred", "Extended"):
+            raise ValueError(f"{code}: unknown fee tier")
+        # Among the SMT parts only the USB shell has through-hole solder joints.
+        expected = list(range(len(lands[code]["pads"]))) if item["process"] == WAVE else []
+        if code == "C5291559":
+            expected = [i for i, p in enumerate(lands[code]["pads"]) if p[0] == "0"]
+            if len(expected) != 4 or len(lands[code]["pads"]) != 20:
+                raise ValueError("J1: expected 16 contacts and four shell stakes")
+        if sorted(d[0] for d in lands[code].get("drills", [])) != expected:
+            raise ValueError(f"{code}: drills disagree with assembly process")
         if item["stock"] < purchase(item, len(row["refs"]) * max(QUANTITIES)):
             raise ValueError(f"{code}: short on inventory")
 
@@ -65,11 +85,11 @@ def estimate(bom, parts, count, boards):
         components += money(q * price(item, q))
     lines = {
         "Parts including allowances": components,
-        "Setup and stencil": money(8.18 + 1.53),
-        "Extended SMT feeders": money((count["Extended"] - count["wave_ext"]) * 3.07),
-        "SMT joints": money(count["smt"] * boards * .0016),
-        "Hand soldering, setup and joints": money(3.58 + count["manual"] * boards * .0164),
-        "USB shell allowance": money(count["shell"] * boards * .0164),
+        "Setup and stencil": Decimal("9.71"),
+        "Extended SMT feeders": money((count["Extended"] - count["wave_ext"]) * FEEDER),
+        "SMT joints": money(count["smt"] * boards * Decimal(".0016")),
+        "Hand soldering, setup and joints": money(Decimal("3.58") + count["manual"] * boards * Decimal(".0164")),
+        "USB shell joints": money(count["shell"] * boards * Decimal(".0164")),
         "Confirm placement": money(.45),
     }
     lines["**Assembly and parts**"] = sum(lines.values())
@@ -86,15 +106,20 @@ def report(bom, snapshot, lands):
     parts = snapshot["parts"]
     audit(bom, parts, lands)
     c = quantities(bom, parts, lands)
+    feeders = ["/".join(row["refs"]) for code, row in bom.items()
+               if parts[code]["tier"] == "Extended" and parts[code]["process"] == SMT]
     prices = [estimate(bom, parts, c, n) for n in QUANTITIES]
     lines = [
-        "# JLCPCB availability and assembly budget", "",
+        "# Rev B JLCPCB availability and assembly budget", "",
         f"Snapshot taken {snapshot['as_of']}. Checked {len(bom)} distinct codes for Economic PCBA. "
         "All met the stock threshold for both quantities. No X-ray or audit flags were set.", "",
         f"{c['Basic']} Basic, {c['Preferred']} Preferred Extended, {c['Extended']} Extended. "
         f"Each board has {c[SMT]} SMT parts and {c[WAVE]} through-hole parts. "
-        f"Allow for {c['smt']} surface joints, {c['manual']} hand-soldered joints "
-        f"and {c['shell']} USB shield tabs per board.", "",
+        f"Per board there are {c['smt']} surface joints including 16 USB contacts, "
+        f"{c['manual']} through-hole component joints and {c['shell']} USB shell joints. "
+        "The two unplated locator holes are excluded.", "",
+        f"**{len(feeders)} feeder charges per order** at USD {FEEDER} each apply to "
+        f"{', '.join(feeders)}. The {c['wave_ext']} Extended through-hole types incur no feeder fee.", "",
         "## Estimated total for the batch in USD", "",
         "Both options include five bare PCBs. Select two or five for full top-side assembly. "
         "The unit cost divides the whole manufacturing bill by the number assembled. "

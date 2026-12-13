@@ -9,15 +9,35 @@ sys.path.insert(0, str(DESIGN / "scripts"))
 from sexp import find, findall, load
 
 # Supplier and KiCad pin numbers differ on the LED. The switch has two
-# internally connected legs per contact. USB VBUS and GND lands are shared.
+# internally connected legs per contact. J1 has four shell tabs on SH.
 ALIASES = {
     "C2297": {"1": ["2"], "2": ["1"]},
     "C318884": {"1": ["1"], "2": ["1"], "3": ["2"], "4": ["2"]},
-    "C2765186": {"13": ["SH"], "14": ["SH"], "A1B12": ["A1", "B12"],
-                 "A4B9": ["A4", "B9"], "B4A9": ["B4", "A9"], "B1A12": ["B1", "A12"]},
+    "C5291559": {"0": ["SH"]},
 }
 # See README. Project limits on library-to-library pad-centre deltas, in mm.
 LIMITS = {"C311983": .202, "C20526": .139, "C381116": .101}
+
+
+def usb_land(pin, x, y):
+    # GCT USB4145 drawing A2, page 2, viewed from the component side.
+    if pin == "SH":
+        return (4 if x > 0 else -4, 1.43 if y > 0 else -1.43), (1.6, 1.1), (1.2, .6)
+    side, index = pin[0], int(pin[1:])
+    col = {1: -2.75, 4: -1.25, 5: -.75, 6: -.25, 7: .25, 8: .75, 9: 1.25, 12: 2.75}
+    check(side in "AB" and index in col, f"J1: unknown contact {pin}")
+    pos = (col[index], -1.485) if side == "A" else (-col[index], 1.485)
+    return pos, (.30, 1.15), None
+
+
+def usb_locators(footprint):
+    holes = [p for p in findall(footprint, "pad") if p[2] == "np_thru_hole"]
+    check(len(holes) == 2, "J1: expected two locators")
+    for x, d in ((-4, .71), (4, 1.01)):
+        hole = next((p for p in holes if find(p, "at")[1:3] == [x, 0]), None)
+        check(hole and hole[3] == "circle" and find(hole, "drill")[1:] == [d]
+              and find(hole, "size")[1:] == [d, d] and not find(hole, "net"),
+              f"J1: wrong locator at x={x}")
 
 
 def check(condition, detail):
@@ -63,7 +83,7 @@ def compare(ref, code, footprint, pkg, origin, pose):
             delta = error(pad)
             check(delta <= LIMITS.get(code, .100), f"{ref}.{n}: {delta:.4f} mm offset")
             worst = max(delta, worst)
-            # Recommended land patterns for two parts differ from EasyEDA.
+            # The supplier's original drawing takes precedence over library rounding.
             if code == "C311983":
                 exact = project(*pose, x, 1.35 if y > 0 else -1.35)
                 check(dist(exact, project(*board_pose, *find(pad, "at")[1:3])) < .001
@@ -72,6 +92,21 @@ def compare(ref, code, footprint, pkg, origin, pose):
                 exact = project(*pose, *{"1": (3, -2.35), "2": (-2.9, -2.35), "3": (0, 2.35)}[n])
                 check(dist(exact, project(*board_pose, *find(pad, "at")[1:3])) < .001,
                       f"{ref}: XKB A1 slot centre")
+            if code == "C5291559":
+                pos, size, usb_drill = usb_land(n, x, y)
+                check(dist(project(*pose, *pos), project(*board_pose, *find(pad, "at")[1:3])) < .001,
+                      f"{ref}.{n}: GCT contact centre")
+                check(tuple(find(pad, "size")[1:]) == size, f"{ref}.{n}: wrong copper land")
+                if n == "SH":
+                    check(pad[2:4] == ["thru_hole", "oval"]
+                          and not any(layer.endswith(".Paste") for layer in find(pad, "layers")[1:]),
+                          f"{ref}: wrong shell geometry or paste")
+                else:
+                    check(pad[2] == "smd" and {"F.Cu", "F.Paste", "F.Mask"} <= set(find(pad, "layers")),
+                          f"{ref}.{n}: missing surface land, paste or mask")
+            if code in ("C2564", "C48970442", "C19077410"):
+                check(delta < .001 and find(pad, "size")[1:] == [w, h],
+                      f"{ref}.{n}: land differs from supplier")
             check(bool(find(pad, "drill")) == (i in drills), f"{ref}.{n}: mounting type")
             if i in drills:
                 drill = find(pad, "drill")
@@ -79,10 +114,12 @@ def compare(ref, code, footprint, pkg, origin, pose):
                 spec = drills[i]
                 if code == "C381116":
                     spec = (3.5, 1) if n == "3" else (1, 3.5)
-                elif code == "C2765186":
-                    spec = (.6, 1.7 if y < 0 else 1.4)
+                elif code == "C5291559":
+                    spec = usb_drill
                 check(dist(spec, actual) < .001, f"{ref}.{n}: wrong drill {actual}")
     check(not remaining, f"{ref}: extra pins")
+    if code == "C5291559":
+        usb_locators(footprint)
     return worst
 
 
@@ -107,6 +144,8 @@ def verify(bom, lands, pcb=DESIGN/"cam_io.kicad_pcb", cpl=BOM.with_name("cpl_jlc
         results[ref] = compare(ref, code, fp, lands[code], origin, coords[ref])
         footprints[ref] = fp
     check(results.keys() == refs.keys(), f"BOM names absent from PCB {refs.keys() - results.keys()}")
+    from holes import verify_holes
+    verify_holes(board)
     print(f"Matched {len(refs)} placements, top side only. Max library offsets in mm")
     for code in [*LIMITS, "other"]:
         values = [v for r, v in results.items() if (refs[r] if refs[r] in LIMITS else "other") == code]

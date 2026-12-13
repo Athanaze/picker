@@ -2,9 +2,9 @@
 
 Complete electronics, multiphysics simulations, 3D-printable PETG / 3K carbon-fiber mechanical kits, printable AprilTag calibration targets, corridor buggy guide, and host CLI for the **picker** raspberry-harvesting robot (SO-101 arm + Pollen Robotics [Amazing Hand](https://github.com/pollen-robotics/AmazingHand) on an Absima "Hot Shot" 1:10 4WD rover).
 
-## Camera arm · Rev A USB controller
+## Camera arm · Rev B USB controller
 
-The [50 cm arm](mechanical/cam_arm_hyperboloid/README.md) uses one red S2000ML at the base for pan and another at the yoke for pitch. The [Rev A PCB](cam_io/README.md) supplies a separate 6 V rail and a 50 Hz PWM signal to each servo. The Linux host sends commands over USB-C. Eight switches and two light outputs are optional.
+The [50 cm arm](mechanical/cam_arm_hyperboloid/README.md) uses one red S2000ML at the base for pan and another at the yoke for pitch. The [Rev B PCB](cam_io/README.md) supplies a separate 6 V rail and a 50 Hz PWM signal to each servo. The Linux host sends commands through a vertical USB-C socket. Leave room above the PCB for the cable and insulate the live metal tab of Q1. Eight switches and two light outputs are optional.
 
 <table>
   <tr>
@@ -21,10 +21,10 @@ The [50 cm arm](mechanical/cam_arm_hyperboloid/README.md) uses one red S2000ML a
   </tr>
 </table>
 
-| Task | Rev A files |
+| Task | Rev B files |
 |---|---|
 | Inspect the design | [Schematic PDF](cam_io/design/production/schematic.pdf) · [KiCad](cam_io/design/README.md) · [STEP](cam_io/design/production/cam_io.step) · [Copper layers](cam_io/media/copper.png) |
-| Review an assembly order | [JLCPCB kit](cam_io/design/production/cam_io_A_JLCPCB.zip) · [Parts and pricing](cam_io/sourcing/budget.md) · [Placement map](cam_io/media/references.png) · [Order checklist](cam_io/BRINGUP.md#before-ordering) |
+| Review an assembly order | [JLCPCB kit](cam_io/design/production/cam_io_B_JLCPCB.zip) · [Parts and pricing](cam_io/sourcing/budget.md) · [Placement map](cam_io/media/references.png) · [Order checklist](cam_io/BRINGUP.md#before-ordering) |
 | Check the first board | [Power-up procedure](cam_io/BRINGUP.md) · [USB flash and recovery](cam_io/firmware/README.md#first-installation-and-recovery) · [Bench tests](cam_io/firmware/README.md#bench-checks) |
 | Update over USB or SSH | [One-command updates](cam_io/firmware/README.md#unattended-updates) · [SSH installer](cam_io/firmware/update-remote.sh) · [Recovery](cam_io/firmware/README.md#interrupted-updates) |
 | Control it from Linux | [Python API](cam_io/firmware/README.md#central-computer) · [USB protocol](cam_io/firmware/README.md#wire-protocol-cam1) · [CLI](cam_io/host/cam_io.py) |
@@ -78,7 +78,7 @@ flowchart LR
     CAM_M["Overhead Mast Cam<br/>48.4° / 0-60° head"]
     ESP["Dual ESP32-CAM (OV2640)<br/>FRONT/REAR AprilTag<br/>+ 150-200 ms Watchdog"]
   end
-  subgraph ARM["Camera arm · Rev A prototype"]
+  subgraph ARM["Camera arm · Rev B prototype"]
     CTRL["STM32F072"]
     LIMIT["Up to 8 end switches"] --> CTRL
     DC["12 V input"] --> REG["Two 6 V converters"]
@@ -151,7 +151,7 @@ Full design, schematic, pinout, and live JLCPCB `PT=0` BOM: **[`fsr_usb_stm32g43
 
 ## 3. Hand board and rover quick start
 
-The steps below use the **STM32G431 hand board**. For the **STM32F072 camera controller**, follow the [Rev A checklist](cam_io/BRINGUP.md) and use [its own USB installer](cam_io/firmware/README.md).
+The steps below use the **STM32G431 hand board**. For the **STM32F072 camera controller**, follow the [Rev B checklist](cam_io/BRINGUP.md) and use [its own USB installer](cam_io/firmware/README.md).
 
 1. **Order the remaining unbought parts ([`SHOPPING_LIST.md`](SHOPPING_LIST.md)):** The `fsr_usb_stm32g431` Rev-B2 PCB is **already ordered at JLCPCB** (see [`BRINGUP_AND_ORDER_CHECKLIST.md`](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) for Day-1 bench bring-up & future reorder notes); remaining required parts are `10 × JST GH 1.25 mm 2-pin` locking cables (`NOT MX1.25`) + no-melt Dupont/mounting supplies (`~CHF 8–16`), plus optional `55T/80T` crawler motor or `TPU` / silicone upgrades.
 2. **Print the PETG/TPU kits & AprilTag PDF:** Print [`hand_saddle/`](mechanical/hand_saddle/README.md), [`fsr_fingertip_puck/`](mechanical/fsr_fingertip_puck/README.md) (TPU `85A–95A` + PETG backing shim/mold), [`rover_cage/`](mechanical/rover_cage/README.md), and [`camera_mast/`](mechanical/camera_mast/README.md) (`0.20 mm`, zero supports), and print [`apriltags/apriltag_sheet_a4.pdf`](apriltags/apriltag_sheet_a4.pdf) at 100% scale.
@@ -183,7 +183,7 @@ hardware/
   README.md                 this hardware overview
   SHOPPING_LIST.md          remaining parts to buy (GH1.25 cables, no-melt supplies, optional upgrades) & FSR400B guide
   THIRD_PARTY.md            third-party KiCad, CAD & test-vector licence inventory
-  cam_io/                   Rev A STM32F072 USB camera controller
+  cam_io/                   Rev B STM32F072 USB camera controller
     media/                  renders, wiring diagrams and placement map
     design/production/      JLCPCB kit, schematic PDF, STEP and artwork audit
     firmware/               MCU source, tests, USB installer and release binary

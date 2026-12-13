@@ -1,5 +1,6 @@
 """Ramp sensitivity screen for board bring-up. Does not run the TI control model."""
 from pathlib import Path
+from run import GATE
 import itertools, re, subprocess, tempfile, json
 ROOT=Path(__file__).resolve().parent
 def case(rise_ms, load_ohm, cout, ramp_ms):
@@ -7,7 +8,7 @@ def case(rise_ms, load_ohm, cout, ramp_ms):
     # A constant resistor represents a dummy load during startup, not a servo.
     deck=(ROOT/'entry.cir').read_text().split('.tran ')[0]
     deck=deck.replace('Camera board entry, no servos or relay contacts closed','Cold ramp, two matched dummy loads')
-    deck=deck.replace('.include corner.inc',f'.param lead=.1 ind=1u vs=12 rise={rise_ms}m cin=45u bulk_esr=.08')
+    deck=deck.replace('.include corner.inc',f'.param lead=.1 ind=1u vs=12 rise={rise_ms}m cin=45u bulk_esr=.038{GATE}')
     deck+=f"""
 .param tr={ramp_ms}m vr=6.014 cap={cout}u rload={load_ohm}
 * Enable the assumed ramps while protected VIN exceeds 4.5 V.

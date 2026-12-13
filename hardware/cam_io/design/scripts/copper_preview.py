@@ -12,7 +12,7 @@ from gerbonara import ExcellonFile, GerberFile
 from gerbonara.utils import MM
 
 ROOT = Path(__file__).resolve().parents[2]
-ARCHIVE = ROOT / "design/production/cam_io_A_gerbers.zip"
+ARCHIVE = ROOT / "design/production/cam_io_B_gerbers.zip"
 OUTPUT = ROOT / "media/copper.png"
 INK, MUTED, PAPER, FR4 = "#112c3b", "#465e68", "#f7f7f4", "#edf1f1"
 GROUND, POWER, SERVO, SW, OTHER, LOGIC, DRILL = (
@@ -99,7 +99,7 @@ def draw(z, width):
         '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960">',
         f'<rect width="1600" height="960" fill="{PAPER}"/>',
         label(45, 59, "Camera arm controller", 39, weight=700),
-        label(1554, 55, "REV A     /     98 × 90 mm     /     GERBER", 23, MUTED, 600, "end"),
+        label(1554, 55, "REV B     /     98 × 90 mm     /     GERBER", 23, MUTED, 600, "end"),
         '<path d="M45 81 H1555" stroke="#bac9c9" stroke-width="1.5"/>',
     ]
     for i, (member, name, title) in enumerate([

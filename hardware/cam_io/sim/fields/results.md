@@ -1,10 +1,10 @@
 # USB field results
 
-KiCad 10.0.6 extracted `cam_io.kicad_pcb` with SHA-256 `dcf28f9593165b39c0b69c338107b1697835b129bb931d193e237a04947aeb09`. Saved zone fills used.
+KiCad 10.0.6 extracted `cam_io.kicad_pcb` with SHA-256 `45b6a153360c091403a8d47472ad445d16f79c9355aa3a8da27ef60b2bcf0067`. Saved zone fills used.
 
-The longest parallel F.Cu overlap runs **4.000 mm** from (116.500, 132.950) to (116.500, 128.950) mm. D+ / D− widths are 0.320 / 0.320 mm with a 0.180 mm edge gap. B.Cu ground underlies 99.81% of the plan area of all USB tracks, including branches.
+The longest parallel F.Cu overlap runs **4.000 mm** from (116.500, 132.950) to (116.500, 128.950) mm. D+ / D− widths are 0.320 / 0.320 mm with a 0.180 mm edge gap. B.Cu ground underlies 87.25% of the plan area of the front USB tracks, including branches.
 
-Uncovered trace area 0.0142 mm² lies inside the box (117.161, 126.750) to (117.839, 126.805) mm.
+Uncovered trace area 1.0801 mm² lies inside the box (115.640, 126.750) to (118.562, 142.025) mm.
 
 **91.5 Ω mean on the longest overlap** across 9 regular sections of 9 attempted. The representative section at 2.000 mm gives 91.92 Ω on the fine mesh, 5.64 ps/mm and an estimated 22.5 ps one-way delay over this overlap if it were uniform. See [method and limits](README.md).
 
@@ -17,18 +17,21 @@ The solver skips stations crossing a pad or a tee. Shorter necks can have differ
 | Length (mm) | Origin (mm) | Width D+/D− (mm) | Gap (mm) | Regular stations | Zdiff (Ω) |
 | ---: | --- | ---: | ---: | ---: | ---: |
 | 4.000 | (116.500, 132.950) | 0.320/0.320 | 0.180 | 9/9 | 91.5 |
-| 3.500 | (116.500, 136.550) | 0.240/0.240 | 0.160 | 7/9 | 94.0–106.6 |
-| 1.350 | (116.500, 137.950) | 0.200/0.200 | 0.300 | 1/9 | 137.2 |
+| 3.500 | (116.500, 136.550) | 0.240/0.240 | 0.160 | 7/9 | 94.0–106.3 |
 | 1.237 | (116.562, 128.762) | 0.200/0.200 | 0.330 | 9/9 | 122.5–131.0 |
-| 1.100 | (116.500, 137.950) | 0.200/0.200 | 0.300 | 0/9 | Junction |
 | 0.850 | (117.500, 127.700) | 0.200/0.200 | 0.300 | 1/9 | 137.1 |
+| 0.715 | (116.500, 139.680) | 0.180/0.180 | 0.320 | 0/9 | Junction |
+| 0.636 | (116.465, 140.945) | 0.180/0.180 | 0.626 | 0/9 | Junction |
+| 0.635 | (116.500, 141.935) | 0.180/0.180 | 0.320 | 0/9 | Junction |
 
-Trace centre-line lengths from individual Type-C pad centres to U1 include the local connections between the redundant connector contacts. Applying the longest-run delay per mm throughout gives only a scale estimate for skew.
+Trace centre-line lengths from individual Type-C pad centres to U1 include the local connections between the redundant connector contacts. The D− link between B7 and A7 crosses behind D+ on the back layer. B7 includes two via barrels at full board thickness. Applying the longest-run delay per mm throughout gives only a scale estimate for skew.
 
 | J1 contacts | D+ (mm) | D− (mm) | Absolute difference (mm) | Estimated skew (ps) |
 | --- | ---: | ---: | ---: | ---: |
-| A6 / A7 | 14.856 | 11.556 | 3.300 | 18.6 |
-| B6 / B7 | 11.556 | 12.556 | 1.000 | 5.6 |
+| A6 / A7 | 18.407 | 12.778 | 5.630 | 31.7 |
+| B6 / B7 | 17.780 | 20.102 | 2.322 | 13.1 |
+
+The skew estimate uses the straight-section delay for all segments. Via transitions, solder joints, cable and connector propagation need measurement.
 
 ## Longest parallel run
 

@@ -1,11 +1,11 @@
 Final shared input, synthesized switching currents, no controller model
 .include corner.inc
 Vdc src 0 {vs}
-Rsource src lead {lead+.024}
+Rsource src lead {lead+.031}
 Llead lead bus 1u
 Rbulk bus a {esr}
-Lbulk a b 3n
-C20 b 0 100u
+Lbulk a b {esl}
+C20 b 0 {bulk}
 Raux bus 0 12
 Rcoils bus 0 200
 * Each effective ceramic bank includes two 22 uF parts and local feed.

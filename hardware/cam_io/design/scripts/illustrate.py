@@ -22,7 +22,7 @@ def save(n,scale=1):
     cairosvg.svg2png(bytestring=data,write_to=str(media/(n+'.png')),scale=scale)
 start(1800,1500)
 text(52,63,'Camera arm  /  Connector guide',43,ink,True)
-text(1744,57,'PICKER     •     REV A     /     TOP VIEW',20,teal,True,'end')
+text(1744,57,'PICKER     •     REV B     /     TOP VIEW',20,teal,True,'end')
 path([(52,93),(1744,93)],ink,3)
 # Top picture is KiCad 10 orthographic 1800 x 1650 at 0.9, centred on Edge.Cuts.
 unit=10.7; ox=900-49*unit;oy=750-45*unit
@@ -67,9 +67,9 @@ for j,(name,y) in enumerate([('J5   Pan',30.4),('J6   Tilt',64.4)]):
     path([(1710,cy),(1435,cy)],teal,3,True)
     labels(1471,cy+50,[('G','Ground'),('+','6 V supply'),('S','PWM signal')],teal)
 for j,s in enumerate(['Servo and switch','pin orders differ.']):text(1471,381+31*j,s,21,amber,True)
-for x,label,xx in [(31,'J1   USB-C',31),(43,'BOOT',43),(53,'RESET',53)]:
+for x,label,xx in [(31.5,'J1  USB-C ↑',31.5),(43,'BOOT',43),(53,'RESET',53)]:
     cx=board(x,90)[0]
-    path([(cx,1291),board(x,90.7 if x==31 else 87.2)],teal,2.5,True)
+    path([(cx,1291),board(x,86.8 if x==31.5 else 87.2)],teal,2.5,True)
     text(cx,1324,label,21,teal,True,'middle')
 text(1055,1300,'USB recovery',22,ink,True)
 text(1055,1334,'Hold BOOT, tap RESET, then release BOOT.',20,muted)
@@ -81,7 +81,7 @@ save('guide',1.4)
 # Absolute board coordinates, independent of viewpoint. Show each pad and component centre.
 start(2160,2100)
 text(95,80,'Assembly map  /  Top side',46,ink,True)
-text(2055,70,'PICKER   •   REV A     /     98 × 90 mm',23,teal,True,'end')
+text(2055,70,'PICKER   •   REV B     /     98 × 90 mm',23,teal,True,'end')
 svg.append('<rect x="100" y="155" width="1960" height="1800" rx="40" fill="#e0ebe6" stroke="#466c63" stroke-width="4"/>')
 b=load('cam_io.kicad_pcb')
 x0,y0=find(find(b,'setup'),'aux_axis_origin')[1:]

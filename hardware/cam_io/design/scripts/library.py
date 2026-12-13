@@ -1,4 +1,4 @@
-"""Local symbols and footprints, adapted from the adjacent hand controller and manufacturer drawings."""
+"""Rev B symbols and footprints, adapted from the hand controller and manufacturer drawings."""
 from pathlib import Path
 import math,sexp,design
 from sexp import S,Sym,find,findall
@@ -29,13 +29,13 @@ def spin(etype, x, y, ang, name, num, length=2.54):
 base={s[1]:s for s in findall(sexp.load(next(old.glob('*.kicad_sym'))),'symbol')}
 needed={c['sym'] for c in design.C}|{'PWR_FLAG'}
 syms=[base[k] for k in sorted(needed & base.keys())]
-def block(name,ref,left,right,w=3,types=None,step=2):
+def block(name,ref,left,right,w=3,types=None,step=2,pin_length=1):
     items=[]
     h=(max(len(left),len(right))-1)*step/2+1
     for side,pins in enumerate([left,right]):
         for i,(n,s) in enumerate(pins):
-            items.append(spin((types or {}).get(n,'passive'), G*(w+1)*(1 if side else -1),
-                              G*((len(pins)-1)/2-i)*step,180*side,s,str(n)))
+            items.append(spin((types or {}).get(n,'passive'), G*(w+pin_length)*(1 if side else -1),
+                              G*((len(pins)-1)/2-i)*step,180*side,s,str(n),G*pin_length))
     syms.append(S(":symbol",name,S(":pin_names",S(":offset",0.7)),S(":exclude_from_sim",":no"),S(":in_bom",":yes"),
         S(":on_board",":yes"),S(":in_pos_files",":yes"),S(":duplicate_pin_numbers_are_jumpers",":no"),
         sprop("Reference",ref,0,(h+1.5)*G),sprop("Value",name,0,(h+.65)*G),
@@ -49,7 +49,12 @@ block('F072','U',pins[:24],pins[24:][::-1],8,{i:'power_in' if k.startswith('V') 
 block('NPN','Q',[(1,'B')],[(3,'C'),(2,'E')],2)
 block('Jack','J',[(1,'TIP')],[(2,'SLEEVE'),(3,'SW')])
 block('Buck','U',[(3,'VIN'),(5,'EN'),(1,'GND')],[(6,'BOOT'),(2,'SW'),(4,'FB')],3,{1:'power_in',2:'power_out',3:'power_in',4:'input',5:'input'})
-block('PMOS','Q',[(i,'D') for i in (5,6,7,8)],[(1,'S'),(2,'S'),(3,'S'),(4,'G')],2)
+block('PMOS_GDS','Q',[(2,'D/TAB')],[(3,'S'),(1,'G')],3)
+block('USB_C_16P','J',
+      [('A1','GND'),('A4','VBUS'),('A5','CC1'),('A6','D+'),('A7','D−'),('A8','SBU1'),('A9','VBUS'),('A12','GND'),('SH','SHELL')],
+      [('B1','GND'),('B4','VBUS'),('B5','CC2'),('B6','D+'),('B7','D−'),('B8','SBU2'),('B9','VBUS'),('B12','GND')],
+      pin_length=2)
+block('Zener','D',[(1,'K')],[(2,'A')],1.5)
 block('Relay','K',[(4,'COIL+'),(2,'COIL-')],[(3,'COM'),(1,'NO')])
 block('Terminal','J',[(1,'+12V'),(2,'GND')],[],2)
 block('Servo','J',[(1,'GND'),(2,'+6V'),(3,'PWM')],[],2)
@@ -81,7 +86,8 @@ def line(x,y,u,v,layer='F.SilkS',thick=.15):
     return S(':fp_line',S(':start',x,y),S(':end',u,v),S(':stroke',S(':width',thick),S(':type',':default')),S(':layer',layer))
 def new(code,body,lands,marks=()):
     name=design.P[code] if code else 'M3'
-    hole=bool(len(lands[0])>5)
+    # Mixed USB receptacle has SMT contacts, plated stakes and NPTH locators.
+    hole=all(len(p)>5 for p in lands)
     fp=S(':footprint',name,S(':version',20260206),S(':generator','cam_io'),S(':layer','F.Cu'))
     for n,val,y,lay in [('Reference','REF**',body[1]-1.5,'F.SilkS'),('Value',name,body[3]+1.5,'F.Fab')]:
         fp.append(S(':property',n,val,S(':at',0,y,0),S(':layer',lay),S(':effects',S(':font',S(':size',1,1),S(':thickness',.15)))))
@@ -90,14 +96,17 @@ def new(code,body,lands,marks=()):
     x1,y1,x2,y2=body
     def box(x,y,u,v,lay,t):
         fp.append(S(':fp_rect',S(':start',x,y),S(':end',u,v),S(':stroke',S(':width',t),S(':type',':default')),S(':fill',':no'),S(':layer',lay)))
-    if code:box(*body,'F.Fab',.1)
+    if code==48970442:
+        for r,lay in ((3.15,'F.Fab'),(3.5,'F.SilkS')):
+            fp.append(S(':fp_circle',S(':center',0,0),S(':end',r,0),S(':stroke',S(':width',.12),S(':type',':default')),S(':fill',':no'),S(':layer',lay)))
+    elif code:box(*body,'F.Fab',.1)
     for p in lands:
         n,x,y,w,h=p[:5]
         x1=min(x1,x-w/2);x2=max(x2,x+w/2);y1=min(y1,y-h/2);y2=max(y2,y+h/2)
-        if hole:
+        if len(p)>5:
             dr=S(':drill',p[5]) if len(p)==6 else S(':drill',':oval',*p[5:])
-            shape=':oval' if len(p)==7 else ':rect' if n==1 else ':circle'
-            fp.append(S(':pad',str(n),':thru_hole' if code else ':np_thru_hole',shape,S(':at',x,y),S(':size',w,h),dr,S(':layers','*.Cu','*.Mask')))
+            shape=':oval' if len(p)==7 else ':rect' if n==1 else ':oval' if w!=h else ':circle'
+            fp.append(S(':pad',str(n),':thru_hole' if n!='' else ':np_thru_hole',shape,S(':at',x,y),S(':size',w,h),dr,S(':layers','*.Cu','*.Mask')))
         else:
             fp.append(S(':pad',str(n),':smd',':roundrect',S(':at',x,y),S(':size',w,h),S(':layers','F.Cu','F.Paste','F.Mask'),S(':roundrect_rratio',.12)))
     box(x1-.25,y1-.25,x2+.25,y2+.25,'F.CrtYd',.05)
@@ -112,11 +121,29 @@ new(381116,(-10.6,-6.85,3.4,2.15),[(1,3,-2.35,1.8,4.3,1,3.5),(2,-2.90,-2.35,1.8,
 new(474892,(-3.5,-3.5,3.5,3.4),[(1,-1.75,0,2,2,1),(2,1.75,0,2,2,1)],[(-3.5,-3.65,3.5,-3.65),(-3.5,-3.65,-3.5,2.8),(3.5,-3.65,3.5,2.8)])
 new(49257,(-3.81,-1.27,3.81,1.27),[(i+2,i*2.54,0,1.6,1.6,1.1) for i in (-1,0,1)],[(-3.9,-1.35,3.9,-1.35),(-3.9,1.35,3.9,1.35),(-3.9,-1.35,-3.9,1.35)])
 new(93716,(-10.5,-7.8,8.8,7.8),[(n,x,y,2.3,2.3,1.5) for n,x,y in [(3,7.1,0),(2,5.1,6),(1,-7.1,-6),(4,5.1,-6)]],[(-10.6,-7.9,8.9,-7.9),(-10.6,7.9,8.9,7.9),(-10.6,-7.9,-10.6,7.9),(8.9,-7.9,8.9,7.9)])
-new(16072,(-2.5,-1.95,2.5,1.95),[(i+1,(i-1.5)*1.27,2.6,.6,1.8) for i in range(4)]+[(8-i,(i-1.5)*1.27,-2.6,.6,1.8) for i in range(4)],[(-2.6,-1.95,-2.6,3.5),(2.6,-1.95,2.6,1.95)])
-for code,x,y,p,w,h in [(2982822,3.3,3.3,2.67,3.8,1.2),(2983092,3.55,3.3,3.2,3,3.5),(57525,1.65,.85,1.445,1.2,1.73),(910830,1.65,.85,1.445,1.2,1.73),(19077567,2.3,1.8,2.59,2.05,2.25),(8598,1.4,.85,1.7,1.2,.95),(12891,1.6,.85,1.59,1.48,1.73)]:
+# GCT USB4145 drawing A2 p.2, viewed from the component side.
+# Contact centres are (1.82 + 1.15)/2 from the origin. B is A rotated 180°.
+usb_row=[('1',-2.75),('4',-1.25),('5',-.75),('6',-.25),('7',.25),('8',.75),('9',1.25),('12',2.75)]
+usb_pads=[(row+n,sign*x,-sign*1.485,.30,1.15)
+          for row,sign in [('A',1),('B',-1)] for n,x in usb_row]
+# Keep the GCT shell lands, lengthen the 1.10 mm plated slots to meet
+# JLCPCB's 2:1 rule, and keep paste off the manually soldered stakes.
+usb_pads.extend(('SH',x,y,1.60,1.10,1.20,.60) for x in (-4,4) for y in (-1.43,1.43))
+# Use a round hole enclosing the right 1.01 x .71 locator slot because
+# JLCPCB's minimum non-plated slot width is 1.0 mm.
+usb_pads.extend([('',-4,0,.71,.71,.71),('',4,0,1.01,1.01,1.01)])
+new(5291559,(-4.47,-1.845,4.47,1.845),usb_pads,
+    [(-5.05,-1.9,-5.05,1.9),(5.05,-1.9,5.05,1.9),(-3.05,-2.35,-2.45,-2.35)])
+# Infineon IRF4905PbF p.8, pin 1 gate, pin 2 and exposed tab drain, pin 3 source.
+new(2564,(-1.85,-5.27,3.2,5.27),[(n,0,(n-2)*2.54,2.5,2,1.3) for n in (1,2,3)],
+    [(-1.95,-5.37,3.3,-5.37),(-1.95,5.37,3.3,5.37),(-1.95,-5.37,-1.95,5.37),
+     (3.3,-5.37,3.3,5.37),(1.8,-5.37,1.8,5.37),(-1.5,-4.2,-.55,-4.2)])
+# Honor RYHG D6.3 ±0.5, 2.5 pitch, leads Ø0.5 or Ø0.6. Mark pin 1 positive.
+new(48970442,(-3.4,-3.4,3.4,3.4),[(1,-1.25,0,1.75,1.75,1.1),(2,1.25,0,1.75,1.75,1.1)],
+    [(-2.75,-1.4,-1.85,-1.4),(-2.3,-1.85,-2.3,-.95)])
+for code,x,y,p,w,h in [(2983092,3.55,3.3,3.2,3,3.5),(57525,1.65,.85,1.445,1.2,1.73),(910830,1.65,.85,1.445,1.2,1.73),(19077567,2.3,1.8,2.59,2.05,2.25),(8598,1.4,.85,1.7,1.2,.95),(19077410,1.425,.90,1.635,.91,1.22),(12891,1.6,.85,1.59,1.48,1.73)]:
     marks=[]
-    if code in (2982822,19077567,8598):
+    if code in (19077410,19077567,8598):
         edge=-p-w*.5-.3
         marks=[(edge,-y,edge,y),(edge,-y,-x+.25,-y),(edge,y,-x+.25,y)]
-        if code==2982822:marks.extend([(-4,1.7,-4,2.7),(-4.5,2.2,-3.5,2.2)])
     new(code,(-x,-y,x,y),[(1,-p,0,w,h),(2,p,0,w,h)],marks)

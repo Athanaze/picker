@@ -1,4 +1,4 @@
-# Camera arm controller · Rev A render gallery
+# Camera arm controller · Rev B render gallery
 
 [Board guide](../README.md) · [Wiring](#connector-guide) · [Switch cable](#two-wire-limit-switch) · [Assembly map](#assembly-map) · [Copper](#copper-layers) · [Simulation plots](#simulation-plots) · [STEP model](../design/production/cam_io.step)
 
@@ -6,7 +6,7 @@ The four board views come from the [KiCad layout](../design/cam_io.kicad_pcb). T
 
 ## USB and programming edge
 
-The USB-C socket at the front supplies logic power and data. BOOT and RESET sit beside it for [first installation and recovery](../firmware/README.md#first-installation-and-recovery). [Routine updates](../firmware/README.md#unattended-updates) use only the USB connection.
+The vertical GCT USB-C socket at the front takes its plug from above. It supplies logic power and data. The raised black component beside the blue relays is Q1. Its metal tab is electrically live when 12 V is connected. Keep the tab insulated. BOOT and RESET sit beside it for [first installation and recovery](../firmware/README.md#first-installation-and-recovery). [Routine updates](../firmware/README.md#unattended-updates) use only the USB connection.
 
 [![Controller viewed from J1, with BOOT and RESET in the foreground](assembled.png)](assembled.png)
 
@@ -38,13 +38,13 @@ The [continuity readings](../BRINGUP.md#measured-switch-cable) identify white as
 
 ## Assembly map
 
-Compare pin 1, polarity and connector orientation against the [placement CSV](../design/production/cpl_jlcpcb.csv) and [schematic](../design/production/schematic.pdf). The map shows all 132 component locations. Orange marks pin 1 or A1.
+Compare pin 1, polarity and connector orientation against the [placement CSV](../design/production/cpl_jlcpcb.csv) and [schematic](../design/production/schematic.pdf). The map shows all 134 component locations. Orange marks pin 1 or A1.
 
 [![Top placement drawing with reference designators and pad-one markers](references.png)](references.png)
 
 ## Copper layers
 
-The two plots use [fabrication data](../design/production/cam_io_A_gerbers.zip) and share a component-side coordinate system. The right panel looks through the board, so a via stays in the same position across both views.
+The two plots use [fabrication data](../design/production/cam_io_B_gerbers.zip) and share a component-side coordinate system. The right panel looks through the board, so a via stays in the same position across both views.
 
 [![Front and back Gerber copper with ground, 12 V, 6 V, switch nodes, logic power and drill locations](copper.png)](copper.png)
 

@@ -1,38 +1,344 @@
 {
   "nominal": {
-    "rms_idle": 0.200022,
-    "rms_peak": 0.400046,
-    "rms_step": 0.354458,
-    "input_min": 11.3947,
-    "input_max": 11.6952,
-    "input_pp": 0.125374,
-    "jack_max": 4.27135
+    "rms_idle": 0.381862,
+    "rms_peak": 0.763725,
+    "rms_step": 0.607159,
+    "input_min": 11.3627,
+    "input_max": 11.6795,
+    "input_pp": 0.130015,
+    "jack_max": 4.27427
   },
   "reduced": {
-    "rms_idle": 0.394593,
-    "rms_peak": 0.789326,
-    "rms_step": 0.653027,
-    "input_min": 10.2623,
-    "input_max": 10.8407,
-    "input_pp": 0.241847,
-    "jack_max": 4.56727
-  },
-  "low_esr": {
-    "rms_idle": 0.66477,
-    "rms_peak": 1.32666,
-    "rms_step": 1.03232,
-    "input_min": 10.2828,
-    "input_max": 10.8314,
-    "input_pp": 0.203032,
-    "jack_max": 4.56007
+    "rms_idle": 0.758491,
+    "rms_peak": 1.51603,
+    "rms_step": 1.16834,
+    "input_min": 10.2473,
+    "input_max": 10.8192,
+    "input_pp": 0.220948,
+    "jack_max": 4.56368
   },
   "staggered": {
-    "rms_idle": 0.00919684,
-    "rms_peak": 0.018483,
-    "rms_step": 0.164086,
-    "input_min": 12.2129,
-    "input_max": 12.4374,
-    "input_pp": 0.0621519,
-    "jack_max": 4.22634
+    "rms_idle": 0.00716116,
+    "rms_peak": 0.0143836,
+    "rms_step": 0.191142,
+    "input_min": 12.1804,
+    "input_max": 12.4219,
+    "input_pp": 0.0659766,
+    "jack_max": 4.29741
+  },
+  "38mohm_3nH_80uF": {
+    "rms_idle": 0.677795,
+    "rms_peak": 1.35207,
+    "rms_step": 1.04189,
+    "input_min": 10.2538,
+    "input_max": 10.8095,
+    "input_pp": 0.194417,
+    "jack_max": 4.55621
+  },
+  "38mohm_3nH_100uF": {
+    "rms_idle": 0.686767,
+    "rms_peak": 1.37036,
+    "rms_step": 1.06501,
+    "input_min": 10.2537,
+    "input_max": 10.8123,
+    "input_pp": 0.200772,
+    "jack_max": 4.55649
+  },
+  "38mohm_3nH_120uF": {
+    "rms_idle": 0.692708,
+    "rms_peak": 1.38264,
+    "rms_step": 1.0835,
+    "input_min": 10.2538,
+    "input_max": 10.8167,
+    "input_pp": 0.208943,
+    "jack_max": 4.55595
+  },
+  "38mohm_10nH_80uF": {
+    "rms_idle": 0.751813,
+    "rms_peak": 1.50212,
+    "rms_step": 1.14927,
+    "input_min": 10.248,
+    "input_max": 10.816,
+    "input_pp": 0.213184,
+    "jack_max": 4.56303
+  },
+  "38mohm_10nH_120uF": {
+    "rms_idle": 0.762694,
+    "rms_peak": 1.525,
+    "rms_step": 1.18363,
+    "input_min": 10.2469,
+    "input_max": 10.8238,
+    "input_pp": 0.230073,
+    "jack_max": 4.56339
+  },
+  "38mohm_20nH_80uF": {
+    "rms_idle": 0.790299,
+    "rms_peak": 1.58411,
+    "rms_step": 1.20704,
+    "input_min": 10.2309,
+    "input_max": 10.8285,
+    "input_pp": 0.255417,
+    "jack_max": 4.57588
+  },
+  "38mohm_20nH_100uF": {
+    "rms_idle": 0.788567,
+    "rms_peak": 1.5812,
+    "rms_step": 1.21364,
+    "input_min": 10.2292,
+    "input_max": 10.8318,
+    "input_pp": 0.264342,
+    "jack_max": 4.57658
+  },
+  "38mohm_20nH_120uF": {
+    "rms_idle": 0.787016,
+    "rms_peak": 1.57867,
+    "rms_step": 1.22041,
+    "input_min": 10.2281,
+    "input_max": 10.8365,
+    "input_pp": 0.274141,
+    "jack_max": 4.57629
+  },
+  "25mohm_3nH_80uF": {
+    "rms_idle": 0.84597,
+    "rms_peak": 1.68553,
+    "rms_step": 1.28476,
+    "input_min": 10.2688,
+    "input_max": 10.8016,
+    "input_pp": 0.163597,
+    "jack_max": 4.5492
+  },
+  "25mohm_3nH_100uF": {
+    "rms_idle": 0.863395,
+    "rms_peak": 1.72059,
+    "rms_step": 1.31867,
+    "input_min": 10.2693,
+    "input_max": 10.804,
+    "input_pp": 0.168751,
+    "jack_max": 4.54967
+  },
+  "25mohm_3nH_120uF": {
+    "rms_idle": 0.875131,
+    "rms_peak": 1.74435,
+    "rms_step": 1.3441,
+    "input_min": 10.2697,
+    "input_max": 10.808,
+    "input_pp": 0.176046,
+    "jack_max": 4.54947
+  },
+  "25mohm_10nH_80uF": {
+    "rms_idle": 1.00401,
+    "rms_peak": 2.00361,
+    "rms_step": 1.51577,
+    "input_min": 10.2664,
+    "input_max": 10.8099,
+    "input_pp": 0.182628,
+    "jack_max": 4.55903
+  },
+  "25mohm_10nH_100uF": {
+    "rms_idle": 1.02034,
+    "rms_peak": 2.03696,
+    "rms_step": 1.54716,
+    "input_min": 10.2657,
+    "input_max": 10.8132,
+    "input_pp": 0.19063,
+    "jack_max": 4.56042
+  },
+  "25mohm_10nH_120uF": {
+    "rms_idle": 1.0308,
+    "rms_peak": 2.05854,
+    "rms_step": 1.5698,
+    "input_min": 10.2645,
+    "input_max": 10.8177,
+    "input_pp": 0.200732,
+    "jack_max": 4.56084
+  },
+  "25mohm_20nH_80uF": {
+    "rms_idle": 1.10987,
+    "rms_peak": 2.22501,
+    "rms_step": 1.67433,
+    "input_min": 10.2267,
+    "input_max": 10.8327,
+    "input_pp": 0.267912,
+    "jack_max": 4.58277
+  },
+  "25mohm_20nH_100uF": {
+    "rms_idle": 1.10532,
+    "rms_peak": 2.21669,
+    "rms_step": 1.67477,
+    "input_min": 10.2238,
+    "input_max": 10.8364,
+    "input_pp": 0.27907,
+    "jack_max": 4.58426
+  },
+  "25mohm_20nH_120uF": {
+    "rms_idle": 1.10119,
+    "rms_peak": 2.2091,
+    "rms_step": 1.67575,
+    "input_min": 10.222,
+    "input_max": 10.8412,
+    "input_pp": 0.290134,
+    "jack_max": 4.58464
+  },
+  "15mohm_3nH_80uF": {
+    "rms_idle": 1.0158,
+    "rms_peak": 2.02192,
+    "rms_step": 1.53187,
+    "input_min": 10.2837,
+    "input_max": 10.7917,
+    "input_pp": 0.128631,
+    "jack_max": 4.5404
+  },
+  "15mohm_3nH_100uF": {
+    "rms_idle": 1.04538,
+    "rms_peak": 2.08099,
+    "rms_step": 1.58245,
+    "input_min": 10.2853,
+    "input_max": 10.7934,
+    "input_pp": 0.131464,
+    "jack_max": 4.54082
+  },
+  "15mohm_3nH_120uF": {
+    "rms_idle": 1.06577,
+    "rms_peak": 2.12181,
+    "rms_step": 1.61939,
+    "input_min": 10.2864,
+    "input_max": 10.7968,
+    "input_pp": 0.137111,
+    "jack_max": 4.54074
+  },
+  "15mohm_10nH_80uF": {
+    "rms_idle": 1.32041,
+    "rms_peak": 2.63159,
+    "rms_step": 1.97904,
+    "input_min": 10.2663,
+    "input_max": 10.8023,
+    "input_pp": 0.167286,
+    "jack_max": 4.5519
+  },
+  "15mohm_10nH_100uF": {
+    "rms_idle": 1.35872,
+    "rms_peak": 2.70891,
+    "rms_step": 2.04131,
+    "input_min": 10.2612,
+    "input_max": 10.8066,
+    "input_pp": 0.181935,
+    "jack_max": 4.5545
+  },
+  "15mohm_10nH_120uF": {
+    "rms_idle": 1.38413,
+    "rms_peak": 2.7604,
+    "rms_step": 2.08444,
+    "input_min": 10.2578,
+    "input_max": 10.8117,
+    "input_pp": 0.195635,
+    "jack_max": 4.55593
+  },
+  "15mohm_20nH_80uF": {
+    "rms_idle": 1.61212,
+    "rms_peak": 3.23277,
+    "rms_step": 2.41477,
+    "input_min": 10.1962,
+    "input_max": 10.8431,
+    "input_pp": 0.318962,
+    "jack_max": 4.59725
+  },
+  "15mohm_20nH_100uF": {
+    "rms_idle": 1.59863,
+    "rms_peak": 3.20699,
+    "rms_step": 2.40038,
+    "input_min": 10.1929,
+    "input_max": 10.8475,
+    "input_pp": 0.332067,
+    "jack_max": 4.59991
+  },
+  "15mohm_20nH_120uF": {
+    "rms_idle": 1.58644,
+    "rms_peak": 3.1835,
+    "rms_step": 2.3878,
+    "input_min": 10.1909,
+    "input_max": 10.8524,
+    "input_pp": 0.344016,
+    "jack_max": 4.60104
+  },
+  "10mohm_3nH_80uF": {
+    "rms_idle": 1.11412,
+    "rms_peak": 2.21676,
+    "rms_step": 1.67561,
+    "input_min": 10.2913,
+    "input_max": 10.7851,
+    "input_pp": 0.107873,
+    "jack_max": 4.53458
+  },
+  "10mohm_3nH_100uF": {
+    "rms_idle": 1.15203,
+    "rms_peak": 2.29221,
+    "rms_step": 1.73788,
+    "input_min": 10.2936,
+    "input_max": 10.7863,
+    "input_pp": 0.108839,
+    "jack_max": 4.53478
+  },
+  "10mohm_3nH_120uF": {
+    "rms_idle": 1.17852,
+    "rms_peak": 2.34501,
+    "rms_step": 1.78323,
+    "input_min": 10.2953,
+    "input_max": 10.7891,
+    "input_pp": 0.1131,
+    "jack_max": 4.53463
+  },
+  "10mohm_10nH_80uF": {
+    "rms_idle": 1.53777,
+    "rms_peak": 3.06267,
+    "rms_step": 2.29871,
+    "input_min": 10.2576,
+    "input_max": 10.7996,
+    "input_pp": 0.170657,
+    "jack_max": 4.54541
+  },
+  "10mohm_10nH_100uF": {
+    "rms_idle": 1.59972,
+    "rms_peak": 3.18699,
+    "rms_step": 2.39509,
+    "input_min": 10.2508,
+    "input_max": 10.8047,
+    "input_pp": 0.188659,
+    "jack_max": 4.54855
+  },
+  "10mohm_10nH_120uF": {
+    "rms_idle": 1.64201,
+    "rms_peak": 3.27209,
+    "rms_step": 2.46236,
+    "input_min": 10.2461,
+    "input_max": 10.8105,
+    "input_pp": 0.205006,
+    "jack_max": 4.55054
+  },
+  "10mohm_20nH_80uF": {
+    "rms_idle": 2.08317,
+    "rms_peak": 4.17831,
+    "rms_step": 3.11198,
+    "input_min": 10.1619,
+    "input_max": 10.8595,
+    "input_pp": 0.382673,
+    "jack_max": 4.61384
+  },
+  "10mohm_20nH_100uF": {
+    "rms_idle": 2.05454,
+    "rms_peak": 4.1227,
+    "rms_step": 3.07452,
+    "input_min": 10.1586,
+    "input_max": 10.8664,
+    "input_pp": 0.39627,
+    "jack_max": 4.61709
+  },
+  "10mohm_20nH_120uF": {
+    "rms_idle": 2.02906,
+    "rms_peak": 4.07272,
+    "rms_step": 3.04145,
+    "input_min": 10.157,
+    "input_max": 10.8719,
+    "input_pp": 0.407882,
+    "jack_max": 4.6186
   }
 }

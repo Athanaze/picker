@@ -1,0 +1,47 @@
+{
+  "nominal": {
+    "vgs_min": -11.9776,
+    "vgs_max": -11.7337,
+    "direct_min": -21.5,
+    "r54_peak": 0.0413799,
+    "r54_hold": 0.0412163,
+    "d8_hold": 0.0518434,
+    "vgs_hold": -11.9776
+  },
+  "low_zener": {
+    "vgs_min": -11.3882,
+    "vgs_max": -11.1838,
+    "direct_min": -21.5,
+    "r54_peak": 0.0471107,
+    "r54_hold": 0.0469461,
+    "d8_hold": 0.052872,
+    "vgs_hold": -11.3882
+  },
+  "high_zener": {
+    "vgs_min": -12.567,
+    "vgs_max": -11.9999,
+    "direct_min": -21.5,
+    "r54_peak": 0.0396515,
+    "r54_hold": 0.0359125,
+    "d8_hold": 0.0505224,
+    "vgs_hold": -12.567
+  },
+  "cold_zener": {
+    "vgs_min": -10.7479,
+    "vgs_max": -10.5629,
+    "direct_min": -21.5,
+    "r54_peak": 0.0532463,
+    "r54_hold": 0.0530795,
+    "d8_hold": 0.053059,
+    "vgs_hold": -10.7479
+  },
+  "hot_zener": {
+    "vgs_min": -13.5514,
+    "vgs_max": -12.0,
+    "direct_min": -21.5,
+    "r54_peak": 0.0356699,
+    "r54_hold": 0.0284336,
+    "d8_hold": 0.0484763,
+    "vgs_hold": -13.5514
+  }
+}

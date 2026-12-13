@@ -1,0 +1,26 @@
+IRF4905 gate clamp at the SMBJ13A data-sheet clamp voltage
+.include corner.inc
+* Independently force the Q1 source to D5's quoted 21.5 V, with drain following.
+* This is a voltage envelope exercise. D5, lead inductance and the upstream
+* current source are not part of this isolated test. No avalanche model.
+Vbus bus 0 PULSE(12 21.5 10u 1u 1u 1m 3m)
+Cgs gate bus {cg}
+Cgd gate bus 640p
+R54 gate 0 {rgate}
+Vprobe gate anode 0
+D8 anode bus gate_clamp
+.model gate_clamp D(Is=1n N=1.5 Rs=25 Bv={vz-.125} Ibv=5m Cjo=100p)
+Bvgs vgs 0 V={V(gate,bus)}
+Bhard hard 0 V={-V(bus)}
+Brheat rheat 0 V={v(gate)*v(gate)/rgate}
+Bdheat dheat 0 V={V(gate,bus)*i(Vprobe)}
+.options method=gear reltol=.0001
+.tran 10n 1.2m 0 25n
+.meas tran vgs_min MIN v(vgs)
+.meas tran vgs_max MAX v(vgs)
+.meas tran direct_min MIN v(hard)
+.meas tran r54_peak MAX v(rheat)
+.meas tran r54_hold AVG v(rheat) FROM=500u TO=950u
+.meas tran d8_hold AVG v(dheat) FROM=500u TO=950u
+.meas tran vgs_hold AVG v(vgs) FROM=500u TO=950u
+.end

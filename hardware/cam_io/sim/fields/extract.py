@@ -23,7 +23,7 @@ def extract(path):
                  for z in zones for l in layers if z.IsOnLayer(l))
     if refill:
         pcb.ZONE_FILLER(board).Fill(board.Zones())
-    polygons, usb, pads = [], [], []
+    polygons, usb, rear_usb, pads, signal_vias = [], [], [], [], []
 
     def emit(item,layer,shapes):
         for n in range(shapes.OutlineCount()):
@@ -41,7 +41,7 @@ def extract(path):
                 if pad.IsOnLayer(layer) and pad.GetAttribute()!=pcb.PAD_ATTRIB_NPTH:
                     emit(pad,layer,pad.GetEffectivePolygon(layer))
                     name = pad.GetNetname().lstrip('/')
-                    if name in ('USB_DP','USB_DM'):
+                    if layer==pcb.F_Cu and name in ('USB_DP','USB_DM'):
                         pads.append([name, fp.GetReference(), pad.GetNumber(), mm(pad.GetPosition())])
         for i in range(len(tracks)):
             item = tracks[i]
@@ -49,16 +49,20 @@ def extract(path):
                 continue
             name = item.GetNetname().lstrip('/')
             if name in ('USB_DP','USB_DM'):
-                if item.Type()!=pcb.PCB_TRACE_T or layer!=pcb.F_Cu:
-                    raise ValueError('USB model requires straight top-side tracks')
-                usb.append((name,mm(item.GetStart()),mm(item.GetEnd()),item.GetWidth()/1e6))
+                if item.Type()==pcb.PCB_VIA_T:
+                    if layer==pcb.F_Cu:
+                        signal_vias.append((name, mm(item.GetPosition())))
+                elif item.Type()==pcb.PCB_TRACE_T:
+                    (usb if layer==pcb.F_Cu else rear_usb).append((name,mm(item.GetStart()),mm(item.GetEnd()),item.GetWidth()/1e6))
+                else:
+                    raise ValueError('USB model requires straight segments')
             if item.Type()==pcb.PCB_VIA_T:
                 item = pcb.Cast_to_PCB_VIA(item)
             shape = pcb.SHAPE_POLY_SET()
             item.TransformShapeToPolygon(shape,layer,0,1000,pcb.ERROR_INSIDE)
             emit(item,layer,shape)
 
-    return dict(copper=polygons,usb=usb,pads=pads,kicad=pcb.GetBuildVersion(),refill=refill,
+    return dict(copper=polygons,usb=usb,rear_usb=rear_usb,signal_vias=signal_vias,pads=pads,kicad=pcb.GetBuildVersion(),refill=refill,
                 sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                 thickness=board.GetDesignSettings().GetBoardThickness()/1e6)
 

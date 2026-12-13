@@ -27,8 +27,11 @@ with open(os.path.join(OUT, PROJ + ".kicad_pro"), "w") as f:
     json.dump(d, f, indent=2, sort_keys=True)
 
 dru = """(version 1)
-# JLCPCB 2-layer, 1 oz rules not covered by the board-wide minimums (checked 2026-12-01,
+# JLCPCB 2-layer, 1 oz rules not covered by the board-wide minimums (checked 2026-12-13,
 # https://jlcpcb.com/capabilities/pcb-capabilities)
+(rule "JLC 2-layer 1 oz plated component pads 0.18 mm annulus"
+    (constraint annular_width (min 0.18mm))
+    (condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'"))
 (rule "JLC PTH hole to copper 0.28 mm"
 	(constraint hole_clearance (min 0.28mm))
 	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'"))

@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1160" height="634" viewBox="0 0 1160 634" role="img" aria-labelledby="title description">
-  <title id="title">S1 two-wire limit switch hookup for Picker camera arm Rev A</title>
+  <title id="title">S1 two-wire limit switch hookup for Picker camera arm Rev B</title>
   <desc id="description">Component side, J7 at the top of the limit header column. Leave the top pin V unused. Connect black, normally closed, to middle pin G. Connect white, common, to bottom pin S. Insulate the loose red normally open lead. With only S1 fitted, closed is 1 at rest and 0 when pressed or unplugged.</desc>
   <rect width="1160" height="634" fill="#f8faf9"/>
   <g font-family="DejaVu Sans, sans-serif" fill="#102e3b">
     <g font-weight="bold">
       <text x="36" y="50" font-size="32">S1 / Two-wire limit switch</text>
-      <text x="1124" y="47" text-anchor="end" font-size="17" fill="#006a60">PICKER • REV A / SCHEMATIC</text>
+      <text x="1124" y="47" text-anchor="end" font-size="17" fill="#006a60">PICKER • REV B / SCHEMATIC</text>
     </g>
     <path d="M36 72H1124" stroke="#102e3b" stroke-width="2"/>
 

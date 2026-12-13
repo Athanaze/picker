@@ -52,7 +52,7 @@ Use the next USB connection for the new rules. For a direct USB connection to a 
 |---|---|
 | The application still responds | Check `python3 ../host/cam_io.py status`. Resolve the reported error and retry `--update` if needed. Revision 1.00 rejects `DFU` and requires the one-time installation above. |
 | The camera is still in ROM DFU | Keep USB powered. After confirming the previous updater has exited and resolving the fault, use `./update-remote.sh pi@picker-pi --resume UID` or `python3 flash.py --resume UID` with the saved camera UID. The installer compares it against the chip before rewriting the complete image. |
-| No working app or DFU device is visible | Check host permissions, data cable, 3.3 V, reset and BOOT. Use the physical procedure above. Rev A has no independent USB circuit to drive BOOT and RESET if the app cannot start. |
+| No working app or DFU device is visible | Check host permissions, data cable, 3.3 V, reset and BOOT. Use the physical procedure above. Rev B has no independent USB circuit to drive BOOT and RESET if the app cannot start. |
 | A write fails despite successful enumeration | Keep loads disconnected. ST documents a host timing issue on ROM V10.1. Qualify the intended USB hub or another controller on the bench. See [AN2606, table 43](https://www.st.com/resource/en/application_note/an2606-stm32-microcontroller-system-memory-boot-mode-stmicroelectronics.pdf#page=117). |
 
 No automatic rollback is available. Leave readout protection, nBOOT1 and all option bytes at their factory settings. A power failure during a write can require physical recovery.

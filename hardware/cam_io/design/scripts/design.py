@@ -1,14 +1,15 @@
-"""Camera controller. Sheet coordinates in 100 mil units, local labels per terminal."""
+"""Camera controller, Rev B. Sheet coordinates in 100 mil units, local labels per terminal."""
 from pathlib import Path
 import csv,json,collections
 G=2.54
 C=[]; WIRES=[]; LABELS=[]; POWER=[]; PWR_FLAGS=[]; FRAMES=[]; TEXTS=[]
 mpn=json.loads(Path(__file__).with_name('mpn.json').read_text())
-P={80488:'LQFP-48_7x7mm_P0.5mm',2765186:'USB_C_Receptacle_ShouHan_TYPE-C-16PIN-2MD-073',
+P={80488:'LQFP-48_7x7mm_P0.5mm',5291559:'USB_C_GCT_USB4145-03-0230-C_Vertical',
    318884:'SW_Push_1P1T_XKB_TS-1187A',5446:'SOT-23-3',20526:'SOT-23-3',7420376:'SOT-23-6',
    2297:'LED_0805_2012Metric',53151897:'JST_GH_SM02B-GHS-TB_1x02_P1.25mm_Horizontal_JLC',
-   381116:'DC005',474892:'KF350',49257:'Servo_254',93716:'SRD_A',2982822:'Al_63',2983092:'L_0605',
-   16072:'SO8',57525:'Fuse_1206',910830:'PPTC_1206',19077567:'SMB',8598:'SOD123',12891:'C_1206',311983:'TPS_DDC'}
+   381116:'DC005',474892:'KF350',49257:'Servo_254',93716:'SRD_A',48970442:'RYHG_D6.3_P2.5',2983092:'L_0605',
+   2564:'TO-220AB_Vertical',57525:'Fuse_1206',910830:'PPTC_1206',19077567:'SMB',8598:'SOD123',
+   19077410:'SOD123_BZT52',12891:'C_1206',311983:'TPS_DDC'}
 def part(ref,x,y,sym,code,nets,val=None):
     code=int(code)
     k='C'+str(code)
@@ -29,7 +30,10 @@ def frame(t,x,y,x1,y1,subtitle):
     TEXTS.append(((x+1,y+3),subtitle,1.3))
 frame('01     USB  /  ROM recovery and control',6,11,110,90,'USB FS   •   VBUS only feeds logic   •   BOOT held during RESET selects the factory loader')
 part('U1',65,33,'F072',80488,'+3V3 NC NC NC NC NC NRST GND +3V3 LIM1 LIM2 LIM3 LIM4 LIM5 LIM6 PAN TILT REL1 REL2 NC LIM7 LIM8 GND +3V3 LED SENSE_N NC NC NC NC NC USB_DM USB_DP NC GND +3V3 NC NC NC NC NC NC NC BOOT NC NC GND +3V3')
-part('J1',19,28,'USB_C_Receptacle_USB2.0_16P',2765186,dict(zip('A1 A4 A5 A6 A7 A8 A9 A12 B1 B4 B5 B6 B7 B8 B9 B12 SH'.split(),'GND VBUS CC1 USB_DP USB_DM NC VBUS GND GND VBUS CC2 USB_DP USB_DM NC VBUS GND GND'.split())),'USB-C')
+part('J1',19,28,'USB_C_16P',5291559,
+     dict(A1='GND', A4='VBUS', A5='CC1', A6='USB_DP', A7='USB_DM', A8='NC', A9='VBUS', A12='GND',
+          B1='GND', B4='VBUS', B5='CC2', B6='USB_DP', B7='USB_DM', B8='NC', B9='VBUS', B12='GND',
+          SH='GND'),'USB-C vertical')
 part('D1',41,25,'SRV05-4',7420376,'USB_DM GND NC NC +3V3 USB_DP')
 r(1,41,36,'5k1','CC1');r(2,41,42,'5k1','CC2')
 part('U2',29,53,'XC6206PxxxMR',5446,'GND +3V3 VBUS')
@@ -54,10 +58,12 @@ part('D4',183,66,'SRV05-4',7420376,'EXT5 GND EXT6 EXT7 +3V3 EXT8')
 frame('03     DC power entry  /  common return',214,11,325,49,'Regulated 12 V DC, 5 A max   •   5.5 × 2.1 mm centre positive   •   insert before energising')
 part('J2',227,26,'Jack',381116,'JACK GND NC','DC-005')
 part('F1',248,26,'Fuse',57525,'JACK FUSED','5A fast')
-part('Q1',272,26,'PMOS',16072,'VIN VIN VIN GND FUSED FUSED FUSED FUSED')
+part('Q1',272,26,'PMOS_GDS',2564,'GATE FUSED VIN')
+part('D8',284,31,'Zener',19077410,'VIN GATE')
+r(54,284,36,'2k2','GATE')
 part('D5',304,22,'Diode',19077567,'VIN GND')
-part('C20',304,34,'Polar',2982822,'VIN GND','100u/35')
-TEXTS.append(((216,41),'Q1 drain faces the fuse. The body diode starts conduction. D5 shunts positive transients on VIN.',1.35))
+part('C20',304,34,'Polar',48970442,'VIN GND','100u/35')
+TEXTS.append(((216,41),'Q1 drain and exposed tab are on FUSED. Keep the tab insulated from the chassis. D5 protects VIN.',1.35))
 frame('04     Lighting  /  normally open, powered outputs',214,51,325,123,'12 V DC resistive load up to 0.5 A each   •   shared ground   •   contact feed via resettable fuse')
 frame('05     Servo supply monitor',214,125,325,171,'Both transistors must conduct to report power. This coarse indicator is not a precision supervisor.')
 r(21,308,145,'10k','SENSE_N','+3V3')
@@ -113,13 +119,13 @@ wire('U2.2',(38,53),(38,54.5),'C3.1')
 label('+3V3',38,53)
 move('J2',227,26,0,True)
 wire('J2.1','F1.1');label('JACK',235,26)
-wire('F1.2',(264,26));label('FUSED',254,26)
-wire((264,23),(264,29))
-for j in range(4):wire('Q1.'+str(j+5),(264,23+j*2))
-wire((282,23),(282,27))
-for j in range(3):wire('Q1.'+str(j+1),(282,23+j*2))
-wire((282,25),(292,25));wire((292,22),(292,34))
+wire('F1.2','Q1.2');label('FUSED',254,26)
+wire('Q1.3',(292,25));wire((292,22),(292,34))
 label('VIN',285,25)
+move('D8',284,31,0,True)
+wire('D8.1',(292,31))
+wire('Q1.1',(278,27),(278,36),'R54.1')
+wire((278,31),'D8.2');label('GATE',278,29)
 wire('D5.1',(292,22));wire('C20.1',(292,34))
 for i in range(8):
     y=21+i*8.5; j='J'+str(7+i); m='R'+str(5+2*i); u='R'+str(6+2*i); cap='C'+str(12+i)

@@ -2,7 +2,7 @@
 import FreeCAD, Part, itertools, csv
 s=Part.read('production/cam_io.step')
 items=s.childShapes()
-assert len(items)==133
+assert len(items)==135
 board=max(items,key=lambda obj:obj.BoundBox.XLength)
 items.remove(board)
 assert board.BoundBox.XLength>97.99 and board.BoundBox.YLength>89.99

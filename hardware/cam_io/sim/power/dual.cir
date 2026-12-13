@@ -3,13 +3,14 @@ Camera arm servo rails, two TI TPS54302 switching models, common loaded input
 * presupposes charged capacitors. Discard the initialization interval.
 .include corner.inc
 .include model.lib
-.param idle={vs-(lead+.024)*(1.06+iset*1.1)}
+.param idle={vs-(lead+.031)*(1.06+iset*1.1)}
 Vdc adapter 0 {vs}
 Rlead adapter a {lead}
 Llead a b 1u ic={1.06+iset*1.1}
 Rfuse b d 11m
-Ron d bus 13m
-Rbulk bus bulk {bulk_esr}
+Ron d bus 20m
+Rbulk bus leg {bulk_esr}
+Lbulk leg bulk 10n
 Cbulk bulk 0 100u ic={idle}
 Rlight1 bus 0 24
 Rlight2 bus 0 24
@@ -54,11 +55,12 @@ I2 servo2 0 PULSE({iset} 3 {450u+lag} 10u 10u 225u 2m)
 * Mirror the vendor initial condition on both external EN nodes explicitly.
 .ic v(en1)=0 v(en2)=0
 .options itl4=150 rshunt=1000Meg method=gear reltol=0.005 abstol=10n vntol=10u chgtol=1e-14
-.save v(bus) v(rail1) v(rail2) v(servo1) v(servo2) i(L1) i(L2) i(Llead) v(sw1) v(sw2)
+.save v(bus) v(rail1) v(rail2) v(servo1) v(servo2) i(L1) i(L2) i(Llead) i(Lbulk) v(sw1) v(sw2)
 .tran 10n 1m 0 5n uic
 .meas tran bus_min MIN v(bus) FROM=350u TO=1m
 .meas tran line_peak MAX i(Llead) FROM=350u TO=1m
 .meas tran line_full AVG i(Llead) FROM=610u TO=675u
+.meas tran bulk_full RMS i(Lbulk) FROM=610u TO=675u
 .meas tran rail1_pre AVG v(rail1) FROM=350u TO=445u
 .meas tran rail1_pre_pp PP v(rail1) FROM=350u TO=445u
 .meas tran rail1_min MIN v(rail1) FROM=350u TO=1m

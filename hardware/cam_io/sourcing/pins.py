@@ -6,7 +6,28 @@ import xml.etree.ElementTree as ET
 from placement import check, DESIGN, findall, find
 
 
+def input_checks(nets):
+    """GCT USB4145 uses two unconnected SBU contacts. Four shell stakes share SH."""
+    for ref, expected in {
+        "J1": {"A1": "GND", "A4": "VBUS", "A5": "CC1", "A6": "USB_DP", "A7": "USB_DM",
+               "A8": "NC", "A9": "VBUS", "A12": "GND", "B1": "GND", "B4": "VBUS", "B5": "CC2",
+               "B6": "USB_DP", "B7": "USB_DM", "B8": "NC", "B9": "VBUS", "B12": "GND", "SH": "GND"},
+        "R1": {"1": "CC1", "2": "GND"},
+        "R2": {"1": "CC2", "2": "GND"},
+        "Q1": {"1": "GATE", "2": "FUSED", "3": "VIN"},
+        "D8": {"1": "VIN", "2": "GATE"},
+        "R54": {"1": "GATE", "2": "GND"},
+        "C20": {"1": "VIN", "2": "GND"},
+    }.items():
+        actual = {pin: name for (r, pin), name in nets.items() if r == ref}
+        check(actual.keys() == expected.keys(), f"{ref}: contacts {actual.keys() ^ expected.keys()}")
+        for pin, name in expected.items():
+            check(actual[pin] == name, f"{ref}.{pin}: expected {name}, found {actual[pin]}")
+
+
 def function_checks(nets):
+    input_checks(nets)
+
     def expect(ref, pin, name):
         actual = nets.get((ref, str(pin)))
         check(actual == name, f"{ref}.{pin}: expected {name}, found {actual}")
@@ -31,22 +52,13 @@ def function_checks(nets):
     pins("SW1", "+3V3 BOOT")
     pins("SW2", "GND NRST")
     pins("U2", "GND +3V3 VBUS")  # Torex SOT-23. EasyEDA symbol labels disagree.
-    for side, cc in (("A", "CC1"), ("B", "CC2")):
-        for pin, name in ((1, "GND"), (4, "VBUS"), (5, cc), (6, "USB_DP"),
-                          (7, "USB_DM"), (8, "NC"), (9, "VBUS"), (12, "GND")):
-            expect("J1", side+str(pin), name)
-    expect("J1", "SH", "GND")
-    pins("R1", "CC1 GND")
-    pins("R2", "CC2 GND")
     pins("D1", "USB_DM GND NC NC +3V3 USB_DP")
     pins("D2", "GND AN")
     pins("D3", "EXT1 GND EXT2 EXT3 +3V3 EXT4")
     pins("D4", "EXT5 GND EXT6 EXT7 +3V3 EXT8")
     pins("J2", "JACK GND NC")
     pins("F1", "JACK FUSED")
-    pins("Q1", "VIN VIN VIN GND FUSED FUSED FUSED FUSED")
     pins("D5", "VIN GND")
-    pins("C20", "VIN GND")
     for i, rail in enumerate(("PAN6", "TILT6"), 1):
         pins(f"U{i+2}", f"GND SW{i} VIN FB{i} NC BST{i}")
         pins(f"L{i}", f"SW{i} {rail}")

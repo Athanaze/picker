@@ -47,6 +47,12 @@ def overlaps(segments):
 def lengths(g):
     """Shortest trace centre line from each J1 contact through duplicate tees."""
     result = {}
+    # The only rear branch crosses another net. Join the layers only at
+    # its two vias, adding both barrels to the B7 path.
+    [(rear_net,a,b,_)] = g["rear_usb"]
+    assert rear_net=="USB_DM"
+    assert sorted((name,tuple(xy)) for name,xy in g["signal_vias"])==sorted(
+        (rear_net,tuple(xy)) for xy in (a,b))
     for name in PAIR:
         lines = [LineString((a,b)) for net,a,b,_ in g['usb'] if net==name]
         pads = {(ref,num):tuple(xy) for net,ref,num,xy in g['pads'] if net==name}
@@ -56,6 +62,9 @@ def lengths(g):
             points = list(seg.coords)
             for a,b in zip(points,points[1:]):
                 graph[a][b] = graph[b][a] = np.linalg.norm(np.subtract(a,b))
+        if name==rear_net:
+            (_,a,b,_), = g["rear_usb"]
+            graph[tuple(a)][tuple(b)] = graph[tuple(b)][tuple(a)] = np.linalg.norm(np.subtract(a,b)) + 2*g["thickness"]
         source = next(pos for (ref,_),pos in pads.items() if ref=='U1')
         todo = [(0,source)]
         done = {}
@@ -251,7 +260,7 @@ def run(board,output):
         row(f'The longest parallel F.Cu overlap runs **{length:.3f} mm** from '
             f'({start[0]:.3f}, {start[1]:.3f}) to ({end[0]:.3f}, {end[1]:.3f}) mm. '
             f'D+ / D− widths are {w_p:.3f} / {w_m:.3f} mm with a {pitch-(w_p+w_m)/2:.3f} mm edge gap. '
-            f'B.Cu ground underlies {plane_coverage:.2f}% of the plan area of all USB tracks, including branches.')
+            f'B.Cu ground underlies {plane_coverage:.2f}% of the plan area of the front USB tracks, including branches.')
         row()
         if missing.area>.0001:
             x0,y0,x1,y1 = missing.bounds
@@ -283,7 +292,8 @@ def run(board,output):
                 f'{separation-(wp+wm)/2:.3f} | {len(zz)}/9 | {interval} |')
         row()
         row('Trace centre-line lengths from individual Type-C pad centres to U1 include the local connections '
-            'between the redundant connector contacts. Applying the longest-run delay per mm throughout gives '
+            'between the redundant connector contacts. The D− link between B7 and A7 crosses behind D+ on '
+            'the back layer. B7 includes two via barrels at full board thickness. Applying the longest-run delay per mm throughout gives '
             'only a scale estimate for skew.')
         row()
         row('| J1 contacts | D+ (mm) | D− (mm) | Absolute difference (mm) | Estimated skew (ps) |')
@@ -293,6 +303,9 @@ def run(board,output):
             difference=abs(dp-dm)
             row(f'| {side}6 / {side}7 | {dp:.3f} | {dm:.3f} | {difference:.3f} | '
                 f'{difference*fine["ps_mm"]:.1f} |')
+        row()
+        row('The skew estimate uses the straight-section delay for all segments. Via transitions, '
+            'solder joints, cable and connector propagation need measurement.')
         row()
         row('## Longest parallel run')
         row()

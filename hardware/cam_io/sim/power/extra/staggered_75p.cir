@@ -1,15 +1,16 @@
 Camera arm servo rails, two TI TPS54302 switching models, common loaded input
 * Run with model.lib from SLVMBL9A and ngbehavior=ps. Steady-state mode
 * presupposes charged capacitors. Discard the initialization interval.
-.param vs=12.6 lead=.05 bulk_esr=.08 cin=10u cout=30u ind=12u dcr=57m wire=.08 esr=.003 iset=.75 lag=75u
+.param vs=12.6 lead=.05 bulk_esr=.038 cin=10u cout=30u ind=12u dcr=57m wire=.08 esr=.003 iset=.75 lag=75u
 .include model.lib
-.param idle={vs-(lead+.024)*(1.06+iset*1.1)}
+.param idle={vs-(lead+.031)*(1.06+iset*1.1)}
 Vdc adapter 0 {vs}
 Rlead adapter a {lead}
 Llead a b 1u ic={1.06+iset*1.1}
 Rfuse b d 11m
-Ron d bus 13m
-Rbulk bus bulk {bulk_esr}
+Ron d bus 20m
+Rbulk bus leg {bulk_esr}
+Lbulk leg bulk 10n
 Cbulk bulk 0 100u ic={idle}
 Rlight1 bus 0 24
 Rlight2 bus 0 24
@@ -54,11 +55,12 @@ I2 servo2 0 PULSE({iset} 3 {255u+lag} 10u 10u 160u 2m)
 * Mirror the vendor initial condition on both external EN nodes explicitly.
 .ic v(en1)=0 v(en2)=0
 .options itl4=100 rshunt=100Meg method=gear reltol=.01 abstol=10n vntol=10u chgtol=1e-14
-.save v(bus) v(rail1) v(rail2) v(servo1) v(servo2) i(L1) i(L2) i(Llead) v(sw1) v(sw2)
+.save v(bus) v(rail1) v(rail2) v(servo1) v(servo2) i(L1) i(L2) i(Llead) i(Lbulk) v(sw1) v(sw2)
 .tran 10n 625u 0 10n uic
 .meas tran bus_min MIN v(bus) FROM=205u TO=625u
 .meas tran line_peak MAX i(Llead) FROM=205u TO=625u
 .meas tran line_full AVG i(Llead) FROM=390u TO=422u
+.meas tran bulk_full RMS i(Lbulk) FROM=390u TO=422u
 .meas tran rail1_pre AVG v(rail1) FROM=205u TO=250u
 .meas tran rail1_pre_pp PP v(rail1) FROM=205u TO=250u
 .meas tran rail1_min MIN v(rail1) FROM=205u TO=625u

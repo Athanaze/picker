@@ -6,13 +6,13 @@
 
 ## Camera arm USB controller
 
-[**Rev A board guide**](hardware/cam_io/README.md) · [All renders](hardware/cam_io/media/README.md) · [Schematic](hardware/cam_io/design/production/schematic.pdf) · [JLCPCB files](hardware/cam_io/README.md#order-and-cost) · [First power-up](hardware/cam_io/BRINGUP.md) · [First flash](hardware/cam_io/firmware/README.md#first-installation-and-recovery) · [Remote updates](hardware/cam_io/firmware/README.md#unattended-updates)
+[**Rev B board guide**](hardware/cam_io/README.md) · [All renders](hardware/cam_io/media/README.md) · [Schematic](hardware/cam_io/design/production/schematic.pdf) · [JLCPCB files](hardware/cam_io/README.md#order-and-cost) · [First power-up](hardware/cam_io/BRINGUP.md) · [First flash](hardware/cam_io/firmware/README.md#first-installation-and-recovery) · [Remote updates](hardware/cam_io/firmware/README.md#unattended-updates)
 
 <table>
   <tr>
     <td width="50%" align="center">
       <a href="hardware/cam_io/media/assembled.png"><img src="hardware/cam_io/media/assembled.png" width="100%" alt="KiCad render of the camera controller from the USB-C edge, with the two relays and servo headers"></a><br/>
-      <b>Rev A · 98 × 90 mm</b><br/>
+      <b>Rev B · 98 × 90 mm</b><br/>
       <sub><a href="hardware/cam_io/media/ports.png">Power connectors</a> · <a href="hardware/cam_io/media/back.png">Underside</a> · <a href="hardware/cam_io/media/copper.png">Copper layers</a></sub>
     </td>
     <td width="50%" align="center">
@@ -23,14 +23,14 @@
   </tr>
 </table>
 
-The STM32F072 controls two S2000ML servos and two 12 V lighting outputs. It can also monitor eight end switches. After the first installation, the robot computer can update the firmware through the same USB cable without pressing BOOT or RESET. **Rev A is a prototype awaiting bench tests.** See the [simulation results and open tests](hardware/cam_io/README.md#what-the-checks-establish) before connecting the arm.
+The STM32F072 controls two S2000ML servos and two 12 V lighting outputs. It can also monitor eight end switches. After the first installation, the robot computer can update the firmware through the same USB cable without pressing BOOT or RESET. **Rev B is a prototype awaiting bench tests.** The vertical USB-C port takes a cable from above. Keep the live metal tab on the IRF4905 isolated from the chassis. See the [Swiss order estimate](hardware/cam_io/sourcing/switzerland.md). See the [simulation results and open tests](hardware/cam_io/README.md#what-the-checks-establish) before connecting the arm.
 
 ---
 
 ## Start Here — Quick Links
 
 ### 1. Order, Build & Verify Hardware
-- **[Camera controller · Rev A](hardware/cam_io/README.md)** · [KiCad and STEP](hardware/cam_io/design/README.md) · [Assembly cost](hardware/cam_io/sourcing/budget.md) · [Host commands](hardware/cam_io/firmware/README.md#central-computer)
+- **[Camera controller · Rev B](hardware/cam_io/README.md)** · [KiCad and STEP](hardware/cam_io/design/README.md) · [Assembly cost](hardware/cam_io/sourcing/budget.md) · [Host commands](hardware/cam_io/firmware/README.md#central-computer)
 - **[Hand Board Shopping List & No-Melt FSR400B Wiring Guide](hardware/SHOPPING_LIST.md)** · **[One-Stop Day-1 Bring-Up & Order Checklist](hardware/fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md)** — **`fsr_usb_stm32g431` Rev-B2 PCB ordered at JLCPCB** (pre-power multimeter check, DFU flash, self-test, kitchen-scale cal & future Economic reorder notes); remaining items to buy are `JST GH 1.25 mm` locking cables (`NOT MX1.25`), zero-heat Dupont/mounting supplies, and optional crawler motor / TPU upgrades · **[Finger Routing Guide](hardware/docs/fsr_wiring.md)**
 - **[`STM32G431CBT6` Rev-B2 4-Tier Sensor PCB & JLCPCB Production Files](hardware/fsr_usb_stm32g431/README.md)** — `28 × 34 mm` MEMS-hardened Economic PCBA (`PT=0`, `xrayFlag=False`, **`0` vias / `0` stray copper under `U3` IMU & `MK1` mic**, **[`497/497` pinout & polarity audit](hardware/fsr_usb_stm32g431/hardware/scripts/verify_pinouts_and_polarity.py)**), `LSM6DSVETR` IMU, `ZTS6216` mic + `R23 1 kΩ / C21 10 nF` AA filter, JLCPCB-populated `J6` Qwiic I²C (`C53055320`), AN2606 Pattern 15 ROM USB-DFU, **[High-Level Component Guide](hardware/fsr_usb_stm32g431/media/top_annotated.png)**, and ready-to-upload [`production/`](hardware/fsr_usb_stm32g431/hardware/production/) Gerbers/BOM/CPL
 - **[Bare-Metal `STM32G431` 4-Tier Bring-Up & Production Firmware](hardware/fsr_usb_stm32g431/firmware/README.md)** & **[Day-1 Bring-Up / Scale Calibration CLI (`bringup_check.py`)](hardware/fsr_usb_stm32g431/bringup_check.py)** — zero-SDK C11 Cortex-M4F firmware (`22.6 KB` Flash, `196/196` host unit tests, `< 1 ms` `INT1` crash latch, `256 → 32 kSPS` 129-tap FIR, USB CDC `POST`/`STATUS`) + automated DFU flasher, rail/sensor self-test, and 60-second kitchen-scale LUT calibrator (`37/37` tests)
@@ -107,7 +107,7 @@ The STM32F072 controls two S2000ML servos and two 12 V lighting outputs. It can 
   <tr>
     <td width="50%" align="center">
       <a href="hardware/mechanical/cam_arm_hyperboloid/README.md"><img src="hardware/mechanical/cam_arm_hyperboloid/media/hyper_arm_hero.png" width="100%" alt="Blender Cycles render of the 2-DOF 50 cm 3-rod ruled-hyperboloid S2000ML camera boom arm"></a><br/>
-      <sub><b>2-DOF <code>50 cm</code> 3-Rod Ruled-Hyperboloid Camera Arm</b> — <code>3×</code> uncut <code>Ø 2.5 × 500 mm</code> rods (<code>174.4 N</code> / <code>9.9×</code> buckling SF), dual-supported <code>S2000ML</code> servos with <a href="hardware/cam_io/README.md">Rev A USB control</a> or direct Pi PWM, <code>0.183 mm</code> tip droop (<a href="hardware/mechanical/cam_arm_hyperboloid/README.md">8 STLs/STEPs</a> · <a href="hardware/mechanical/cam_arm_hyperboloid/media/hyper_arm_exploded_base.png">Exploded Base</a>)</sub>
+      <sub><b>2-DOF <code>50 cm</code> 3-Rod Ruled-Hyperboloid Camera Arm</b> — <code>3×</code> uncut <code>Ø 2.5 × 500 mm</code> rods (<code>174.4 N</code> / <code>9.9×</code> buckling SF), dual-supported <code>S2000ML</code> servos with <a href="hardware/cam_io/README.md">Rev B USB control</a> or direct Pi PWM, <code>0.183 mm</code> tip droop (<a href="hardware/mechanical/cam_arm_hyperboloid/README.md">8 STLs/STEPs</a> · <a href="hardware/mechanical/cam_arm_hyperboloid/media/hyper_arm_exploded_base.png">Exploded Base</a>)</sub>
     </td>
     <td width="50%" align="center">
       <a href="hardware/mechanical/tpu_berries/README.md"><img src="hardware/mechanical/tpu_berries/media/tpu_berries_cutaway_and_branch.png" width="100%" alt="Blender Cycles render of simulator-exact TPU Christmas-tree raspberries showing hollow interior cutaway and compliant wishbone snap-hook clipped to a branch"></a><br/>
@@ -199,7 +199,7 @@ The Three.js + Rapier simulator runs the SO-101 arm and Amazing Hand on a wheele
 
 | Subsystem | State | Where |
 |---|---|---|
-| **Camera arm · STM32F072 Rev A** | KiCad checks, Gerber connectivity and firmware tests passed. Physical USB recovery, power-up and loaded motion still need testing. | [Board and renders](hardware/cam_io/README.md) · [Test plan](hardware/cam_io/BRINGUP.md) |
+| **Camera arm · STM32F072 Rev B** | KiCad checks, Gerber connectivity and firmware tests passed. Physical USB recovery, power-up and loaded motion still need testing. | [Board and renders](hardware/cam_io/README.md) · [Test plan](hardware/cam_io/BRINGUP.md) |
 | **`STM32G431CBT6` Rev-B2 4-Tier PCB (MEMS-Hardened)** | Complete & verified: 0 ERC / 0 DRC, `206/206` netlist parity, **`497/497` pinout/polarity & MEMS keepout audit (`0` vias & `0` stray copper under `U3` IMU / `MK1` mic)**, `100%` unbroken `B.Cu` GND under USB, **58/58 placed CPL parts `< 0.10 mm` (`0 DNP`, incl. populated `J6` Qwiic I²C `C53055320` at `0.0001 mm`)**, `PT=0` Economic PCBA (`$53.75` JLC / `~54.2–56.1 CHF` landed for 2 pcs, safely `< CHF 61.73` VAT cliff). **Ordered — ready for Day-1 bring-up.** | [`hardware/fsr_usb_stm32g431/`](hardware/fsr_usb_stm32g431/README.md) · [`BRINGUP_AND_ORDER_CHECKLIST.md`](hardware/fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) |
 | **Bare-Metal `STM32G431` Firmware & Day-1 `bringup_check.py`** | Cross-compiled zero-SDK C11 firmware (`22.6 KB` Flash = `17.2%`, `2.9 KB` static SRAM, **`196/196` host unit tests PASS**, `< 1 ms` `INT1` crash latch, `256 → 32 kSPS` 129-tap FIR, USB CDC `POST`/`STATUS`) + turnkey Day-1 DFU flasher, self-test & kitchen-scale LUT calibrator (**`37/37` `pytest` PASS**). | [`firmware/`](hardware/fsr_usb_stm32g431/firmware/README.md) · [`bringup_check.py`](hardware/fsr_usb_stm32g431/bringup_check.py) |
 | **Multiphysics EM + SPICE/DSP, `openEMS` & FEA/Crash Suites** | Analytically validated CUDA 3D FDTD, official upstream `openEMS v0.37.0` 20-port (2-end) PCB + `2 g–10 N` FSR weak-signal suite, 3D MoM/PEEC, `ngspice-47`, Q9-SRI Mindlin FEA, and 32 kHz SO-101 crash dynamics with Rev-B2 `R23/C21` AA filter applied. | [`sim/em_spice/`](hardware/fsr_usb_stm32g431/sim/em_spice/README.md) · [`sim/openems/`](hardware/fsr_usb_stm32g431/sim/openems/README.md) · [`sim/mech_crash/`](hardware/fsr_usb_stm32g431/sim/mech_crash/README.md) |
@@ -229,7 +229,7 @@ npm run dev
 
 Open the printed local URL and click **Run Demo Policy** in the harness controls. See [`simulator/README.md`](simulator/README.md) for type-checking, headless tests, and [`simulator/proxy/README.md`](simulator/proxy/README.md) for external LLM pilots / MCP.
 
-### Camera controller · Rev A
+### Camera controller · Rev B
 
 Start with the [connector guide](hardware/cam_io/media/guide.png) and [inspection checklist](hardware/cam_io/BRINGUP.md). Leave 12 V and all loads disconnected for [USB installation](hardware/cam_io/firmware/README.md#first-installation-and-recovery). After flashing, check the idle state from the repository root on Linux.
 
@@ -319,7 +319,7 @@ Confirm reported `Z` agrees within `±5–10 mm` and `Z_bumper = Z - d_bumper_mm
 | Path | What's Inside |
 |---|---|
 | [`hardware/`](hardware/README.md) | Hardware landing page, 4-tier architecture overview, visual gallery & quick start |
-| [`hardware/cam_io/`](hardware/cam_io/README.md) | **Rev A camera controller** · [Renders and wiring](hardware/cam_io/media/README.md) · [PCB and order files](hardware/cam_io/design/README.md) · [USB firmware and Python control](hardware/cam_io/firmware/README.md) · [Verification](hardware/cam_io/README.md#what-the-checks-establish) |
+| [`hardware/cam_io/`](hardware/cam_io/README.md) | **Rev B camera controller** · [Renders and wiring](hardware/cam_io/media/README.md) · [PCB and order files](hardware/cam_io/design/README.md) · [USB firmware and Python control](hardware/cam_io/firmware/README.md) · [Verification](hardware/cam_io/README.md#what-the-checks-establish) |
 | [`hardware/SHOPPING_LIST.md`](hardware/SHOPPING_LIST.md) | Remaining unbought parts (`JST GH 1.25 mm` cables, no-melt supplies, optional upgrades) & zero-heat FSR400B wiring guide *(Rev-B2 PCB ordered)* |
 | [`hardware/fsr_usb_stm32g431/`](hardware/fsr_usb_stm32g431/README.md) | **Rev-B2 `STM32G431CBT6` 4-Tier Sensor PCB (MEMS-Hardened):** |
 | └ [`BRINGUP_AND_ORDER_CHECKLIST.md`](hardware/fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) | One-stop JLCPCB order remarks (`J5` + `MK1`), 6-point preview, pre-power multimeter check & Day-1 bring-up guide |

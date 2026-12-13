@@ -28,24 +28,41 @@ for i,(x,y) in enumerate([(15,4),(W-4,4),(15,H-4),(W-4,H-4),(10,2),(W-10,2),(10,
 for lay in ['F.Cu','B.Cu']:zone('GND',[(0,0),(W,0),(W,H),(0,H)],lay,0)
 # USB. Port coordinates measured inwards from the lower edge. Short front pair.
 def usb(x,y):return (x+17,H-y)
-for ref,x,y,a in [('J1',14,4.67,0),('U1',14.5,22.4,270),('D1',14.5,10.15,0),('R1',10.1,8.6,180),('R2',17.9,8.6,0)]:
+for ref,x,y,a in [('J1',14.5,4.55,0),('U1',14.5,22.4,270),('D1',14.5,10.15,0),('R1',8.3,7.2,180),('R2',20.7,2.05,0)]:
     p(ref,*usb(x,y),a)
 def u(net,w,*pts):t(net,w,*[usb(*q) for q in pts])
-u('USB_DP',.20,(13.75,7.05),(13.75,5.9),(14.75,5.9),(14.75,7.05))
-u('USB_DM',.20,(13.25,7.05),(13.25,8.15),(14.25,8.15),(14.25,7.05))
+def port(net,w,*pts,back=False):
+    t(net,w,*[usb(14.5+x,4.55+y) for x,y in pts],back=back)
+def pv(net,x,y):
+    v(net,*usb(14.5+x,4.55+y))
+# GCT USB4145. Both sides share a top-layer D+ tee. The B7 branch
+# crosses it on the rear through two tented vias between contact rows.
+# Keep the longer front escape on D+ to offset the two D- via barrels.
+port('USB_DP',.18,(.25,-1.485),(.25,-.21),(-.25,.29),(-.25,1.485))
+port('USB_DM',.18,(-.25,-1.485),(-.25,-.85),(-.77,-.33))
+port('USB_DM',.18,(.25,1.485),(.25,.77),(.59,.43))
+pv('USB_DM',-.77,-.33);pv('USB_DM',.59,.43)
+port('USB_DM',.18,(-.77,-.33),(.59,.43),back=True)
+port('USB_DM',.18,(.25,1.485),(.25,2.35),(-.25,2.85),(-.25,3.85))
+port('USB_DP',.18,(.25,-.21),(1.57,-.21),(2.02,.24),(2.02,2.08),(.25,3.85))
+# CC pull-downs leave from the outer ends of the contacts.
+port('CC1',.19,(-.75,1.485),(-.75,2.22),(-1.18,2.65),(-5.69,2.65))
+port('CC2',.19,(.75,-1.485),(.75,-2.18),(1.07,-2.5),(5.69,-2.5))
+# Tie all VBUS contacts. The rear feed stays clear of the pair to D1.
+port('VBUS',.22,(-1.25,1.485),(-1.25,.87),(-1.65,.47),(-1.65,-.47),(-1.25,-.87),(-1.25,-1.485))
+port('VBUS',.22,(1.25,1.485),(1.25,.575),(1.395,.43))
+port('VBUS',.22,(1.25,-1.485),(1.25,-.81),(1.36,-.70),(1.92,-.70),(2.2,-.42))
+for x,y in [(-1.65,0),(1.395,.43),(2.2,-.42),(-5.4,7.03)]:pv('VBUS',x,y)
+port('VBUS',.25,(1.395,.43),(2.2,-.42),(2.2,-.95),(1.65,-1.5),(-1.15,-1.5),(-1.65,-1),(-1.65,0),(-2.0,.35),(-2.,2.68),(-5.4,6.08),(-5.4,7.03),back=True)
 for net,x,breakout,esd in [('USB_DP',14.75,16.05,15.6375),('USB_DM',14.25,16.3,13.3625)]:
-    u(net,.2,(x,7.05),(x,8.4))
     u(net,.32,(x,12.05),(x,breakout))
     off=.05 if net=='USB_DM' else -.05
     u(net,.24,(x,8.4),(x+off,8.45),(x+off,11.95),(x,12.0),(x,12.05))
     u(net,.2,(x,breakout),(x+1,breakout+1),(x+1,18.15))
     u(net,.2,(x+off,11.1),(esd,11.1))
-u('CC1',.2,(12.75,7.05),(12.75,8.2),(12.35,8.6),(10.61,8.6))
-u('CC2',.2,(15.75,7.05),(15.75,8.2),(16.15,8.6),(17.39,8.6))
-# tie VBUS below the receptacle fan-out
-u('VBUS',.23,(11.6,7.05),(11.6,6.5),(11.8,6.3),(11.8,5.1),(12.2,4.7),(15.8,4.7),(16.2,5.1),(16.2,6.3),(16.4,6.5),(16.4,7.05))
 gv(usb(12.35,10.15),usb(13.55,12.5),usb(15.45,12.5),usb(13.55,15.4),usb(15.45,15.4))
 p('U2',22.6,78);p('C2',25.2,78,270);p('C3',19.8,78.9,90)
+t('VBUS',.25,(26.1,78.42),pad('C2',1))
 p('SW1',43,83);p('SW2',53,83)
 p('R3',38.3,67,180);p('C1',31.7,61.1,90)
 p('R4',24.8,72,180);p('D2',21.5,72)
@@ -69,16 +86,23 @@ for i in range(8):
 for ref,y in [('D3',23.4),('D4',72.5)]:p(ref,10.5,y)
 # Entry and relay banks
 p('J2',52.35,8.68,270)
-p('F1',54.7,16.35,270);p('Q1',54.7,23.25)
-p('D5',61.25,30.4);p('C20',47.85,32.65,180)
+p('F1',54.7,16.35,270);p('Q1',53.35,25.15)
+p('D8',49.7,25.15,90);p('R54',49.7,21.12,90)
+p('D5',61.25,30.4);p('C20',49.25,34.6,180)
 t('JACK',1.72,pad('J2',1),pad('F1',1))
-t('FUSED',1.72,pad('F1',2),(54.7,20.65))
-zone('FUSED',[(52.3,19.35),(57.1,19.35),(57.1,21.7),(52.3,21.7)])
-zone('VIN',[(52.2,23.4),(55.9,23.4),(55.9,27.35),(57.4,28.85),(58.6,28.85),(58.6,31.85),(55.65,31.85),(55.65,37.9),(51.7,37.9),(51.7,34),(49.45,34),(49.45,31.25),(52.2,31.25)])
+# Fused drain (also exposed tab). Widen around the isolated gate pad.
+t('FUSED',1.72,pad('F1',2),(54.7,18.8),(55.75,19.85),(55.75,24.35),(54.95,25.15),pad('Q1',2))
+zone('FUSED',[(53.6,17.25),(55.8,17.25),(55.8,18.45),(57.05,19.7),(57.05,24.95),(55.8,26.2),(52.05,26.2),(52.05,24.1),(54.9,24.1),(54.9,20.25),(53.6,18.95)])
+# Local Vgs clamp returns to source. The gate resistor limits zener current.
+t('GATE',.35,pad('Q1',1),(50.605,22.61),pad('D8',2),pad('R54',1))
+t('VIN',.55,pad('D8',1),(50.605,27.69),pad('Q1',3))
+zone('VIN',[(52.05,26.62),(55.55,26.62),(57.8,28.87),(58.6,28.87),(58.6,31.85),(55.65,31.85),(55.65,37.9),(51.7,37.9),(51.7,35.75),(49.45,35.75),(49.45,33.45),(52.05,33.45)])
+t('VIN',1.95,pad('Q1',3),(53.35,29.65),(53.7,30))
+t('VIN',1.85,pad('C20',1),(53.7,34.6))
 t('VIN',3.4,(53.7,30),(53.7,54.4),(74,54.4))
 t('VIN',3.15,(53.7,30),(60,30),(60,24.7),(64,20.7),(74,20.7))
 t('VIN',1.5,(53.7,37),(21,37))
-gv((56.65,27.5),(63.9,28.5),(63.9,32.3),(65.5,30.4),(45,31.1),(45,34.2))
+gv((49.7,19.7),(57.6,26.65),(63.9,28.5),(63.9,32.3),(65.5,30.4),(46.1,32.2),(46.1,34.6))
 for i,x in enumerate((22,40)):
     z=str(i+1)
     p('K'+z,x,20,270);p('J'+str(3+i),x+4.25,4.25,180)
@@ -140,7 +164,7 @@ p('R21',42.7,70)
 def line(x,y,u,v,w=.15,back=False):
     B.line(at(x,y),at(u,v),'B.SilkS' if back else 'F.SilkS',w)
 txt('PICKER',37.9,44,size=2.35)
-txt('CAMERA   /   A',38,48.3,size=1.45)
+txt('CAMERA   /   B',38,48.3,size=1.45)
 line(27,41,49,41,.3);line(27,51.2,49,51.2,.3)
 txt('STM32F072',38,53.75)
 txt('USB-C',31,89,back=True)
@@ -153,9 +177,10 @@ txt('12V DC',66.8,4,size=1.5)
 txt('5A MAX',66.8,7)
 txt('CENTRE +',66.8,9.7)
 txt('F1  5A',60.7,16.4)
-txt('Q1',58.8,23.3)
+txt('Q1',58.35,22.1)
+txt('D8',49.55,28.75)
 txt('TVS',61.4,33.6)
-txt('C20',49.3,38.8)
+txt('C20',49.3,39.35)
 txt('OUT1',20.6,4,90);txt('OUT2',33.1,4,90)
 for j,x in enumerate((26.25,44.25)):
     txt('G',x-1.75,8.65);txt('+',x+1.75,8.65)
@@ -182,7 +207,7 @@ txt('F072',40.7,61.3)
 txt('USB DFU',69.8,81.2,size=1.4)
 txt('HOLD BOOT',69.8,84.2);txt('TAP RESET',69.8,86.7)
 line(60.8,79,60.8,88,.3)
-txt('PICKER   /   CAMERA ARM     A',51,43,size=2.35,back=True)
+txt('PICKER   /   CAMERA ARM     B',51,43,size=2.35,back=True)
 line(24,46.5,78,46.5,.25,True)
 for j,lab in enumerate(['S1 - S8     V = 3V3 VIA 220R','G = GND     S = SIGNAL','DRY SWITCH ACROSS G AND S','','PAN / TILT     6V SERVOS','OUT1 / OUT2     12V DC ONLY','0.5A EACH   /   NO MAINS','','CONNECT BEFORE POWER ON','12V   5A   /   CENTRE POSITIVE']):
     if lab:txt(lab,51,50+j*3.2,size=1.28,back=True)
@@ -205,7 +230,7 @@ gv((23.58,46.1),(23.58,48.45),(21.28,67.2))
 if '--route' in sys.argv:
     import router
     router.route(B,X,Y,W,H,fanouts)
-B.write('cam_io.kicad_pcb',S(':title_block',S(':title','Picker • Camera arm USB controller'),S(':company','Athanaze / picker'),S(':rev','A'),S(':date','2026-12-12')),aux_origin=(X,Y+H))
+B.write('cam_io.kicad_pcb',S(':title_block',S(':title','Picker • Camera arm USB controller'),S(':company','Athanaze / picker'),S(':rev','B'),S(':date','2026-12-13')),aux_origin=(X,Y+H))
 with open('production/cpl_jlcpcb.csv','w',newline='') as f:
     out=csv.writer(f,lineterminator='\n')
     out.writerow(['Designator','Mid X','Mid Y','Layer','Rotation'])

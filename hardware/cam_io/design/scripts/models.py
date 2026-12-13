@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build approximate, coloured STEP envelopes for the cam_io-specific parts.
+"""Build approximate, coloured STEP envelopes for the Rev B cam_io parts.
 
 Run with python3 models.py (FreeCAD 1.1 and xvfb-run on Linux). The FreeCAD
 worker runs in a temporary profile. All positions are local to the EasyEDA
@@ -99,16 +99,50 @@ def relay():
 
 
 def polymer():
-    # KNSCHA 149EC0055, positive lead and bevels at left, stripe at right.
-    outline = [(-3.25, -2.1), (-2.1, -3.25), (3.25, -3.25),
-               (3.25, 3.25), (-2.1, 3.25), (-3.25, 2.1)]
-    wire = Part.makePolygon([V(x, -y, .18) for x, y in outline + outline[:1]])
-    body(Part.Face(wire).extrude(V(0, 0, .48)), BLACK)
-    body(cyl(0, 0, .66, 3.15, 6.3), METAL)
-    stripe = cyl(0, 0, 6.96, 3.15, .04).common(box(2.6, 0, 6.95, 1.65, 6, .1))
-    body(stripe, (.75, .12, .16))
-    for x in (-2.4, 2.4):
-        body(box(x, 0, 0, 2.4, .7, .18))
+    # Honor RYHG35V100UF6*8, dimensional drawing p.7. Trimmed leads.
+    for x in (-1.25, 1.25):
+        body(cyl(x, 0, -3, .3, 3))
+    body(cyl(0, 0, 0, 2.85, .15), BLACK)
+    can = cyl(0, 0, .15, 3.15, 7.85)
+    # Crimp just above the rubber bung. Mark the negative (right) end.
+    can = can.makeFillet(.16, [edge for edge in can.Edges if edge.Length > 10])
+    can = can.cut(Part.makeTorus(3.20, .23, V(0, 0, 1.15)))
+    stripe = box(2.55, 0, 7.94, 1.55, 6, .2)
+    body(can.cut(stripe))
+    body(can.common(stripe), (.16, .28, .50))
+
+
+def vertical_usb():
+    # GCT USB4145-03-0230-C drawing A2. Mating plane 7.46 above the PCB.
+    def obround(width, depth, z, height):
+        r = depth / 2
+        end = width / 2 - r
+        s = box(0, 0, z, 2 * end, depth, height)
+        for x in (-end, end):
+            s = s.fuse(cyl(x, 0, z, r, height))
+        return s.removeSplitter()
+
+    shell = obround(8.94, 3.16, 1.56, 5.9).cut(obround(8.34, 2.56, 1.5, 6))
+    # The four tinned stakes and the shell form a single conductive part.
+    for x in (-4, 4):
+        for sign in (-1, 1):
+            stake = box(x, sign * 1.43, -2.30, .70, .30, 3.86)
+            fold = box(x, sign * 1.43, 1.26, 1.50, .30, .30)
+            fold.translate(V(-.40 if x > 0 else .40, 0, 0))
+            shell = shell.fuse(stake).fuse(fold)
+    body(shell.removeSplitter())
+    base = fillet(box(0, 0, .45, 8.7, 2.50, 1.11), .1)
+    for x in (-4, 4):
+        base = base.fuse(cyl(x, 0, -.64, .28, 1.09))
+    body(base, BLACK)
+    body(obround(8.30, 2.52, 1.56, 1.25), BLACK)
+    body(fillet(box(0, 0, 2.81, 6.65, .64, 3.70), .10), BLACK)
+    for side in (-1, 1):
+        for x in (-2.75, -1.25, -.75, -.25, .25, .75, 1.25, 2.75):
+            foot = box(x, side * 1.48, 0, .20, .73, .12)
+            bend = box(x, side * 1.175, .12, .20, .12, .33)
+            body(foot.fuse(bend).removeSplitter())
+            body(box(x, side * .335, 2.81, .20, .03, 3.40), GOLD)
 
 
 def inductor():
@@ -118,15 +152,21 @@ def inductor():
         body(box(sign * 3.51, 0, .12, .08, 3, 1.45))
 
 
-def so8():
-    body(fillet(box(0, 0, .18, 4.9, 3.9, 1.42), .12), BLACK)
-    body(cyl(-1.72, 1.15, 1.6, .28, .018), LIGHT)
-    for x in (-1.905, -.635, .635, 1.905):
-        for sign in (-1, 1):
-            lead = box(x, sign * 2.25, .72, .42, .60, .2)
-            bend = box(x, sign * 2.45, .20, .42, .20, .52)
-            foot = box(x, sign * 2.675, 0, .42, .65, .2)
-            body(lead.fuse(bend).fuse(foot).removeSplitter())
+def to220():
+    # Infineon IRF4905PbF p.8. Modelled with 4.25 mm exposed lead above PCB
+    # for the wide shoulders. Seating and final trimmed length can vary.
+    body(fillet(box(.67, 0, 4.25, 4.20, 10.4, 8.72), .12), BLACK)
+    # Conductive drain tab on the +X side. Through hole axis parallel to X.
+    tab = box(2.405, 0, 12.97, 1.27, 10.4, 6.32)
+    hole = Part.makeCylinder(1.83, 2, V(1.5, 0, 16.55), V(1, 0, 0))
+    for y in (-5.2, 5.2):
+        tab = tab.cut(Part.makeCylinder(.58, 2, V(1.5, y, 17.1), V(1, 0, 0)))
+    body(tab.cut(hole))
+    body(box(2.905, 0, 6.25, .27, 9.8, 6.72))
+    for y in (-2.54, 0, 2.54):
+        lead = box(0, y, -3, .50, .81, 3.45)
+        shoulder = box(0, y, .45, .50, 1.27, 3.8)
+        body(lead.fuse(shoulder).removeSplitter())
 
 
 def diode(length, width, height, span, lead):
@@ -146,7 +186,9 @@ def chip(length, width, height, rgb):
 
 MODELS = {
     "C381116": jack, "C474892": terminal, "C49257": header, "C93716": relay,
-    "C2982822": polymer, "C2983092": inductor, "C16072": so8,
+    "C48970442": polymer, "C2983092": inductor, "C2564": to220,
+    "C5291559": vertical_usb,
+    "C19077410": lambda: diode(2.7, 1.6, 1.15, 3.7, .61),
     "C57525": lambda: chip(3.175, 1.65, .66, LIGHT),
     "C910830": lambda: chip(3.3, 1.7, 1.6, (.25, .39, .22)),
     "C12891": lambda: chip(3.2, 1.6, 1.6, (.65, .43, .26)),
@@ -176,7 +218,7 @@ def build(folder, selected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("codes", nargs="*", help="only replace these models, e.g. C2982822")
+    parser.add_argument("codes", nargs="*", help="only replace these models, e.g. C48970442")
     selected = parser.parse_args().codes or list(MODELS)
     if not set(selected) <= MODELS.keys():
         parser.error("unknown model code")

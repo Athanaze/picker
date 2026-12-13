@@ -24,9 +24,9 @@ def loading():
     total = 2 * (converter + lamp + coil)
     loads = {
         "JACK": {"J2.1": total, "F1.1": -total},
-        "FUSED": {"F1.2": total, **{f"Q1.{p}": -total / 4 for p in range(5, 9)}},
-        "VIN": {f"Q1.{p}": total / 3 for p in range(1, 4)},
-        "GND": {"J2.2": -total, "U1.23": 0},
+        "FUSED": {"F1.2": total, "Q1.2": -total},
+        "VIN": {"Q1.3": total, "C20.1": 0, "D8.1": 0},
+        "GND": {"J2.2": -total, "U1.23": 0, "C20.2": 0, "R54.2": 0},
     }
     for i, rail in enumerate(["PAN6", "TILT6"]):
         k, f, u, j, servo = f"K{i+1}", f"F{i+2}", f"U{i+3}", f"J{i+3}", f"J{i+5}"
@@ -152,12 +152,14 @@ def summarize(results):
     def mv(n, r):
         return results[n]["mV"][r]
 
-    def mean(n, rr):
-        return np.mean([mv(n, r) for r in rr])
-
-    jack = -mv("JACK", "F1.1") - mean("FUSED", [f"Q1.{p}" for p in range(5, 9)])
-    origin = mean("VIN", [f"Q1.{p}" for p in range(1, 4)])
-    summary = {"total_mW": round(sum(n["loss_mW"] for n in results.values()), 3)}
+    jack = -mv("JACK", "F1.1") - mv("FUSED", "Q1.2")
+    origin = mv("VIN", "Q1.3")
+    summary = {
+        "total_mW": round(sum(n["loss_mW"] for n in results.values()), 3),
+        "jack_to_q1_drain_mV": round(jack, 3),
+        "q1_source_to_d8_mV": round(origin - mv("VIN", "D8.1"), 3),
+        "jack_to_c20_copper_mV": round(jack + origin - mv("VIN", "C20.1") + mv("GND", "C20.2"), 3),
+    }
     for i, rail in enumerate(["PAN6", "TILT6"]):
         j, u = f"J{i+5}", f"U{i+3}"
         vin = jack + origin - mv("VIN", u + ".3") + mv("GND", u + ".1")

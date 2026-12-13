@@ -27,6 +27,17 @@ for fp in board.Footprints():
         if dx and dy and pad.GetAttribute() != pcb.PAD_ATTRIB_NPTH:
             holes.append((net, xy, dx, dy, ref))
 
+# Ensure the board actually uses the revised TO-220 and radial parts. The
+# distributed mesh must inject current on the barrel rings of these pads.
+plated = {ref: net for net, _, _, _, ref in holes}
+for pin, expected in {"Q1.1": "GATE", "Q1.2": "FUSED", "Q1.3": "VIN",
+                      "C20.1": "VIN", "C20.2": "GND"}.items():
+    if plated.get(pin) != expected:
+        raise ValueError(f"{pin} must have a plated drill on {expected}")
+for pin in ("D8.2", "R54.1"):
+    if pads[pin][0] != "GATE":
+        raise ValueError(f"{pin} must be on the protected gate")
+
 tracks = board.Tracks()
 for i in range(len(tracks)):
     t = tracks[i]
