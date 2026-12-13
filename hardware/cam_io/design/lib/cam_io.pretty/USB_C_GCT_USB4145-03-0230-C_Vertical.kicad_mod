@@ -22,7 +22,7 @@
 			)
 		)
 	)
-	(attr smd)
+	(attr through_hole)
 	(fp_rect
 		(start -4.47 -1.845)
 		(end 4.47 1.845)

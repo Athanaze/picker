@@ -216,7 +216,7 @@
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start 3.5 -3.65)
+			(start 3.5 -3.45)
 			(end 3.5 2.8)
 			(stroke
 				(width 0.15)
@@ -226,8 +226,8 @@
 			(uuid "76c1e7cd-a0d1-5ee9-afc7-508b26ca3e15")
 		)
 		(fp_line
-			(start -3.5 -3.65)
-			(end 3.5 -3.65)
+			(start -3.5 -3.45)
+			(end 3.5 -3.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -236,7 +236,7 @@
 			(uuid "3a5b8307-90fc-5751-b0a7-147e15a78224")
 		)
 		(fp_line
-			(start -3.5 -3.65)
+			(start -3.5 -3.45)
 			(end -3.5 2.8)
 			(stroke
 				(width 0.15)
@@ -393,26 +393,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "f9227a2e-f7f5-53e8-a076-86432ee976c1")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ed82ba6d-c369-535a-ba56-d0cf2d2a89b3")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -422,7 +402,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "ec07f54c-a5b1-51a4-8b31-5e099e87c34b")
+			(uuid "ca3b5957-dbb7-5417-92eb-873dedfdf9ee")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -433,12 +413,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "32269592-57f8-5274-b4a3-e8d743a0f512")
+			(uuid "f9227a2e-f7f5-53e8-a076-86432ee976c1")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "1de0b592-6b6f-5271-a916-1edffdeab385")
+			(uuid "ed82ba6d-c369-535a-ba56-d0cf2d2a89b3")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -570,26 +550,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "54fdd7d3-3643-5f52-befe-c50d9257c7dd")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "db1292c5-e370-5f5f-a737-4c5a037e0c3d")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -599,7 +559,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "a8d22618-fdb5-5015-b0cc-a1dc714d815f")
+			(uuid "3a706071-ef24-51b5-80c5-ea4410daa4b2")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -610,12 +570,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "a2415d6a-6763-54f0-bea0-02224751d231")
+			(uuid "54fdd7d3-3643-5f52-befe-c50d9257c7dd")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "13c211fb-561f-5849-a153-de5bf8717817")
+			(uuid "db1292c5-e370-5f5f-a737-4c5a037e0c3d")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -747,26 +707,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "32038b23-638e-5e87-a34e-0f4985a4c2ae")
-		)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "a868bf2b-5787-52ea-ad75-928a230f6e9a")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -776,7 +716,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "03107595-593b-516d-b0da-7b039c9fba37")
+			(uuid "5ba9ef37-7f0c-524c-894a-3331ad3b4a11")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -787,12 +727,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "3195da36-4aed-5ed8-b654-d1f28e527298")
+			(uuid "a868bf2b-5787-52ea-ad75-928a230f6e9a")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
-			(uuid "f5ac4a6c-41e9-526a-bccd-ebd1c9acd04d")
+			(uuid "32038b23-638e-5e87-a34e-0f4985a4c2ae")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -924,26 +864,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "3cd8d6f4-9b54-5c88-8384-52fb0cd79fef")
-		)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "71305f72-55ff-51fc-ad94-d6526cedff99")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -953,7 +873,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "2b0b11e5-287b-5e99-b57a-b0fed04fccf0")
+			(uuid "1ebdd414-fc0b-5260-8843-7bdcf45f89f2")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -964,12 +884,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "e601c57e-a4f8-5d30-868a-3a782cec23f2")
+			(uuid "3cd8d6f4-9b54-5c88-8384-52fb0cd79fef")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "98a62dc4-306e-5e35-a18e-b50c73587b62")
+			(uuid "71305f72-55ff-51fc-ad94-d6526cedff99")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -1101,26 +1021,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "f0d6f594-fd8f-5c8f-9c64-03d0be7df2f7")
-		)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "7f52d6e5-022a-5e0c-abcb-129efb561a83")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -1130,7 +1030,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "364d1ce1-4638-5113-b2f3-f82c2f931d35")
+			(uuid "e93f8843-359b-5fb4-98cb-340e4f46832c")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -1141,12 +1041,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "dcd70f5b-b1fb-5e9b-8e35-f164cc9f7f82")
+			(uuid "f0d6f594-fd8f-5c8f-9c64-03d0be7df2f7")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "4c3436f8-d2df-5cc3-8a17-bc4402fafd27")
+			(uuid "7f52d6e5-022a-5e0c-abcb-129efb561a83")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -1278,26 +1178,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.14058 -0.51)
-			(end 0.14058 -0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "eb889b8f-dd50-5f4b-b055-d2ec6069ae16")
-		)
-		(fp_line
-			(start -0.14058 0.51)
-			(end 0.14058 0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "34cb8165-cca8-506b-825b-8d63e644d34f")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -1307,7 +1187,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "b23db11c-1678-5024-b80d-d4a749e80f2f")
+			(uuid "6c3e6161-972c-5069-9245-00e84e685b4b")
 		)
 		(fp_rect
 			(start -0.8 -0.4)
@@ -1318,12 +1198,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "add0d5e7-776d-5fd6-a709-224c4cc543db")
+			(uuid "eb889b8f-dd50-5f4b-b055-d2ec6069ae16")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "beedd83b-5101-566c-af98-b7f5f87d0c2b")
+			(uuid "34cb8165-cca8-506b-825b-8d63e644d34f")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -1587,26 +1467,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "c96d583d-fa0a-5804-a9c8-7785d3e6fec3")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "3e2d5373-98c4-5d40-a7d7-225f000771e0")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -1616,7 +1476,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "1db90794-2666-50aa-8782-5d72854be80e")
+			(uuid "6410a695-7f9b-566f-a245-c6d15ecb3236")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -1627,12 +1487,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "012377e1-7157-5c61-8482-65d1cea35d48")
+			(uuid "c96d583d-fa0a-5804-a9c8-7785d3e6fec3")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "aaf6f6f8-d2c5-5a97-8ec8-021b884f6497")
+			(uuid "3e2d5373-98c4-5d40-a7d7-225f000771e0")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -1764,26 +1624,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "0f5fce58-1a54-56db-8ff0-2841dc434630")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "489315ee-1946-5038-aaee-aee78307a5a2")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -1793,7 +1633,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "46fa6458-d6a5-56a9-9dba-42c7eaa9f825")
+			(uuid "86a90515-6541-5f31-ac2a-62ddec91d37a")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -1804,12 +1644,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "d4511da3-7555-59a8-9a04-62c709c03f42")
+			(uuid "0f5fce58-1a54-56db-8ff0-2841dc434630")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "dc3c11a5-9472-541d-be6a-704c91c942a6")
+			(uuid "489315ee-1946-5038-aaee-aee78307a5a2")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -2189,26 +2029,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "06d9cd5e-08f7-5e6d-ba02-0c93a1e9c10b")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "a43ee34f-2f18-5619-81b4-43aa3147265e")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -2218,7 +2038,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "286228a2-bb2e-5714-9137-f529b79c108c")
+			(uuid "6975befc-60e3-571b-b7b2-3c90fb2396ba")
 		)
 		(fp_rect
 			(start -0.8 -0.4125)
@@ -2229,12 +2049,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "68acf563-33d7-50f6-928b-09805dc50026")
+			(uuid "a43ee34f-2f18-5619-81b4-43aa3147265e")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
-			(uuid "7c08986b-a38b-548d-a4ff-9cb5659a9f30")
+			(uuid "06d9cd5e-08f7-5e6d-ba02-0c93a1e9c10b")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -2701,26 +2521,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "e2aa82f7-d05a-54d4-aee7-7cbd62ade1b1")
-		)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "79a2e23a-bd35-5107-8eed-2aa8e7cdf512")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -2730,7 +2530,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "22e109c1-a558-5189-b373-4191fe9e732f")
+			(uuid "c45ce766-7dfe-5790-8d9c-3a7958abcc0c")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -2741,12 +2541,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "0c23ba3d-69cb-5854-8caa-aa7e9a308b0e")
+			(uuid "79a2e23a-bd35-5107-8eed-2aa8e7cdf512")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 270)
 			(layer "F.Fab")
-			(uuid "cdd41878-4115-530e-9a39-bc0f1db596a3")
+			(uuid "e2aa82f7-d05a-54d4-aee7-7cbd62ade1b1")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -2878,26 +2678,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "6740a7cd-da65-5786-b7d0-fbf58a9a205c")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ec113884-6aa9-55cf-80e2-a344b2e535e0")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -2907,7 +2687,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "bf9a2d06-63d0-5743-be99-0d3e2cecfa67")
+			(uuid "f28d4f67-26d5-5010-b24c-8b1dbba14166")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -2918,12 +2698,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "b821fef3-3764-54fb-ace9-43fe4279a3dd")
+			(uuid "6740a7cd-da65-5786-b7d0-fbf58a9a205c")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "6b69e165-b0bd-5e79-97d7-fa0add2ccdc7")
+			(uuid "ec113884-6aa9-55cf-80e2-a344b2e535e0")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -3329,26 +3109,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "4df89691-40aa-54f5-a5d2-47cdb4c5dc9b")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "93bec3df-1deb-565d-a611-a5aa939cfd44")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -3358,7 +3118,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "35360779-ca10-574b-9109-0dcad24100d9")
+			(uuid "6069351b-5bf5-5e24-8496-fcc9d98be2d8")
 		)
 		(fp_rect
 			(start -0.8 -0.4125)
@@ -3369,12 +3129,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "9ecf37a1-0b8f-561d-88ab-10658a73d518")
+			(uuid "93bec3df-1deb-565d-a611-a5aa939cfd44")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
-			(uuid "b595442a-6b7b-5620-8bd1-dd8f5cccfda4")
+			(uuid "4df89691-40aa-54f5-a5d2-47cdb4c5dc9b")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -3922,26 +3682,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "4d058d47-845f-5423-833e-8b5451bc685a")
-		)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ca0f2ade-099b-5ae6-995c-edc0fd66a7d3")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -3951,7 +3691,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "0f3e0379-c44a-58b9-852b-58b15e312575")
+			(uuid "0ce564e8-d8e9-5d92-b65f-d98da0ac5876")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -3962,12 +3702,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "9f19ca38-7c6b-5c0a-9935-d488b7227937")
+			(uuid "4d058d47-845f-5423-833e-8b5451bc685a")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "eb079d25-380c-54fe-bcc5-e00348dcab44")
+			(uuid "ca0f2ade-099b-5ae6-995c-edc0fd66a7d3")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -4099,26 +3839,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ec9d2db6-ab19-5d51-a5f0-9286b0feca55")
-		)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "51194959-cc24-5356-9ad4-2d6a9ad7082b")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -4128,7 +3848,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "4dae97b0-5597-5db2-91fb-0d805d6671a9")
+			(uuid "22948284-83fc-5f0c-8e43-9c3b6f18c719")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -4139,12 +3859,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "f28a7f9a-0ce4-5af6-8c52-6ddf08f36613")
+			(uuid "51194959-cc24-5356-9ad4-2d6a9ad7082b")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
-			(uuid "ee3a91e5-f3ad-532f-8624-464e28776be0")
+			(uuid "ec9d2db6-ab19-5d51-a5f0-9286b0feca55")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -4276,26 +3996,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.14058 0.51)
-			(end 0.14058 0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "5e331486-d32e-53bb-a99e-de70ce4e2e4a")
-		)
-		(fp_line
-			(start -0.14058 -0.51)
-			(end 0.14058 -0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "9b2541eb-2d97-5fdb-84ef-b5c9190c0d1a")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -4305,7 +4005,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "459e2681-ecae-5b86-8d33-a6ba5da367df")
+			(uuid "9e6c30e5-f957-5d95-93d5-0b67190b17db")
 		)
 		(fp_rect
 			(start -0.8 -0.4)
@@ -4316,12 +4016,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "dda687d6-5da8-5c4a-9ce4-43cf435d65eb")
+			(uuid "9b2541eb-2d97-5fdb-84ef-b5c9190c0d1a")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 270)
 			(layer "F.Fab")
-			(uuid "6892a827-128a-5510-9826-26221128c749")
+			(uuid "5e331486-d32e-53bb-a99e-de70ce4e2e4a")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -4453,26 +4153,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "00612af0-f31d-5f78-b14f-a05a95152890")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "54c4f2fa-2cf4-530d-aa55-6fbed13de301")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -4482,7 +4162,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "165b4dfc-4bdc-54ea-b43a-e57701640462")
+			(uuid "d5a8bfa8-0f1e-52c5-9586-e27e4826ac26")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -4493,12 +4173,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "f3825129-8e5b-50ed-9d20-0ad0d218abbb")
+			(uuid "00612af0-f31d-5f78-b14f-a05a95152890")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "2e0a939f-18f8-58b3-a346-804b5b5bf5f8")
+			(uuid "54c4f2fa-2cf4-530d-aa55-6fbed13de301")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -5004,26 +4684,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "6704531e-e839-585c-b23b-d2960ad17f9b")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "4f21cc04-55c7-56f5-af83-b4c0e2888216")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -5033,7 +4693,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "248a1304-9b16-56d1-9c24-f486e6071dbc")
+			(uuid "af68638c-8f5e-5bb2-808d-e36832bce999")
 		)
 		(fp_rect
 			(start -0.8 -0.4125)
@@ -5044,12 +4704,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "61e1c29b-0ad3-527c-b6d4-3a63be29dd17")
+			(uuid "4f21cc04-55c7-56f5-af83-b4c0e2888216")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 270)
 			(layer "F.Fab")
-			(uuid "122fe37a-d993-5624-8637-b26fe41bfd45")
+			(uuid "6704531e-e839-585c-b23b-d2960ad17f9b")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -5089,7 +4749,7 @@
 	(footprint "cam_io:R_0402_1005Metric"
 		(layer "F.Cu")
 		(uuid "382cf5db-9b70-509f-9a7b-13d657e33a56")
-		(at 122.7 142.95)
+		(at 122.9 141.75)
 		(descr "Resistor SMD 0402 (1005 Metric), square (rectangular) end terminal, IPC-7351 nominal, (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "resistor")
 		(property "Reference" "R2"
@@ -5181,26 +4841,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "2eb31528-4b53-5e41-8222-ba4195352cf9")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "2ae0b31e-ba4e-51d0-bbe7-a6a79e1d9fde")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -5210,7 +4850,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "a2ffd58f-07f7-5f09-9d5b-30600729f59a")
+			(uuid "855ba35b-03f6-5200-a1e5-a04a8cba3198")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -5221,12 +4861,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "9034c5ef-6d1a-5557-9a6e-56f8e709ec69")
+			(uuid "2eb31528-4b53-5e41-8222-ba4195352cf9")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "90da5130-4c31-5ae2-9046-889d45e563cb")
+			(uuid "2ae0b31e-ba4e-51d0-bbe7-a6a79e1d9fde")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -5470,26 +5110,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.14058 0.51)
-			(end 0.14058 0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "62260bd2-839b-5de2-ace3-e8ab546082c9")
-		)
-		(fp_line
-			(start -0.14058 -0.51)
-			(end 0.14058 -0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "448c0233-4140-5063-af50-260f57bd0aa6")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -5499,7 +5119,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "f45167e6-f3b0-5d09-9ba2-4ba5cf80720c")
+			(uuid "57582836-2ec1-517a-8665-4f038d82eea0")
 		)
 		(fp_rect
 			(start -0.8 -0.4)
@@ -5510,12 +5130,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "c1c971ad-b771-5396-a3bf-139410e00674")
+			(uuid "448c0233-4140-5063-af50-260f57bd0aa6")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 270)
 			(layer "F.Fab")
-			(uuid "19342b44-685e-591d-b418-5982dd204208")
+			(uuid "62260bd2-839b-5de2-ace3-e8ab546082c9")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -5647,26 +5267,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "b6eaa6d9-9f32-59e1-bdb1-05fc053f281b")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "b136e188-0fea-5e84-98f4-76cb720e1bce")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -5676,7 +5276,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "31593251-33a0-5f46-962a-41d1f90349b9")
+			(uuid "c838464c-cecf-5910-bdb5-50502305c441")
 		)
 		(fp_rect
 			(start -0.8 -0.4125)
@@ -5687,12 +5287,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "88d3595b-5b10-5005-aa57-359d2d37611f")
+			(uuid "b136e188-0fea-5e84-98f4-76cb720e1bce")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
-			(uuid "2babe3f4-cf67-5681-8166-c3a22cb88d38")
+			(uuid "b6eaa6d9-9f32-59e1-bdb1-05fc053f281b")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -5824,26 +5424,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "d83303d3-e75f-5b07-b033-2cdfa9ba1464")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "4c6493a3-eb52-59ee-b07b-2c18615e152b")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -5853,7 +5433,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "635bc7a2-61d7-5413-be32-4b9c59699a2e")
+			(uuid "6d59ef02-8802-5735-868d-58de997e83d2")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -5864,12 +5444,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "69440746-93e6-5aca-8dd3-aa7eae80e004")
+			(uuid "d83303d3-e75f-5b07-b033-2cdfa9ba1464")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "cbfd37f4-7d85-54bc-83da-5360c085cfe9")
+			(uuid "4c6493a3-eb52-59ee-b07b-2c18615e152b")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -6001,26 +5581,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "6095c5be-b505-5a59-9cbb-b761a568cb21")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "e6cad74b-a9a9-5027-aa46-3162282bdaf4")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -6030,7 +5590,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "fb2de479-81ab-5415-ad01-8d29730edb6d")
+			(uuid "a05d5fa3-e976-56b7-b872-b34e420e57cf")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -6041,12 +5601,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "25420009-5a3d-526b-90a3-91e35a486d03")
+			(uuid "6095c5be-b505-5a59-9cbb-b761a568cb21")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "973d9218-3357-5ffd-9579-025fe3aa7e1e")
+			(uuid "e6cad74b-a9a9-5027-aa46-3162282bdaf4")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -6178,26 +5738,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "26020937-40e6-539a-8318-1ab2efa84e59")
-		)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "6cefb5ff-209d-5d31-84a8-aa04015cf969")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -6207,7 +5747,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "2b20c325-0838-5800-b470-fdeab544c7c4")
+			(uuid "49c299ff-d26a-5af9-bdfe-b59c3e37f22d")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -6218,12 +5758,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "91739c23-22f7-5098-84d6-2ebfaa8b9ade")
+			(uuid "26020937-40e6-539a-8318-1ab2efa84e59")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "f0589336-063b-5c4d-8fd3-745afa8968b2")
+			(uuid "6cefb5ff-209d-5d31-84a8-aa04015cf969")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -6339,7 +5879,7 @@
 		(path "/f593967c-46c7-51cb-af6c-f2efb5d27fec")
 		(sheetname "/")
 		(sheetfile "cam_io.kicad_sch")
-		(attr smd)
+		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -5.05 -1.9)
@@ -6831,26 +6371,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "443019b2-9b66-5dd4-8dc8-3b3ca9e16146")
-		)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "243bc960-ddf2-52ec-a83c-68a70c2129c7")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -6860,7 +6380,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "e4c114f0-f790-5be4-a110-e6bf3e44b9ce")
+			(uuid "71a0525e-a493-55a6-acf1-d31ddf18a646")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -6871,12 +6391,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "1c293975-5790-5385-b937-9cf9a967fe5d")
+			(uuid "443019b2-9b66-5dd4-8dc8-3b3ca9e16146")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "47141820-a8a9-5f26-93d4-cc246d939564")
+			(uuid "243bc960-ddf2-52ec-a83c-68a70c2129c7")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -7140,26 +6660,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ddfc58ef-60b0-5b20-a578-6f6a32c97a16")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "5a765ba0-8a05-509f-9f91-bb65bf161abc")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -7169,7 +6669,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "def74b96-b0f4-5aec-b203-46b1d55880c3")
+			(uuid "0a8368c0-5013-571a-b913-c361a0d20181")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -7180,12 +6680,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "ca33908d-536a-53d0-a8d4-e554b24321e4")
+			(uuid "ddfc58ef-60b0-5b20-a578-6f6a32c97a16")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "22b5372c-b4df-5d60-931e-4b1699b6d7ab")
+			(uuid "5a765ba0-8a05-509f-9f91-bb65bf161abc")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -7317,26 +6817,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "3dfbb1d9-2c73-592d-9fa2-278416021945")
-		)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "b9bdf9bf-31cb-5d49-bf55-e55cca3b1861")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -7346,7 +6826,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "03d3c92a-1365-51ed-b4be-8c4949ef0a1f")
+			(uuid "d82d3c24-3ff1-52a5-99ad-9404805dba52")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -7357,12 +6837,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "266a766a-35de-573a-b16b-ad2ea70c049d")
+			(uuid "b9bdf9bf-31cb-5d49-bf55-e55cca3b1861")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 270)
 			(layer "F.Fab")
-			(uuid "da72af99-b81e-5d78-81ec-fd10b9105582")
+			(uuid "3dfbb1d9-2c73-592d-9fa2-278416021945")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -7874,26 +7354,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "1fe43233-4863-50c0-885f-367bd0690e7b")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "1568b4b3-9095-54cd-86e2-fa13356ba3c6")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -7903,7 +7363,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "f2b2f402-5389-566e-9d60-d316b16be19a")
+			(uuid "61489554-032c-5c13-bc41-fd2c998ab146")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -7914,12 +7374,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "1a6dfefe-c5a8-5ad2-a719-bc94d35a3851")
+			(uuid "1fe43233-4863-50c0-885f-367bd0690e7b")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "6206d294-0b3f-5dac-a298-92632c45e85c")
+			(uuid "1568b4b3-9095-54cd-86e2-fa13356ba3c6")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -8051,26 +7511,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "13861eb4-6a95-56a2-bf48-7b975ab3ce6b")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "e4754bec-bb9d-525d-9730-1d9b6475c95b")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -8080,7 +7520,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "8c2859a9-628d-5eed-a12e-bb82d96caa6b")
+			(uuid "c9cef199-bf9a-5b60-8019-39cfe2a20e03")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -8091,12 +7531,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "04e956db-bc46-51da-9f95-8d37c6e92780")
+			(uuid "13861eb4-6a95-56a2-bf48-7b975ab3ce6b")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "ae99bb6b-994d-5bc8-8af5-9952c367f1fc")
+			(uuid "e4754bec-bb9d-525d-9730-1d9b6475c95b")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -8390,26 +7830,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "2af306c0-ef98-5320-a2db-a58099289671")
-		)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "aea34fba-5a65-5384-831f-e2d40222802a")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -8419,7 +7839,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "df8c527d-052e-5b1d-8b3f-ce13383583a7")
+			(uuid "e346b720-719d-58ad-8f4c-e8a97c752d57")
 		)
 		(fp_rect
 			(start -0.8 -0.4125)
@@ -8430,12 +7850,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "22e9bfaa-b001-5f47-ae15-8db9fbf0798e")
+			(uuid "2af306c0-ef98-5320-a2db-a58099289671")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "27cc5133-6f6c-537c-894f-a31d763238a6")
+			(uuid "aea34fba-5a65-5384-831f-e2d40222802a")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -8740,26 +8160,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.14058 -0.51)
-			(end 0.14058 -0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "e290933f-9af1-571a-953b-68516d2a6d33")
-		)
-		(fp_line
-			(start -0.14058 0.51)
-			(end 0.14058 0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "b7779589-cb85-59ad-9329-98edf1092afd")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -8769,7 +8169,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "4cf30080-d89d-5ded-bd72-4ffe78ae3200")
+			(uuid "f7f5d720-89d2-59b5-8f3e-f9bd9b59c971")
 		)
 		(fp_rect
 			(start -0.8 -0.4)
@@ -8780,12 +8180,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "5f9b80b7-ce7c-51f6-b0e0-2b1dac0de18f")
+			(uuid "e290933f-9af1-571a-953b-68516d2a6d33")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "77bdab9e-7301-5824-974a-563c69ced6dd")
+			(uuid "b7779589-cb85-59ad-9329-98edf1092afd")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -9250,26 +8650,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "8cb488f9-3672-532b-9814-9a683e38816e")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ea1ac122-76d5-5db4-8cb1-84b51705f6f7")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -9279,7 +8659,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "7fb3eecc-e058-5766-8869-08f9c4e79d7c")
+			(uuid "d08f8a04-0db8-5572-939b-0b56819eef0d")
 		)
 		(fp_rect
 			(start -0.8 -0.4125)
@@ -9290,12 +8670,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "ec1d883e-965c-5b13-b7af-d8a3c6b510d8")
+			(uuid "ea1ac122-76d5-5db4-8cb1-84b51705f6f7")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
-			(uuid "bef09686-a50b-50bd-922d-364838d9b1fe")
+			(uuid "8cb488f9-3672-532b-9814-9a683e38816e")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -9600,26 +8980,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "4769b8d6-1f6a-5b29-a2d5-a71ae66cef36")
-		)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "a471367f-b363-55c8-ad84-6dd5841a994b")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -9629,7 +8989,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "564725e9-62e1-59c5-a79a-aa549f4f5f3f")
+			(uuid "4fb7f22d-922f-51e5-8285-6a16c1e00a22")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -9640,12 +9000,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "af952eed-464e-5d2b-bc95-a270cb1ae907")
+			(uuid "4769b8d6-1f6a-5b29-a2d5-a71ae66cef36")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "ad5e7d92-fc5a-58d0-8b3e-61e59495bd08")
+			(uuid "a471367f-b363-55c8-ad84-6dd5841a994b")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -9777,26 +9137,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "317d7928-2144-555d-956b-dde03eb3f290")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "6dcc735f-399d-5d51-9036-372ece9de009")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -9806,7 +9146,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "88a58d09-850c-5253-9aac-9b4ee4108505")
+			(uuid "ef173851-6344-5f4c-871c-ae71deec0861")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -9817,12 +9157,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "d7842741-67b2-5d2f-9873-8f83aadfe6ad")
+			(uuid "317d7928-2144-555d-956b-dde03eb3f290")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "d78e31d8-0085-59ac-83f3-8ab061b8218d")
+			(uuid "6dcc735f-399d-5d51-9036-372ece9de009")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -9954,26 +9294,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.14058 -0.51)
-			(end 0.14058 -0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "2497a1ee-da30-515b-88f7-1b8f44cad6b4")
-		)
-		(fp_line
-			(start -0.14058 0.51)
-			(end 0.14058 0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "1715dcbe-2236-5fad-ac2c-7f17f4987de9")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -9983,7 +9303,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "ea039730-56c5-52a8-8aba-77da786d1a97")
+			(uuid "4508b83f-7042-52b5-b18b-d6b7cb6c65f4")
 		)
 		(fp_rect
 			(start -0.8 -0.4)
@@ -9994,12 +9314,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "7bdd6796-82c6-5a17-9136-3edcddb03a85")
+			(uuid "2497a1ee-da30-515b-88f7-1b8f44cad6b4")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "3c024d55-e5bf-5262-8cff-5d03d9fb1cfb")
+			(uuid "1715dcbe-2236-5fad-ac2c-7f17f4987de9")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -10131,26 +9451,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "5121f363-05bb-5f26-8ee1-f19c2282c1dc")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "e64bace4-3994-57fb-9852-1c7f2b7c7b38")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -10160,7 +9460,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "2afa05fc-7284-500e-a1ac-54e26405efc1")
+			(uuid "d509f2e9-af32-5a8c-97d6-dd57c11bfc4d")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -10171,12 +9471,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "dd943a35-3f60-5576-b8c0-0b53590c9c7e")
+			(uuid "5121f363-05bb-5f26-8ee1-f19c2282c1dc")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "47fecb7a-6100-55df-a74c-e0073bc11203")
+			(uuid "e64bace4-3994-57fb-9852-1c7f2b7c7b38")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -10308,26 +9608,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "4353236b-bd0f-5991-9a72-934b3486f4ab")
-		)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "6b2ac200-eed6-5ae5-aaab-de5e7b019eba")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -10337,7 +9617,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "f76d8b39-a317-5968-9f1d-0d065ae3dca2")
+			(uuid "8286e800-421f-5517-960a-4fc655de4d4a")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -10348,12 +9628,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "a3963cac-6b06-54be-bbf2-0063d46275f7")
+			(uuid "4353236b-bd0f-5991-9a72-934b3486f4ab")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "ae2865dd-20fa-5faa-af7d-73e66f2add71")
+			(uuid "6b2ac200-eed6-5ae5-aaab-de5e7b019eba")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -10485,26 +9765,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "e646d928-4874-5698-a756-16878d4b0a3f")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "79c67f0b-acdb-51ed-9606-b388c9dd46a2")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -10514,7 +9774,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "3a6d9c45-2a34-5850-999a-847383cefa4d")
+			(uuid "75f8388d-bf32-5749-a52d-ae5009a85d61")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -10525,12 +9785,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "ddd1e9cb-ebc6-5298-a42d-6eb0ff39afce")
+			(uuid "e646d928-4874-5698-a756-16878d4b0a3f")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "9a98367e-f603-55fa-9645-a7eb898c4b98")
+			(uuid "79c67f0b-acdb-51ed-9606-b388c9dd46a2")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -10662,26 +9922,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "c34450dc-f42e-59df-b712-64b07496e20f")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "bf7e72b7-153f-5ab8-9429-c508c6b6aa05")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -10691,7 +9931,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "0561acc4-a846-596c-98e1-bc07b75e5f1f")
+			(uuid "d39295b0-fcf4-587f-8f1a-6de674e88d7c")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -10702,12 +9942,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "2d84657e-44c5-53d0-aae0-3bee0c08ef2f")
+			(uuid "c34450dc-f42e-59df-b712-64b07496e20f")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "a9d86c1b-df40-5030-9fd7-d2a9d844e5f5")
+			(uuid "bf7e72b7-153f-5ab8-9429-c508c6b6aa05")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -11376,26 +10616,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "f52574ff-f9c6-5b03-8483-32970d2d071b")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "de37108e-babd-5455-b64d-b0e0677a21a4")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -11405,7 +10625,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "8a0cd519-2dbc-573a-820f-c7eb5c421495")
+			(uuid "d7051215-84c5-5c92-9d40-55d8b550e4af")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -11416,12 +10636,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "3963d5d2-dbf8-5ac9-ab3e-8dd88935b5f3")
+			(uuid "f52574ff-f9c6-5b03-8483-32970d2d071b")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "013be195-bbdf-569b-b931-1023f2273edd")
+			(uuid "de37108e-babd-5455-b64d-b0e0677a21a4")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -11553,26 +10773,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "fb50ee83-7516-5e81-9bd8-d501455a8814")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "04e24ac7-a281-54ce-8463-5131dec1ed45")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -11582,7 +10782,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "46c59775-0f7e-5986-9bd9-84c19f038704")
+			(uuid "e1072c75-c2a3-5f8b-9cee-6a1649e3044d")
 		)
 		(fp_rect
 			(start -0.8 -0.4125)
@@ -11593,12 +10793,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "d4800a62-e618-5d48-875b-995eb8b1285e")
+			(uuid "04e24ac7-a281-54ce-8463-5131dec1ed45")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
-			(uuid "eeb7a8df-8bc3-5b87-8656-e64372d91238")
+			(uuid "fb50ee83-7516-5e81-9bd8-d501455a8814")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -11851,8 +11051,8 @@
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -1.75 -0.85)
-			(end -1.75 0.85)
+			(start -1.88 -0.98)
+			(end -1.88 0.98)
 			(stroke
 				(width 0.15)
 				(type solid)
@@ -11861,8 +11061,8 @@
 			(uuid "f15adf69-a3d8-5e7a-95c2-2d6cd491e336")
 		)
 		(fp_line
-			(start -1.75 -0.85)
-			(end 0.4 -0.85)
+			(start -1.88 -0.98)
+			(end 0.4 -0.98)
 			(stroke
 				(width 0.15)
 				(type solid)
@@ -11871,8 +11071,8 @@
 			(uuid "a3a68d6e-48ac-5b29-b890-3fb275169350")
 		)
 		(fp_line
-			(start -1.75 0.85)
-			(end 0.4 0.85)
+			(start -1.88 0.98)
+			(end 0.4 0.98)
 			(stroke
 				(width 0.15)
 				(type solid)
@@ -12026,26 +11226,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "7ee2c405-b09e-50c1-bac7-325cf1c277da")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "63ca0035-f884-54d1-b484-6c8cca53ef47")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -12055,7 +11235,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "f17411da-d5b9-515c-8df1-78fb6eefc694")
+			(uuid "8890b577-3197-52cc-89ce-9a8204cadd58")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -12066,12 +11246,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "d897d0cd-e89f-5831-b8b5-df03c47039e0")
+			(uuid "7ee2c405-b09e-50c1-bac7-325cf1c277da")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "3ef96bdf-c37f-5ac0-9213-25455e37cf51")
+			(uuid "63ca0035-f884-54d1-b484-6c8cca53ef47")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -12203,26 +11383,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.14058 0.51)
-			(end 0.14058 0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ef0b43d2-4bb7-56ab-bb94-d1e1e3c586c4")
-		)
-		(fp_line
-			(start -0.14058 -0.51)
-			(end 0.14058 -0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "0e33de0c-2b66-574c-9eb5-8f613d7512fb")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -12232,7 +11392,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "14b67415-a50e-53ff-928b-8b36067a8e6e")
+			(uuid "77ddf3de-8206-58d8-8c23-ea6cf3cf40b8")
 		)
 		(fp_rect
 			(start -0.8 -0.4)
@@ -12243,12 +11403,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "3964f25a-3041-5ad4-8e1c-336459e7eafe")
+			(uuid "0e33de0c-2b66-574c-9eb5-8f613d7512fb")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 270)
 			(layer "F.Fab")
-			(uuid "a684ea05-d728-5c1e-a99d-3a868d1fa14c")
+			(uuid "ef0b43d2-4bb7-56ab-bb94-d1e1e3c586c4")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -13216,26 +12376,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "845fe024-e38f-5a10-979a-6f58921ad94a")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "a5b62314-b1f1-5d9e-b570-30494ab0ecf1")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -13245,7 +12385,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "acf1116c-6958-5efd-90ae-150010258271")
+			(uuid "1cfae70b-7d01-5a58-a6a6-9094b0153ce7")
 		)
 		(fp_rect
 			(start -0.8 -0.4125)
@@ -13256,12 +12396,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "978c2db4-9b44-5ad4-9cce-6c1331b20294")
+			(uuid "a5b62314-b1f1-5d9e-b570-30494ab0ecf1")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
-			(uuid "8b609541-6017-5b2f-9078-a368e3e587dc")
+			(uuid "845fe024-e38f-5a10-979a-6f58921ad94a")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -13393,26 +12533,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "d6fa3519-2ef8-5f52-b25b-5b7ec84ff882")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "6d78c81d-7d6c-5e29-a580-60babba60f58")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -13422,7 +12542,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "0a0c254f-532f-5502-a779-36d7555b5c9c")
+			(uuid "465dd879-0335-51ca-94d8-c257f7980b5f")
 		)
 		(fp_rect
 			(start -0.8 -0.4125)
@@ -13433,12 +12553,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "7bb0287c-a5ca-537a-aeb8-72c597407aa6")
+			(uuid "6d78c81d-7d6c-5e29-a580-60babba60f58")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 270)
 			(layer "F.Fab")
-			(uuid "432e87d2-79bb-5ba0-b648-d5db71995920")
+			(uuid "d6fa3519-2ef8-5f52-b25b-5b7ec84ff882")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -13702,26 +12822,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "794b872a-9cc0-5039-82da-d9021f4acd51")
-		)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "acaf5f45-07da-52ba-a21b-f77aed7f6f30")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -13731,7 +12831,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "c3fb1163-67f7-57c5-9b99-07f6bd5fde8a")
+			(uuid "c9beecc4-056a-5de4-b985-1924891f2318")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -13742,12 +12842,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "e478a7ae-1549-5cd3-ab68-639ba22a3a8e")
+			(uuid "acaf5f45-07da-52ba-a21b-f77aed7f6f30")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 270)
 			(layer "F.Fab")
-			(uuid "1429c430-482f-5f75-ad39-7b6deadb26fc")
+			(uuid "794b872a-9cc0-5039-82da-d9021f4acd51")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -13879,26 +12979,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "5841c533-d6fb-561c-806a-03f75c65b0fa")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ba9eac63-7e82-51a2-9a1d-50c2a6c726dd")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -13908,7 +12988,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "6568e279-d645-5a23-a019-e96a9d1cc870")
+			(uuid "1461d25c-f81b-5c76-8b7a-2beb6b7f3746")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -13919,12 +12999,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "e03f1358-af7f-5672-92e1-9d900ee035e7")
+			(uuid "5841c533-d6fb-561c-806a-03f75c65b0fa")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "86d407dc-a496-5b25-a84e-e4873ee8b0c7")
+			(uuid "ba9eac63-7e82-51a2-9a1d-50c2a6c726dd")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -14056,26 +13136,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.14058 -0.51)
-			(end 0.14058 -0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "c7859555-62dc-54c3-9967-f292484e13b1")
-		)
-		(fp_line
-			(start -0.14058 0.51)
-			(end 0.14058 0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "aaf94c27-e278-5b81-92fd-05a8060184d9")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -14085,7 +13145,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "a6fd4cb1-9f8c-58b6-bc0a-a343fe5c6cef")
+			(uuid "f88b4a6e-b3bd-5a60-ad34-b3f07df33c09")
 		)
 		(fp_rect
 			(start -0.8 -0.4)
@@ -14096,12 +13156,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "428043ee-ad0b-5d6d-81c0-68141c662cb5")
+			(uuid "c7859555-62dc-54c3-9967-f292484e13b1")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "1e007ddd-b99f-5c3f-82ff-aea50c97cd9a")
+			(uuid "aaf94c27-e278-5b81-92fd-05a8060184d9")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -14233,26 +13293,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ea43e838-c0cf-5132-bbf0-5e8bfbb01b21")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "96d1fa2a-947c-52c6-83f6-931e4d67f928")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -14262,7 +13302,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "38ae88a8-789f-5bb7-9356-0eed48452c0d")
+			(uuid "eb5eb003-cc99-5a40-9099-fc1ba3de8e80")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -14273,12 +13313,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "01c7bcfb-aa5d-5ced-b242-6f543f4a3ff4")
+			(uuid "ea43e838-c0cf-5132-bbf0-5e8bfbb01b21")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "01817db8-cceb-58f2-9de7-784c853cecdf")
+			(uuid "96d1fa2a-947c-52c6-83f6-931e4d67f928")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -14658,26 +13698,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.14058 -0.51)
-			(end 0.14058 -0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "9f06805d-b9c7-5b03-baf5-256b284f61d0")
-		)
-		(fp_line
-			(start -0.14058 0.51)
-			(end 0.14058 0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "19d28986-f25f-5d02-b1ca-31b99d3ffb97")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -14687,7 +13707,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "315bbd86-a6e7-5b3a-a92b-9b2ca6e39955")
+			(uuid "78c9dfca-0558-533c-8d2e-a1e861e7f7f6")
 		)
 		(fp_rect
 			(start -0.8 -0.4)
@@ -14698,12 +13718,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "4bf59679-04d8-5829-85ad-911cfc0c130b")
+			(uuid "9f06805d-b9c7-5b03-baf5-256b284f61d0")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "721bebc9-28ef-51fb-b625-a2dca3bc0b70")
+			(uuid "19d28986-f25f-5d02-b1ca-31b99d3ffb97")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -14835,26 +13855,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "3c752e01-45a0-5958-9b18-3c3129e7df4c")
-		)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "0ff1999a-19ca-5e0c-a992-fa307fa2b3ea")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -14864,7 +13864,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "88e3fe25-4cf6-5f17-8fd7-11620483a077")
+			(uuid "2b3f26cd-05ec-5c01-ab05-79a694f45965")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -14875,12 +13875,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "4b691d8a-05b7-5db4-8164-8ba1b21fa800")
+			(uuid "0ff1999a-19ca-5e0c-a992-fa307fa2b3ea")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
-			(uuid "8def680e-6db8-5406-ae3c-76a9ffe5bc7e")
+			(uuid "3c752e01-45a0-5958-9b18-3c3129e7df4c")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -15623,26 +14623,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ac4054f6-889d-5d29-a1eb-48ee946ab36d")
-		)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "0d425da1-ff49-5bff-b0dd-9139d6c7300c")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -15652,7 +14632,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "bd4e4caf-f0d8-54df-b901-758d15b7918f")
+			(uuid "d7eb720b-ac0d-5b92-ba2a-3085960408db")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -15663,12 +14643,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "32ba6874-7f39-5f4e-88e3-560295582a3e")
+			(uuid "ac4054f6-889d-5d29-a1eb-48ee946ab36d")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "7c6b6f2a-16d4-5836-a4f7-05209559f09f")
+			(uuid "0d425da1-ff49-5bff-b0dd-9139d6c7300c")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -15800,26 +14780,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "092f6184-cc72-53d9-a867-0e0f05eeb23f")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "d190e0cd-f92d-5cc1-a4fd-4462cfa67e59")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -15829,7 +14789,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "5ceca523-2733-5bb9-bc70-7f78d0e5beca")
+			(uuid "c391e359-c7ed-5e12-8216-87fb3ac4e869")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -15840,12 +14800,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "3f78d75c-7179-591d-8de0-571697460142")
+			(uuid "092f6184-cc72-53d9-a867-0e0f05eeb23f")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "34546e5b-82ac-5540-b192-882c59dd0f6f")
+			(uuid "d190e0cd-f92d-5cc1-a4fd-4462cfa67e59")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -16178,26 +15138,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "6aee4e4a-86d1-5bec-ac2c-37f85b7832bf")
-		)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "adb6ffcc-aa1f-5091-8e52-de9aa186780e")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -16207,7 +15147,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "de953b5a-9313-5d8d-85ce-e9eeb3ebe93d")
+			(uuid "62a9d1c8-5a85-54a8-943d-c643d467dc7a")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -16218,12 +15158,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "80d61b5d-4ce5-5f66-9d20-6b98f3b8093a")
+			(uuid "6aee4e4a-86d1-5bec-ac2c-37f85b7832bf")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "5f6ec8b6-e3e6-5e5e-bd92-9b187ea3593c")
+			(uuid "adb6ffcc-aa1f-5091-8e52-de9aa186780e")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -16830,26 +15770,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "5b40a55a-a0f2-5768-941b-ff3b432e3cab")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "a6029e35-bae2-5caa-ab29-58abaea6c899")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -16859,7 +15779,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "b0985e9f-52e5-58fe-8757-29f425654331")
+			(uuid "ddf136f8-d0e6-5217-aee1-aedd463a5b52")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -16870,12 +15790,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "647077cf-7b0b-5302-bd67-8e193f8c4070")
+			(uuid "5b40a55a-a0f2-5768-941b-ff3b432e3cab")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "1ebbc565-5529-5fd3-91a0-017d0a513552")
+			(uuid "a6029e35-bae2-5caa-ab29-58abaea6c899")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -17007,26 +15927,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "45aac1f4-7f18-5e73-b189-d592d1d797a1")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "10b485b4-b994-5edc-b606-553fc120aa1f")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -17036,7 +15936,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "f3eff2e9-4947-5625-a9ad-1fc915697b42")
+			(uuid "db3fb31d-74af-586f-a818-9ccd6f9a4aa5")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -17047,12 +15947,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "c87ab52c-953e-502c-bbec-6498ebfa0029")
+			(uuid "45aac1f4-7f18-5e73-b189-d592d1d797a1")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "8a267f97-34e9-5bc1-9d45-bcc53f6f62ca")
+			(uuid "10b485b4-b994-5edc-b606-553fc120aa1f")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -17184,26 +16084,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "037d8810-dbbe-56f4-99cb-5fa8ad640451")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "8b615a62-c3a7-5179-b3a9-ba8c73179e9e")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -17213,7 +16093,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "da44ac87-68a5-5bfb-aedc-43c0290107e2")
+			(uuid "2c2c61f4-a120-5fa3-8224-d07d8e888736")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -17224,12 +16104,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "71971a67-3ca1-535b-aed8-b6384c712b42")
+			(uuid "037d8810-dbbe-56f4-99cb-5fa8ad640451")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "43ccdd5d-a0f3-56f9-bedd-c0527fad0f05")
+			(uuid "8b615a62-c3a7-5179-b3a9-ba8c73179e9e")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -17564,26 +16444,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "87d980cb-af89-5df7-b73b-b6c7e99e4a19")
-		)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "d986ae48-6174-5a0a-ae88-9c1b86ceaa26")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -17593,7 +16453,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "0f540580-0bff-5ea7-bf36-bbe6641df09c")
+			(uuid "41f29019-a367-5ac1-a116-f043d80ffe3b")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -17604,12 +16464,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "40a8fca6-2e66-586b-a14e-466457edcced")
+			(uuid "d986ae48-6174-5a0a-ae88-9c1b86ceaa26")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
-			(uuid "38484a41-11e8-5944-8077-2fd7482d894a")
+			(uuid "87d980cb-af89-5df7-b73b-b6c7e99e4a19")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -18005,26 +16865,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "6616ce75-a75b-5e5d-ac15-207e341a8aad")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "c6900e43-f512-5300-b9c5-f86075b632ba")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -18034,7 +16874,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "dd034fff-ec78-5416-a2ee-901960ee0671")
+			(uuid "14f4fc32-8380-5b4f-8a04-1cb9e09fb7c0")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -18045,12 +16885,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "44ce09e9-d3ac-5854-9733-a9c70b24028b")
+			(uuid "6616ce75-a75b-5e5d-ac15-207e341a8aad")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "e640a1f2-a0ea-5d96-b7cd-91ac531f6cac")
+			(uuid "c6900e43-f512-5300-b9c5-f86075b632ba")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -18182,26 +17022,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "f1d20ff3-1ad1-5171-8dea-3f2f9fd5ec0e")
-		)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "badecfa6-c8d0-5e0a-ba9a-55ebcabab44e")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -18211,7 +17031,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "e5694617-1b03-5e6e-8acd-b39e851bc3c4")
+			(uuid "726c14a2-872f-5b5d-a8b8-16e1a5f9c766")
 		)
 		(fp_rect
 			(start -0.8 -0.4125)
@@ -18222,12 +17042,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "94bac937-114a-591e-a6ac-f5506e95d5f5")
+			(uuid "f1d20ff3-1ad1-5171-8dea-3f2f9fd5ec0e")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "1b0fceea-ca87-5e7a-8f1a-4c3a9a6049e5")
+			(uuid "badecfa6-c8d0-5e0a-ba9a-55ebcabab44e")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -18607,26 +17427,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "573428b6-6623-5064-a09f-007764d47995")
-		)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "1a90fd25-32d8-5ff7-93b1-564cea15e3bf")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -18636,7 +17436,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "27bb121e-3ad3-5afc-9854-1d7acc99cbb0")
+			(uuid "42a89fc0-c24f-5da1-b753-aeff7da53746")
 		)
 		(fp_rect
 			(start -0.8 -0.4125)
@@ -18647,12 +17447,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "ac4476aa-5d4e-5d48-9262-95f999b1a664")
+			(uuid "573428b6-6623-5064-a09f-007764d47995")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "205a5719-7cf0-532b-871c-01ff6e33a9b9")
+			(uuid "1a90fd25-32d8-5ff7-93b1-564cea15e3bf")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -18771,7 +17571,7 @@
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start 3.5 -3.65)
+			(start 3.5 -3.45)
 			(end 3.5 2.8)
 			(stroke
 				(width 0.15)
@@ -18781,8 +17581,8 @@
 			(uuid "8cf5293f-5b4f-5506-9cbc-49586751654b")
 		)
 		(fp_line
-			(start -3.5 -3.65)
-			(end 3.5 -3.65)
+			(start -3.5 -3.45)
+			(end 3.5 -3.45)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -18791,7 +17591,7 @@
 			(uuid "182cb340-7e63-5b99-8be7-a2ad0e6dd42e")
 		)
 		(fp_line
-			(start -3.5 -3.65)
+			(start -3.5 -3.45)
 			(end -3.5 2.8)
 			(stroke
 				(width 0.15)
@@ -19060,26 +17860,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "1b2ff34a-a879-5071-a4de-9f7c0b0e7296")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "bed924bf-2027-5472-8a06-1f4e918708ec")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -19089,7 +17869,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "9feef9e5-31b1-54ec-873d-8f60aedb9d90")
+			(uuid "a4730ccf-cc25-5cf6-828b-48837c145778")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -19100,12 +17880,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "f9bb0d91-07df-5980-8c6d-a8a1110721e8")
+			(uuid "1b2ff34a-a879-5071-a4de-9f7c0b0e7296")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "32f50f2e-8d82-5dbd-b104-771c89bcac56")
+			(uuid "bed924bf-2027-5472-8a06-1f4e918708ec")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -19237,26 +18017,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "56f10bf5-adcb-58b7-b6cc-a74b50466b50")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "27bec8e1-226c-5f11-a7de-d11b70c11ddf")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -19266,7 +18026,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "7a6058f5-1759-5816-a11c-382b650468c2")
+			(uuid "a99852b5-6dda-561a-9646-65cec75caa7f")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -19277,12 +18037,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "3af80524-3ccc-5a60-8bee-d7c6d3725267")
+			(uuid "56f10bf5-adcb-58b7-b6cc-a74b50466b50")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "db5240c4-19ce-57d7-8c0c-ee53d50f7655")
+			(uuid "27bec8e1-226c-5f11-a7de-d11b70c11ddf")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -19414,26 +18174,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "a9fbe452-03a5-5380-a2b6-a05ed7941bee")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "fe96211b-6936-5eb0-897b-f6f64b4b9a52")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -19443,7 +18183,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "cfb502e9-a125-5a1c-85fd-b58977da6e29")
+			(uuid "cea136e0-aa66-56b3-8d03-95da2fc72b8c")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -19454,12 +18194,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "cd246893-6dc8-5f65-80ea-d6bd708d470d")
+			(uuid "a9fbe452-03a5-5380-a2b6-a05ed7941bee")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "0a38625a-d595-5f3b-bfa7-6aec57b61f70")
+			(uuid "fe96211b-6936-5eb0-897b-f6f64b4b9a52")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -19591,26 +18331,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "57e47854-a29d-5673-8988-aae837ae3e13")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "4118340a-014f-5974-ac72-051431e14914")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -19620,7 +18340,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "ceb9cad3-4bac-53c6-8c9c-e7063d279f6d")
+			(uuid "8705cc59-2537-5f30-a38f-26a9ee93a34e")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -19631,12 +18351,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "8f2c6866-758f-5bc1-a90c-2eb840f685f6")
+			(uuid "57e47854-a29d-5673-8988-aae837ae3e13")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "0a88217b-ffa2-5828-82a5-1d32cea134ed")
+			(uuid "4118340a-014f-5974-ac72-051431e14914")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -19768,26 +18488,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "84605596-49bf-5668-880d-87e5e64ba012")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "87ef6882-e40f-5b2a-953b-9801cefdb967")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -19797,7 +18497,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "b9e6f006-ee5b-5cf1-81e4-55d2c5cef878")
+			(uuid "9c777523-8eea-5234-8e18-20c88c1fcce0")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -19808,12 +18508,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "c53ea575-5fd0-5b53-8cf6-30870ec69fb3")
+			(uuid "84605596-49bf-5668-880d-87e5e64ba012")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "2f6e8b03-fbdd-54fb-afa6-595fe20f317f")
+			(uuid "87ef6882-e40f-5b2a-953b-9801cefdb967")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -20847,26 +19547,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "31c3dd70-1865-5d51-94eb-6d1dc82c0e5a")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "64ed2deb-ffd6-5e35-8c0f-0bb5c875279c")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -20876,7 +19556,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "2f9fd610-0364-5990-83ce-296e9d5203d3")
+			(uuid "8f0e6b2a-0111-5766-8721-dcb95e5aca16")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -20887,12 +19567,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "8623e0a4-3ecf-569e-8db1-53c0dc882aec")
+			(uuid "31c3dd70-1865-5d51-94eb-6d1dc82c0e5a")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "bb3abbf9-45e9-599c-9099-e595d06ab6ed")
+			(uuid "64ed2deb-ffd6-5e35-8c0f-0bb5c875279c")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -21024,26 +19704,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "bb701871-f2ca-5749-b591-aac131b88f76")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "47a9ec1e-d4f8-5d8c-9775-5db647325c5d")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -21053,7 +19713,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "4631647a-2368-5759-bf93-9b18b8236093")
+			(uuid "6328480a-be81-5de8-a92b-105068aaa909")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -21064,12 +19724,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "a675cabc-b1dc-54a4-a281-23f42f897ad6")
+			(uuid "bb701871-f2ca-5749-b591-aac131b88f76")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "7b37f17d-3181-5333-981b-f485b0200ac1")
+			(uuid "47a9ec1e-d4f8-5d8c-9775-5db647325c5d")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -21201,26 +19861,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "db3c6986-58dc-50ec-856a-ea1c433ed92e")
-		)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "f09dbee1-79e5-5576-874b-093584b708f6")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -21230,7 +19870,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "7231d01e-1720-5c43-9ec9-6a9b4e7d12c4")
+			(uuid "806a33e3-e1fa-5eda-93fb-00f02bb4f81e")
 		)
 		(fp_rect
 			(start -0.8 -0.4125)
@@ -21241,12 +19881,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "f5d07313-36fa-510e-be34-e52d9e7ce35a")
+			(uuid "db3c6986-58dc-50ec-856a-ea1c433ed92e")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "f80048dc-526c-5c83-8f9c-8073d5844e66")
+			(uuid "f09dbee1-79e5-5576-874b-093584b708f6")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -21378,26 +20018,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "85a147be-301d-5537-a416-cf5faaf31dfb")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "e6644419-046b-5e02-996c-9fdc5f353135")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -21407,7 +20027,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "40997a59-f191-5900-a034-993bab1d7f4f")
+			(uuid "e73caf06-be90-5b8d-a56e-918b1bf8d170")
 		)
 		(fp_rect
 			(start -0.8 -0.4125)
@@ -21418,12 +20038,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "bd37c3dd-f3a5-59fa-be49-121019c2a916")
+			(uuid "e6644419-046b-5e02-996c-9fdc5f353135")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
-			(uuid "93a8c6bd-9546-5b81-8129-18e67fa9bbb1")
+			(uuid "85a147be-301d-5537-a416-cf5faaf31dfb")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -21555,26 +20175,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "61925cc5-a554-5f15-957a-d916208f5a3f")
-		)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "70adb071-88ca-553b-b4c7-91f6770e87ff")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -21584,7 +20184,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "9380a8d5-5312-5035-be56-7b9cac85160e")
+			(uuid "403cbb3f-18a5-508d-b168-704c076a7792")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -21595,12 +20195,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "4d813571-d0c0-5ca4-a4a9-3852ab565460")
+			(uuid "61925cc5-a554-5f15-957a-d916208f5a3f")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "958bd14a-30eb-5695-91d1-262a00447a8a")
+			(uuid "70adb071-88ca-553b-b4c7-91f6770e87ff")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -22766,26 +21366,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "d78092e5-e55d-5561-8a03-1ae6286f3812")
-		)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "262d5774-09bf-5ff5-8970-5a7b22caa64d")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -22795,7 +21375,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "0bad859f-8638-57aa-87d2-d03239a63a1f")
+			(uuid "e53bb484-0126-54cc-9fd6-24f85280e5bb")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -22806,12 +21386,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "7ef14f14-909f-565d-aafb-86e54f29dd8b")
+			(uuid "262d5774-09bf-5ff5-8970-5a7b22caa64d")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
-			(uuid "1b438674-c5ec-54ae-9651-947629b5fbd9")
+			(uuid "d78092e5-e55d-5561-8a03-1ae6286f3812")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -22943,26 +21523,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.237258 0.5225)
-			(end 0.237258 0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "3cb64b2f-1685-5161-acdb-b5a12925a53f")
-		)
-		(fp_line
-			(start -0.237258 -0.5225)
-			(end 0.237258 -0.5225)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "aa3d498e-afab-59a1-b91f-3ca85f723c92")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -22972,7 +21532,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "373ca2a1-dbe5-5d91-85ac-9ac1ab46e917")
+			(uuid "b72a500c-2434-5a58-b835-721d8feab9c5")
 		)
 		(fp_rect
 			(start -0.8 -0.4125)
@@ -22983,12 +21543,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "e26c4cc5-a3ed-5ef2-af9a-ae9c2645942b")
+			(uuid "aa3d498e-afab-59a1-b91f-3ca85f723c92")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
-			(uuid "d0000b3a-0bc1-52de-89dd-c270a47006a9")
+			(uuid "3cb64b2f-1685-5161-acdb-b5a12925a53f")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -23120,26 +21680,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "6c146012-7b9d-59f9-a1bc-ce920aaef9ec")
-		)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "fe342ad1-6e97-570a-aa9a-94eef2fbd206")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -23149,7 +21689,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "10c0b72b-9b46-59fc-a002-011967f010f7")
+			(uuid "10b4bf37-eb0f-5fd5-8d92-2fd23b404bfa")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -23160,12 +21700,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "241ef16b-bc9d-505f-bcba-d8f9e7845467")
+			(uuid "fe342ad1-6e97-570a-aa9a-94eef2fbd206")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
-			(uuid "85e0788a-ac3d-59bb-bc29-d4c3d2282cec")
+			(uuid "6c146012-7b9d-59f9-a1bc-ce920aaef9ec")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -23541,26 +22081,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "0f1f8f30-a062-55c2-a5eb-42b69aa1f701")
-		)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "3379447e-a423-52ab-9f7c-f1ebebaf7e48")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -23570,7 +22090,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "d7d5f368-0d2d-556b-babe-a68a7a7f59d9")
+			(uuid "aee09e11-0f7b-558c-96c6-965bdb81e31e")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -23581,12 +22101,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "e69f5105-d46a-5508-a4e0-28d2eb5c40f2")
+			(uuid "0f1f8f30-a062-55c2-a5eb-42b69aa1f701")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "d08f71be-51ee-5a95-8bf0-61e0451626cf")
+			(uuid "3379447e-a423-52ab-9f7c-f1ebebaf7e48")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -23705,8 +22225,8 @@
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
-			(start -2.3 -1.85)
-			(end -2.3 -0.95)
+			(start -2.3 -1.78)
+			(end -2.3 -1.14)
 			(stroke
 				(width 0.15)
 				(type default)
@@ -23728,7 +22248,7 @@
 			(center 0 0)
 			(end 3.5 0)
 			(stroke
-				(width 0.12)
+				(width 0.15)
 				(type default)
 			)
 			(fill no)
@@ -23750,7 +22270,7 @@
 			(center 0 0)
 			(end 3.15 0)
 			(stroke
-				(width 0.12)
+				(width 0.15)
 				(type default)
 			)
 			(fill no)
@@ -24263,26 +22783,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "541fc09d-7dda-5f83-9324-159198bbfa51")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "994f1a8c-f82b-5851-9fc4-bbcb8d4a6d98")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -24292,7 +22792,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "0239afd5-b250-5a28-9fe5-367c17d890d4")
+			(uuid "28a0959d-79ec-547e-8728-f84129853ff1")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -24303,12 +22803,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "2862f9dc-defe-53e9-9cc7-c8a27fbb3892")
+			(uuid "541fc09d-7dda-5f83-9324-159198bbfa51")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "ceaac6b2-a310-52e9-a4ab-ac905cc9a8e1")
+			(uuid "994f1a8c-f82b-5851-9fc4-bbcb8d4a6d98")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -24440,26 +22940,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.107836 -0.36)
-			(end 0.107836 -0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "52638dff-aa5d-587c-bd6c-6990454ac368")
-		)
-		(fp_line
-			(start -0.107836 0.36)
-			(end 0.107836 0.36)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "a7385863-86f7-5e65-8b9e-6cedd015993b")
-		)
 		(fp_rect
 			(start -0.91 -0.46)
 			(end 0.91 0.46)
@@ -24469,7 +22949,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "23734b77-7688-5519-b2c9-949914507ff8")
+			(uuid "a9c9f1f5-1960-526f-937b-d35447f1603b")
 		)
 		(fp_rect
 			(start -0.5 -0.25)
@@ -24480,12 +22960,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "251a8550-a376-5dbe-a31c-1e774137b970")
+			(uuid "52638dff-aa5d-587c-bd6c-6990454ac368")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "71326f3c-66c3-5e7b-8ba7-eff135a9ab53")
+			(uuid "a7385863-86f7-5e65-8b9e-6cedd015993b")
 			(effects
 				(font
 					(size 0.25 0.25)
@@ -24617,26 +23097,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.14058 -0.51)
-			(end 0.14058 -0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "0f086ecf-e4b2-557e-afd1-d85bcb4db37c")
-		)
-		(fp_line
-			(start -0.14058 0.51)
-			(end 0.14058 0.51)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "0a956e93-529e-5de1-a372-37694c5fd9ee")
-		)
 		(fp_rect
 			(start -1.375 -0.625)
 			(end 1.375 0.625)
@@ -24646,7 +23106,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "15724cfb-9aa4-55bb-9e56-6950356f52e7")
+			(uuid "8b7a42de-1de4-5859-a5c0-f6c99e91b261")
 		)
 		(fp_rect
 			(start -0.8 -0.4)
@@ -24657,12 +23117,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "7c0de471-4a73-5c91-a3da-747f04b3e108")
+			(uuid "0f086ecf-e4b2-557e-afd1-d85bcb4db37c")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
-			(uuid "02667cdc-be38-5556-9db3-b8f30454f983")
+			(uuid "0a956e93-529e-5de1-a372-37694c5fd9ee")
 			(effects
 				(font
 					(size 0.4 0.4)
@@ -24794,26 +23254,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "8fe6ce46-c883-5ed1-8e79-1877ef227345")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "54a26790-ee22-544a-993d-c7dc1ae3e303")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -24823,7 +23263,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "72f42907-65c4-5e82-ac40-d0765d6b7286")
+			(uuid "4721c687-8a4c-5e45-ad0f-2791e3133208")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -24834,12 +23274,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "60755c76-86aa-5609-a63d-31c417b279bb")
+			(uuid "8fe6ce46-c883-5ed1-8e79-1877ef227345")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "b5fa327a-12c5-52ca-8894-eaa3f1655409")
+			(uuid "54a26790-ee22-544a-993d-c7dc1ae3e303")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -25122,26 +23562,6 @@
 		(sheetfile "cam_io.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
-		(fp_line
-			(start -0.153641 -0.38)
-			(end 0.153641 -0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "053fd635-fa2e-563d-9e4d-e340c290d9f4")
-		)
-		(fp_line
-			(start -0.153641 0.38)
-			(end 0.153641 0.38)
-			(stroke
-				(width 0.15)
-				(type solid)
-			)
-			(layer "F.SilkS")
-			(uuid "ef1e5958-1724-5d45-8f1b-96a81633e0ef")
-		)
 		(fp_rect
 			(start -0.93 -0.47)
 			(end 0.93 0.47)
@@ -25151,7 +23571,7 @@
 			)
 			(fill no)
 			(layer "F.CrtYd")
-			(uuid "3692e003-acd1-5a6d-96cf-76f7a0ea05d2")
+			(uuid "096cec20-88d0-5fe9-a9a1-3d8a55d10ba2")
 		)
 		(fp_rect
 			(start -0.525 -0.27)
@@ -25162,12 +23582,12 @@
 			)
 			(fill no)
 			(layer "F.Fab")
-			(uuid "bfc9b7be-f83a-5572-a440-0da9b0eaf508")
+			(uuid "053fd635-fa2e-563d-9e4d-e340c290d9f4")
 		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
-			(uuid "7732249c-bb6e-54ba-b93b-3f415f797885")
+			(uuid "ef1e5958-1724-5d45-8f1b-96a81633e0ef")
 			(effects
 				(font
 					(size 0.26 0.26)
@@ -26241,9 +24661,9 @@
 		)
 	)
 	(gr_text "S1"
-		(at 92.8 61.5 0)
+		(at 92.62 61.5 0)
 		(layer "F.SilkS")
-		(uuid "e2f49e02-4f23-5eaa-9036-38d5a93001cf")
+		(uuid "5e6893c3-a045-50c5-9a33-b918d8c43c0f")
 		(effects
 			(font
 				(size 1 1)
@@ -26252,9 +24672,9 @@
 		)
 	)
 	(gr_text "S2"
-		(at 92.8 72.5 0)
+		(at 92.62 72.5 0)
 		(layer "F.SilkS")
-		(uuid "63f34c1b-a343-560e-9e2e-3602230a7e7f")
+		(uuid "aff66d20-a42c-5adb-be9f-43da8fd1ec37")
 		(effects
 			(font
 				(size 1 1)
@@ -26263,9 +24683,9 @@
 		)
 	)
 	(gr_text "S3"
-		(at 92.8 83.5 0)
+		(at 92.62 83.5 0)
 		(layer "F.SilkS")
-		(uuid "93a672ac-9a3f-57db-a402-6f9c0efe1811")
+		(uuid "af9ea9af-767e-5ebc-8dc0-654e3021cd2f")
 		(effects
 			(font
 				(size 1 1)
@@ -26274,9 +24694,9 @@
 		)
 	)
 	(gr_text "S4"
-		(at 92.8 94.5 0)
+		(at 92.62 94.5 0)
 		(layer "F.SilkS")
-		(uuid "109a044e-ec52-531f-a4d7-f08a860acc1a")
+		(uuid "e146e3c8-5990-5d7d-9cc2-26cb22d0c5c3")
 		(effects
 			(font
 				(size 1 1)
@@ -26285,9 +24705,9 @@
 		)
 	)
 	(gr_text "S5"
-		(at 92.8 105.5 0)
+		(at 92.62 105.5 0)
 		(layer "F.SilkS")
-		(uuid "7f08cbad-5f5c-581b-87fb-4665f63993a9")
+		(uuid "a8095d24-c89e-5d4d-bca2-44e8b2c597ed")
 		(effects
 			(font
 				(size 1 1)
@@ -26296,9 +24716,9 @@
 		)
 	)
 	(gr_text "S6"
-		(at 92.8 116.5 0)
+		(at 92.62 116.5 0)
 		(layer "F.SilkS")
-		(uuid "3e738994-e937-547e-81a5-b0cd2f185397")
+		(uuid "30bc56d0-303d-5eb8-bbac-df201e24dbeb")
 		(effects
 			(font
 				(size 1 1)
@@ -26307,9 +24727,9 @@
 		)
 	)
 	(gr_text "S7"
-		(at 92.8 127.5 0)
+		(at 92.62 127.5 0)
 		(layer "F.SilkS")
-		(uuid "36ee35f0-adac-5cbd-bf5d-4e26ddebfd67")
+		(uuid "169dc7d7-c7df-5f11-a65b-01480c64f6a9")
 		(effects
 			(font
 				(size 1 1)
@@ -26318,9 +24738,9 @@
 		)
 	)
 	(gr_text "S8"
-		(at 92.8 138.5 0)
+		(at 92.62 138.5 0)
 		(layer "F.SilkS")
-		(uuid "9acbb27d-fb2a-5aa0-a5c8-082f7c85dcf9")
+		(uuid "2b913107-23a7-5c24-939b-886f71ed5846")
 		(effects
 			(font
 				(size 1 1)
@@ -26406,9 +24826,9 @@
 		)
 	)
 	(gr_text "G"
-		(at 109.5 63.65 0)
+		(at 109.5 63.59 0)
 		(layer "F.SilkS")
-		(uuid "b9e9c265-f779-50af-8a77-20296ed9d094")
+		(uuid "3f1297e4-9ab3-5e7e-94b6-c1e5b414734f")
 		(effects
 			(font
 				(size 1 1)
@@ -26417,9 +24837,9 @@
 		)
 	)
 	(gr_text "+"
-		(at 113 63.65 0)
+		(at 113 63.59 0)
 		(layer "F.SilkS")
-		(uuid "2a8d4afc-4ca3-572d-905e-099f1d4d218b")
+		(uuid "9f80db4d-e6bd-5751-ab33-46ffcd049d30")
 		(effects
 			(font
 				(size 1 1)
@@ -26472,9 +24892,9 @@
 		)
 	)
 	(gr_text "G"
-		(at 127.5 63.65 0)
+		(at 127.5 63.59 0)
 		(layer "F.SilkS")
-		(uuid "74321071-1dc5-5686-95bc-70f319ef408e")
+		(uuid "86935e26-0fb7-5dff-b11d-14690d18647a")
 		(effects
 			(font
 				(size 1 1)
@@ -26505,9 +24925,9 @@
 		)
 	)
 	(gr_text "+"
-		(at 131 63.65 0)
+		(at 131 63.59 0)
 		(layer "F.SilkS")
-		(uuid "501a4dc3-4c85-5698-9df1-c8c61908bbf1")
+		(uuid "7b331eda-3edd-5f17-aa02-c9ee768202bc")
 		(effects
 			(font
 				(size 1 1)
@@ -28315,14 +26735,6 @@
 		(uuid "7428f0c4-7078-5290-9768-c75c57983686")
 	)
 	(via
-		(at 123.21 142.15)
-		(size 0.6)
-		(drill 0.3)
-		(layers "F.Cu" "B.Cu")
-		(net "/GND")
-		(uuid "76a3c512-6510-5f69-ac68-0d3f43be880d")
-	)
-	(via
 		(at 108.45 125.35)
 		(size 0.6)
 		(drill 0.3)
@@ -28849,6 +27261,14 @@
 		(layers "F.Cu" "B.Cu")
 		(net "/GND")
 		(uuid "da1eb6c1-20a8-568d-8a95-a40f13d04a2b")
+	)
+	(via
+		(at 123.41 140.95)
+		(size 0.6)
+		(drill 0.3)
+		(layers "F.Cu" "B.Cu")
+		(net "/GND")
+		(uuid "dd45788c-a841-5233-940b-32a60985863d")
 	)
 	(via
 		(at 167 137)
@@ -29571,6 +27991,30 @@
 		(uuid "6d83e9c2-23ed-58ad-9353-6865c2d118b3")
 	)
 	(segment
+		(start 121.65 142.95)
+		(end 122.39 142.21)
+		(width 0.19)
+		(layer "F.Cu")
+		(net "/CC2")
+		(uuid "2144a8eb-f0b3-55f0-b93c-f64a51b6e58b")
+	)
+	(segment
+		(start 117.57 142.95)
+		(end 121.65 142.95)
+		(width 0.19)
+		(layer "F.Cu")
+		(net "/CC2")
+		(uuid "666bca85-0cbe-5a9e-bf4b-f4d53be984f0")
+	)
+	(segment
+		(start 122.39 142.21)
+		(end 122.39 141.75)
+		(width 0.19)
+		(layer "F.Cu")
+		(net "/CC2")
+		(uuid "bd4874fc-c942-5be4-ba72-9780a5e100e1")
+	)
+	(segment
 		(start 117.25 142.63)
 		(end 117.57 142.95)
 		(width 0.19)
@@ -29585,14 +28029,6 @@
 		(layer "F.Cu")
 		(net "/CC2")
 		(uuid "c9bd782b-acfe-52fc-9e26-f31f92318dfc")
-	)
-	(segment
-		(start 117.57 142.95)
-		(end 122.19 142.95)
-		(width 0.19)
-		(layer "F.Cu")
-		(net "/CC2")
-		(uuid "e3815ca2-6867-576d-982c-3a61adc676b0")
 	)
 	(segment
 		(start 95.5 126.8)
@@ -34076,11 +32512,11 @@
 	)
 	(segment
 		(start 161.6 80.12)
-		(end 161.6 79)
+		(end 161.6 78.82)
 		(width 0.38)
 		(layer "B.Cu")
 		(net "/SW1")
-		(uuid "0168dfdb-ad3c-5cbf-bbe9-c761e5a1f94a")
+		(uuid "53f2afcf-ce09-582c-913b-c5d9d5e6e669")
 	)
 	(segment
 		(start 161.95 79)
@@ -34627,20 +33063,20 @@
 		(uuid "2499a37b-97ab-5f1d-a68c-8c850262bb6e")
 	)
 	(segment
+		(start 161.6 114.12)
+		(end 161.6 112.82)
+		(width 0.38)
+		(layer "B.Cu")
+		(net "/SW2")
+		(uuid "5aad7520-86c4-5657-b2a8-19a6ffdb21b6")
+	)
+	(segment
 		(start 160.12 115.6)
 		(end 161.6 114.12)
 		(width 0.38)
 		(layer "B.Cu")
 		(net "/SW2")
 		(uuid "60a00f0c-bb9b-51b9-8227-b80ebf8c14e9")
-	)
-	(segment
-		(start 161.6 114.12)
-		(end 161.6 113)
-		(width 0.38)
-		(layer "B.Cu")
-		(net "/SW2")
-		(uuid "a1aa9a08-4a7a-5d3f-943f-529f0d18f66b")
 	)
 	(segment
 		(start 157.65 112.05)
@@ -35942,80 +34378,79 @@
 				(xy 85.88509 144.282094) (xy 85.880707 144.278013) (xy 85.721979 144.119285) (xy 85.717892 144.114895)
 				(xy 85.713979 144.110379) (xy 85.710226 144.105723) (xy 85.575692 143.926006) (xy 85.572282 143.921094)
 				(xy 85.569047 143.91606) (xy 85.565996 143.91092) (xy 85.458396 143.713869) (xy 85.455724 143.70853)
-				(xy 85.453229 143.703065) (xy 85.45094 143.697537) (xy 85.372498 143.487233) (xy 85.370607 143.481555)
-				(xy 85.370606 143.481551) (xy 85.368913 143.475787) (xy 85.367437 143.470001) (xy 85.361019 143.440499)
-				(xy 85.339589 143.341996) (xy 85.319713 143.250636) (xy 85.318653 143.244758) (xy 85.317801 143.238827)
-				(xy 85.317161 143.232876) (xy 85.31716 143.232867) (xy 85.313422 143.180617) (xy 85.300818 143.004448)
-				(xy 85.30066 143.00148) (xy 85.300607 143) (xy 94 143) (xy 94.0152 143.173598) (xy 94.015201 143.173604)
-				(xy 94.0152 143.173604) (xy 94.015204 143.17362) (xy 94.029398 143.226616) (xy 94.031875 143.235864)
-				(xy 94.0603 143.342) (xy 94.134 143.5) (xy 94.234 143.6428) (xy 94.3572 143.766) (xy 94.5 143.866)
-				(xy 94.658 143.9397) (xy 94.8264 143.9848) (xy 95 144) (xy 95.1736 143.9848) (xy 95.342 143.9397)
-				(xy 95.5 143.866) (xy 95.6428 143.766) (xy 95.766 143.6428) (xy 95.866 143.5) (xy 95.9397 143.342)
-				(xy 95.9848 143.1736) (xy 96 143) (xy 95.9848 142.8264) (xy 95.9397 142.658) (xy 95.866 142.5) (xy 95.766 142.3572)
-				(xy 95.6428 142.234) (xy 95.5 142.134) (xy 95.342 142.0603) (xy 95.31708 142.053626) (xy 95.173616 142.015203)
-				(xy 95.173595 142.015199) (xy 95.023391 142.002048) (xy 95 142) (xy 94.999999 142) (xy 94.830055 142.01488)
-				(xy 94.82806 142.014967) (xy 94.826346 142.015207) (xy 94.825689 142.015389) (xy 94.658704 142.060111)
-				(xy 94.658066 142.060276) (xy 94.658 142.060299) (xy 94.499998 142.134) (xy 94.357215 142.233988)
-				(xy 94.357196 142.234002) (xy 94.357193 142.234006) (xy 94.234006 142.357193) (xy 94.234002 142.357196)
-				(xy 94.233988 142.357215) (xy 94.134 142.499998) (xy 94.060299 142.658) (xy 94.060276 142.658066)
-				(xy 94.060111 142.658704) (xy 94.015204 142.826378) (xy 94.015201 142.826394) (xy 94.000138 142.998429)
-				(xy 94 143) (xy 85.300607 143) (xy 85.300583 142.999314) (xy 85.300584 142.999308) (xy 85.300582 142.999282)
-				(xy 85.300552 142.998429) (xy 85.3005 142.995477) (xy 85.3005 123.848183) (xy 87.7395 123.848183)
-				(xy 87.7395 123.85538) (xy 87.7395 127.55182) (xy 87.772764 127.632123) (xy 87.772764 127.632125)
-				(xy 87.772765 127.632125) (xy 87.779158 127.64756) (xy 89.132736 129.001138) (xy 89.149469 129.025036)
-				(xy 89.154414 129.035641) (xy 89.159421 129.092882) (xy 89.130869 129.136644) (xy 89.125317 129.141101)
-				(xy 89.104877 129.153203) (xy 89.040301 129.17995) (xy 89.040299 129.179951) (xy 88.881341 129.286163)
-				(xy 88.746163 129.421341) (xy 88.639951 129.5803) (xy 88.639949 129.580304) (xy 88.5668 129.756904)
-				(xy 88.566796 129.756913) (xy 88.566796 129.756915) (xy 88.566795 129.756918) (xy 88.545904 129.861944)
-				(xy 88.544838 129.867303) (xy 88.5295 129.944413) (xy 88.5295 130.135586) (xy 88.537637 130.176493)
-				(xy 88.562915 130.303578) (xy 88.566795 130.323081) (xy 88.566797 130.323087) (xy 88.574973 130.342826)
-				(xy 88.620117 130.451816) (xy 88.620118 130.451817) (xy 88.639954 130.499704) (xy 88.746163 130.658658)
-				(xy 88.881342 130.793837) (xy 89.040296 130.900046) (xy 89.216916 130.973204) (xy 89.404414 131.0105)
-				(xy 89.404415 131.0105) (xy 89.595585 131.0105) (xy 89.595586 131.0105) (xy 89.783084 130.973204)
-				(xy 89.959704 130.900046) (xy 90.118658 130.793837) (xy 90.253837 130.658658) (xy 90.360046 130.499704)
-				(xy 90.430786 130.328921) (xy 90.441187 130.310673) (xy 90.45193 130.296351) (xy 90.495187 130.26624)
-				(xy 90.502779 130.263981) (xy 90.526715 130.2605) (xy 95.051816 130.2605) (xy 95.051817 130.2605)
-				(xy 95.147561 130.220841) (xy 96.41283 128.955572) (xy 96.436721 128.938844) (xy 96.459189 128.928367)
-				(xy 96.494684 128.9205) (xy 96.993493 128.9205) (xy 97.022214 128.925563) (xy 97.031302 128.928871)
-				(xy 97.075319 128.965801) (xy 97.085301 129.02238) (xy 97.084783 129.02532) (xy 97.061454 129.070142)
-				(xy 94.252439 131.879159) (xy 94.252438 131.87916) (xy 94.179159 131.952436) (xy 94.17916 131.952436)
-				(xy 94.179159 131.952439) (xy 94.1395 132.048183) (xy 94.1395 135.413669) (xy 94.134431 135.442406)
-				(xy 94.131956 135.449204) (xy 94.095018 135.493217) (xy 94.038431 135.503189) (xy 93.991619 135.477784)
-				(xy 93.967376 135.451811) (xy 93.964337 135.450371) (xy 93.893264 135.379298) (xy 93.818609 135.342802)
-				(xy 93.78218 135.324993) (xy 93.782175 135.324992) (xy 93.782169 135.324991) (xy 93.782137 135.324985)
-				(xy 93.710177 135.3145) (xy 93.710166 135.3145) (xy 93.239842 135.3145) (xy 93.239827 135.314502)
-				(xy 93.167866 135.324985) (xy 93.167825 135.324991) (xy 93.167816 135.324994) (xy 93.056736 135.379297)
-				(xy 93.056731 135.379301) (xy 92.969136 135.466896) (xy 92.968153 135.469077) (xy 92.914993 135.577818)
-				(xy 92.914987 135.577854) (xy 92.914242 135.582964) (xy 92.905089 135.610653) (xy 92.899367 135.621285)
-				(xy 92.856475 135.659516) (xy 92.846368 135.66354) (xy 92.815294 135.6695) (xy 90.569309 135.6695)
-				(xy 90.540575 135.664432) (xy 90.52923 135.660302) (xy 90.485217 135.623368) (xy 90.481752 135.617366)
-				(xy 90.470499 135.575368) (xy 90.470499 135.143207) (xy 90.460607 135.093474) (xy 90.458651 135.089814)
-				(xy 90.456013 135.086599) (xy 90.422923 135.037077) (xy 90.408385 135.027363) (xy 90.391521 135.004363)
-				(xy 90.316791 134.9895) (xy 88.683209 134.9895) (xy 88.683207 134.9895) (xy 88.633474 134.999391)
-				(xy 88.62981 135.001349) (xy 88.626596 135.003987) (xy 88.577078 135.037075) (xy 88.539391 135.093475)
-				(xy 88.539391 135.093476) (xy 88.5295 135.143207) (xy 88.5295 136.776791) (xy 88.539391 136.826524)
-				(xy 88.541348 136.830187) (xy 88.543988 136.833403) (xy 88.577077 136.882923) (xy 88.591613 136.892636)
-				(xy 88.608478 136.915638) (xy 88.634649 136.920841) (xy 88.634651 136.920841) (xy 88.683209 136.9305)
-				(xy 90.31679 136.930499) (xy 90.366526 136.920607) (xy 90.422923 136.882923) (xy 90.460607 136.826526)
-				(xy 90.4705 136.776791) (xy 90.4705 136.34931) (xy 90.475564 136.320585) (xy 90.479695 136.309235)
-				(xy 90.516628 136.26522) (xy 90.516626 136.26522) (xy 90.52264 136.261748) (xy 90.564632 136.2505)
-				(xy 92.814178 136.2505) (xy 92.842905 136.255565) (xy 92.854252 136.259695) (xy 92.898268 136.296629)
-				(xy 92.903706 136.306048) (xy 92.914082 136.335932) (xy 92.914991 136.342173) (xy 92.914993 136.342179)
-				(xy 92.914993 136.34218) (xy 92.969297 136.453262) (xy 92.969298 136.453263) (xy 92.969299 136.453265)
-				(xy 92.9693 136.453266) (xy 93.056734 136.5407) (xy 93.167821 136.595007) (xy 93.239839 136.6055)
-				(xy 93.308492 136.605499) (xy 93.337218 136.610563) (xy 93.346303 136.61387) (xy 93.390321 136.650803)
-				(xy 93.4003 136.707389) (xy 93.4003 136.70739) (xy 93.399782 136.710328) (xy 93.376455 136.75514)
-				(xy 90.004163 140.127432) (xy 89.980263 140.144166) (xy 89.964705 140.15142) (xy 89.916434 140.158312)
-				(xy 89.912164 140.157655) (xy 89.892793 140.152238) (xy 89.80487 140.11582) (xy 89.804868 140.115819)
-				(xy 89.798519 140.113189) (xy 89.798517 140.113187) (xy 89.780503 140.105726) (xy 89.774968 140.105181)
-				(xy 89.615726 140.073506) (xy 89.615725 140.073506) (xy 89.595589 140.0695) (xy 89.595586 140.0695)
-				(xy 89.404414 140.0695) (xy 89.40441 140.0695) (xy 89.384275 140.073506) (xy 89.216921 140.106794)
-				(xy 89.216913 140.106796) (xy 89.216904 140.1068) (xy 89.040304 140.179949) (xy 89.0403 140.179951)
-				(xy 88.881341 140.286163) (xy 88.746163 140.421341) (xy 88.639951 140.5803) (xy 88.639949 140.580304)
-				(xy 88.5668 140.756904) (xy 88.566796 140.756913) (xy 88.566794 140.756921) (xy 88.555305 140.814683)
-				(xy 88.541918 140.881983) (xy 88.539426 140.89451) (xy 88.5295 140.944413) (xy 88.5295 141.135586)
-				(xy 88.544646 141.211731) (xy 88.566794 141.323077) (xy 88.566796 141.323084) (xy 88.623716 141.460505)
-				(xy 88.639952 141.499701) (xy 88.639953 141.499703) (xy 88.639954 141.499704) (xy 88.746163 141.658658)
+				(xy 85.453229 143.703065) (xy 85.45094 143.697537) (xy 85.372498 143.487233) (xy 85.370604 143.481543)
+				(xy 85.36892 143.475808) (xy 85.367437 143.469999) (xy 85.33959 143.342) (xy 85.339589 143.341996)
+				(xy 85.319713 143.250636) (xy 85.318653 143.244758) (xy 85.317801 143.238827) (xy 85.317161 143.232875)
+				(xy 85.31716 143.232867) (xy 85.313026 143.17508) (xy 85.300818 143.004446) (xy 85.30066 143.00148)
+				(xy 85.300607 142.999999) (xy 94 142.999999) (xy 94.0152 143.173602) (xy 94.015201 143.173607) (xy 94.015203 143.173613)
+				(xy 94.015596 143.175079) (xy 94.0156 143.175095) (xy 94.035051 143.247723) (xy 94.0603 143.342)
+				(xy 94.134 143.5) (xy 94.234 143.6428) (xy 94.3572 143.766) (xy 94.5 143.866) (xy 94.658 143.9397)
+				(xy 94.8264 143.9848) (xy 95 144) (xy 95.1736 143.9848) (xy 95.342 143.9397) (xy 95.5 143.866) (xy 95.6428 143.766)
+				(xy 95.766 143.6428) (xy 95.866 143.5) (xy 95.9397 143.342) (xy 95.9848 143.1736) (xy 96 143) (xy 95.9848 142.8264)
+				(xy 95.9397 142.658) (xy 95.866 142.5) (xy 95.766 142.3572) (xy 95.6428 142.234) (xy 95.5 142.134)
+				(xy 95.342 142.0603) (xy 95.31708 142.053626) (xy 95.173616 142.015203) (xy 95.173595 142.015199)
+				(xy 95.023391 142.002048) (xy 95 142) (xy 94.999999 142) (xy 94.830055 142.01488) (xy 94.82806 142.014967)
+				(xy 94.826346 142.015207) (xy 94.825689 142.015389) (xy 94.658704 142.060111) (xy 94.658066 142.060276)
+				(xy 94.658 142.060299) (xy 94.499998 142.134) (xy 94.357215 142.233988) (xy 94.357196 142.234002)
+				(xy 94.357193 142.234006) (xy 94.234006 142.357193) (xy 94.234002 142.357196) (xy 94.233988 142.357215)
+				(xy 94.134 142.499998) (xy 94.060299 142.658) (xy 94.060276 142.658066) (xy 94.060111 142.658704)
+				(xy 94.015204 142.826378) (xy 94.015201 142.826394) (xy 94 142.999999) (xy 85.300607 142.999999)
+				(xy 85.300583 142.999314) (xy 85.300584 142.999308) (xy 85.300582 142.999282) (xy 85.300552 142.998429)
+				(xy 85.3005 142.995477) (xy 85.3005 123.848183) (xy 87.7395 123.848183) (xy 87.7395 123.85538) (xy 87.7395 127.55182)
+				(xy 87.772764 127.632123) (xy 87.772764 127.632125) (xy 87.772765 127.632125) (xy 87.779158 127.64756)
+				(xy 89.132736 129.001138) (xy 89.149469 129.025036) (xy 89.154414 129.035641) (xy 89.159421 129.092882)
+				(xy 89.130869 129.136644) (xy 89.125317 129.141101) (xy 89.104877 129.153203) (xy 89.040301 129.17995)
+				(xy 89.040299 129.179951) (xy 88.881341 129.286163) (xy 88.746163 129.421341) (xy 88.639951 129.5803)
+				(xy 88.639949 129.580304) (xy 88.5668 129.756904) (xy 88.566796 129.756913) (xy 88.566796 129.756915)
+				(xy 88.566795 129.756918) (xy 88.545904 129.861944) (xy 88.544838 129.867303) (xy 88.5295 129.944413)
+				(xy 88.5295 130.135586) (xy 88.537637 130.176493) (xy 88.562915 130.303578) (xy 88.566795 130.323081)
+				(xy 88.566797 130.323087) (xy 88.574973 130.342826) (xy 88.620117 130.451816) (xy 88.620118 130.451817)
+				(xy 88.639954 130.499704) (xy 88.746163 130.658658) (xy 88.881342 130.793837) (xy 89.040296 130.900046)
+				(xy 89.216916 130.973204) (xy 89.404414 131.0105) (xy 89.404415 131.0105) (xy 89.595585 131.0105)
+				(xy 89.595586 131.0105) (xy 89.783084 130.973204) (xy 89.959704 130.900046) (xy 90.118658 130.793837)
+				(xy 90.253837 130.658658) (xy 90.360046 130.499704) (xy 90.430786 130.328921) (xy 90.441187 130.310673)
+				(xy 90.45193 130.296351) (xy 90.495187 130.26624) (xy 90.502779 130.263981) (xy 90.526715 130.2605)
+				(xy 95.051816 130.2605) (xy 95.051817 130.2605) (xy 95.147561 130.220841) (xy 96.41283 128.955572)
+				(xy 96.436721 128.938844) (xy 96.459189 128.928367) (xy 96.494684 128.9205) (xy 96.993493 128.9205)
+				(xy 97.022214 128.925563) (xy 97.031302 128.928871) (xy 97.075319 128.965801) (xy 97.085301 129.02238)
+				(xy 97.084783 129.02532) (xy 97.061454 129.070142) (xy 94.252439 131.879159) (xy 94.252438 131.87916)
+				(xy 94.179159 131.952436) (xy 94.17916 131.952436) (xy 94.179159 131.952439) (xy 94.1395 132.048183)
+				(xy 94.1395 135.413669) (xy 94.134431 135.442406) (xy 94.131956 135.449204) (xy 94.095018 135.493217)
+				(xy 94.038431 135.503189) (xy 93.991619 135.477784) (xy 93.967376 135.451811) (xy 93.964337 135.450371)
+				(xy 93.893264 135.379298) (xy 93.818609 135.342802) (xy 93.78218 135.324993) (xy 93.782175 135.324992)
+				(xy 93.782169 135.324991) (xy 93.782137 135.324985) (xy 93.710177 135.3145) (xy 93.710166 135.3145)
+				(xy 93.239842 135.3145) (xy 93.239827 135.314502) (xy 93.167866 135.324985) (xy 93.167825 135.324991)
+				(xy 93.167816 135.324994) (xy 93.056736 135.379297) (xy 93.056731 135.379301) (xy 92.969136 135.466896)
+				(xy 92.968153 135.469077) (xy 92.914993 135.577818) (xy 92.914987 135.577854) (xy 92.914242 135.582964)
+				(xy 92.905089 135.610653) (xy 92.899367 135.621285) (xy 92.856475 135.659516) (xy 92.846368 135.66354)
+				(xy 92.815294 135.6695) (xy 90.569309 135.6695) (xy 90.540575 135.664432) (xy 90.52923 135.660302)
+				(xy 90.485217 135.623368) (xy 90.481752 135.617366) (xy 90.470499 135.575368) (xy 90.470499 135.143207)
+				(xy 90.460607 135.093474) (xy 90.458651 135.089814) (xy 90.456013 135.086599) (xy 90.422923 135.037077)
+				(xy 90.408385 135.027363) (xy 90.391521 135.004363) (xy 90.316791 134.9895) (xy 88.683209 134.9895)
+				(xy 88.683207 134.9895) (xy 88.633474 134.999391) (xy 88.62981 135.001349) (xy 88.626596 135.003987)
+				(xy 88.577078 135.037075) (xy 88.539391 135.093475) (xy 88.539391 135.093476) (xy 88.5295 135.143207)
+				(xy 88.5295 136.776791) (xy 88.539391 136.826524) (xy 88.541348 136.830187) (xy 88.543988 136.833403)
+				(xy 88.577077 136.882923) (xy 88.591613 136.892636) (xy 88.608478 136.915638) (xy 88.634649 136.920841)
+				(xy 88.634651 136.920841) (xy 88.683209 136.9305) (xy 90.31679 136.930499) (xy 90.366526 136.920607)
+				(xy 90.422923 136.882923) (xy 90.460607 136.826526) (xy 90.4705 136.776791) (xy 90.4705 136.34931)
+				(xy 90.475564 136.320585) (xy 90.479695 136.309235) (xy 90.516628 136.26522) (xy 90.516626 136.26522)
+				(xy 90.52264 136.261748) (xy 90.564632 136.2505) (xy 92.814178 136.2505) (xy 92.842905 136.255565)
+				(xy 92.854252 136.259695) (xy 92.898268 136.296629) (xy 92.903706 136.306048) (xy 92.914082 136.335932)
+				(xy 92.914991 136.342173) (xy 92.914993 136.342179) (xy 92.914993 136.34218) (xy 92.969297 136.453262)
+				(xy 92.969298 136.453263) (xy 92.969299 136.453265) (xy 92.9693 136.453266) (xy 93.056734 136.5407)
+				(xy 93.167821 136.595007) (xy 93.239839 136.6055) (xy 93.308492 136.605499) (xy 93.337218 136.610563)
+				(xy 93.346303 136.61387) (xy 93.390321 136.650803) (xy 93.4003 136.707389) (xy 93.4003 136.70739)
+				(xy 93.399782 136.710328) (xy 93.376455 136.75514) (xy 90.004163 140.127432) (xy 89.980263 140.144166)
+				(xy 89.964705 140.15142) (xy 89.916434 140.158312) (xy 89.912164 140.157655) (xy 89.892793 140.152238)
+				(xy 89.80487 140.11582) (xy 89.804868 140.115819) (xy 89.798519 140.113189) (xy 89.798517 140.113187)
+				(xy 89.780503 140.105726) (xy 89.774968 140.105181) (xy 89.615726 140.073506) (xy 89.615725 140.073506)
+				(xy 89.595589 140.0695) (xy 89.595586 140.0695) (xy 89.404414 140.0695) (xy 89.40441 140.0695) (xy 89.384275 140.073506)
+				(xy 89.216921 140.106794) (xy 89.216913 140.106796) (xy 89.216904 140.1068) (xy 89.040304 140.179949)
+				(xy 89.0403 140.179951) (xy 88.881341 140.286163) (xy 88.746163 140.421341) (xy 88.639951 140.5803)
+				(xy 88.639949 140.580304) (xy 88.5668 140.756904) (xy 88.566796 140.756913) (xy 88.566794 140.756921)
+				(xy 88.555305 140.814683) (xy 88.541918 140.881983) (xy 88.539426 140.89451) (xy 88.5295 140.944413)
+				(xy 88.5295 141.135586) (xy 88.544646 141.211731) (xy 88.566794 141.323077) (xy 88.566796 141.323085)
+				(xy 88.566799 141.323094) (xy 88.637526 141.493844) (xy 88.639954 141.499704) (xy 88.746163 141.658658)
 				(xy 88.881342 141.793837) (xy 89.040296 141.900046) (xy 89.216916 141.973204) (xy 89.404414 142.0105)
 				(xy 89.404415 142.0105) (xy 89.595585 142.0105) (xy 89.595586 142.0105) (xy 89.783084 141.973204)
 				(xy 89.959704 141.900046) (xy 90.118658 141.793837) (xy 90.253837 141.658658) (xy 90.360046 141.499704)
@@ -36023,7 +34458,7 @@
 				(xy 98.1995 140.881977) (xy 98.1995 141.118021) (xy 98.230302 141.351985) (xy 98.230304 141.351999)
 				(xy 98.230305 141.352003) (xy 98.230307 141.352014) (xy 98.291394 141.579993) (xy 98.291397 141.58)
 				(xy 98.381715 141.798047) (xy 98.499724 142.002445) (xy 98.499731 142.002456) (xy 98.509511 142.015202)
-				(xy 98.509512 142.015202) (xy 98.544116 142.0603) (xy 98.600668 142.134) (xy 98.643408 142.189699)
+				(xy 98.509512 142.015202) (xy 98.626975 142.168284) (xy 98.634285 142.177811) (xy 98.643408 142.189699)
 				(xy 98.810301 142.356592) (xy 98.99755 142.500273) (xy 99.201951 142.618284) (xy 99.420007 142.708606)
 				(xy 99.647986 142.769693) (xy 99.881989 142.8005) (xy 99.881993 142.8005) (xy 100.118007 142.8005)
 				(xy 100.118011 142.8005) (xy 100.352014 142.769693) (xy 100.579993 142.708606) (xy 100.798049 142.618284)
@@ -36351,19 +34786,19 @@
 				(xy 116.884343 142.680499) (xy 116.884346 142.680499) (xy 116.887915 142.679788) (xy 116.893845 142.678608)
 				(xy 116.923017 142.677971) (xy 116.932511 142.679432) (xy 116.935466 142.679887) (xy 116.985229 142.706837)
 				(xy 116.992799 142.715281) (xy 117.007858 142.739206) (xy 117.024918 142.780391) (xy 117.02492 142.780394)
-				(xy 117.419606 143.17508) (xy 117.442375 143.184511) (xy 117.517189 143.2155) (xy 121.687044 143.2155)
-				(xy 121.715768 143.220564) (xy 121.7324 143.226617) (xy 121.770838 143.255108) (xy 121.772913 143.257871)
-				(xy 121.782587 143.274384) (xy 121.798594 143.310635) (xy 121.798596 143.310639) (xy 121.798597 143.31064)
-				(xy 121.87936 143.391403) (xy 121.983844 143.437537) (xy 121.997739 143.439148) (xy 122.002942 143.4405)
-				(xy 122.370617 143.4405) (xy 122.390412 143.4405) (xy 122.390057 143.439197) (xy 122.396151 143.437538)
-				(xy 122.396152 143.437537) (xy 122.396156 143.437537) (xy 122.50064 143.391403) (xy 122.581403 143.31064)
-				(xy 122.627537 143.206156) (xy 122.6305 143.180616) (xy 122.6305 142.719384) (xy 122.627537 142.693844)
-				(xy 122.581403 142.58936) (xy 122.50064 142.508597) (xy 122.500639 142.508596) (xy 122.500638 142.508595)
-				(xy 122.396153 142.462461) (xy 122.396155 142.462461) (xy 122.375425 142.460057) (xy 122.370619 142.4595)
-				(xy 122.370617 142.4595) (xy 122.009382 142.4595) (xy 122.00938 142.4595) (xy 122.004573 142.460057)
-				(xy 121.983844 142.462461) (xy 121.87936 142.508595) (xy 121.879359 142.508596) (xy 121.798597 142.589359)
-				(xy 121.798595 142.589361) (xy 121.784679 142.62088) (xy 121.768442 142.645113) (xy 121.756188 142.657882)
-				(xy 121.714612 142.681533) (xy 121.711242 142.682317) (xy 121.692218 142.6845) (xy 118.143666 142.6845)
+				(xy 117.419606 143.17508) (xy 117.442375 143.184511) (xy 117.517189 143.2155) (xy 117.51719 143.2155)
+				(xy 121.702812 143.2155) (xy 121.800394 143.17508) (xy 122.61508 142.360394) (xy 122.635177 142.311875)
+				(xy 122.647317 142.282565) (xy 122.65101 142.2784) (xy 122.659467 142.255164) (xy 122.659468 142.255165)
+				(xy 122.666615 142.235527) (xy 122.695111 142.197085) (xy 122.710123 142.185812) (xy 122.714229 142.177813)
+				(xy 122.781403 142.11064) (xy 122.827537 142.006156) (xy 122.8305 141.980616) (xy 122.8305 141.519384)
+				(xy 122.827537 141.493844) (xy 122.781403 141.38936) (xy 122.70064 141.308597) (xy 122.700639 141.308596)
+				(xy 122.700638 141.308595) (xy 122.596153 141.262461) (xy 122.596155 141.262461) (xy 122.575425 141.260057)
+				(xy 122.570619 141.2595) (xy 122.570617 141.2595) (xy 122.209382 141.2595) (xy 122.20938 141.2595)
+				(xy 122.204573 141.260057) (xy 122.183844 141.262461) (xy 122.07936 141.308595) (xy 121.998595 141.38936)
+				(xy 121.952461 141.493844) (xy 121.9495 141.519382) (xy 121.9495 141.980616) (xy 121.952461 142.006154)
+				(xy 121.989447 142.08992) (xy 121.989723 142.093617) (xy 122.008206 142.133255) (xy 122.013214 142.190495)
+				(xy 122.013213 142.190499) (xy 122.011419 142.197193) (xy 121.989679 142.234845) (xy 121.575101 142.649424)
+				(xy 121.551203 142.666157) (xy 121.528743 142.67663) (xy 121.493245 142.6845) (xy 118.143666 142.6845)
 				(xy 118.114932 142.679432) (xy 118.110918 142.677971) (xy 118.105847 142.676125) (xy 118.061833 142.639188)
 				(xy 118.051859 142.582604) (xy 118.053631 142.572556) (xy 118.056718 142.563624) (xy 118.05852 142.554568)
 				(xy 118.0705 142.49434) (xy 118.0705 141.52931) (xy 118.075564 141.500585) (xy 118.079695 141.489235)
@@ -36389,7 +34824,7 @@
 				(xy 177.1995 140.881977) (xy 177.1995 141.118021) (xy 177.230302 141.351985) (xy 177.230304 141.351999)
 				(xy 177.230305 141.352003) (xy 177.230307 141.352014) (xy 177.291394 141.579993) (xy 177.291397 141.58)
 				(xy 177.381715 141.798047) (xy 177.499724 142.002445) (xy 177.499731 142.002456) (xy 177.509511 142.015202)
-				(xy 177.509512 142.015202) (xy 177.544116 142.0603) (xy 177.600668 142.134) (xy 177.643408 142.189699)
+				(xy 177.509512 142.015202) (xy 177.626975 142.168284) (xy 177.634285 142.177811) (xy 177.643408 142.189699)
 				(xy 177.810301 142.356592) (xy 177.99755 142.500273) (xy 178.201951 142.618284) (xy 178.420007 142.708606)
 				(xy 178.647986 142.769693) (xy 178.881989 142.8005) (xy 178.881993 142.8005) (xy 179.118007 142.8005)
 				(xy 179.118011 142.8005) (xy 179.352014 142.769693) (xy 179.579993 142.708606) (xy 179.798049 142.618284)

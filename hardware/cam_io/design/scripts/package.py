@@ -1,7 +1,9 @@
 """Produce the 3-file handoff, then re-read the archived copper and reconstruct its connectivity."""
 import csv,hashlib,math,os,sys,zipfile,warnings,tempfile,collections
+from dataclasses import replace
 from pathlib import Path
 import gerbonara as gn
+from gerbonara import graphic_objects as go
 from gerbonara import graphic_primitives as gp
 from shapely.geometry import Polygon,Point,LineString
 from shapely.ops import unary_union
@@ -30,10 +32,10 @@ def unpack(path,expected,folder):
             data=z.read(f.name)
             if f.exists():assert f.read_bytes()==data,f
             (folder/f.name).write_bytes(data)
-def shape(p):
+def shape(p,quad_segs=32):
     assert p.polarity_dark
-    if isinstance(p,gp.Circle):return Point(p.x,p.y).buffer(p.r,quad_segs=32)
-    if isinstance(p,gp.Line):return LineString([(p.x1,p.y1),(p.x2,p.y2)]).buffer(p.width/2,quad_segs=32)
+    if isinstance(p,gp.Circle):return Point(p.x,p.y).buffer(p.r,quad_segs=quad_segs)
+    if isinstance(p,gp.Line):return LineString([(p.x1,p.y1),(p.x2,p.y2)]).buffer(p.width/2,quad_segs=quad_segs)
     if isinstance(p,gp.Rectangle):p=p.to_arc_poly()
     assert isinstance(p,gp.ArcPoly) and not any(p.arc_centers)
     return Polygon(p.outline).buffer(0)
@@ -41,6 +43,58 @@ def layer(d,k):
     return gn.GerberFile.open(d/('cam_io-'+k+'.gbr'))
 def copper(d,k):
     return unary_union([shape(p) for o in layer(d,k).objects for p in o.to_primitives()])
+
+def silk_audit(d,side):
+    """Check JLCPCB legend rules on plotted ink, including text, arcs and filled marks."""
+    limit = .150  # mm, both line width and distance to the edge of a mask opening
+    silk = layer(d,side+'_Silkscreen').objects
+    mask = layer(d,side+'_Mask').objects
+    assert silk and mask and all(o.unit == gn.utils.MM for o in (*silk,*mask))
+    # KiCad subtracts exactly the mask flashes from the legend. A clipped stroke
+    # would leave zero clearance. Measure the original stroke and flag it too.
+    clear = [replace(o,polarity_dark=True) for o in silk if not o.polarity_dark]
+    if clear and clear != mask:
+        raise ValueError(f'{side}: unexpected negative legend geometry, review plot polarity')
+    openings = [unary_union([shape(p,128) for p in o.to_primitives()]) for o in mask]
+    tree = STRtree(openings)
+    issues = []
+    min_width = min_gap = math.inf
+    for o in silk:
+        if not o.polarity_dark:
+            continue
+        if isinstance(o,(go.Line,go.Arc)):
+            # KiCad stroke fonts plot as lines. Measure from the path, then
+            # deduct the aperture radius for round-ended strokes and curves.
+            if not hasattr(o.aperture,'diameter'):
+                raise ValueError(f'{side}: unsupported legend stroke aperture {o.aperture}')
+            width = o.aperture.diameter
+            min_width = min(min_width,width)
+            if width < limit-1e-9:
+                issues.append(f'{width:.4f} mm stroke at ({o.x1:.3f}, {o.y1:.3f})')
+            segments = o.approximate(max_error=.00003) if isinstance(o,go.Arc) else [o]
+            path = LineString([(o.x1,o.y1),*((s.x2,s.y2) for s in segments)])
+            radius = width/2
+        elif isinstance(o,(go.Region,go.Flash)):
+            # Filled pin-one triangles taper to a point. Require space for a
+            # printable dot inside the mark and test its entire outline.
+            path = unary_union([shape(p,128) for p in o.to_primitives()])
+            if path.buffer(-limit/2+.0001).is_empty:
+                issues.append(f'undersized filled mark at {path.bounds}')
+            radius = 0
+        else:
+            raise ValueError(f'{side}: unsupported legend object {type(o).__name__}')
+        opening = openings[tree.nearest(path)]
+        gap = path.distance(opening) - radius
+        min_gap = min(min_gap,gap)
+        if gap < limit-.0001:  # 0.1 µm allowance for arc and round-pad tessellation
+            pt = opening.centroid
+            issues.append(f'{max(gap,0):.4f} mm gap near opening ({pt.x:.3f}, {pt.y:.3f})')
+    if issues:
+        raise ValueError(f'{side} legend: {len(issues)} violations of 0.150 mm rule. '
+                         + ' | '.join(dict.fromkeys(issues))[:1200])
+    assert math.isfinite(min_width) and math.isfinite(min_gap)
+    return f'{side} legend minimum stroke {min_width:.3f} mm, minimum mask clearance {min_gap:.3f} mm.'
+
 def drills(d,k):
     # KiCad emits an explicit absolute mode G90 after the Excellon header.
     with warnings.catch_warnings():
@@ -102,6 +156,7 @@ def inspect(d):
     x0,y0=find(find(b,'setup'),'aux_axis_origin')[1:]
     assert layer(d,'Edge_Cuts').bounding_box()==((-.05,-.05),(98.05,90.05))
     assert all(layer(d,k).objects for k in layers)
+    legends = [silk_audit(d,side) for side in ('F','B')]
     top=copper(d,'F_Cu');bottom=copper(d,'B_Cu')
     mask=copper(d,'F_Mask');rear=copper(d,'B_Mask');paste=copper(d,'F_Paste')
     plated=drills(d,'PTH');bare=drills(d,'NPTH')
@@ -171,6 +226,7 @@ def inspect(d):
     print('Board  98 x 90 mm   |   datum lower left   |   0.10 mm outline stroke')
     print(f'{len(plated)} plated positions including 7 slots and {len(plated)-54} vias. {len(bare)} non-plated holes.')
     print(f'{smt} SMT pad records on mask and paste.')
+    for result in legends: print(result)
     print(f'{len(ss)} pad records on {len(nets)} nets including no-connects. Zero opens and zero shorts.')
     print('GCT USB4145 • 16 paste lands, 4 stake slots without paste and 2 locators match. Both plug orientations checked.')
     print('D+ → PA12, D− → PA11, separate 5.1k CC returns, VBUS → U2, ESD, BOOT and RESET copper checked.')

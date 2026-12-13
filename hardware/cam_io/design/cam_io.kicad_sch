@@ -2043,7 +2043,7 @@
 					)
 				)
 			)
-			(property "ki_fp_filters" "MountingHole*"
+			(property "ki_fp_filters" "M3 ToolingHole_JLC_1.152mm_NPTH"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)

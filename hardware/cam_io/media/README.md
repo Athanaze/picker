@@ -54,4 +54,10 @@ The two plots use [fabrication data](../design/production/cam_io_B_gerbers.zip) 
 |:---:|:---:|
 | [![Cross section of the routed USB pair and impedance by position](../sim/fields/section.png)](../sim/fields/section.png) | [![Near-end coupling versus frequency for four harness arrangements](../sim/harness/pickup.png)](../sim/harness/pickup.png) |
 
+### Thermal comparison
+
+[![Temperature map of the same controller with two cooling assumptions](../sim/thermal/heat.png)](../sim/thermal/README.md)
+
+Both maps use 1.25 A per servo and two 0.5 A accessories at 40 °C ambient. The [thermal report](../sim/thermal/README.md) explains the cooling assumptions, estimated junction temperatures and the reduced initial bench loads.
+
 [Recreate the views](../design/README.md#render-the-board) · [Review the simulation limits](../README.md#what-the-checks-establish) · [Check the first board](../BRINGUP.md) · [Assemble the arm](../../mechanical/cam_arm_hyperboloid/README.md)

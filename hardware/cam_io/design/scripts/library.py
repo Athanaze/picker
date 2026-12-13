@@ -29,6 +29,9 @@ def spin(etype, x, y, ang, name, num, length=2.54):
 base={s[1]:s for s in findall(sexp.load(next(old.glob('*.kicad_sym'))),'symbol')}
 needed={c['sym'] for c in design.C}|{'PWR_FLAG'}
 syms=[base[k] for k in sorted(needed & base.keys())]
+# Match only the two mechanical patterns this symbol can actually use.
+for prop in findall(base['MountingHole'],'property'):
+    if prop[1]=='ki_fp_filters':prop[2]='M3 ToolingHole_JLC_1.152mm_NPTH'
 def block(name,ref,left,right,w=3,types=None,step=2,pin_length=1):
     items=[]
     h=(max(len(left),len(right))-1)*step/2+1
@@ -67,6 +70,17 @@ def save(fp):
 for f in next(old.glob('*.pretty')).glob('*.kicad_mod'):
     if f.stem not in {c['fp'] for c in design.C}:continue
     fp=sexp.load(f)
+    # Omit tiny non-polarized mid-body dashes too close to pad openings.
+    if f.stem.startswith(('C_0402','R_0402','C_0603','R_0603')):
+        for e in findall(fp,'fp_line'):
+            if find(e,'layer')[1]=='F.SilkS':fp.remove(e)
+    if f.stem.startswith('LED_0805'):
+        for e in findall(fp,'fp_line'):
+            if find(e,'layer')[1]!='F.SilkS':continue
+            for k in ('start','end'):
+                a=find(e,k)
+                if a[1]==-1.75:a[1]=-1.88
+                a[2]=math.copysign(.98,a[2])
     for m in findall(fp,'model'):
         m[1]=m[1].replace('${KIPRJMOD}/lib','${KIPRJMOD}/../../fsr_usb_stm32g431/hardware/lib')
     save(fp)
@@ -87,7 +101,7 @@ def line(x,y,u,v,layer='F.SilkS',thick=.15):
 def new(code,body,lands,marks=()):
     name=design.P[code] if code else 'M3'
     # Mixed USB receptacle has SMT contacts, plated stakes and NPTH locators.
-    hole=all(len(p)>5 for p in lands)
+    hole=any(len(p)>5 and p[0]!='' for p in lands)
     fp=S(':footprint',name,S(':version',20260206),S(':generator','cam_io'),S(':layer','F.Cu'))
     for n,val,y,lay in [('Reference','REF**',body[1]-1.5,'F.SilkS'),('Value',name,body[3]+1.5,'F.Fab')]:
         fp.append(S(':property',n,val,S(':at',0,y,0),S(':layer',lay),S(':effects',S(':font',S(':size',1,1),S(':thickness',.15)))))
@@ -98,7 +112,7 @@ def new(code,body,lands,marks=()):
         fp.append(S(':fp_rect',S(':start',x,y),S(':end',u,v),S(':stroke',S(':width',t),S(':type',':default')),S(':fill',':no'),S(':layer',lay)))
     if code==48970442:
         for r,lay in ((3.15,'F.Fab'),(3.5,'F.SilkS')):
-            fp.append(S(':fp_circle',S(':center',0,0),S(':end',r,0),S(':stroke',S(':width',.12),S(':type',':default')),S(':fill',':no'),S(':layer',lay)))
+            fp.append(S(':fp_circle',S(':center',0,0),S(':end',r,0),S(':stroke',S(':width',.15),S(':type',':default')),S(':fill',':no'),S(':layer',lay)))
     elif code:box(*body,'F.Fab',.1)
     for p in lands:
         n,x,y,w,h=p[:5]
@@ -118,7 +132,7 @@ def new(code,body,lands,marks=()):
     save(fp)
 new(None,(-3,-3,3,3),[('',0,0,3.2,3.2,3.2)])
 new(381116,(-10.6,-6.85,3.4,2.15),[(1,3,-2.35,1.8,4.3,1,3.5),(2,-2.90,-2.35,1.8,4.3,1,3.5),(3,0,2.35,4.3,1.8,3.5,1)],[(-8,-7,3.5,-7),(-8,2.35,-2.6,2.35)])
-new(474892,(-3.5,-3.5,3.5,3.4),[(1,-1.75,0,2,2,1),(2,1.75,0,2,2,1)],[(-3.5,-3.65,3.5,-3.65),(-3.5,-3.65,-3.5,2.8),(3.5,-3.65,3.5,2.8)])
+new(474892,(-3.5,-3.5,3.5,3.4),[(1,-1.75,0,2,2,1),(2,1.75,0,2,2,1)],[(-3.5,-3.45,3.5,-3.45),(-3.5,-3.45,-3.5,2.8),(3.5,-3.45,3.5,2.8)])
 new(49257,(-3.81,-1.27,3.81,1.27),[(i+2,i*2.54,0,1.6,1.6,1.1) for i in (-1,0,1)],[(-3.9,-1.35,3.9,-1.35),(-3.9,1.35,3.9,1.35),(-3.9,-1.35,-3.9,1.35)])
 new(93716,(-10.5,-7.8,8.8,7.8),[(n,x,y,2.3,2.3,1.5) for n,x,y in [(3,7.1,0),(2,5.1,6),(1,-7.1,-6),(4,5.1,-6)]],[(-10.6,-7.9,8.9,-7.9),(-10.6,7.9,8.9,7.9),(-10.6,-7.9,-10.6,7.9),(8.9,-7.9,8.9,7.9)])
 # GCT USB4145 drawing A2 p.2, viewed from the component side.
@@ -140,7 +154,7 @@ new(2564,(-1.85,-5.27,3.2,5.27),[(n,0,(n-2)*2.54,2.5,2,1.3) for n in (1,2,3)],
      (3.3,-5.37,3.3,5.37),(1.8,-5.37,1.8,5.37),(-1.5,-4.2,-.55,-4.2)])
 # Honor RYHG D6.3 ±0.5, 2.5 pitch, leads Ø0.5 or Ø0.6. Mark pin 1 positive.
 new(48970442,(-3.4,-3.4,3.4,3.4),[(1,-1.25,0,1.75,1.75,1.1),(2,1.25,0,1.75,1.75,1.1)],
-    [(-2.75,-1.4,-1.85,-1.4),(-2.3,-1.85,-2.3,-.95)])
+    [(-2.75,-1.4,-1.85,-1.4),(-2.3,-1.78,-2.3,-1.14)])
 for code,x,y,p,w,h in [(2983092,3.55,3.3,3.2,3,3.5),(57525,1.65,.85,1.445,1.2,1.73),(910830,1.65,.85,1.445,1.2,1.73),(19077567,2.3,1.8,2.59,2.05,2.25),(8598,1.4,.85,1.7,1.2,.95),(19077410,1.425,.90,1.635,.91,1.22),(12891,1.6,.85,1.59,1.48,1.73)]:
     marks=[]
     if code in (19077410,19077567,8598):

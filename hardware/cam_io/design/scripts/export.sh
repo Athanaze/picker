@@ -1,6 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 export PYTHONDONTWRITEBYTECODE=1
+python3 scripts/rules.py
 kicad-cli sch erc --severity-all --exit-code-violations -o erc.txt cam_io.kicad_sch
 kicad-cli pcb drc --all-track-errors --schematic-parity --severity-all --exit-code-violations --refill-zones -o drc.txt cam_io.kicad_pcb
 kicad-cli pcb export gerbers -o production/gerbers/ --layers F.Cu,B.Cu,F.Paste,F.SilkS,B.SilkS,F.Mask,B.Mask,Edge.Cuts --subtract-soldermask --no-x2 --use-drill-file-origin --no-protel-ext cam_io.kicad_pcb

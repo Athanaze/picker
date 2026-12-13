@@ -18,6 +18,14 @@ d["pcbnew"]["last_paths"]["plot"] = "production/gerbers"
 if "schematic" in d and isinstance(d["schematic"].get("top_level_sheets"), list):
     d["schematic"]["top_level_sheets"] = [{"filename": PROJ + ".kicad_sch", "name": PROJ, "uuid": ROOT_UUID}]
 
+settings = d["board"]["design_settings"]
+settings["rules"].update(solder_mask_to_copper_clearance=.09, min_silk_clearance=.15,
+                         min_via_annular_width=.15, min_text_height=1., min_text_thickness=.15)
+for section in (settings,d["erc"]):
+    for name, severity in section["rule_severities"].items():
+        if severity == "ignore":
+            section["rule_severities"][name] = "warning"
+
 ns = d["net_settings"]
 ns["netclass_patterns"] = (
     [{"netclass": "Power", "pattern": n} for n in ("/GND", "/+3V3", "/VBUS", "/VIN", "/PAN6", "/TILT6")]
@@ -46,8 +54,8 @@ dru = """(version 1)
 	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'"))
 (rule "Silkscreen text >= 1.0 mm / 0.15 mm (JLC legend)"
 	(layer "?.Silkscreen")
-	(constraint text_height (min 0.99mm))
-	(constraint text_thickness (min 0.149mm))
+	(constraint text_height (min 1.0mm))
+	(constraint text_thickness (min 0.15mm))
 	(condition "A.Type == 'Text' || A.Type == 'Field'"))
 """
 with open(os.path.join(OUT, PROJ + ".kicad_dru"), "w") as f:

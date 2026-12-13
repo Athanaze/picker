@@ -1,5 +1,5 @@
 ** Drc report for cam_io.kicad_pcb **
-** Created on 2026-12-13T09:08:58 **
+** Created on 2026-12-13T09:45:12 **
 ** Report includes: Errors, Warnings, Exclusions **
 
 ** Found 0 DRC violations **
@@ -9,12 +9,6 @@
 ** Found 0 Footprint errors **
 
 ** Ignored checks **
-    - Footprint has no courtyard defined
-    - Track endpoint not centered on via
-    - Tuning profile track geometries
-    - Footprint doesn't match symbol's footprint filters
-    - PTH inside courtyard
-    - NPTH inside courtyard
-    - Footprint component type doesn't match footprint pads
+    - None
 
 ** End of Report **

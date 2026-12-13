@@ -1,0 +1,29 @@
+{
+  "published": {
+    "status": "timestep failure",
+    "stopped_s": 0.00291243,
+    "detail": "node \"v.x1.x_u8_d16.vdc#branch\""
+  },
+  "first_order": {
+    "status": "timestep failure",
+    "stopped_s": 0.000700751,
+    "detail": "d_d-instance d.x1.d_u5_d9"
+  },
+  "gear": {
+    "status": "interrupted",
+    "last_progress_s": 0.00751928,
+    "detail": "SIGTERM on the test session. No measurements used."
+  },
+  "trapezoid": {
+    "status": "completed",
+    "measurements": {
+      "ramp_high": 6.14684,
+      "ramp_to_90": 0.00584608,
+      "normal_avg": 6.06184,
+      "normal_pp": 0.151554,
+      "peak_fault": 5.0402,
+      "fault_avg": 4.6096,
+      "fault_v": 0.456973
+    }
+  }
+}

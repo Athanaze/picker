@@ -6,7 +6,9 @@ The photographed red servos have S2000ML and 27 kgf·cm markings. A [matching re
 
 ## Loading to test
 
-Allow **1.5 A average per servo** as the initial sustained test target. With two accessories, aim below 2.5 A per servo even during simultaneous peaks. Test brief 3 A peaks only with the accessories off. No allowable peak duration has been established in hardware. Stay below 3.75 A sustained at the jack, a design derating to 75% of F1, and 5 A peak. The jack, the adapter and the servo contacts also limit the usable current. Never use intentional stalls for acceptance testing.
+**Use the [board-level heat study](../thermal/README.md) for test planning.** Begin with no load. At room temperature in open air with accessories off, step to 0.25 A then 0.50 A per output using electronic loads. Require stable temperatures and regulation before each increase. Use measured RMS current for conduction loss. No continuous rating or allowable peak duration has been demonstrated.
+
+The table below describes **electrical stress cases**. The jack and supply have a 5 A ceiling. F1's derated continuous allowance is 3.75 A at 25 °C local air, falling to 3.0 A at 70 °C. The power stages, plugs and cables can impose lower limits. Never use intentional stalls for acceptance testing.
 
 | Load on each servo | Each accessory | 12.0 V, 0.10 Ω cable | 11.4 V, 0.20 Ω cable |
 | --- | --- | ---: | ---: |
@@ -66,13 +68,17 @@ The staggered case hit a solver timestep error at 756 µs with these numerical s
 | Low input | 5.749–6.329 V | 5.359–6.232 V | 3.502 A | 4.735 A | 1.181 A |
 | Staggered | 5.730–6.334 V | 5.480–6.284 V | 3.428 A | 4.387 A | 1.288 A |
 
-TI's library uses a 600 mV internal reference in steady-state mode. It omits temperature effects and ties internal ground to zero. Explicit EN initial conditions on both external nodes compensate for ngspice warnings about the library's local EN names. Small SW parasitics and Gear integration help numerical convergence. The [separate cold-start attempt](start.cir) stopped with a timestep error at about 2.91 ms. Changing solver settings also failed to produce a full startup trace. **Cold startup remains unverified** and is excluded from the regression suite. The entry-only simulation below does not exercise the converter controller.
+TI's library uses a 600 mV internal reference in steady-state mode. It omits temperature effects and ties internal ground to zero. Explicit EN initial conditions on both external nodes compensate for ngspice warnings about the library's local EN names. Small SW parasitics and Gear integration help numerical convergence. The [single-converter startup circuit](start.cir) has a 12 Ω load, a 2 ms ideal ramp to 12 V on the protected side and a 100 mΩ simulated fault at 8 ms. The [alternate integration probe](cold/probe.py) retains the original component values and pinned TI library. Damped trapezoidal integration and revised numerical shunts completed all 8.5 ms. The output crossed 5.4 V at 5.846 ms and peaked at 6.147 V. From 7.5 to 8 ms it averaged 6.062 V with 152 mV peak-to-peak ripple. The fault peaked at 5.040 A in the inductor and the last 100 µs averaged 0.457 V on the rail.
+
+The [solver record](cold/results.json) preserves the two timestep failures at 2.912 and 0.701 ms and an interrupted alternate Gear run. No partial trace was accepted. This probe is separate from the 70 regression cases. **Capture both rails starting together on the real adapter.** The single-rail deck omits the adapter limit, Q1 turn-on and the other regulator.
 
 A separate [fault run](fault.cir) with [measured results](fault.json) adds a 100 mΩ shunt across one loaded rail. Inductor current reached 5.012 A and averaged 4.670 A over the last 100 µs of a 500 µs fault. The output averaged 0.455 V over that interval. This is an early current-limit check. It excludes initial capacitor discharge current from the inductor measurement. It covers neither the full hiccup cycle nor fault endurance. The 3 A header can see excess current until shutdown. Do not short the prototype.
 
 ### Heat and copper
 
-The thermal screen assumes 40 °C ambient, 1.5 times the mean room-temperature switch resistance, 30 ns combined transitions at 510 kHz, a fixed 50 mW term and 75 mΩ winding resistance. At 1.5 A per channel the estimate is 0.42 W per IC plus 0.18 W per inductor. TI gives 57.2 °C/W for the evaluation board and 118.9 °C/W for the generic package test. Those produce junction estimates of 64 and 90 °C. At 3 A continuously the estimates rise to 108 and 182 °C. The latter exceeds TI's 125 °C recommended junction limit. Neither reference board represents this PCB. Copper losses, enclosure heating and adjacent components require a temperature survey.
+The [board-level analysis](../thermal/README.md) accounts for nearby heat sources, mated contacts, lead heat flow and restricted cooling. It supersedes the original sustained load guidance.
+
+For comparison, the isolated package screen in [budget.py](budget.py) assumes 40 °C ambient, 1.5 times the mean room-temperature switch resistance, 30 ns combined transitions at 510 kHz, a fixed 50 mW term and 75 mΩ winding resistance. At 1.5 A per channel the estimate is 0.42 W per IC plus 0.18 W per inductor. TI gives 57.2 °C/W for the evaluation board and 118.9 °C/W for the generic package test. Those produce junction estimates of 64 and 90 °C. At 3 A continuously the estimates rise to 108 and 182 °C. The latter exceeds TI's 125 °C recommended junction limit. Neither reference board represents this PCB. Copper losses, enclosure heating and adjacent components require a temperature survey.
 
 [DC copper model](copper.py) reads the filled KiCad polygons through [the extractor](copper_extract.py). [Results keyed by the PCB SHA-256](copper.json) use 2.03 × 10⁻⁸ Ω·m, 30 µm effective copper, 18 µm barrel plating and the file's 1.6 mm board thickness. This is a resistance estimate for warmed copper. It excludes component, solder, header and wire resistance. It also excludes inductive and skin effects.
 
@@ -86,7 +92,7 @@ For the 4.70 A input case each regulator draws 1.82 A and supplies 2.5 A. Each r
 
 The finest grid estimates 1.29 and 1.82 mV DC ground offset from the servo headers to MCU pad 23. The SW paths dissipate roughly 41 mW each. The F1-to-Q1 path accounts for 14.22 mV and 66.84 mW. The coarse-to-fine variation shows the limits of the square mesh. The distributed measurements do not predict switching ground bounce or EMC compliance.
 
-For Q1 at the sustained 3.75 A ceiling, 20 mΩ gives 0.281 W and the warm 30 mΩ estimate gives 0.422 W. At the latter value, applying the datasheet's 62 °C/W junction-to-ambient figure to 40 °C ambient yields roughly 66 °C. At 4.70 A the same screen gives 0.663 W and 81 °C. The higher current is a stress calculation. Confirm actual body, lead and pad temperatures and the voltage drop across the device.
+For Q1 at a 3.75 A reference current, 20 mΩ gives 0.281 W and the warm 30 mΩ estimate gives 0.422 W. At the latter value, applying the datasheet's 62 °C/W junction-to-ambient figure to 40 °C ambient yields roughly 66 °C. At 4.70 A the same screen gives 0.663 W and 81 °C. The higher current is a stress calculation. Confirm actual body, lead and pad temperatures and the voltage drop across the device.
 
 ## Entry protection
 
@@ -161,7 +167,7 @@ python3 run.py --ti /tmp/slvmbl9.zip --jobs 3
 
 To update the saved results after a circuit edit, run the TI command above with `--write`, run `python3 startup.py`, and write `python3 budget.py` output to `budget.json`. Rerun the grid extraction after board edits with `--output copper.json`, then repeat the audit. The TI command also covers both durations of the supplemental high-input runs.
 
-The archived cold-start failure can be investigated separately. In an empty temporary directory copy `start.cir`, extract `TPS54302_PSPICE_TRANS/TPS54302_TRANS.LIB` from the same archive as `model.lib`, and set `set ngbehavior=ps` in a local `.spiceinit`. Run `ngspice -b start.cir` there. A timestep failure is inconclusive for the hardware.
+Run `python3 cold/probe.py --ti /tmp/slvmbl9.zip --case trapezoid` for the completed single-converter start and fault. To explore every solver variant omit `--case trapezoid`. Incomplete variants produce a nonzero exit code. The original failure can also be investigated separately. In an empty temporary directory copy `start.cir`, extract `TPS54302_PSPICE_TRANS/TPS54302_TRANS.LIB` from the same archive as `model.lib`, and set `set ngbehavior=ps` in a local `.spiceinit`. Run `ngspice -b start.cir` there. A timestep failure is inconclusive for the hardware.
 
 Use KiCad 10 with its Python bindings for copper extraction. The sparse solver runs in a separate Python 3.13 environment. The extraction step reads the board and fills zones in memory if needed. It never saves the PCB. Compare the report hash with the board being reviewed.
 
@@ -177,6 +183,6 @@ sha256sum ../../design/cam_io.kicad_pcb
 
 1. Start with no servos, switches or lights. Check assembly, polarity and resistance to ground unpowered. Confirm that the exposed Q1 tab has clearance and continuity only to FUSED, that D8’s band faces VIN and that C20’s negative marking faces GND. Exercise USB alone, including boot recovery. Confirm that relay coils and servo power stay off. Measure both supply domains with each powered alone.
 2. Use a current-limited bench supply with a slow rise. Capture VIN, Q1 gate-to-source voltage, both 6 V rails and SENSE_N through startup, shutdown and brownout. Verify default PWM low and open contacts. Reject unexplained heating, oscillation, excessive off-state current or output outside the confirmed servo range.
-3. Apply electronic loads to each channel separately and together. Begin at a low load, move toward 1.5 A and test limited pulses only within the adapter budget. Log input current, C20 ripple current, ground shift, header ripple and temperature after thermal equilibrium. Keep the junction safely below 125 °C with margin for enclosure and nearby heating. Confirm the resettable fuses, connectors and inductor are within their ratings.
+3. Apply electronic loads to each channel separately and together. Use the [staged thermal tests](../thermal/README.md#first-board-validation) and check both the jack budget and component limits. Log input current, C20 ripple current, ground shift, header ripple and temperature after thermal equilibrium. Keep the junction safely below 125 °C with margin for enclosure and nearby heating. Confirm the resettable fuses, connectors and inductor are within their ratings.
 4. Test all eight switch inputs and both relay outputs with small known loads. Scope the level shifter at the cable ends. Check switch polarity, cable disconnect behavior and loss of USB control. A software stop cannot substitute for independent power isolation.
 5. Fit one unloaded servo with linkages clear, then the other. Measure startup and motion current, limit travel in software, then introduce the mechanical load gradually. Record braking overshoot and any USB resets when commanding both channels and switching the lights. Revisit the supply and energy absorption design if any margin is lost.

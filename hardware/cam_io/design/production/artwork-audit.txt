@@ -3,13 +3,15 @@ Outer package  3 files    •    Inner fabrication ZIP  8 Gerbers + 2 drill file
 Board  98 x 90 mm   |   datum lower left   |   0.10 mm outline stroke
 320 plated positions including 7 slots and 266 vias. 9 non-plated holes.
 327 SMT pad records on mask and paste.
+F legend minimum stroke 0.150 mm, minimum mask clearance 0.175 mm.
+B legend minimum stroke 0.150 mm, minimum mask clearance 0.220 mm.
 381 pad records on 99 nets including no-connects. Zero opens and zero shorts.
 GCT USB4145 • 16 paste lands, 4 stake slots without paste and 2 locators match. Both plug orientations checked.
 D+ → PA12, D− → PA11, separate 5.1k CC returns, VBUS → U2, ESD, BOOT and RESET copper checked.
 Reconstructed from Gerbonara 1.6.3 copper contours, drilled voids and assumed conductive PTH barrels.
 KiCad pad centres label the resulting islands. This checks plot geometry, not plating or assembly quality.
-45b6a153360c091403a8d47472ad445d16f79c9355aa3a8da27ef60b2bcf0067 cam_io.kicad_pcb
+43b2fba4842d3825990baa293df45a1c8b65f2736d4e99bcd47fe214b8de743f cam_io.kicad_pcb
 310838ada70cb2d8ae4616ecb8efc4f1964f8b18d220d87c33854eb61ffacd14 bom_jlcpcb.csv
-04aed680292f23a06a134f46b5e3365c41b07abf2e5c93562d83e998c9d53462 cpl_jlcpcb.csv
-975810dfe89e9993b3e4e3d6e54f3fdb159cdb8c998c22576b5582d38efc7ab2 cam_io_B_gerbers.zip
-725bb9cc19a249cb8fd7c25a8bd01b92fe5f2bc74cb9fdfa20370b78ec3256be cam_io_B_JLCPCB.zip
+22daea23b0d9a368bfe6fc60c79d8729daade8a3a776937af25d9058fde5607d cpl_jlcpcb.csv
+fae26ae5e34c94171da99d442e898ac2d66565e392c90116a98e0a77216071ab cam_io_B_gerbers.zip
+91e2c062601f96798aba0bb185f13b782435ad62c99b6b83a147d980102931cb cam_io_B_JLCPCB.zip

@@ -8,7 +8,7 @@ The [50 cm camera arm](../mechanical/cam_arm_hyperboloid/README.md) has two red 
 |:---:|:---:|
 | [![Component side from the USB-C edge with BOOT and RESET in front](media/assembled.png)](media/assembled.png) | [![Opposite edge showing the DC jack, green terminals and blue relays](media/ports.png)](media/ports.png) |
 
-**Rev B is a prototype.** The [revision notes](design/README.md#why-rev-b-changed) cover the upright GCT connector, radial input capacitor and IRF4905 with gate protection. **Keep the exposed Q1 metal tab insulated. It carries fused input voltage.** These are KiCad renders. Physical fit, USB recovery and loaded motion still need bench tests. Use the [first-board checklist](BRINGUP.md) before ordering or powering the board. **Turn the adapter off before inserting or removing the barrel plug.**
+**Rev B is a prototype. Hold the order for connector clearance review and confirm the intended load against the [thermal results](sim/thermal/README.md).** The [revision notes](design/README.md#why-rev-b-changed) cover the upright GCT connector, radial input capacitor and IRF4905 with gate protection. **Keep the exposed Q1 metal tab insulated. It carries fused input voltage.** These are KiCad renders. Physical fit, USB recovery and loaded motion still need bench tests. Use the [first-board checklist](BRINGUP.md) before ordering or powering the board. **Turn the adapter off before inserting or removing the barrel plug.**
 
 | I want to… | Start here |
 |---|---|
@@ -65,19 +65,21 @@ The [Linux Python API and CLI](firmware/README.md#central-computer) control both
 
 ## Power limits to verify
 
-The design uses independent 3 A [TPS54302](https://www.ti.com/product/TPS54302) converters. The 3 A figure is a component rating. For the pictured adapter, use these provisional combined limits until the actual arm has been measured.
+**There is no verified continuous servo current rating yet.** The two [TPS54302](https://www.ti.com/product/TPS54302) converters each have a 3 A component rating. At 40 °C ambient with two 0.5 A accessories, the previous 1.5 A sustained target per servo gives a modeled 128–136 °C at the hotter converter depending on how it sheds heat through its pins. TI recommends a maximum junction temperature of 125 °C.
 
-| Operating condition | Per servo | Total input ceiling |
-|---|---:|---:|
-| Initial sustained test target | 1.5 A average | 3.75 A continuous |
-| Both 0.5 A outputs in use | 2.5 A brief peak | 5 A peak |
-| Both outputs off | 3 A brief peak | 5 A peak |
+[![Board temperature maps for open and restricted cooling at the same load](sim/thermal/heat.png)](sim/thermal/README.md)
 
-Worst-case budget calculations give **5.51 A at the jack** if both servos pull 3 A while both lights draw 0.5 A. The S2000ML stall current and energy returned under braking were not established. No dedicated braking clamp is fitted. Before loaded travel measure cold startup, C20 ripple current, supply overshoot and temperature with dummy loads. A [sensitivity test](sim/power/README.md#c20-ripple-sensitivity) found short intervals above the continuous capacitor rating under adverse assumptions.
+| Test | Start here | What to verify |
+|---|---|---|
+| First power-up | No servos or accessories, then 0.25 A and 0.50 A dummy loads per channel at room temperature | Check the [scope and temperature checklist](BRINGUP.md#2-controlled-12-v-tests) before increasing either load. |
+| Sustained use | Measure actual current RMS, braking and local temperature | A 1.25 A load per channel with accessories gives a 116 °C estimate in open air and 140 °C with restricted cooling. F1's allowance falls from 3.75 A at 25 °C to 3.0 A at 70 °C local ambient. |
+| Peaks | Keep the total input below 5 A, including accessories | The [electrical stress tests](sim/power/README.md#loading-to-test) establish no safe peak duration. A 3 A demand on each servo with both lights on can require over 5.5 A at the jack. |
+
+The S2000ML stall current and braking energy are unknown. There is no dedicated braking clamp. Measure both rails during cold startup, load changes and braking. A [ripple sweep](sim/power/README.md#c20-ripple-sensitivity) found short intervals above C20's continuous current rating. Keep loaded motion on hold until the hardware checks pass.
 
 ## Order and cost
 
-Unpack [`cam_io_B_JLCPCB.zip`](design/production/cam_io_B_JLCPCB.zip) once. The MCU needs its first flash over USB after assembly.
+Use the updated Rev B files together. The corrected layout moves USB pull-down R2, so an earlier Rev B placement CSV will put it in the wrong place. Check the [package hashes](design/production/artwork-audit.txt). Unpack [`cam_io_B_JLCPCB.zip`](design/production/cam_io_B_JLCPCB.zip) once. The MCU needs its first flash over USB after assembly.
 
 | File in the kit | Where to use it |
 |---|---|
@@ -113,11 +115,12 @@ Both copper layers use the **same component-side orientation**. Orange traces ca
 
 | Check | Result and boundary |
 |---|---|
-| [KiCad ERC](design/erc.txt) and [DRC](design/drc.txt) | Zero violations, unconnected pads or schematic mismatches on the saved design. A clean rebuild produced the same PCB hash. |
+| [KiCad ERC](design/erc.txt) and [DRC](design/drc.txt) | All KiCad checks enabled. Zero errors, warnings, unconnected pads, exclusions or schematic mismatches. A clean rebuild produced the same PCB hash. |
 | [Parts and placement](sourcing/README.md) | 374 schematic pin assignments and 134 component placements checked against explicit expectations and supplier pad geometry. The assembler still needs to confirm its own rotations. |
 | [Fabrication artwork](design/production/artwork-audit.txt) | Reopened the archive and reconstructed 99 nets from copper and drill files, including unused pads. Zero opens or shorts. Seven plated slots and nine non-plated holes. Both J1 orientations traced through the copper to the MCU. |
-| [STEP fit](design/production/fit.txt) | No intersections between component models. Actual cable fit and housing tolerances need inspection. |
-| [Power, signals and thermal estimates](sim/power/README.md) | The two TI models reached 5.359–6.284 V at the servo ends across the completed load tests. The [high-input case](sim/power/extra/README.md) required alternate solver settings. The TI cold-start case still did not converge. The live-insertion model drew up to 89 A. The [adapter ramp sweep](sim/power/README.md#adapter-rise-time) also shows why cold startup needs a bench capture. |
+| [STEP fit](design/production/fit.txt) | All 134 STEP positions match the CPL with no model intersections. J2, J3 and J4 require explicit factory clearance review. The other 131 bodies clear the 2.5 mm edge rule. |
+| [Heat map and loss model](sim/thermal/README.md) | 17 steady-state cases, three grid pitches and two heat-sharing assumptions. Several cases exceed the recommended junction temperature. |
+| [Power and signals](sim/power/README.md) | The two TI models reached 5.359–6.284 V at the servo ends across the completed load tests. The [high-input case](sim/power/extra/README.md) required alternate solver settings. One [single-converter cold start](sim/power/cold/results.json) completed with damped trapezoidal integration. Both rails starting together still need measurement. The live-insertion model drew up to 89 A. The [adapter ramp sweep](sim/power/README.md#adapter-rise-time) also shows why cold startup needs a bench capture. |
 | [DC copper](sim/power/copper.json) | At 4.70 A modeled input, the fine grid gave 36 and 44 mV drop to the two converters. External cables and component losses are additional. |
 | [USB field solver](sim/fields/results.md) | About 92 Ω at the centre of the longest parallel region. Some short escapes exceed 120 Ω locally. The longest estimated orientation-dependent skew is about 32 ps. This is a 2-D field estimate. USB interoperability needs a real host and cable. |
 | [3-D openEMS and ngspice](sim/harness/results.md) | Four harness geometries and 32 passive-switch cases. Twisting signal and return reduced coupling in the modeled geometry. Actual wired modules, common-ground noise and emissions need measurement. |

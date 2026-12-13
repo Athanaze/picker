@@ -29,6 +29,27 @@ The PCB outline, mounting pattern, MCU, firmware and external pin assignments ma
 
 C20 and Q1 use factory through-hole assembly. The USB connector retains one setup charge. F1 remains the 5 A Littelfuse part. See the [manufacturing budget](../sourcing/budget.md).
 
+### Fabrication review of the updated Rev B files
+
+Use only the matched archive in the [artwork audit](production/artwork-audit.txt). It supersedes the earlier Rev B placement. The BOM and firmware are unchanged. This layout keeps the GCT vertical USB connector and moves R2 to (37.90, 3.25) mm from the lower-left corner.
+
+The original KiCad project passed its enabled rules. Turning on all checks and tightening the manufacturing rules revealed six silkscreen spacing warnings, two off-centre switch-node trace ends, one mixed-mount classification warning and seven mechanical footprint filter mismatches. The generators now centre both switch traces, match the two mounting patterns to their symbol, and classify the mixed USB footprint by its plated anchors. The 16 surface contacts still have solder paste and the four through-hole shell stakes still need factory soldering. Component sourcing and assembly pricing are unchanged by that KiCad metadata.
+
+The plot review also exposed narrow clearance on passive markings, the LED and C20. The revised library omits tiny unpolarized dashes and preserves orientation marks. The [archived Gerber check](scripts/package.py) now inspects both legends against all solder mask openings. [JLCPCB's fabrication capabilities](https://jlcpcb.com/capabilities/pcb-capabilities) and [assembly terms](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service) were reviewed on 13 December 2026.
+
+| Feature | Minimum observed | Screen |
+|---|---:|---:|
+| Track width / different-net gap | 0.170 / 0.155 mm | 0.127 / 0.127 mm project minimum |
+| Component PTH annular ring | 0.200 mm on J1 | 0.180 mm absolute, 0.250 mm preferred |
+| Component drill to other-net track | 0.421 mm | 0.280 mm |
+| NPTH to copper | 0.2005 mm | 0.200 mm |
+| Copper to board edge | 0.3005 mm | 0.300 mm |
+| Green mask web / mask to foreign trace | 0.200 / 0.155 mm | 0.100 / 0.090 mm |
+| Legend stroke / opening gap, front | 0.150 / 0.175 mm | 0.150 / 0.150 mm |
+| Legend stroke / opening gap, back | 0.150 / 0.220 mm | 0.150 / 0.150 mm |
+
+**Open assembly items.** [FreeCAD](production/fit.txt) matched all 134 model anchors to the CPL. The 131 ordinary placements have at least 2.690 mm to the edge. J2 projects 1.920 mm out for plug access. J3 and J4 are inset just 0.850 mm. All three fall outside the 2.5 mm assembly rule. Hold the order for factory confirmation of panel tooling, these connectors, and the USB locators and shell soldering. See the [mechanical review](../sourcing/README.md#mechanical-checks-for-factory-review). No live factory DFM or assembly preview has been approved.
+
 ## Circuit and layout
 
 - **USB domain** — J1 has separate 5.1 kΩ Rd resistors, paired data contacts, a grounded shell, D1 referenced to 3.3 V and no connection from VBUS to the actuator supply. U2 feeds only logic and current-limited switch accessories. There is no USB power negotiation. U1 uses internal HSI48 with clock recovery, a 10 kΩ BOOT pull-down and the internal reset bias with 100 nF. SW1 forces BOOT high and SW2 grounds reset. The [factory loader](../firmware/README.md) is independent of the application. The [pin assignment checks](../sourcing/pins.py) cover the two distinct supply domains on the F072 as well as the analog supply and every occupied pin.
@@ -49,7 +70,7 @@ KiCad's [STEP model](production/cam_io.step) uses the same lower-left datum. Con
 
 Work in this directory in a complete checkout of the repository. The checked-in KiCad files and order kit are ready to inspect. No regeneration is required to open them. The generator reuses the adjacent hand project's symbol/footprint library and established KiCad writers. Common model paths are relative to that library. See [KiCad library terms](lib/KICAD_LIBRARY_LICENSE.md) and [model credits](../../fsr_usb_stm32g431/hardware/lib/3dmodels/LICENSES.md). [models.py](scripts/models.py) creates the additional nominal STEP bodies.
 
-The following checks use KiCad CLI 10.0.6, Bash, Python 3.12, uv, and the [firmware toolchain](../firmware/README.md#build-and-verification). The first firmware build retrieves pinned dependencies. The JLCPCB checks use a dated snapshot.
+The following checks use KiCad CLI 10.0.6, Bash, Python 3.12, uv, FreeCAD with its Python module, and the [firmware toolchain](../firmware/README.md#build-and-verification). The first firmware build retrieves pinned dependencies. The JLCPCB checks use a dated snapshot.
 
 ```sh
 uv venv --python 3.12 /tmp/camera-tools
@@ -59,7 +80,21 @@ bash scripts/verify.sh
 (cd ../firmware && uv run tests/arm_smoke.py)
 ```
 
-[ERC](erc.txt) and [DRC](drc.txt) use all severities enabled in the KiCad project, with no individual exclusions. The reports list KiCad checks disabled by the project. The [artwork audit](production/artwork-audit.txt) independently reconstructs connectivity from the archived Gerbers, removes the Excellon holes and joins plated barrels. Pad centres identify the resulting copper islands. It also checks mask and paste presence, drill dimensions, the outline and alignment. An independent check projects the GCT contact pattern from the archived placement CSV onto the Gerbers and probes connections to PA11, PA12, the ESD array, CC pull-downs, regulator, BOOT and RESET. It checks the 16 solder paste openings, four plated slots without paste and two unplated locators. A second [supplier check](../sourcing/README.md) compares numbered pad centres with the placement file and checks both the exported schematic netlist and fitted codes. None of these tests predicts a solder defect.
+[ERC](erc.txt) and [DRC](drc.txt) have no ignored checks or individual exclusions. [The rule guard](scripts/rules.py) runs before export and verification. It rejects disabled checks, exclusions, weakened board minimums and drift from the generated custom rules. The [artwork audit](production/artwork-audit.txt) independently reconstructs connectivity from the archived Gerbers, removes the Excellon holes and joins plated barrels. Pad centres identify the resulting copper islands. It also checks mask and paste presence, drill dimensions, the outline and alignment. An independent check projects the GCT contact pattern from the archived placement CSV onto the Gerbers and probes connections to PA11, PA12, the ESD array, CC pull-downs, regulator, BOOT and RESET. It checks the 16 solder paste openings, four plated slots without paste and two unplated locators. A second [supplier check](../sourcing/README.md) compares numbered pad centres with the placement file and checks both the exported schematic netlist and fitted codes. None of these tests predicts a solder defect.
+
+### Release checks for every revision
+
+The quick check above reruns ERC, DRC, schematic parity, supplier, Gerber, STEP and firmware checks. It verifies saved field, power and thermal results against the PCB. Set `FREECAD_LIB` and `FREECAD_PYTHON` for other FreeCAD installations.
+
+Before a release, rerun the actual solvers. From this design directory, with the environment above active and the [TI SLVMBL9A model archive](https://www.ti.com/lit/zip/SLVMBL9) saved locally, use the following command.
+
+```sh
+bash scripts/qualify.sh /path/to/slvmbl9.zip
+```
+
+[The runner](scripts/qualify.sh) copies solver inputs into a temporary directory. It checks the TI model digest and reruns 70 ngspice cases, 32 supply ramps, single-channel startup, switch continuity, DC copper, heat flow, USB fields, openEMS harnesses and 32 pickup cases. It checks fresh results against the saved release before calling the quick verifier. Use ngspice 47, KiCad 10 with Python bindings, uv, and the [prepared openEMS environment](../sim/harness/README.md#reproduction). The model archive remains outside this repository. Run with `--help` for environment overrides.
+
+When a design change intentionally alters the results, regenerate and review the [power](../sim/power/README.md#reproduction), [thermal](../sim/thermal/README.md#reproduce), [field](../sim/fields/README.md) and [harness](../sim/harness/README.md#reproduction) reports before rerunning the comparison. Matching the regression preserves known warnings. Review the [thermal limits](../sim/thermal/README.md) and [ordering holds](../BRINGUP.md#before-ordering) separately.
 
 ### Render the board
 

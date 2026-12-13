@@ -27,7 +27,7 @@ The [GCT drawing A2, pages 1–2](https://datasheet.lcsc.com/datasheet/pdf/c1dec
 
 A5 and B5 connect to separate 5.1 kΩ pull-downs. A6/B6 share D+, A7/B7 share D− and A8/B8 remain individually unconnected. A1/A12 and B1/B12 return to ground with the shell. A4/A9 and B4/B9 supply VBUS.
 
-[Section 2 of the assembly terms](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service) specifies 2.5 mm clearance from component bodies to the edge. J2 intentionally projects about 1.92 mm past the board edge. J3/J4 are inset only about 0.85 mm. Confirm that JLCPCB can fit these through-hole connectors after reflow with the intended panel tooling. Keep the insertion paths clear.
+[Section 2 of the assembly terms](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service) specifies 2.5 mm clearance from component bodies to the edge. The [STEP check](../design/production/fit.txt) now enforces that margin on all 131 ordinary placements, including the repositioned R2. J2 intentionally projects about 1.92 mm past the board edge. J3/J4 are inset only about 0.85 mm. Confirm that JLCPCB can fit these through-hole connectors after reflow with the intended panel tooling. Keep the insertion paths clear.
 
 ## What the budget covers
 

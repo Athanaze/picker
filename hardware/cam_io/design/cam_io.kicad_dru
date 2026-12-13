@@ -18,6 +18,6 @@
 	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'"))
 (rule "Silkscreen text >= 1.0 mm / 0.15 mm (JLC legend)"
 	(layer "?.Silkscreen")
-	(constraint text_height (min 0.99mm))
-	(constraint text_thickness (min 0.149mm))
+	(constraint text_height (min 1.0mm))
+	(constraint text_thickness (min 0.15mm))
 	(condition "A.Type == 'Text' || A.Type == 'Field'"))

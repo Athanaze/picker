@@ -56,8 +56,8 @@
 		(layer "F.CrtYd")
 	)
 	(fp_line
-		(start -3.5 -3.65)
-		(end 3.5 -3.65)
+		(start -3.5 -3.45)
+		(end 3.5 -3.45)
 		(stroke
 			(width 0.15)
 			(type default)
@@ -65,7 +65,7 @@
 		(layer "F.SilkS")
 	)
 	(fp_line
-		(start -3.5 -3.65)
+		(start -3.5 -3.45)
 		(end -3.5 2.8)
 		(stroke
 			(width 0.15)
@@ -74,7 +74,7 @@
 		(layer "F.SilkS")
 	)
 	(fp_line
-		(start 3.5 -3.65)
+		(start 3.5 -3.45)
 		(end 3.5 2.8)
 		(stroke
 			(width 0.15)

@@ -27,7 +27,7 @@
 		(center 0 0)
 		(end 3.15 0)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type default)
 		)
 		(fill no)
@@ -37,7 +37,7 @@
 		(center 0 0)
 		(end 3.5 0)
 		(stroke
-			(width 0.12)
+			(width 0.15)
 			(type default)
 		)
 		(fill no)
@@ -75,8 +75,8 @@
 		(layer "F.SilkS")
 	)
 	(fp_line
-		(start -2.3 -1.85)
-		(end -2.3 -0.95)
+		(start -2.3 -1.78)
+		(end -2.3 -1.14)
 		(stroke
 			(width 0.15)
 			(type default)
