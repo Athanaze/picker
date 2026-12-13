@@ -8,6 +8,11 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 python3 scripts/rules.py
 python3 scripts/template.py
+python3 scripts/view_manifest.py
+python3 scripts/illustrate.py --check
+python3 scripts/copper_preview.py --output "$scratch/copper.png"
+cmp "$scratch/copper.png" ../media/copper.png
+cmp "$scratch/planes.png" ../media/planes.png
 kicad-cli sch erc --severity-all --exit-code-violations -o "$scratch/erc" cam_io.kicad_sch
 kicad-cli pcb drc --all-track-errors --schematic-parity --severity-all --exit-code-violations --refill-zones -o "$scratch/drc" cam_io.kicad_pcb
 (cd ../sourcing && python3 check.py --schematic && python3 via_map.py && python3 -m unittest test_checks)
@@ -24,7 +29,7 @@ python3 ../sim/interfaces.py
 python3 ../entry/transients.py
 python3 ../sim/release.py
 (cd ../sim && python3 -m unittest test_capture)
-(cd ../../rev_d/firmware && make check)
+(cd ../firmware && make check)
 kicad-cli sch export netlist --format kicadxml -o "$scratch/pins.xml" cam_io.kicad_sch
-python3 ../../rev_d/firmware/tests/netlist.py "$scratch/pins.xml"
-(cd ../../rev_d/update && python3 -BI flash.py --check-image && python3 -B -m unittest && ./test_remote.sh)
+python3 ../firmware/tests/netlist.py "$scratch/pins.xml"
+(cd ../update && python3 -BI flash.py --check-image && python3 -B -m unittest && ./test_remote.sh)

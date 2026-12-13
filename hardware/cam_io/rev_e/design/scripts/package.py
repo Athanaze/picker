@@ -19,8 +19,39 @@ foils=['F_Cu','In1_Cu','In2_Cu','B_Cu']
 layers=foils+['F_Paste','F_Mask','B_Mask','F_Silkscreen','B_Silkscreen','Edge_Cuts']
 files=[prod/'gerbers'/('cam_io-'+l+'.gbr') for l in layers]+[prod/'gerbers'/('cam_io-'+l+'.drl') for l in ['PTH','NPTH']]
 fab=prod/'cam_io_E_gerbers.zip'
-kit=prod/'cam_io_E_JLCPCB.zip'
+review=Path('../JLCPCB')
+kit=review/'Rev-E-BOM2-UNPACK-FIRST.zip'
 csvs=[prod/(p+'_jlcpcb.csv') for p in ('bom','cpl')]
+
+def handoff_bytes():
+    # Keep only the actual uploads in the two machine-input folders.
+    paths = {'START-HERE.txt': review/'START-HERE.txt',
+             '01-PCB/'+fab.name: fab,
+             **{'02-PCBA/'+f.name: f for f in csvs},
+             **{'03-Review/'+f.name: f for f in extras}}
+    data = {name: f.read_bytes() for name, f in paths.items()}
+    data['SHA256SUMS'] = ''.join(
+        f"{hashlib.sha256(content).hexdigest()}  {name}\n"
+        for name, content in data.items()).encode('ascii')
+    return data
+
+
+def package_kit(folder, write):
+    """Check every byte as well as archive paths. Flatten only for the CAD audit."""
+    data = handoff_bytes()
+    if write:
+        with zipfile.ZipFile(kit, 'w') as z:
+            for name, content in data.items():
+                info = zipfile.ZipInfo(name, (2026,12,13,0,0,0))
+                info.external_attr = 0o644 << 16
+                z.writestr(info, content, compress_type=zipfile.ZIP_DEFLATED)
+    with zipfile.ZipFile(kit) as z:
+        assert z.testzip() is None and z.namelist() == list(data), 'Unexpected upload tree'
+        for name, content in data.items():
+            stored = z.read(name)
+            assert stored == content, f'Stale file in review kit: {name}'
+            (folder/Path(name).name).write_bytes(stored)
+
 
 def pack(out,inputs):
     with zipfile.ZipFile(out,'w') as z:
@@ -363,7 +394,8 @@ def inspect(d):
         joined[root(hit)].append(hole)
     usb_artwork(d,contacts,[unary_union(g) for g in joined.values()],paste,plated,bare)
     print('Cam IO E  |  Independent artwork audit')
-    print('Outer package  5 files    •    Inner fabrication ZIP  10 Gerbers + 2 drill files')
+    print('Order kit   3 uploads, 3 factory references, checklist and SHA256SUMS')
+    print('Fabrication ZIP   10 Gerbers + 2 drill files. Assembly   BOM + CPL CSV.')
     print('Board  98 x 96 mm   |   datum lower left   |   0.10 mm outline stroke')
     print(f'{len(plated)} plated positions including 7 slots and {len(plated)-60} vias. {len(bare)} non-plated holes.')
     print(plug_report)
@@ -375,28 +407,24 @@ def inspect(d):
     print('D+ → PC17, D− → PC16, separate 5.1k CC returns, VBUS → U2, ESD, BOOT copper checked.')
     print('Reconstructed from Gerbonara 1.6.3 copper contours, drilled voids and assumed conductive PTH barrels.')
     print('KiCad pad and via centres label the resulting islands. This checks plot geometry, not plating or assembly quality.')
-    for f in [board,*csvs,*extras,fab,kit]:print(hashlib.sha256(f.read_bytes()).hexdigest(),f.name)
+    for f in [board,*csvs,*extras,review/'START-HERE.txt',fab,kit]:print(hashlib.sha256(f.read_bytes()).hexdigest(),f.name)
 if __name__=='__main__':
     sys.path.insert(0,str(Path("../sourcing").resolve()))
     import via_map
-    extras = [via_map.HERE/"order-note.txt",via_map.HERE/"plugged-vias.png"]
-    handoff = [fab,*csvs,*extras]
-    if '--verify' not in sys.argv:
+    extras = [review/'PCB-remarks.txt', review/'PCBA-remarks.txt', via_map.HERE/'plugged-vias.png']
+    write = '--verify' not in sys.argv
+    if write and '--reuse-fab' not in sys.argv:
         pack(fab,files)
-        # The Gerber digest is printed on the drawing. The regular audit
-        # independently re-reads both archives and the generated via map.
-        import cairosvg
-        drawing = via_map.render(check_audit=False)
-        via_map.OUTPUT.write_text(drawing, encoding="utf-8")
-        cairosvg.svg2png(bytestring=drawing.encode(),output_width=3072,output_height=2544,
-                         write_to=str(extras[1]))
-        pack(kit,handoff)
-    if via_map.OUTPUT.read_text() != via_map.render(check_audit=False):
-        raise SystemExit("Archived drill map changed")
-    if not all(f.is_file() for f in handoff):
-        raise SystemExit("Missing assembly files")
+    import cairosvg
+    drawing = via_map.render(check_audit=False)
+    raster = cairosvg.svg2png(bytestring=drawing.encode(),output_width=3072,output_height=2544)
+    if write:
+        via_map.OUTPUT.write_text(drawing, encoding='utf-8')
+        extras[-1].write_bytes(raster)
+    if via_map.OUTPUT.read_text() != drawing or extras[-1].read_bytes() != raster:
+        raise SystemExit("Archived drill map differs from the current Excellon output")
     with tempfile.TemporaryDirectory() as folder:
         d=Path(folder)
-        unpack(kit,handoff,d)
+        package_kit(d, write)
         unpack(d/fab.name,files,d)
         inspect(d)

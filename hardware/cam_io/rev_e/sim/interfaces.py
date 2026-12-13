@@ -30,7 +30,7 @@ def check_design():
         xml = Path(folder) / "io.xml"
         subprocess.run(["kicad-cli", "sch", "export", "netlist", "--format", "kicadxml",
                         "-o", xml, REV / "design/cam_io.kicad_sch"], check=True)
-        subprocess.run([sys.executable, REV.parent / "rev_d/firmware/tests/netlist.py", xml], check=True)
+        subprocess.run([sys.executable, REV / "firmware/tests/netlist.py", xml], check=True)
         circuit = ET.parse(xml)
     with (REV / "design/production/bom_jlcpcb.csv").open(encoding="utf-8-sig") as f:
         bom = {ref.strip(): row["LCSC Part #"] for row in csv.DictReader(f)
@@ -81,7 +81,7 @@ def check_design():
                         "return !(INDR(GPIOB) & BIT(POWER_N))", "mode(GPIOB,POWER_N,PULL)",
                         "mode(port,switch_pin[i],PULL)", "mode(GPIOA,PAN,ALT_PUSH_PULL)",
                         "mode(GPIOA,TILT,ALT_PUSH_PULL)"]}.items():
-        source = (REV.parent / "rev_d/firmware/src" / filename).read_text()
+        source = (REV / "firmware/src" / filename).read_text()
         for snippet in snippets:
             if snippet not in source:
                 raise ValueError(f"Review firmware assumption {snippet}")

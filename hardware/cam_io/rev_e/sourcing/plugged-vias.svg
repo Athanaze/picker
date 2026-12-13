@@ -378,7 +378,7 @@
 <path d="M1102 382H1498" stroke="#ced8e1" stroke-width="2"/>
 <circle cx="1118" cy="430" r="11" fill="#234266"/>
 <text x="1145" y="439" font-size="25" font-weight="bold">Keep 60 PTH open</text>
-<text x="1104" y="483">51 component holes</text>
+<text x="1104" y="483">53 round holes</text>
 <text x="1104" y="517">7 slots, including 4 at J1</text>
 <circle cx="1118" cy="582" r="11" fill="#acbac7"/>
 <text x="1145" y="591" font-size="25" font-weight="bold">Keep 9 NPTH open</text>

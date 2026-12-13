@@ -2,7 +2,7 @@
 
 Ultra-rigid, featherweight **2-DOF motorized `50 cm` overhead camera boom** (**Option A: Base Pan `±90°` + Base Pitch `0°–85°`**) powered by **`2× Surpass Hobby S2000ML`** 20 kg digital metal-gear servos (`40.4 × 20.0 × 43.5 mm`, 25T spline, `≥ 27 kgf·cm` @ `7.4 V`) and **`3×` straight, UNCUT `Ø 2.5 × 500 mm` pultruded carbon-fiber rods** (leaving **1 spare** from a standard 4-pack — **ZERO carbon-fiber cuts required!**).
 
-**Electronics** · [Rev C USB controller](../../cam_io/README.md) · [Board renders](../../cam_io/media/README.md) · [Servo wiring](#7-servo-wiring) · [First power-up](../../cam_io/BRINGUP.md)
+**Electronics** · [Rev E USB controller](../../cam_io/rev_e/README.md) · [Board renders](../../cam_io/rev_e/media/README.md) · [Servo wiring](#7-servo-wiring) · [First power-up](../../cam_io/BRINGUP.md)
 
 Every part is generated parametrically in FreeCAD (`freecadcmd`) from [`src/params.py`](src/params.py), prints **100 % support-free (`0.0 mm²` overhang `> 45°`, `ZMin = 0.000 mm`)** on **one single Creality K2 Plus PETG plate**, and passes **`85 / 85` `manifold3d` 3D boolean interference checks at `0.000 mm³`** across the full pan (`-90°..+90°`) and pitch (`0°..85°`) workspace.
 
@@ -56,8 +56,8 @@ All metrics below are computed directly from the actual sliced PETG masses and e
 | **Single-rod Euler buckling (`116.5 mm` braced bay)** | **`174.39 N`** | **`18.4×` buckling strength boost** from the 3 hyperboloid spacer rings! |
 | **Buckling safety factor (`90 g` webcam @ horizontal `0°`)** | **`9.9×`** | Peak single-rod compression `17.67 N` near `Z = 204 mm` vs `174.39 N` critical |
 | **Cantilever tip bending deflection (`90 g` webcam @ `0°`)** | **`0.183 mm`** | Integrated along exact `I(z) = 1.5 A R(z)² + 3 I_rod` over `498.3 mm` |
-| **Worst-case horizontal pitch torque (`90 g` USB webcam)** | **`7.09 kgf·cm`** (`0.696 N·m`) | **`3.81×` stall margin** @ `7.4 V` (`27 kgf·cm`) · **`2.82×`** @ `6.0 V` (`20 kgf·cm`) |
-| **Worst-case horizontal pitch torque (`15 g` `ESP32-CAM`)** | **`3.15 kgf·cm`** | **`8.56×` stall margin** @ `7.4 V` (`27 kgf·cm`) |
+| **Worst-case horizontal pitch torque (`90 g` USB webcam)** | **`7.09 kgf·cm`** (`0.696 N·m`) | Static torque ratio of **`3.81×`** at an assumed `27 kgf·cm` maximum, or **`2.82×`** at `20 kgf·cm` |
+| **Worst-case horizontal pitch torque (`15 g` `ESP32-CAM`)** | **`3.15 kgf·cm`** | Static torque ratio of **`8.56×`** at an assumed `27 kgf·cm` maximum |
 
 ---
 
@@ -121,7 +121,7 @@ All 8 native `.step` parts fit comfortably on **one single Creality K2 Plus plat
 | **1** | **`M4 × 55 mm` (or `M4 × 60 mm`) bolt** + **`1× M4` nut** + **`2× M4` washers** | Coaxial passive pitch pivot (`-Y` turret ear → root hub) | Use `1` washer under head (`Y = -38`) + `1` thrust washer between ear & root (`Y = -24.5`); add extra washers under head if using `M4 × 60` |
 | **4** | **`M4` bolts** *(or workbench C-clamp)* | `cam_arm_base` `44 × 44 mm` flange square | Bolts straight onto `rover_cage` decks or a bench plate |
 | **12–14** | **Mini `2.5 × 100 mm` nylon zip ties** | `9×` Rings `1–3` flexure locks + `3×` Tip socket locks + `2×` `ESP32-CAM` / cable | Zero glue required (thin CA glue optional) |
-| **1** | **Servo controller and supply** | [Rev C USB board](../../cam_io/README.md) with a verified 12 V adapter, or Pi PWM with a dedicated servo UBEC | [Choose one wiring configuration](#7-servo-wiring). Rev C supplies both 6 V rails. |
+| **1** | **Servo controller and supply** | [Rev E USB controller](../../cam_io/rev_e/README.md) with a protected 12 V supply, or direct Pi PWM with a dedicated servo UBEC | [Choose one wiring configuration](#7-servo-wiring). Rev E targets 6.99 V per axis and remains under review. |
 
 ---
 
@@ -159,17 +159,19 @@ All 8 native `.step` parts fit comfortably on **one single Creality K2 Plus plat
 
 Use one power and control arrangement at a time. **Never connect an external UBEC or a Pi PWM output in parallel with J5 or J6.** Support the boom independently and disconnect power before changing cables.
 
-### Rev C USB controller
+### Rev E USB controller
 
-| Arm connection | Rev C port | Pins from top to bottom in the [connector guide](../../cam_io/media/guide.png) |
+**Hold fabrication and full-load use.** The [Rev E controller](../../cam_io/rev_e/README.md) targets **6.99 V** on each independent servo rail. The torque figures above are mechanical sizing assumptions. Available torque, simultaneous current, braking voltage and temperature still require measurements with these servos.
+
+| Arm connection | Port | Pins from top to bottom in the [connector guide](../../cam_io/rev_e/media/guide.png) |
 |---|---|---|
-| Pan servo #1 at the base | J5 · PAN | GND, +6 V, PWM |
-| Pitch servo #2 at the yoke | J6 · TILT | GND, +6 V, PWM |
-| Optional switches | J7–J14 · S1–S8 | Resistor-fed 3.3 V, GND, signal. [Two-wire example](../../cam_io/media/switch.svg) |
+| Base pan servo | J5 · PAN | GND, +6.99 V, buffered PWM |
+| Yoke pitch servo | J6 · TILT | GND, +6.99 V, buffered PWM |
+| Optional switches | J7–J14 · S1–S8 | Resistor-fed 3.3 V, GND, signal. [Two-wire example](../../cam_io/rev_e/media/switch.svg) |
 
-The [prototype controller](../../cam_io/README.md) takes 12 V at J2 and provides two separate regulated 6 V outputs. Connect J2 with the adapter **off**. J1 connects to the Linux computer for [USB programming and commands](../../cam_io/firmware/README.md). The camera itself still needs its own data and power connection.
+Verify each plug and wire against the [component view](../../cam_io/rev_e/media/top.png). Supply J2 with protected 12 V DC, center positive, **5 A maximum total**. Switch the source off before connecting or removing the barrel plug. Never connect a servo directly to 12 V. Leave both accessory outputs unloaded for motor tests.
 
-Complete the [unloaded tests](../../cam_io/BRINGUP.md) before attaching the arm. Verify the travel limits, supply current and braking voltage at **6 V**. The torque estimates at 7.4 V above do not apply to Rev C.
+Connect J1 to the Linux computer for [USB programming](../../cam_io/rev_e/update/README.md) and [CAM1 commands](../../cam_io/firmware/README.md#central-computer). The camera itself needs its own power and data connection. Complete [bench qualification](../../cam_io/BRINGUP.md) and establish travel limits for each axis before attaching the arm. A software stop can leave the servo supplies energized.
 
 ### Legacy direct Raspberry Pi PWM
 
@@ -181,7 +183,7 @@ The existing Rust `picker-servos` driver (`pwm_cam_arm.rs`) uses the Pi pins bel
 | **Pitch Servo #2** (Yoke) | **`GPIO13`** (`Pin 33`, `pwmchip0/pwm1`, ALT0) | **`0° .. 85°`** | `Forward = 20°` · `Home = 45°` · `Overhead = 75°` |
 
 > [!CAUTION]
-> For direct Pi PWM, power both servos from a dedicated regulated UBEC within the servo voltage rating. Size it for measured simultaneous peaks. Never use the Pi 5 V header for servo power. Connect only the common ground and the two PWM signals to the Pi (`dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4`). Keep the Rev C outputs disconnected in this configuration.
+> For direct Pi PWM, power both servos from a dedicated regulated UBEC within the servo voltage rating. Size it for measured simultaneous peaks. Never use the Pi 5 V header for servo power. Connect only the common ground and the two PWM signals to the Pi (`dtoverlay=pwm-2chan,pin=12,func=4,pin2=13,func2=4`). Leave J5 and J6 on the Rev E board disconnected in this configuration.
 
 ---
 

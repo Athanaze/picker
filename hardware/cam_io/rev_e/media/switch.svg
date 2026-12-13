@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="634" viewBox="0 0 1160 634" role="img" aria-labelledby="title description">
+  <title id="title">S1 two-wire limit switch hookup for Picker camera arm Rev E</title>
+  <desc id="description">Component side, J7 at the top of the limit header column. Leave the top pin V unused. Connect black, normally closed, to middle pin G. Connect white, common, to bottom pin S. Insulate the loose red normally open lead. With only S1 fitted, closed is 1 at rest and 0 when pressed or unplugged.</desc>
+  <rect width="1160" height="634" fill="#f8faf9"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#102e3b">
+    <g font-weight="bold">
+      <text x="36" y="50" font-size="32">S1 / Two-wire limit switch</text>
+      <text x="1124" y="47" text-anchor="end" font-size="17" fill="#006a60">PICKER • REV E / SCHEMATIC</text>
+    </g>
+    <path d="M36 72H1124" stroke="#102e3b" stroke-width="2"/>
+
+    <text x="36" y="120" font-size="23" font-weight="bold" fill="#135997">J7 / S1 header</text>
+    <text x="36" y="149" font-size="18" fill="#496477">Top view, component side</text>
+    <text x="638" y="120" font-size="23" font-weight="bold" fill="#006a60">Switch shown released</text>
+    <text x="638" y="149" font-size="18" fill="#496477">Contact positions from the continuity test</text>
+
+    <!-- Header pin 1 is nearest the top edge of the board. -->
+    <g text-anchor="middle" font-size="23" font-weight="bold">
+      <g fill="#135997">
+        <text x="48" y="212">1</text>
+        <text x="48" y="302">2</text>
+        <text x="48" y="392">3</text>
+        <rect x="76" y="184" width="40" height="40" rx="6"/>
+        <rect x="76" y="274" width="40" height="40" rx="6"/>
+        <rect x="76" y="364" width="40" height="40" rx="6"/>
+      </g>
+      <g fill="white">
+        <text x="96" y="212">V</text>
+        <text x="96" y="302">G</text>
+        <text x="96" y="392">S</text>
+      </g>
+    </g>
+    <rect x="135" y="172" width="64" height="244" rx="8" fill="#24343a"/>
+    <path d="M135 249H199M135 339H199" stroke="#53636b" stroke-width="2"/>
+    <g fill="#f2cb72" stroke="#151f24" stroke-width="3">
+      <rect x="155" y="192" width="24" height="24"/>
+      <rect x="155" y="282" width="24" height="24"/>
+      <rect x="155" y="372" width="24" height="24"/>
+    </g>
+    <text x="224" y="201" font-weight="bold" font-size="21" fill="#135997">Leave V empty</text>
+    <text x="224" y="229" font-size="18" fill="#496477">3.3 V through 220 Ω</text>
+
+    <!-- Two connected leads and the unused, separately insulated NO lead. -->
+    <g stroke-linecap="round" fill="none">
+      <path d="M167 294H680" stroke="#171e22" stroke-width="12"/>
+      <path d="M167 384H778" stroke="#486274" stroke-width="15"/>
+      <path d="M167 384H778" stroke="white" stroke-width="10"/>
+      <path d="M876 294H1044" stroke="#cf3c2c" stroke-width="12"/>
+    </g>
+    <rect x="1030" y="280" width="48" height="28" rx="6" fill="#263b45"/>
+    <path d="M1039 281V307" stroke="#68808a" stroke-width="3"/>
+    <g font-size="21" font-weight="bold">
+      <text x="224" y="272">Black / Ground</text>
+      <text x="224" y="362">White / Signal</text>
+      <text x="871" y="201" fill="#b23919">Red / Unused</text>
+    </g>
+    <text x="871" y="229" font-size="18" fill="#b23919">Insulate separately</text>
+
+    <!-- SPDT symbol, at rest. Only the NC contact touches the moving arm. -->
+    <path d="M680 294L778 384" stroke="#006a60" stroke-width="8" stroke-linecap="round"/>
+    <g fill="#f8faf9" stroke="#006a60" stroke-width="5">
+      <circle cx="680" cy="294" r="11"/>
+      <circle cx="778" cy="384" r="11"/>
+      <circle cx="876" cy="294" r="11"/>
+    </g>
+    <g font-size="18" font-weight="bold" fill="#006a60">
+      <text x="680" y="267" text-anchor="middle">NC</text>
+      <text x="876" y="267" text-anchor="middle">NO</text>
+      <text x="804" y="391">Common</text>
+    </g>
+    <g font-size="17" fill="#496477">
+      <text x="657" y="326" text-anchor="end">Normally closed</text>
+      <text x="899" y="326">Normally open</text>
+    </g>
+
+    <path d="M36 445H1124" stroke="#355a6c" stroke-width="1.5"/>
+    <text x="36" y="485" font-size="22" font-weight="bold">USB check</text>
+    <text x="36" y="519" font-size="18" fill="#496477">Only S1 fitted</text>
+    <g font-size="19" font-weight="bold" fill="#006a60">
+      <text x="302" y="485">Released</text>
+      <text x="585" y="485">Pressed</text>
+      <text x="868" y="485">Unplugged</text>
+    </g>
+    <g font-size="23" font-family="DejaVu Sans Mono, monospace">
+      <text x="302" y="519">closed = 1</text>
+      <text x="585" y="519">closed = 0</text>
+      <text x="868" y="519">closed = 0</text>
+    </g>
+    <rect x="36" y="551" width="1088" height="58" rx="6" fill="#e6f0f6"/>
+    <text x="54" y="587" font-size="18" font-weight="bold" fill="#135997">S1 INTERLOCK</text>
+    <g font-size="20" font-family="DejaVu Sans Mono, monospace">
+      <text x="302" y="587">enabled = 0x01</text>
+      <text x="585" y="587">nc = 0x01</text>
+      <text x="868" y="587">trip = 0x01</text>
+    </g>
+  </g>
+</svg>

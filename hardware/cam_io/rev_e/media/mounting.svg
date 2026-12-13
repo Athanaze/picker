@@ -7,8 +7,6 @@
 <path d="M18 39H192" stroke="#136958" stroke-width=".45"/>
 <g transform="translate(56 74)" font-size="3" text-anchor="middle">
 <rect width="98" height="96" rx="2" fill="white" stroke="#132d48" stroke-width=".25"/>
-<path d="M0 6H98" stroke="#aa4d15" stroke-width=".25" stroke-dasharray="1 1"/>
-<text x="80" y="4.3" fill="#924015" font-size="2.5">6 mm from Rev B</text>
 <path d="M49.2 4.08V-20.92H60.2V4.08Z" fill="#fce8d9" stroke="#aa4d15" stroke-width=".25"/>
 <text x="54.7" y="-24" fill="#924015">Ø11 plug</text>
 <path d="M54.7 -20.92V13" stroke="#aa4d15" stroke-width=".18" stroke-dasharray="2 1"/>
@@ -51,7 +49,7 @@
 <text x="123" y="221">100 mm</text>
 <text x="18" y="237" font-size="4.6" font-weight="bold">Fit on the robot</text>
 <text x="18" y="246">Measure from the lower left. Hole centres are at X = 15 and 94, Y = 4 and 86.</text>
-<text x="18" y="253">The dashed line marks the Rev B edge. Cut along the outer solid line.</text>
+<text x="18" y="253">Cut along the 98 × 96 mm outline. Use the four crosshairs for the M3 mounts.</text>
 <text x="18" y="260">The coloured paths show straight wires and a nominal DC plug. Allow extra</text>
 <text x="18" y="267">space for strain relief. Dots show placement references only. For actual body</text>
 <text x="18" y="274">envelopes and connector heights, use the STEP assembly.</text>

@@ -27,7 +27,7 @@ def exercise(io, prime, emit, clock=time.monotonic, pause=time.sleep):
     initial = io.status()
     initial.require_idle()
     if not initial.power:
-        raise RuntimeError("Both 6 V supplies must be present")
+        raise RuntimeError("The servo rail monitor must report stable power before the relay test")
     # Empty servo and switch connectors. No PWM command is ever generated.
     io.configure(enabled=0)
     io.arm()

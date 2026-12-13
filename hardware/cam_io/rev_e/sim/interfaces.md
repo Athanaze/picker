@@ -13,7 +13,7 @@
 | 7.13 V | 4.357–4.896 V | 1498.74–1500.55 µs |
 | 7.40 V stress only | 4.522–5.081 V | 1498.88–1500.57 µs |
 
-Low stays around 26–28 mV. Across those cases a 3.3 V crossing gives 1497.04–1500.48 µs. MCU pin current while high is 0.923–1.213 mA. Apply the [firmware clock error allowance](../../rev_d/firmware/README.md#allow-for-clock-error-when-setting-servo-limits) separately.
+Low stays around 26–28 mV. Across those cases a 3.3 V crossing gives 1497.04–1500.48 µs. MCU pin current while high is 0.923–1.213 mA. Apply the [firmware clock error allowance](../firmware/README.md#allow-for-clock-error-when-setting-servo-limits) separately.
 
 Eight additional cases use the weak driver, a 2 nF load and a 65 µA MCU pull-up assumption. Both receiver examples are hypothetical.
 
@@ -24,7 +24,7 @@ Eight additional cases use the weak driver, a 2 nF load and a 65 µA MCU pull-up
 
 [WCH tables 3-13 and 3-14](https://ch32-riscv-ug.github.io/CH32X035/datasheet_en/CH32X035DS0.PDF#page=29) give 0.7 V low and 1.8 V high limits at 3.3 V and weak pull-ups of 12, 30 and 65 µA. The model rolls these currents off over the final 100 mV. A representative dry contact from signal to ground on J7–J14 gives 0.311–0.359 V closed and about 3.30 V open. Closing reaches the low threshold in 0.130–0.235 ms. Release reaches the high threshold in 0.360–0.797 ms. Check contact bounce, broken wires and the configured NC mask separately.
 
-PB7/PB8 driver current is 4.06–5.40 mA. With 10.2–12.6 V on the relay bus, 360–440 Ω coils and assumed inductances 0.1–1 H, the modeled winding reaches 23.0–34.7 mA just before turn-off. The collector peaks at 12.94 V or less. Decay to 3 mA takes 0.62–6.22 ms. Actual pickup and release depend on temperature and mechanical movement. See [warm pickup](../../sim/power/relay_pickup/README.md).
+PB7/PB8 driver current is 4.06–5.40 mA. With 10.2–12.6 V on the relay bus, 360–440 Ω coils and assumed inductances 0.1–1 H, the modeled winding reaches 23.0–34.7 mA just before turn-off. The collector peaks at 12.94 V or less. Decay to 3 mA takes 0.62–6.22 ms. Actual pickup and release depend on temperature and mechanical movement. Check warm pickup at the lowest measured 12 V bus voltage using the [first-board procedure](../../BRINGUP.md#accessories).
 
 ## Rail monitor and power order
 
@@ -36,6 +36,6 @@ Ten [power-order cases](../../sim/power/modes.cir) at 6.99 and 7.40 V keep PWM b
 
 ## Repeat
 
-Run `python3 sim/interfaces.py` from Rev E using KiCad CLI 10 and ngspice 47. The script exports the schematic to a temporary netlist, runs the [28-pin fixture](../../rev_d/firmware/tests/netlist.py), checks assembly codes and pin connections for both axes and eight switches, and checks key firmware settings. It modifies the [shared signal deck](../../sim/power/signals.cir) in memory, then compares 56 signal runs and ten power-order runs with saved results. Use `python3 sim/interfaces.py --write` to refresh after reviewing changes.
+Run `python3 sim/interfaces.py` from Rev E using KiCad CLI 10 and ngspice 47. The script exports the schematic to a temporary netlist, runs the [28-pin fixture](../firmware/tests/netlist.py), checks assembly codes and pin connections for both axes and eight switches, and checks key firmware settings. It modifies the [shared signal deck](../../sim/power/signals.cir) in memory, then compares 56 signal runs and ten power-order runs with saved results. Use `python3 sim/interfaces.py --write` to refresh after reviewing changes.
 
 These are generic transistor, contact and diode models. They omit motor noise, wiring ground shift, MCU reset transients, ESD events and receiver-specific maximum ratings. Confirm levels against servo ground at the far end of the actual cable during motion and braking.

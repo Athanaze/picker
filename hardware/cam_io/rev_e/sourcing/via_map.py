@@ -52,9 +52,11 @@ def render(*, check_audit=True):
     with ZipFile(ZIP) as archive:
         holes = [h for name in ('PTH', 'NPTH')
                  for h in drills(archive.read(f'cam_io-{name}.drl'), name == 'PTH')]
+    round_pth = sum(g == 'pth' and len(xy) == 2 for g, _, xy in holes)
+    slots = sum(g == 'pth' and len(xy) == 4 for g, _, xy in holes)
     if (len(set(holes)) != 349 or len(holes) != 349 or
             [sum(h[0] == g for h in holes) for g in ('via', 'pth', 'npth')] != [280, 60, 9] or
-            sum(len(h[2]) == 4 for h in holes) != 7):
+            (round_pth, slots) != (53, 7)):
         raise ValueError('Hole count changed. Review Rev E map and instructions.')
     # Coordinates in mm, origin at lower left. The same geometry is reused in the inset.
     marks = []
@@ -98,8 +100,8 @@ def render(*, check_audit=True):
 <path d="M1102 382H1498" stroke="#ced8e1" stroke-width="2"/>
 <circle cx="1118" cy="430" r="11" fill="#234266"/>
 <text x="1145" y="439" font-size="25" font-weight="bold">Keep 60 PTH open</text>
-<text x="1104" y="483">51 component holes</text>
-<text x="1104" y="517">7 slots, including 4 at J1</text>
+<text x="1104" y="483">{round_pth} round holes</text>
+<text x="1104" y="517">{slots} slots, including 4 at J1</text>
 <circle cx="1118" cy="582" r="11" fill="#acbac7"/>
 <text x="1145" y="591" font-size="25" font-weight="bold">Keep 9 NPTH open</text>
 <text x="1104" y="633">Mounting, tooling and</text>

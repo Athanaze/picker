@@ -6,9 +6,9 @@ The [G-Switch DC-005H-D020 drawing](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v
 
 ## Gate protection
 
-D8 sits across Q1. The striped cathode (pin 1) goes to VIN at the MOSFET source. The anode (pin 2) goes to GATE. Inspect for marking **2WH** and polarity. The [BZT52B12](https://jlcpcb.com/partdetail/hongjiacheng-BZT52B12/C22395569) specifies 11.76–12.24 V at 5 mA and 25 °C, with a 500 mW package rating under the manufacturer's test conditions. The [original BZT52C12](https://jlcpcb.com/partdetail/hongjiacheng-BZT52C12/C19077410) specified 11.40–12.60 V and 350 mW. Both use the same SOD-123 lands.
+D8 sits across Q1. The striped cathode (pin 1) goes to VIN at the MOSFET source. The anode (pin 2) goes to GATE. Inspect for marking **2WH** and polarity. The [BZT52B12](https://jlcpcb.com/partdetail/hongjiacheng-BZT52B12/C22395569) specifies 11.76–12.24 V at 5 mA and 25 °C, with a 500 mW package rating under the manufacturer's test conditions. Use the SOD-123 footprint and confirm the cathode band in the placement preview.
 
-The four added forced-clamp simulations combine the new test-voltage limits with the two extremes of R54 (2178 and 2222 Ω). The model gives |VGS| of 11.74–12.22 V and up to 52.7 mW sustained in D8 under this stress. A 21.5 V test source is **only a simulation stimulus**. The board input remains 12 V. During a normal 12 V ramp the diode current can be far below the 5 mA test point. The two new startup cases settle at −11.52 and −11.92 V. Keep the wider stress sweep and measure actual VGS before load tests.
+The four forced-clamp simulations combine the new test-voltage limits with the two extremes of R54 (2178 and 2222 Ω). The model gives |VGS| of 11.74–12.22 V and up to 52.7 mW sustained in D8 under this stress. A 21.5 V test source is **only a simulation stimulus**. The board input remains 12 V. During a normal 12 V ramp the diode current can be far below the 5 mA test point. The two startup boundary cases settle at −11.52 and −11.92 V. Keep the wider stress sweep and measure actual VGS before load tests.
 
 ## Reproduce the 67 ngspice cases
 

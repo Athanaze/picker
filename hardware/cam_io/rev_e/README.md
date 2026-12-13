@@ -1,15 +1,21 @@
 # Camera arm USB controller · Rev E
 
-**Engineering review only. Hold fabrication and full-load use.** The two red Surpass Hobby S2000ML servos use independent power converters. This prototype targets **6.99 V**. It cannot yet guarantee either servo’s advertised torque. The previous [Rev D](../rev_d/README.md) supplies 6 V and should stay out of the full-power build.
+**Assembly BOM 2 · 98 × 96 mm · four layers · 137 parts**
 
-[Power and heat](sim/thermal.md) · [Supply budget](sim/README.md) · [Schematic](design/production/schematic.pdf) · [KiCad](design/cam_io.kicad_pro) · [STEP](design/production/cam_io.step) · [Component costs](sourcing/budget.md) · [Excel calculator](sourcing/Rev-E-costs-BOM-2.xlsx) · [Assembly review](sourcing/README.md)
+[**JLCPCB upload kit and instructions**](JLCPCB/README.md) · [Renders and drawings](media/README.md) · [Wiring](#wiring) · [Bring-up](../BRINGUP.md) · [USB updates](update/README.md)
 
-| USB-C and BOOT | Barrel jack and two switched outputs |
+**Hold fabrication and full-load use.** The two red S2000ML servos each have an independent 6.99 V supply and buffered PWM. Both 8 A converters share a 12 V, 5 A input. Sustained 3 A loads on both servos can overheat the connectors. Measure motor current and braking voltage and confirm the connector assembly with the factory before approving production.
+
+| USB-C and BOOT | Barrel jack and switched outputs |
 |:---:|:---:|
 | [![USB edge and pan and tilt converters](media/assembled.png)](media/assembled.png) | [![12 V power entry, relays and screw terminals](media/ports.png)](media/ports.png) |
-| [![Component locations](media/top.png)](media/top.png) | [![Back with wiring legend](media/back.png)](media/back.png) |
 
-**[Assembly BOM 2](sourcing/README.md#assembly-bom-2)** changes the 12 V gate clamp and two precision feedback resistors. Both 8 A converters, the 8 A input fuse, the four-layer stack and the USB programming circuit are unchanged. The board artwork and component positions are identical to the first Rev E build files. The renders still show the correct layout.
+| What to review | Current files |
+|---|---|
+| Electrical and mechanical design | [Schematic PDF](design/production/schematic.pdf) · [KiCad project](design/cam_io.kicad_pro) · [PCB](design/cam_io.kicad_pcb) · [STEP](design/production/cam_io.step) · [A4 template](media/mounting.svg) |
+| Assembly and cost | [Upload ZIP](JLCPCB/Rev-E-BOM2-UNPACK-FIRST.zip) · [Part placements](media/references.png) · [Factory checks](sourcing/README.md) · [Ranked parts](sourcing/budget.md) · [Excel calculator](sourcing/Rev-E-costs-BOM-2.xlsx) |
+| Analysis | [Supply budget](sim/README.md) · [Heat at 30 °C](sim/thermal.md) · [Input protection](entry/README.md) · [Servo regulation](sim/filter.md) · [PWM and switches](sim/interfaces.md) · [USB fields](fields/README.md) |
+| Control | [WCH firmware](firmware/README.md) · [USB installation and recovery](update/README.md) · [Python API and CAM1 commands](../firmware/README.md) |
 
 ## What the photos establish
 
@@ -38,6 +44,8 @@ J1  USB-C → 3.3 V → CH32X035 → two buffered PWM signals → J5 and J6
 
 ## Wiring
 
+[![Port locations and pin order](media/guide.png)](media/guide.png)
+
 Use the [component view](media/top.png) with J2 at the top. The PCB is 98 × 96 mm with four M3 positions. Check the [A4 mounting template](media/mounting.svg) at actual size. Leave both faces open to airflow. Insulate Q1’s live tab and secure cables independently.
 
 | Port | Connection |
@@ -50,9 +58,9 @@ Use the [component view](media/top.png) with J2 at the top. The PCB is 98 × 96 
 
 ## USB installation
 
-Rev E reuses the [Rev D WCH firmware](../rev_d/firmware/README.md), the [USB updater](../rev_d/update/README.md) and the [CAM1 client](../host/cam_io.py). The updater and binary retain their Rev D names and identifiers. Pair the physical unit individually. The verification script checks the same firmware pin contract against the Rev E schematic. Keep the STM32 software away from this board.
+Use the [CH32X035G8R6 firmware](firmware/README.md), [WCH USB updater](update/README.md) and [CAM1 client](../host/cam_io.py). Identify and pair the physical unit individually. The [pin test](firmware/tests/netlist.py) checks all 28 MCU contacts against this schematic.
 
-First installation uses BOOT while attaching USB. Routine updates are designed to run from the central computer without touching the board. With an intact application and pairing complete, run `../rev_d/update/update-remote.sh pi@picker-pi` from here, substituting the actual SSH destination. Keep BOOT accessible for recovery. Manual entry can be necessary after a failed update. No physical loader or cable test has run.
+First installation uses BOOT while attaching USB. Routine updates are designed to run from the central computer without touching the board. With an intact application and pairing complete, follow the [remote update procedure](update/README.md#routine-update-and-recovery). Keep BOOT accessible for recovery after a failed update. A physical loader and data cable still need testing.
 
 ## Qualification sequence
 
@@ -66,18 +74,18 @@ First installation uses BOOT while attaching USB. Routine updates are designed t
 
 [ERC](design/erc.txt) and [DRC](design/drc.txt) report zero violations with no waivers. The [artwork reconstruction](design/production/artwork-audit.txt) found no opens or shorts across 90 nets. The [placement checks](sourcing/README.md) reconcile 137 parts and 368 unique schematic pins. [Nominal fit](design/production/fit.txt) found zero collisions. [USB cross sections](fields/README.md) and the [power simulations](sim/README.md) document the limits of these predictions. The [thermal study](sim/thermal.md) identifies combinations that exceed temperature limits even below the 5 A input ceiling.
 
-The [ranked JLCPCB estimate](sourcing/budget.md) is **$75.96 for two assembled boards** ($37.98 each) including fabrication of five bare PCBs, or $108.13 for five assembled ($21.63 each). Freight, import charges and discounts are excluded. This exceeds the earlier [Swiss planning target](sourcing/README.md#switzerland). The factory package is for review only.
+The [ranked JLCPCB estimate](sourcing/budget.md) is **$75.96 for two assembled boards** ($37.98 each) including fabrication of five bare PCBs, or $108.13 for five assembled ($21.63 each). Freight, import charges and discounts are excluded. This exceeds the [Swiss planning target](sourcing/README.md#switzerland). The factory package is for review only.
 
 ## Reproduce
 
-Use the full repository with KiCad CLI 10.0.6, FreeCAD’s Python module, ngspice, uv and the [firmware toolchain](../rev_d/firmware/README.md#build-and-test). The verifier uses the archived fabrication files and makes no connection to hardware.
+Run from `hardware/cam_io/rev_e` in a full checkout with KiCad CLI 10.0.6, FreeCAD’s Python module, ngspice, uv and the [firmware toolchain](firmware/README.md#build-and-test). The verifier uses the checked-in fabrication files and makes no connection to hardware.
 
 ```sh
 uv venv --python 3.12 .venv
 source .venv/bin/activate
-uv pip install shapely==2.2.0 gerbonara==1.6.3 cairosvg
+uv pip install shapely==2.2.0 gerbonara==1.6.3 cairosvg==2.9.1 pillow==13.0.0
 bash design/scripts/verify.sh
-(cd ../rev_d/firmware && uv run --no-project --python 3.12 --with unicorn==2.1.4 python tests/execute.py)
+(cd firmware && uv run --no-project --python 3.12 --with unicorn==2.1.4 python tests/execute.py)
 ```
 
 From a clean worktree in `design/`, run `bash scripts/sch.sh`, `bash scripts/pcb.sh --route`, `bash scripts/export.sh`, `python3 scripts/package.py > production/artwork-audit.txt` and `bash scripts/render.sh`. Review the [plugging map](sourcing/via_map.py), rerun FreeCAD fit, [USB fields](fields/README.md#repeat-after-changing-copper), [thermal solve](sim/thermal.md#repeat) and [factory checks](sourcing/README.md#repeat) after routing changes. The [FreeCAD generator](design/scripts/models.py) rebuilds the seven local part envelopes.

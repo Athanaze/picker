@@ -1,0 +1,13 @@
+Please confirm before production. No substitutions or omitted joints.
+
+J1 HRO TYPE-C-31-D-06A, C22464422. Confirm seating and solder all 16 SMT
+contacts and four 1.35 mm shell stakes. The stakes end below the back face
+in 1.20 x 0.60 mm plated slots on 1.6 mm FR-4. Confirm solder fill and
+inspection for all four stakes. Stop and contact us if this is not feasible.
+
+Check U3/U4 TI RPA0010A pin 1, VIN fingers, split paste on pads 6 and 9,
+mask clearance and bridges. Confirm any X-ray charge. Confirm J5/J6 Molex
+22-28-4030 seating and solder fill with 1.05 mm holes. Confirm the finished
+bore stays within 0.97 to 1.07 mm or request fit review. Verify staggered
+leads at F2/F3. Check D8 C22395569 stripe on pin 1, VIN. Use C844262 at
+R31/R39. Assemble all 137 parts including 20 through-hole components.

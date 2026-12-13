@@ -1,5 +1,6 @@
 Cam IO E  |  Independent artwork audit
-Outer package  5 files    •    Inner fabrication ZIP  10 Gerbers + 2 drill files
+Order kit   3 uploads, 3 factory references, checklist and SHA256SUMS
+Fabrication ZIP   10 Gerbers + 2 drill files. Assembly   BOM + CPL CSV.
 Board  98 x 96 mm   |   datum lower left   |   0.10 mm outline stroke
 340 plated positions including 7 slots and 280 vias. 9 non-plated holes.
 280 plugged Ø0.300 mm vias covered on both sides. Minimum drill to mask opening F 0.3700 mm, B 0.6020 mm.
@@ -17,7 +18,9 @@ KiCad pad and via centres label the resulting islands. This checks plot geometry
 856fc7f6c7901499a38ff952e5b1c755ab85ba3c4a3873462f3ccdcfc6b47a65 cam_io.kicad_pcb
 9f50140ed60911a891e370821faa6f2e5833068a00bc1214cc9b638e5f54aa7f bom_jlcpcb.csv
 10f41507953281a5bd760de3a4aad86dbd4dce5be543fa12b7ac1c9a8f8fa3c6 cpl_jlcpcb.csv
-51325e0e9c74874e04134641f1f0538e3cc65bf5fddfb793817cb887dd298779 order-note.txt
-afd500af14291955f4f75d3d16695a71149fef6ea8d31ad51a9786a01dccb49d plugged-vias.png
+6f1214b3928c9347d9ea06f346bd5466d237d475e50142cbabacb634e34dcaaf PCB-remarks.txt
+c2b05664ca4a8d9336d7eccaa402179ad37a4487c6e8c380543a895b62ae5bf0 PCBA-remarks.txt
+e03bc0f44603a141658b87d5ceae941e9d1fb8104c46fe0f0d35c0e368a692e7 plugged-vias.png
+06133474dfff1be4a2f2582631e170874945f9d40ab5f29179dc6a172423b051 START-HERE.txt
 d86289051806bb81fa7d7fb21ec571ae95e73c6a1b2de1828c6610ce27248e79 cam_io_E_gerbers.zip
-1ca422c1bf877fda9de031dd757679bbd0980ed4a383ff44e44293a1e57d881a cam_io_E_JLCPCB.zip
+c822cfd0a290a7e9e83aa721ef9b68867de1a94ad7c1d60559ffbb56269fcaf0 Rev-E-BOM2-UNPACK-FIRST.zip

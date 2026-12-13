@@ -4,41 +4,18 @@ Complete electronics, multiphysics simulations, 3D-printable PETG / 3K carbon-fi
 
 ## Camera arm USB controller
 
-**[Camera Rev E · power review and renders](cam_io/rev_e/README.md)** · [12 V budget](cam_io/rev_e/sim/README.md) · [Temperature study](cam_io/rev_e/sim/thermal.md) · [Ranked costs](cam_io/rev_e/sourcing/budget.md)
+The [Rev E controller](cam_io/rev_e/README.md) drives the [50 cm camera arm](mechanical/cam_arm_hyperboloid/README.md). The 12 V adapter supplies two independent servo converters and two switched outputs. USB-C powers the logic and carries commands and firmware updates. **Engineering review only.** Check [current, braking and cooling](cam_io/rev_e/sim/README.md) and resolve factory questions before fabrication.
 
-**Hold fabrication for the two red S2000ML servos.** Rev C and D supply 6 V. Rev E uses separate 6.99 V converters and buffered PWM. Simultaneous peak current, braking voltage and temperature still need measurement before any full-torque claim. The 12 V adapter is rated for 5 A total.
+| Power and relay connectors | Mechanism |
+|:---:|:---:|
+| [![Power edge of Rev E](cam_io/rev_e/media/ports.png)](cam_io/rev_e/media/README.md) | [![Pan and tilt arm](mechanical/cam_arm_hyperboloid/media/hyper_arm_hero.png)](mechanical/cam_arm_hyperboloid/README.md) |
 
-### Earlier revisions
-
-The [Rev D cost prototype](cam_io/rev_d/README.md) has the same mounting holes and servo connections. It uses a different USB-C footprint, WCH firmware and [USB updater](cam_io/rev_d/update/README.md). Check the [factory review](cam_io/rev_d/sourcing/README.md) before choosing a revision.
-
-The [50 cm arm](mechanical/cam_arm_hyperboloid/README.md) uses one red S2000ML at the base for pan and another at the yoke for pitch. The 98 × 96 mm [Rev C PCB](cam_io/README.md) supplies a separate 6 V rail and a 50 Hz PWM signal to each servo. The Linux host sends commands through a vertical USB-C socket. Leave room above the PCB for the cable and insulate the live metal tab of Q1. Eight switches and two light outputs are optional.
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <a href="cam_io/media/ports.png"><img src="cam_io/media/ports.png" width="100%" alt="DC input and the two green switched 12 V output terminals beside the relays"></a><br/>
-      <b>Controller · power edge</b><br/>
-      <sub><a href="cam_io/media/README.md">Render gallery</a> · <a href="cam_io/media/guide.png">Connector map</a> · <a href="cam_io/media/switch.svg">NC switch wiring</a></sub>
-    </td>
-    <td width="50%" align="center">
-      <a href="mechanical/cam_arm_hyperboloid/README.md"><img src="mechanical/cam_arm_hyperboloid/media/hyper_arm_hero.png" width="100%" alt="Mechanical render of the carbon-fibre camera arm at two pitch angles"></a><br/>
-      <b>Pan and tilt mechanism</b><br/>
-      <sub><a href="mechanical/cam_arm_hyperboloid/media/hyper_arm_assembly_order.png">Bracket order and servo orientation</a> · <a href="mechanical/cam_arm_hyperboloid/README.md#7-servo-wiring">Wiring options</a></sub>
-    </td>
-  </tr>
-</table>
-
-| Task | Rev C files |
+| Task | Files |
 |---|---|
-| Inspect the design | [Schematic PDF](cam_io/design/production/schematic.pdf) · [KiCad](cam_io/design/README.md) · [STEP](cam_io/design/production/cam_io.step) · [Outer copper](cam_io/media/copper.png) · [Inner planes](cam_io/media/planes.png) |
-| Review an assembly order | [JLCPCB kit](cam_io/design/production/cam_io_C_JLCPCB.zip) · [Parts and pricing](cam_io/sourcing/budget.md) · [Placement map](cam_io/media/references.png) · [Order checklist](cam_io/BRINGUP.md#before-ordering) |
-| Check the first board | [Power-up procedure](cam_io/BRINGUP.md) · [USB flash and recovery](cam_io/firmware/README.md#first-installation-and-recovery) · [Bench tests](cam_io/firmware/README.md#bench-checks) |
-| Update over USB or SSH | [One-command updates](cam_io/firmware/README.md#unattended-updates) · [SSH installer](cam_io/firmware/update-remote.sh) · [Recovery](cam_io/firmware/README.md#interrupted-updates) |
-| Control it from Linux | [Python API](cam_io/firmware/README.md#central-computer) · [USB protocol](cam_io/firmware/README.md#wire-protocol-cam1) · [CLI](cam_io/host/cam_io.py) |
-| Review the models | [Mounting at 30 °C](cam_io/sim/thermal/board-cooling.md) · [Thermal stress tests](cam_io/sim/thermal/README.md) · [Optional spreader](cam_io/cooling/README.md) · [Power budget](cam_io/sim/power/README.md) · [USB fields](cam_io/sim/fields/results.md) · [Switch harness coupling](cam_io/sim/harness/results.md) |
-
-**Prototype awaiting bench tests.** Start with USB alone. Connect or remove the barrel plug only with the adapter switched off. The [measured switch cable](cam_io/BRINGUP.md#measured-switch-cable) needs a different pin order from the servo leads.
+| Prepare JLCPCB review | [Upload kit and settings](cam_io/rev_e/JLCPCB/README.md) · [Costs](cam_io/rev_e/sourcing/budget.md) |
+| Inspect the PCB | [Renders](cam_io/rev_e/media/README.md) · [Schematic](cam_io/rev_e/design/production/schematic.pdf) · [KiCad](cam_io/rev_e/design/cam_io.kicad_pro) · [STEP](cam_io/rev_e/design/production/cam_io.step) |
+| Wire and test | [Connector guide](cam_io/rev_e/media/guide.png) · [Switch cable](cam_io/BRINGUP.md#measured-switch-cable) · [Bench checklist](cam_io/BRINGUP.md) |
+| Program and control | [WCH firmware](cam_io/rev_e/firmware/README.md) · [USB installer](cam_io/rev_e/update/README.md) · [Host API](cam_io/firmware/README.md) |
 
 ## Hand sensor board and mechanical kits
 
@@ -86,12 +63,12 @@ flowchart LR
     CAM_M["Overhead Mast Cam<br/>48.4° / 0-60° head"]
     ESP["Dual ESP32-CAM (OV2640)<br/>FRONT/REAR AprilTag<br/>+ 150-200 ms Watchdog"]
   end
-  subgraph ARM["Camera arm · Rev C prototype"]
-    CTRL["STM32F072"]
+  subgraph ARM["Camera arm · Rev E prototype"]
+    CTRL["CH32X035G8R6"]
     LIMIT["Up to 8 end switches"] --> CTRL
-    DC["12 V input"] --> REG["Two 6 V converters"]
+    DC["12 V input"] --> REG["Two 6.99 V converters"]
     DC --> REL["Two relay outputs"]
-    CTRL -- "PWM" --> AXES["S2000ML pan and tilt"]
+    CTRL -- "Buffered PWM" --> AXES["S2000ML pan and tilt"]
     REG --> AXES
     CTRL -- "Coil drivers" --> REL
   end
@@ -159,7 +136,7 @@ Full design, schematic, pinout, and live JLCPCB `PT=0` BOM: **[`fsr_usb_stm32g43
 
 ## 3. Hand board and rover quick start
 
-The steps below use the **STM32G431 hand board**. For the **STM32F072 camera controller**, follow the [Rev C checklist](cam_io/BRINGUP.md) and use [its own USB installer](cam_io/firmware/README.md).
+The steps below cover the **STM32G431 hand board**. The [camera controller](cam_io/BRINGUP.md) has a separate [WCH USB installer](cam_io/rev_e/update/README.md).
 
 1. **Order the remaining unbought parts ([`SHOPPING_LIST.md`](SHOPPING_LIST.md)):** The `fsr_usb_stm32g431` Rev-B2 PCB is **already ordered at JLCPCB** (see [`BRINGUP_AND_ORDER_CHECKLIST.md`](fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) for Day-1 bench bring-up & future reorder notes); remaining required parts are `10 × JST GH 1.25 mm 2-pin` locking cables (`NOT MX1.25`) + no-melt Dupont/mounting supplies (`~CHF 8–16`), plus optional `55T/80T` crawler motor or `TPU` / silicone upgrades.
 2. **Print the PETG/TPU kits & AprilTag PDF:** Print [`hand_saddle/`](mechanical/hand_saddle/README.md), [`fsr_fingertip_puck/`](mechanical/fsr_fingertip_puck/README.md) (TPU `85A–95A` + PETG backing shim/mold), [`rover_cage/`](mechanical/rover_cage/README.md), and [`camera_mast/`](mechanical/camera_mast/README.md) (`0.20 mm`, zero supports), and print [`apriltags/apriltag_sheet_a4.pdf`](apriltags/apriltag_sheet_a4.pdf) at 100% scale.
@@ -191,7 +168,7 @@ hardware/
   README.md                 this hardware overview
   SHOPPING_LIST.md          remaining parts to buy (GH1.25 cables, no-melt supplies, optional upgrades) & FSR400B guide
   THIRD_PARTY.md            third-party KiCad, CAD & test-vector licence inventory
-  cam_io/                   Rev C STM32F072 USB camera controller
+  cam_io/                   Rev E CH32X035 USB camera controller
     media/                  renders, wiring diagrams and placement map
     design/production/      JLCPCB kit, schematic PDF, STEP and artwork audit
     firmware/               MCU source, tests, USB installer and release binary
