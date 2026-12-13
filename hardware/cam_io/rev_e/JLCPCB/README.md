@@ -16,6 +16,10 @@ Extract the outer ZIP once. Keep the smaller Gerber ZIP closed. The three machin
 
 Use the original CSV files. Opening and saving them in a spreadsheet can alter part numbers or the list of references. JLCPCB publishes [BOM](https://jlcpcb.com/help/article/bill-of-materials-for-pcb-assembly) and [CPL](https://jlcpcb.com/help/article/pick-place-file-for-pcb-assembly) formats.
 
+### Check the quantity before payment
+
+A batch of two has **274 fitted components**, including four TPS56837H regulators, four inductors, two MCUs and four relays. All 137 placements still appear in the single-board preview. If the parts export says five assembled or shows ten regulators, return to assembly options and change the PCBA quantity. The [estimate for two](../sourcing/budget.md) is $72.60 before freight. Keep the approval checks even if JLCPCB charges separately.
+
 ## Fabrication
 
 | Setting | Selection |
@@ -34,7 +38,7 @@ Paste [PCB-remarks.txt](PCB-remarks.txt) into the PCB remarks and attach [plugge
 
 ## Assembly and approval
 
-Choose **Economic PCBA, top side, lead-free**. Include through-hole assembly. The cost example is five PCBs with two assembled and three bare. Request **placement confirmation** separately from production file confirmation. Give the assembler [PCBA-remarks.txt](PCBA-remarks.txt) from `03-Review`. Keep all three references with the quote.
+Choose **Economic PCBA, top side, lead-free**. Include through-hole assembly. **Set PCB quantity to 5 and PCBA quantity to 2.** This leaves three boards bare. Keep one complete per-board BOM and CPL. Never multiply the references by the batch size. Request **placement confirmation** separately from production file confirmation. Give the assembler [PCBA-remarks.txt](PCBA-remarks.txt) from `03-Review`. Keep all three references with the quote.
 
 - [ ] Verify **117 SMT + 20 through-hole** placements and all 38 exact part numbers against the [parts list](../sourcing/budget.md). Check stock, feeder charges, any X-ray fee and shipping. Stop if parts are skipped, substituted or rotated unexpectedly.
 - [ ] Check SMT orientation in 2D and through-hole parts in 3D per the [assembly terms](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service). Use this [reference drawing](../media/references.png) with the barrel jack at the top. The factory rotations already account for supplier footprints.

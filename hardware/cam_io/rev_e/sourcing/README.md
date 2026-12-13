@@ -6,12 +6,34 @@
 
 ## Assembly BOM 2
 
-The [two-board estimate](budget.md) is **$75.96** before freight. It covers two populated boards and three spare bare boards. The fitted parts cost approximately $22.57. Purchase minimums, loss allowances and rounding add $7.19. Seven feeder charges cost $21.49. Other manufacturing costs are $24.71.
+**Order target · five PCBs, two fully assembled, three bare.** At the [estimated $72.60](budget.md), each populated prototype carries half the cost of setup, assembly and all five PCBs. The 13 December 2026 reference checkout was **$106.57 for five populated units**. Reducing the assembly count saves an estimated $33.97 per batch while increasing the cost per working unit. No component or placement change is required.
+
+| Cost driver | Two assemblies, USD | Five assemblies, USD | What changes |
+|---|---:|---:|---|
+| Components | 26.09 | 54.83 | 274 fitted and 324 billed vs. 685 fitted and 722 billed |
+| Assembly labor that scales with board count and nitrogen reflow | 3.48 | 8.71 | Projected pro rata for two |
+| Seven SMT feeder charges | 21.63 | 21.63 | Same seven distinct codes |
+| Bare boards, setup, stencil and hand-solder setup | 21.40 | 21.40 | Same production lot |
+| **Total before shipping** | **72.60** | **106.57** | **33.97 less for the prototype batch** |
 
 * **Feedback.** R31 and R39 use [Vishay C844262](https://jlcpcb.com/partdetail/VishayIntertech-TNPW04022K00BEED/C844262), 2.00 kΩ, 0.1%, 25 ppm/°C, 0402. The 21.3 kΩ upper resistors set the [6.99 V target](../sim/filter.md#setpoint-startup-and-supervision). Check the exact codes. A 1% tolerance would consume voltage headroom during braking.
 * **Input.** The [BZT52B12 gate clamp](../entry/README.md#gate-protection) is C22395569. Check marking 2WH and the cathode stripe at pin 1. The KiCad STEP model uses the nominal SOD-123 envelope.
 * **Power.** Keep the two 8 A TPS56837H stages, inductors, full capacitor banks, 4 A male headers and four copper layers. The [input fuse](../entry/README.md) has 5.8 mΩ nominal cold resistance and a five-second maximum opening time at 20 A. A 5 A source needs its own short-circuit protection.
 * **Verification.** The [regression tests](test_checks.py) check the approved code assignments, feedback, connector polarity and gate clamp. The [artwork audit](../design/production/artwork-audit.txt) checks all 12 fabrication plots and the exact files in the upload kit.
+
+## Component savings reviewed
+
+The [ranked BOM](budget.md#cost-by-component-for-two-assemblies) includes the $3.09 feeder charge for each applicable part type. The 274 parts physically fitted to two boards account for $22.5712. Minimums and loss allowances add $3.5185. Keep these specifications until both motor loads are measured.
+
+| Parts | Decision for two prototypes |
+|---|---|
+| U3/U4, $10.99 with feeder | Keep [TPS56837H](https://www.ti.com/lit/ds/symlink/tps56837h.pdf). Four parts cost $1.9751 each. Ten reach the $1.6631 tier. The cheaper [SY8368QNC](https://jlcpcb.com/partdetail/SilergyCorp-SY8368QNC/C125897) uses a different pinout and switching frequency. |
+| F1, $6.01 with feeder | The supplier bills five fuses for the two-board lot. The [8 A fuse](../entry/README.md) has 5.8 mΩ nominal cold resistance. An 8.4 mΩ alternative raises cold loss at 5 A from 0.145 to 0.210 W. Retain the low-loss fuse and check source protection. |
+| L1/L2, $4.44 with feeder | The [lower-cost 4.7 µH alternative](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2209161100_SOREDE-SRYH-1040C-YF4R7MT00_C5123007.pdf) has 16.5 mΩ winding resistance and a 9 A current rating. Keep the 14 mΩ, 11 A part. |
+| U1 and J1, $7.72 with feeders | The MCU itself costs $0.5408 and the socket $0.2301. The two feeder setups account for $6.18. Keep the verified WCH pin assignment and the upright connector. |
+| R30/R38 and R31/R39, $6.95 with feeders | A [21 kΩ precision upper](https://jlcpcb.com/partdetail/YAGEO-RT0402BRD0721KL/C852638) and [2 kΩ Basic lower](https://jlcpcb.com/partdetail/4516-0402WGF2001TCE/C4109) save about $3.31 but change 6.99 V to 6.90 V. Using the [same tolerance calculation](../sim/filter.md#setpoint-startup-and-supervision), the low limit falls from 6.854 to 6.684 V. Keep both precision parts. |
+| 22 µF capacitors, $2.36 | All 32 are Basic parts already. An Extended substitute adds a feeder that costs more than this entire line. Preserve the [DC bias and load release margins](../sim/filter.md). |
+| K1/K2, $2.01 | The [less expensive relay](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2309121625_JIEYING-RELAY-JY3FF-S-DC12V-A_C17702443.pdf) requires a different factory pin map and hole review. Confirm lead fit and fill at the existing 1.5 mm plated holes. |
 
 ## Fabrication details
 
@@ -33,22 +55,17 @@ Use the [upload sequence and review checklist](../JLCPCB/README.md). The checkli
 
 ## What the budget covers
 
-The [budget](budget.md) uses the [JLCPCB calculator](https://cart.jlcpcb.com/) for a 98 × 96 mm four-layer board, 1.6 mm FR-4 TG135, plugged vias and no impedance service. Five bare boards cost an estimated $8.00. Lead-free HASL would add $5.20 at the recorded price. The [assembly rates](https://jlcpcb.com/help/article/pcb-assembly-price) and catalog stock, loss, minimums and tiers feed [check.py](check.py). The estimate assumes JLCPCB accepts all parts, OSP and four separately soldered USB shell joints. Checkout can change these assumptions.
+The 13 December 2026 JLCPCB Economic checkout shows $8.00 for the five bare boards and $98.57 for populating all five. The component export lists five assemblies and $54.8295 of parts. All 38 order codes and 137 per-board placements matched. The [estimate](check.py) reproduces all 38 exported quantities and amounts before rounding. Basic parts are charged at fitted count. For other parts, the model takes the larger of the catalog minimum and fitted quantity plus loss. Verify this assumption for a fresh order.
 
-The saved catalog has no X-ray flag for either regulator. The [factory fee schedule](https://jlcpcb.com/help/article/pcb-assembly-price) covers inspection of leadless packages. If JLCPCB requires it for all four regulators, allow another **$6.56** at $1.64 each. Confirm this before payment.
+The reference shows seven feeder fees totaling $21.63. Their assignment follows the [Economic SMT fee schedule](https://jlcpcb.com/help/article/pcb-assembly-price) and the saved Basic, Preferred and Extended tiers. The quote also includes $8.24 setup, $1.55 stencil and $3.61 hand-soldering labor. These are held fixed. For two assemblies only the $2.82 SMT, $4.98 manual assembly and $0.91 nitrogen charges scale by 2/5, rounded per line. Use the resulting $72.60 as a planning figure.
+
+No separate shell-joint, inspection or placement confirmation fee was visible. Keep the [review steps](../JLCPCB/README.md#assembly-and-approval). If separately charged, allow about $0.45 for placement confirmation and check the cost of any X-ray inspection. Recheck all fees, stock, shipping and the final invoice before ordering.
 
 ### Switzerland
 
-The [Excel calculator](Rev-E-costs-BOM-2.xlsx) lists all 38 component codes. Enter any confirmed invoice discount in `Order!C33`. It defaults to zero.
+The [workbook](Rev-E-costs-BOM-2.xlsx) keeps freight and discounts separate. The five-assembly checkout showed **1.38 kg**. Get the shipping quote for the selected two-assembly lot. The sample freight for a bare-board shipment does not establish the cost of shipping populated boards.
 
-Treat these as planning cases. The [sample freight](../../sourcing/switzerland.md) of $18 is a DHL price for five bare boards. Assembled freight, the actual exchange rate and the invoice are unconfirmed. The examples assume 0.87315 CHF per USD, [DHL Express Worldwide](https://ebilling.dhl.com/gpp/web/faq/ch/) advancing the tax without a deferment account, CHF 19 for that service and [8.1% VAT](https://www.bazg.admin.ch/en/receipt-of-letters-and-parcels) on the converted shipment plus that fee. Totals use unrounded amounts.
-
-| Two assembled, three bare | Manufacturing USD | Freight USD | Goods + freight CHF | Service CHF | VAT CHF | Delivered CHF | Per assembled CHF |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Base | 75.96 | 18.00 | 82.04 | 19.00 | 8.18 | **109.23** | **54.61** |
-| If $9 comes off the invoice | 66.96 | 18.00 | 74.18 | 19.00 | 7.55 | **100.73** | **50.37** |
-
-Count the [JLCPCB assembly coupon](https://jlcpcb.com/news/free-assembly-1-6-layer-pcb-discount-8-20-layer-pcba) only if the account qualifies and the commercial invoice reflects it. Both examples exceed the CHF 60 planning target and the CHF 5 import VAT collection threshold. Check whether the delivery price already includes taxes and clearance before adding fees.
+If JLCPCB accepts a [USD 9 SMT coupon](https://jlcpcb.com/news/free-assembly-1-6-layer-pcb-discount-8-20-layer-pcba) in full, the $72.60 manufacturing estimate falls to **$63.60**. At the [sample exchange rate](../../sourcing/switzerland.md), that leaves only $5.11 for freight and assessable extras under the CHF 60 planning target. Check the actual invoice and budget for VAT and carrier charges.
 
 ## Repeat
 

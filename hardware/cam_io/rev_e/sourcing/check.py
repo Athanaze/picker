@@ -9,9 +9,13 @@ from catalog import read_bom, PARTS, PADS, ROOT
 WAVE = "Wave Soldering"
 SMT = "SMT Assembly"
 QUANTITIES = (2, 5)
-# JLCPCB public web quote on 13 Dec 2026, USD. See sourcing/README.md.
+# USD, Economic PCBA checkout, 13 Dec 2026. Five fabricated and five assembled.
 BARE_LOT = Decimal("8.00")
-FEEDER = Decimal("3.07")
+FEEDER = Decimal("3.09")
+QUOTED_ASSEMBLIES = 5
+FIXED = {"Setup": "8.24", "Stencil": "1.55", "Hand-soldering labor": "3.61"}
+VARIABLE = {"SMT assembly": "2.82", "Manual assembly": "4.98", "Nitrogen reflow": "0.91"}
+
 # Protect the reviewed parts, including the two independent 5.1 kΩ sink resistors.
 REVIEWED = {
     "J2": ("C5155559", WAVE), "F1": ("C187562", SMT), "C60": ("C48970442", WAVE),
@@ -39,7 +43,11 @@ def price(item, qty):
 
 
 def purchase(item, installed):
-    return max(item["minimum"], installed) + item["loss"]
+    # These rules reproduce the 38 purchase quantities in the assembly export.
+    # Recheck against checkout before relying on an extrapolated batch size.
+    if installed == 0 or item["tier"] == "Basic":
+        return installed
+    return max(item["minimum"], installed + item["loss"])
 
 
 def audit(bom, parts, lands):
@@ -87,25 +95,26 @@ def quantities(bom, parts, lands):
     return counts
 
 
+def part_cost(row, item, boards):
+    n = purchase(item, len(row["refs"]) * boards)
+    return n * price(item, n)
+
+
 def estimate(bom, parts, count, boards):
-    components = Decimal(0)
-    for code, row in bom.items():
-        item = parts[code]
-        q = purchase(item, len(row["refs"]) * boards)
-        components += money(q * price(item, q))
+    if boards not in QUANTITIES:
+        raise ValueError("Pricing covers two or five full assemblies on a five-board PCB order")
+    materials = sum(part_cost(row, parts[key], boards) for key, row in bom.items())
+    # Fixed lines and totals scaled per assembled PCB are separate on the actual
+    # invoice preview. No separate shell or placement review fee appears in that quote.
     lines = {
-        "Parts including allowances": components,
-        "Setup and stencil": Decimal("9.71"),
+        "Parts including allowances": money(materials),
         "Extended SMT feeders": money((count["Extended"] - count["wave_ext"]) * FEEDER),
-        "SMT joints": money(count["smt"] * boards * Decimal(".0016")),
-        "Hand soldering, setup and joints": money(Decimal("3.58") + count["manual"] * boards * Decimal(".0164")),
-        "USB shell joints": money(count["shell"] * boards * Decimal(".0164")),
-        "Confirm placement": money(.45),
+        **{name: Decimal(cost) for name, cost in FIXED.items()},
+        **{name: money(Decimal(cost) * boards / QUOTED_ASSEMBLIES)
+           for name, cost in VARIABLE.items()},
     }
     lines["**Assembly and parts**"] = sum(lines.values())
-    if boards not in (2, 5):
-        return lines  # Only assembly and components were priced for other batch sizes.
-    lines["Fabrication of five PCBs including lead-free OSP"] = BARE_LOT
+    lines["Fabrication of five PCBs"] = BARE_LOT
     total = lines["**Assembly and parts**"] + BARE_LOT
     lines["**Manufacturing total**"] = total
     lines["**Per assembled board**"] = money(total / boards)
@@ -130,12 +139,12 @@ def report(bom, snapshot, lands):
         "The two unplated locator holes are excluded.", "",
         f"**{len(feeders)} feeder charges per order** at USD {FEEDER} each apply to "
         f"{', '.join(feeders)}. The {c['wave_ext']} Extended through-hole types incur no feeder fee.", "",
-        "## Estimated total for the batch in USD", "",
-        "Both options include five bare PCBs. Select two or five for full top-side assembly. "
-        "The unit cost divides the whole manufacturing bill by the number assembled. "
-        "Shipping, import charges, taxes and coupons are excluded. "
-        "See [pricing assumptions](README.md#what-the-budget-covers) before comparing to checkout.", "",
-        "| Item | 2 assembled | 5 assembled |", "|---|---:|---:|",
+        "## Prototype order and quote in USD", "",
+        "**Select 5 PCBs and 2 assemblies** for two populated prototypes and three spare bare boards. "
+        "The five-assembly reference uses the 13 December checkout. The two-assembly column is a projection. "
+        "Shipping, import charges, taxes, coupons and unquoted extras are excluded. "
+        "See [assumptions and safeguards](README.md#what-the-budget-covers).", "",
+        "| Item | 2 assembled · estimate | 5 assembled · reference |", "|---|---:|---:|",
         *[f"| {k} | {v:.2f} | {prices[1][k]:.2f} |" for k, v in prices[0].items()],
         "", "## Component details", "",
         "Quantities in the last two columns include allowances for minimums and loss. "
@@ -145,30 +154,33 @@ def report(bom, snapshot, lands):
     ]
     def lines_for(code, qty):
         item, row = parts[code], bom[code]
-        n = purchase(item, qty * len(row["refs"]))
         fees = FEEDER if item["tier"] == "Extended" and item["process"] == SMT else Decimal(0)
-        return money(price(item, n)*n), fees
+        return part_cost(row, item, qty), fees
     order = sorted(bom, key=lambda code: (-sum(lines_for(code, 2)), code))
     detail = ["## Cost by component for two assemblies", "",
-              "USD per order, highest total first. The two cost columns include purchase allowances and "
-              "one charge per Extended SMT code. Soldering, setup and fabrication are listed separately above.", "",
-              "| Part | Locations | Materials | Feeder | Total |", "|---|---|---:|---:|---:|"]
-    subtotal = Decimal(0)
+              "USD per batch, sorted by cost for two assemblies. Each total includes the feeder where applicable. "
+              "The four decimals preserve the precision of the supplier export. "
+              "Setup, assembly and fabrication are listed separately above.", "",
+              "| Part | Locations | Materials for 2 | Feeder | Total for 2 | Total for 5 |",
+              "|---|---|---:|---:|---:|---:|"]
+    subtotal = {n: Decimal(0) for n in QUANTITIES}
     for code in order:
         row = bom[code]
         item = parts[code]
         material, fee = lines_for(code, 2)
-        subtotal += material + fee
+        for qty in QUANTITIES:
+            subtotal[qty] += sum(lines_for(code, qty))
         detail.append(f"| [{item['mpn']}]({item['url']}) | {', '.join(row['refs'])} | "
-                      f"{material:.2f} | {fee:.2f} | {material+fee:.2f} |")
+                      f"{material:.4f} | {fee:.2f} | {material+fee:.4f} | {sum(lines_for(code, 5)):.4f} |")
         n = len(row["refs"])
         method = "Wave" if item["process"] == WAVE else "SMT"
         lines.append(f"| [{code}]({item['url']}) | `{item['mpn']}` | {item['tier']} | {method} | "
                      f"{n} | {item['stock']:,} | {price(item, 1):.4f} | "
                      f"{purchase(item, 2*n)} | {purchase(item, 5*n)} |")
-    if subtotal != prices[0]["Parts including allowances"] + prices[0]["Extended SMT feeders"]:
-        raise ValueError("Cost by component does not reconcile")
-    detail.append(f"| **Subtotal** | | | | **{subtotal:.2f}** |")
+    for qty, amounts in zip(QUANTITIES, prices):
+        if money(subtotal[qty]) != amounts["Parts including allowances"] + amounts["Extended SMT feeders"]:
+            raise ValueError(f"Cost by component does not reconcile for {qty} assemblies")
+    detail.append(f"| **Subtotal** | | | | **{subtotal[2]:.4f}** | **{subtotal[5]:.4f}** |")
     index = lines.index("## Component details")
     lines[index:index] = [*detail, ""]
     return "\n".join(lines) + "\n"

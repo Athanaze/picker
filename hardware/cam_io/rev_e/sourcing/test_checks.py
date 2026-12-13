@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from catalog import read_bom, BOM, PARTS, PADS
-from check import audit, quantities, estimate
+from check import audit, quantities, estimate, part_cost, purchase
 from placement import compare, verify, find, findall, load, DESIGN, read_cpl
 from holes import verify_holes, track_gap
 from pins import function_checks
@@ -53,13 +53,30 @@ class Checks(unittest.TestCase):
         self.assertEqual(sum(p[0] == "EP" for p in usb["pads"]), 4)
         total = estimate(self.bom, self.parts, n, 2)
         self.assertEqual(n["wave_ext"], 8)
-        self.assertEqual(str(total["Extended SMT feeders"]), "21.49")
+        self.assertEqual(str(total["Extended SMT feeders"]), "21.63")
         for boards in (2, 5):
             lines = estimate(self.bom, self.parts, n, boards)
-            self.assertEqual(str(lines["USB shell joints"]), {2: "0.13", 5: "0.33"}[boards])
+            self.assertEqual(str(lines["**Manufacturing total**"]), {2: "72.60", 5: "106.57"}[boards])
             self.assertEqual(str(lines["**Manufacturing total**"] - lines["**Assembly and parts**"]), "8.00")
             self.assertEqual(lines["**Per assembled board**"],
                              round(lines["**Manufacturing total**"] / boards, 2))
+
+    def test_checkout_reference(self):
+        # Exact sums, before rounding. Revisit these checks on a price refresh.
+        for n, expected in [(5, "54.8295"), (2, "26.0897")]:
+            parts = sum(part_cost(row, self.parts[k], n) for k, row in self.bom.items())
+            self.assertEqual(parts, Decimal(expected))
+        self.assertEqual(sum(purchase(self.parts[k], len(r["refs"]) * 5)
+                             for k, r in self.bom.items()), 722)
+        for code, fitted, billed in [
+            ("C12891", 80, 80), ("C852635", 10, 20), ("C844262", 10, 12),
+            ("C22395569", 2, 15), ("C187562", 2, 5), ("C7420376", 6, 10),
+            ("C187562", 0, 0),
+        ]:
+            self.assertEqual(purchase(self.parts[code], fitted), billed)
+        row = self.bom["C22445513"]
+        self.assertEqual(part_cost(row, self.parts["C22445513"], 2), Decimal("7.9004"))
+        self.assertEqual(part_cost(row, self.parts["C22445513"], 5), Decimal("16.6310"))
 
     def test_block_ineligible_stock_or_substitution(self):
         for k, value in [("stock", 1), ("audit", True), ("xray", True),

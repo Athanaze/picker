@@ -74,7 +74,7 @@ First installation uses BOOT while attaching USB. Routine updates are designed t
 
 [ERC](design/erc.txt) and [DRC](design/drc.txt) report zero violations with no waivers. The [artwork reconstruction](design/production/artwork-audit.txt) found no opens or shorts across 90 nets. The [placement checks](sourcing/README.md) reconcile 137 parts and 368 unique schematic pins. [Nominal fit](design/production/fit.txt) found zero collisions. [USB cross sections](fields/README.md) and the [power simulations](sim/README.md) document the limits of these predictions. The [thermal study](sim/thermal.md) identifies combinations that exceed temperature limits even below the 5 A input ceiling.
 
-The [ranked JLCPCB estimate](sourcing/budget.md) is **$75.96 for two assembled boards** ($37.98 each) including fabrication of five bare PCBs, or $108.13 for five assembled ($21.63 each). Freight, import charges and discounts are excluded. This exceeds the [Swiss planning target](sourcing/README.md#switzerland). The factory package is for review only.
+Select **5 PCBs and 2 assemblies**. The [ranked estimate](sourcing/budget.md) is **$72.60** for two populated prototypes and three bare boards, or $36.30 per populated board. The five-assembly checkout showed $106.57. Requote the smaller batch before relying on the $33.97 saving. [Freight, tax and discount assumptions](sourcing/README.md#switzerland) are separate. Keep the same Gerber ZIP, BOM and CPL.
 
 ## Reproduce
 
