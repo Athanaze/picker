@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build approximate, coloured STEP envelopes for the Rev E components.
+"""Build approximate, coloured STEP envelopes for the Rev E2 components.
 
 Run with python3 models.py (FreeCAD 1.1 and xvfb-run on Linux). The FreeCAD
 worker runs in a temporary profile. All positions are local to each KiCad
@@ -120,11 +120,28 @@ def barrel_7a():
     body(box(.175,2.4,-3.5,2.4,.35,7.5))
 
 
-def fuse_458():
-    """Littelfuse 458, nominal body dimensions per p3."""
-    for x in (-1.181,1.181):
-        body(box(x,0,0,.813,1.575,1.575),GOLD)
-    body(box(0,0,.025,1.549,1.525,1.525),(.90,.89,.87))
+def fuse_251():
+    """Littelfuse 0251007.NRT1L. Illustrative formed leads at 12.00 mm."""
+    width = 7.11
+    case = Part.makeCylinder(1.4,width,V(-width/2,0,1.4),V(1,0,0))
+    edges = [edge for edge in case.Edges if edge.Length>8]
+    body(case.makeFillet(.85,edges),(.21,.47,.32))
+    for sign in (-1,1):
+        lead = Part.makeCylinder(.32,5-width/2,V(sign*width/2,0,1.4),V(sign,0,0))
+        # Quarter bend, with 1 mm lead centre radius.
+        arc = Part.makeTorus(1,.32,V(sign*5,0,.4),V(0,1,0))
+        clip = box(6*sign,0,.4,2,2,2)
+        leg = cyl(sign*6,0,-2.5,.32,2.9)
+        body(lead.fuse(arc.common(clip)).fuse(leg).removeSplitter())
+
+
+def steipu_g3f():
+    """G3F-12MV3, GEO 3F (12) M printed p. 33. 3.4 mm from NO to edge."""
+    body(fillet(box(-.9, 0, 0, 19.2, 15.5, 15.25), .25), BLACK)
+    body(box(-7.1, -6, -3.55, 1, .5, 3.55))
+    body(box(7.1, 0, -3.55, .3, 1, 3.55))
+    for y in (-6, 6):
+        body(box(5.1, y, -3.55, .5, .5, 3.55))
 
 
 def molex_4030():
@@ -189,7 +206,7 @@ def choke():
 
 
 MODELS = {"C22464422": hro, "C49118551": qsop28, "C5155559": barrel_7a,
-          "C187562": fuse_458, "C587036": molex_4030,
+          "C178931": fuse_251, "C771743": steipu_g3f, "C587036": molex_4030,
           "C22445513": converter, "C5359261": choke}
 
 

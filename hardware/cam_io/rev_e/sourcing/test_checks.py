@@ -7,8 +7,8 @@ from pathlib import Path
 import tempfile
 import unittest
 from catalog import read_bom, BOM, PARTS, PADS
-from check import audit, quantities, estimate, part_cost, purchase
-from placement import compare, verify, find, findall, load, DESIGN, read_cpl
+from check import audit, quantities, estimate, part_cost, purchase, money, BASELINE
+from placement import compare, verify, find, findall, load, DESIGN, read_cpl, ALIASES
 from holes import verify_holes, track_gap
 from pins import function_checks
 import sys
@@ -30,11 +30,14 @@ class Checks(unittest.TestCase):
 
     def test_swiss_delivery(self):
         fx = Decimal("0.87315")
-        goods = Decimal("57.42")
+        counts = quantities(self.bom, self.parts, self.lands)
+        quote = estimate(self.bom, self.parts, counts, 2)["**Manufacturing total**"]
+        self.assertEqual(screen(quote, Decimal(0), fx)[2], Decimal("1.97"))
+        goods = quote - Decimal("9.00")
         basis, tax, budget = screen(goods, Decimal("13.12"), fx)
-        self.assertEqual(round(basis, 2), Decimal("61.59"))
-        self.assertLess(tax, 5)
-        self.assertEqual(budget, Decimal("11.29"))
+        self.assertEqual(round(basis, 2), Decimal("61.87"))
+        self.assertGreater(tax, 5)
+        self.assertEqual(budget, Decimal("10.97"))
         self.assertLessEqual(screen(goods, budget, fx)[0], 60)
         self.assertGreater(screen(goods, budget + Decimal(".01"), fx)[0], 60)
         self.assertGreater(screen(goods, Decimal("18"), fx)[1], 5)
@@ -45,35 +48,49 @@ class Checks(unittest.TestCase):
     def test_assembly_counts(self):
         audit(self.bom, self.parts, self.lands)
         n = quantities(self.bom, self.parts, self.lands)
-        self.assertEqual((n["smt"], n["manual"], n["shell"]), (313, 56, 4))
-        self.assertEqual((n["SMT Assembly"], n["Wave Soldering"]), (117, 20))
+        self.assertEqual((n["smt"], n["manual"], n["shell"]), (311, 58, 4))
+        self.assertEqual((n["SMT Assembly"], n["Wave Soldering"]), (116, 21))
         self.assertEqual((n["Basic"], n["Preferred"], n["Extended"]), (20, 3, 15))
         usb = self.lands["C22464422"]
         self.assertEqual(len(usb["drills"]), 4)
         self.assertEqual(sum(p[0] == "EP" for p in usb["pads"]), 4)
         total = estimate(self.bom, self.parts, n, 2)
-        self.assertEqual(n["wave_ext"], 8)
-        self.assertEqual(str(total["Extended SMT feeders"]), "21.63")
-        for boards in (2, 5):
-            lines = estimate(self.bom, self.parts, n, boards)
-            self.assertEqual(str(lines["**Manufacturing total**"]), {2: "72.60", 5: "106.57"}[boards])
-            self.assertEqual(str(lines["**Manufacturing total**"] - lines["**Assembly and parts**"]), "8.00")
-            self.assertEqual(lines["**Per assembled board**"],
-                             round(lines["**Manufacturing total**"] / boards, 2))
+        self.assertEqual(n["wave_ext"], 9)
+        self.assertEqual(str(total["Extended SMT feeders"]), "18.54")
+        for boards, smt, manual, nitrogen, lot, each, saving in [
+            (2, "1.12", "2.06", "0.36", "66.74", "33.37", "2.93"),
+            (5, "2.80", "5.15", "0.91", "100.04", "20.01", "1.31"),
+        ]:
+            with self.subTest(boards=boards):
+                lines = estimate(self.bom, self.parts, n, boards)
+                for key, amount in [
+                    ("SMT assembly", smt), ("Manual assembly", manual),
+                    ("Nitrogen reflow", nitrogen), ("Hand-soldering labor", "3.61"),
+                    ("**Manufacturing total**", lot), ("**Per assembled board**", each),
+                ]:
+                    self.assertEqual(lines[key], Decimal(amount))
+                self.assertEqual(lines["**Manufacturing total**"] - lines["**Assembly and parts**"],
+                                 Decimal("8.00"))
+                self.assertEqual(money((BASELINE[boards] - Decimal(lot)) / boards), Decimal(saving))
 
-    def test_checkout_reference(self):
+    def test_catalogue_estimates(self):
         # Exact sums, before rounding. Revisit these checks on a price refresh.
-        for n, expected in [(5, "54.8295"), (2, "26.0897")]:
+        for n, expected, count in [(5, "51.2385", 722), (2, "23.2646", 321)]:
             parts = sum(part_cost(row, self.parts[k], n) for k, row in self.bom.items())
             self.assertEqual(parts, Decimal(expected))
-        self.assertEqual(sum(purchase(self.parts[k], len(r["refs"]) * 5)
-                             for k, r in self.bom.items()), 722)
+            self.assertEqual(sum(purchase(self.parts[k], len(r["refs"]) * n)
+                                 for k, r in self.bom.items()), count)
         for code, fitted, billed in [
             ("C12891", 80, 80), ("C852635", 10, 20), ("C844262", 10, 12),
-            ("C22395569", 2, 15), ("C187562", 2, 5), ("C7420376", 6, 10),
-            ("C187562", 0, 0),
+            ("C22395569", 2, 15), ("C178931", 2, 2), ("C7420376", 6, 10),
+            ("C178931", 0, 0), ("C771743", 4, 4), ("C771743", 10, 10),
         ]:
             self.assertEqual(purchase(self.parts[code], fitted), billed)
+        for code, two, five in [
+            ("C178931", "0.3282", "0.8205"), ("C771743", "1.7840", "3.5450"),
+        ]:
+            for qty, amount in [(2, two), (5, five)]:
+                self.assertEqual(part_cost(self.bom[code], self.parts[code], qty), Decimal(amount))
         row = self.bom["C22445513"]
         self.assertEqual(part_cost(row, self.parts["C22445513"], 2), Decimal("7.9004"))
         self.assertEqual(part_cost(row, self.parts["C22445513"], 5), Decimal("16.6310"))
@@ -86,9 +103,10 @@ class Checks(unittest.TestCase):
                 altered["C49118551"][k] = value
                 audit(self.bom, altered, self.lands)
 
-    def test_assembly_bom_2(self):
+    def test_assembly_bom_3(self):
         # Keep the supplier patterns, approved order codes and full MPNs paired.
         for code, mpn, refs, x, width, height in [
+            ("C178931", "0251007.NRT1L", ["F1"], 6., 2., 2.),
             ("C22395569", "BZT52B12", ["D8"], 1.6351, .91, 1.22),
             ("C844262", "TNPW04022K00BEED", ["R31", "R39"], .4328, .5657, .54),
         ]:
@@ -101,7 +119,8 @@ class Checks(unittest.TestCase):
     def test_reject_power_substitutions(self):
         for ref, code in [
             ("R31", "C844262"), ("R39", "C844262"), ("D8", "C22395569"),
-            ("F1", "C187562"), ("U3", "C22445513"), ("U4", "C22445513"),
+            ("F1", "C178931"), ("K1", "C771743"), ("K2", "C771743"),
+            ("U3", "C22445513"), ("U4", "C22445513"),
             ("L1", "C5359261"), ("L2", "C5359261"),
         ]:
             with self.subTest(ref=ref):
@@ -112,14 +131,56 @@ class Checks(unittest.TestCase):
                     audit(altered, self.parts, self.lands)
 
     def test_factory_process_and_joints(self):
-        altered = copy.deepcopy(self.parts)
-        altered["C22464422"]["process"] = "Wave Soldering"
-        with self.assertRaisesRegex(ValueError, "J1"):
-            audit(self.bom, altered, self.lands)
+        for code, wrong, ref in [
+            ("C22464422", "Wave Soldering", "J1"),
+            ("C178931", "SMT Assembly", "F1"), ("C771743", "SMT Assembly", "K1"),
+        ]:
+            with self.subTest(code=code), self.assertRaisesRegex(ValueError, ref):
+                altered = copy.deepcopy(self.parts)
+                altered[code]["process"] = wrong
+                audit(self.bom, altered, self.lands)
         missing = copy.deepcopy(self.lands)
         missing["C22464422"]["drills"].pop()
         with self.assertRaisesRegex(ValueError, "drills"):
             audit(self.bom, self.parts, missing)
+
+    def test_steipu_supplier_pin_mapping(self):
+        # Local pin numbers are NO, coil low, COM, coil high, in that order.
+        # The supplier library both renumbers and rotates the relay by 180°.
+        code = "C771743"
+        self.assertEqual(self.bom[code]["mpn"], "G3F-12MV3")
+        self.assertCountEqual(self.bom[code]["refs"], ["K1", "K2"])
+        self.assertEqual(ALIASES[code], {"3": ["1"], "5": ["2"], "1": ["3"], "2": ["4"]})
+        poses = read_cpl(BOM.with_name("cpl_jlcpcb.csv"))
+        origin = find(find(self.board, "setup"), "aux_axis_origin")[1:3]
+        for ref in ("K1", "K2"):
+            self.assertEqual(poses[ref][2], 90)
+            self.assertEqual(find(self.fps[ref], "at")[3] % 360, 270)
+            self.review_land(ref, self.fps[ref])
+            for a, b in [("3", "1"), ("5", "2"), ("1", "2")]:
+                # Wrong supplier numbering must fail even with the correct pose and drill sizes.
+                wrong = copy.deepcopy(self.lands[code])
+                pins = {p[0]: p for p in wrong["pads"]}
+                pins[a][0], pins[b][0] = b, a
+                with self.subTest(ref=ref, swap=(a, b)), self.assertRaisesRegex(ValueError, "offset"):
+                    compare(ref, code, self.fps[ref], wrong, origin, poses[ref])
+
+    def test_axial_fuse_and_relay_holes(self):
+        for ref, count, land, drill in [("F1", 2, 2.0, 1.2), ("K1", 4, 2.2, 1.4), ("K2", 4, 2.2, 1.4)]:
+            self.review_land(ref, self.fps[ref])
+            pads = list(findall(self.fps[ref], "pad"))
+            self.assertEqual(len(pads), count)
+            for pad in pads:
+                self.assertEqual(pad[2], "thru_hole")
+                self.assertEqual(find(pad, "drill")[1:], [drill])
+                self.assertEqual(find(pad, "size")[1:], [land, land])
+                self.assertCountEqual(find(pad, "layers")[1:], ["*.Cu", "*.Mask"])
+                for field, message in [("drill", "wrong drill"), ("size", "land"), ("at", "offset")]:
+                    fp = copy.deepcopy(self.fps[ref])
+                    wrong = next(p for p in findall(fp, "pad") if p[1] == pad[1])
+                    find(wrong, field)[1] += .2
+                    with self.subTest(ref=ref, pin=pad[1], field=field), self.assertRaisesRegex(ValueError, message):
+                        self.review_land(ref, fp)
 
     def test_radial_fuses(self):
         origin = find(find(self.board, "setup"), "aux_axis_origin")[1:3]
@@ -151,6 +212,9 @@ class Checks(unittest.TestCase):
             ("J5", "2", "VIN"), ("J6", "3", "TILT7"), ("C60", "1", "GND"),
             ("Q1", "2", "VIN"), ("Q1", "3", "FUSED"), ("D8", "1", "GATE"),
             ("U1", "3", "USB_DM"), ("R3", "2", "GND"), ("U1", "7", "+3V3"),
+            ("F1", "1", "FUSED"), ("F1", "2", "JACK"),
+            ("K1", "1", "AUX1"), ("K1", "2", "VIN"), ("K1", "3", "OUT1"), ("K1", "4", "COIL1"),
+            ("K2", "1", "OUT1"), ("K2", "2", "COIL1"), ("K2", "3", "VIN"), ("K2", "4", "AUX2"),
             ("F2", "2", "AUX2"), ("F3", "2", "AUX1"),
             ("C20", "1", "GND"), ("R54", "1", "GND"), ("D8", "2", "VIN"),
             ("R31", "1", "FB2"), ("R39", "1", "FB1"),
@@ -214,6 +278,10 @@ class Checks(unittest.TestCase):
 
     def test_pth_constraints(self):
         verify_holes(self.board)
+        kinds = [pad[2] for fp in self.fps.values() for pad in findall(fp, "pad")]
+        self.assertEqual(kinds.count("thru_hole"), 62)
+        self.assertEqual(kinds.count("np_thru_hole"), 9)
+        self.assertEqual(len(list(findall(self.board, "via"))), 279)
         for field, bad, message in [("size", [1.50, 1.10], "ring"),
                                     ("drill", ["oval", 1.1, .60], "slot length"),
                                     ("drill", ["oval", 1.2, .45], "slot width")]:
@@ -240,7 +308,7 @@ class Checks(unittest.TestCase):
             verify(self.bom, self.lands, cpl=path)
 
     def test_polarity(self):
-        for ref in ("U1", "J1", "Q1", "D8", "D2", "C20", "C60", "U3", "U4", "J2", "K1", "J5", "Q2"):
+        for ref in ("U1", "J1", "Q1", "D8", "D2", "C20", "C60", "U3", "U4", "J2", "F1", "K1", "K2", "J5", "Q2"):
             angle = next(row["Rotation"] for row in self.cpl if row["Designator"] == ref)
             with self.subTest(ref=ref), self.assertRaisesRegex(ValueError, "offset"):
                 self.mutate(ref, "Rotation", str((int(angle)+180) % 360))

@@ -1,4 +1,4 @@
-"""Rev E paper fit check from released drill and placement coordinates."""
+"""Rev E2 paper fit check from released drill and placement coordinates."""
 import argparse
 import csv
 from pathlib import Path
@@ -24,11 +24,11 @@ def drawing():
         raise ValueError("Recheck jack position")
     # One SVG unit is one mm on paper. Hole and board outlines use stroke centres.
     s = ['''<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
-<title>Camera controller Rev E mounting template, A4 actual size</title>
+<title>Camera controller Rev E2 mounting template, A4 actual size</title>
 <rect width="210" height="297" fill="white"/>
 <g font-family="DejaVu Sans,sans-serif" fill="#132d48">
 <text x="18" y="23" font-size="7.2" font-weight="bold">Camera controller   /   Mounting template</text>
-<text x="18" y="33" font-size="3.8">PICKER    •    REV E    /    Component side    /    All dimensions in mm</text>
+<text x="18" y="33" font-size="3.8">PICKER    •    REV E2    /    Component side    /    All dimensions in mm</text>
 <path d="M18 39H192" stroke="#136958" stroke-width=".45"/>
 <g transform="translate(56 74)" font-size="3" text-anchor="middle">
 <rect width="98" height="96" rx="2" fill="white" stroke="#132d48" stroke-width=".25"/>
@@ -38,7 +38,7 @@ def drawing():
 <text x="54.7" y="16">J2</text>
 <path d="M0 100V107M98 100V107M0 104H98M103 0H110M103 96H110M107 0V96" fill="none" stroke="#132d48" stroke-width=".18"/>
 <text x="49" y="102.6">98</text><text transform="translate(105.5 48) rotate(-90)">96</text>
-<text x="49" y="40" font-size="4.5" font-weight="bold">Camera IO   /   Rev E</text>
+<text x="49" y="40" font-size="4.5" font-weight="bold">Camera IO   /   Rev E2</text>
 <text x="49" y="48">4 × Ø3.2   •   M3 mounts</text>
 <text x="49" y="54">79 horizontal   ×   82 vertical</text>
 <text x="49" y="65" font-size="2.8" fill="#136958">USB-C cable enters from above</text>

@@ -4,12 +4,12 @@ The photographed adapter is marked **12 V, 5 A, 60 W**. This is the total supply
 
 ## Simultaneous 3 A example
 
-Assume 3 A per axis for a sizing exercise. The table gives current demanded from the adapter, with 95% to 90% efficiency and an assumed 0.10 Ω cable loop plus 0.10 Ω between the plug and converter. The adverse scenario uses 11.4 V and a 0.20 Ω cable loop. Each enabled light takes 0.5 A. The model also accounts for the two coils and a 30 mA reserve.
+Assume 3 A per axis for a sizing exercise. The table gives current demanded from the adapter, with 95% to 90% efficiency and an assumed 0.10 Ω cable loop plus 0.108 Ω between the plug and converter. The adverse scenario uses 11.4 V and a 0.20 Ω cable loop. Each enabled light takes 0.5 A. The model also accounts for the two coils and a 30 mA reserve.
 
 | Voltage at converter | 12 V, lights off | 12 V, both lights on | Adverse, lights off | Adverse, both on |
 |---|---:|---:|---:|---:|
-| Rev E target 6.99 V, 7.13 V adverse | 3.97–4.21 A | **5.11–5.35 A** | 4.51–4.80 A | **5.74–6.04 A** |
-| Hypothetical 7.40 V | 4.22–4.47 A | **5.37–5.63 A** | **4.71–5.02 A** | **5.94–6.26 A** |
+| Rev E2 target 6.99 V, 7.13 V adverse | 3.98–4.22 A | **5.13–5.37 A** | 4.53–4.82 A | **5.76–6.07 A** |
+| Hypothetical 7.40 V | 4.23–4.49 A | **5.39–5.65 A** | **4.73–5.04 A** | **5.97–6.30 A** |
 
 A deficit means the requested load cannot be counted on. A real source might sag, limit or restart. At 7.4 V, simultaneous 4 A peaks require 59.2 W just for motion. At 95% conversion that already needs 62.3 W, even neglecting all upstream losses. The 3 A and 4 A cases are hypothetical. Neither is a measured S2000ML current. A step-down converter can supply more current on the lower-voltage side while losing some input power.
 
@@ -23,6 +23,7 @@ A deficit means the requested load cannot be counted on. A real source might sag
 | [Input network](../entry/README.md) | 67 ngspice runs covering input ramp, reversed polarity, surge, bulk capacitor sharing and switching pulses. A live insertion produces high modeled inrush. |
 | [Converters](filter.md) | Filter, capacitor bias, divider, power-good signal, current limit and five [ngspice load releases](release.py). A 7.4 V setting overshoots in all tested release cases. |
 | [PWM and sensing](interfaces.md) | 56 signal and 10 sequencing cases including pin, source and firmware checks, receiver loading and independent power-good faults. |
+| [Relay pickup](relay.md) | Coil voltage, driver headroom, contact wiring and hot-restart sensitivity. Verify physical switching at low line. |
 | [USB fields](../fields/README.md) | Electrostatic cross sections using the actual board. This does not qualify USB signal integrity or emissions. |
 
 ## Repeat
@@ -34,6 +35,7 @@ python3 audit.py
 python3 ../entry/transients.py
 python3 release.py
 python3 interfaces.py
+python3 relay.py
 ```
 
 To recalculate the 3 A table or check another equal load, change the argument to `electrical`. Use the load of each servo. This checks steady power balance only.
@@ -50,9 +52,9 @@ PY
 
 ## Stronger supply
 
-The [RS PRO 904-8480](https://ch.rs-online.com/web/p/steckernetzteile/9048480) lists 12 V DC, 6 A and a center-positive 5.5 × 2.1 × 10.5 mm tip. It is a comparison candidate only. The [higher-current analysis](thermal.md#would-a-6-a-supply-solve-the-problem) finds 44% more contact heating at 6 A than at 5 A with the same resistance. The adverse 7.40 V case with lights can exceed even 6 A. Do not raise Rev E's 5 A input ceiling. A higher release rating would require measured plug resistance, fault protection, fuse derating, further thermal validation and a corresponding revision to the markings and instructions.
+The [RS PRO 904-8480](https://ch.rs-online.com/web/p/steckernetzteile/9048480) lists 12 V DC, 6 A and a center-positive 5.5 × 2.1 × 10.5 mm tip. It is a comparison candidate only. The [higher-current analysis](thermal.md#would-a-6-a-supply-solve-the-problem) finds 44% more contact heating at 6 A than at 5 A with the same resistance. The adverse 7.40 V case with lights can exceed even 6 A. Do not raise Rev E2's 5 A input ceiling. A higher release rating would require measured plug resistance, fault protection, fuse derating, further thermal validation and a corresponding revision to the markings and instructions.
 
-At 30 °C, 6.99 V, 3 A per servo, 12 V input and 95% efficiency with lights off, the [middle cooling model](thermal.md#both-servos-at-3-a-with-the-lights-off) gives 84.4 °C on the hottest servo header pad, above the connector’s 80 °C operating limit. Doubling the assumed heat transfer coefficient brings the estimate to 66.8 °C. Even that cooling gives a converter junction estimate above 150 °C when efficiency drops to 90%. Verify both losses and airflow in the assembled enclosure.
+At 30 °C, 6.99 V, 3 A per servo, 12 V input and 95% efficiency with lights off, the [middle cooling model](thermal.md#both-servos-at-3-a-with-the-lights-off) gives 85.6 °C on the hottest servo header pad, above the connector’s 80 °C operating limit. Doubling the assumed heat transfer coefficient brings the estimate to 67.4 °C. Even that cooling gives a converter junction estimate above 150 °C when efficiency drops to 90%. The corresponding F1 pad estimates at 95% are 78.6 °C and 61.1 °C. Verify local fuse ambient, losses and airflow in the assembled enclosure. These predictions assume steady load. Real motion duty cycle remains unknown.
 
 ## Recording real motion
 

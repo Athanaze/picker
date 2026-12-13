@@ -29,6 +29,7 @@
       "startup_good": 0.0267376,
       "fault_delay": 2.10717e-07,
       "startup_delay": 7.47932e-08,
+      "decay_1ma": 0.00219991,
       "width33": 0.00150026
     },
     "6.85V_nominal_30uA": {
@@ -60,6 +61,7 @@
       "startup_good": 0.0273277,
       "fault_delay": 2.02272e-07,
       "startup_delay": 7.49999e-08,
+      "decay_1ma": 0.00219991,
       "width33": 0.00150026
     },
     "6.85V_nominal_65uA": {
@@ -91,6 +93,7 @@
       "startup_good": 0.0284616,
       "fault_delay": 1.89358e-07,
       "startup_delay": 7.53925e-08,
+      "decay_1ma": 0.00219991,
       "width33": 0.00150026
     },
     "6.85V_low_12uA": {
@@ -122,6 +125,7 @@
       "startup_good": 0.0274859,
       "fault_delay": 2.08093e-07,
       "startup_delay": 7.55489e-08,
+      "decay_1ma": 0.00616946,
       "width33": 0.00149704
     },
     "6.85V_low_30uA": {
@@ -153,6 +157,7 @@
       "startup_good": 0.0281095,
       "fault_delay": 1.99541e-07,
       "startup_delay": 7.57767e-08,
+      "decay_1ma": 0.00616946,
       "width33": 0.00149704
     },
     "6.85V_low_65uA": {
@@ -184,6 +189,7 @@
       "startup_good": 0.0293086,
       "fault_delay": 1.86459e-07,
       "startup_delay": 7.62105e-08,
+      "decay_1ma": 0.00616946,
       "width33": 0.00149704
     },
     "6.85V_high_12uA": {
@@ -215,6 +221,7 @@
       "startup_good": 0.0260853,
       "fault_delay": 2.13534e-07,
       "startup_delay": 7.40401e-08,
+      "decay_1ma": 0.000845604,
       "width33": 0.00150042
     },
     "6.85V_high_30uA": {
@@ -246,6 +253,7 @@
       "startup_good": 0.0266481,
       "fault_delay": 2.04771e-07,
       "startup_delay": 7.42263e-08,
+      "decay_1ma": 0.000845604,
       "width33": 0.00150042
     },
     "6.85V_high_65uA": {
@@ -277,6 +285,7 @@
       "startup_good": 0.0277276,
       "fault_delay": 1.91993e-07,
       "startup_delay": 7.45786e-08,
+      "decay_1ma": 0.000845604,
       "width33": 0.00150042
     },
     "6.85V_weak_drive_12uA": {
@@ -308,6 +317,7 @@
       "startup_good": 0.0274859,
       "fault_delay": 2.08093e-07,
       "startup_delay": 7.55489e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149704
     },
     "6.85V_weak_drive_30uA": {
@@ -339,6 +349,7 @@
       "startup_good": 0.0281095,
       "fault_delay": 1.99541e-07,
       "startup_delay": 7.57767e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149704
     },
     "6.85V_weak_drive_65uA": {
@@ -370,6 +381,7 @@
       "startup_good": 0.0293086,
       "fault_delay": 1.86459e-07,
       "startup_delay": 7.62105e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149704
     },
     "6.85V_clamp": {
@@ -402,6 +414,7 @@
       "startup_good": 0.0293086,
       "fault_delay": 1.86459e-07,
       "startup_delay": 7.62105e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149697
     },
     "6.85V_pulldown": {
@@ -432,7 +445,8 @@
       "startup_hold": 3.3,
       "startup_good": 0.0293086,
       "fault_delay": 1.86459e-07,
-      "startup_delay": 7.62105e-08
+      "startup_delay": 7.62105e-08,
+      "decay_1ma": 0.0084359
     },
     "6.99V_nominal_12uA": {
       "pwm_lo": 0.0269935,
@@ -463,6 +477,7 @@
       "startup_good": 0.0264264,
       "fault_delay": 2.13272e-07,
       "startup_delay": 7.13679e-08,
+      "decay_1ma": 0.00219991,
       "width33": 0.00150027
     },
     "6.99V_nominal_30uA": {
@@ -494,6 +509,7 @@
       "startup_good": 0.0269941,
       "fault_delay": 2.04894e-07,
       "startup_delay": 7.15426e-08,
+      "decay_1ma": 0.00219991,
       "width33": 0.00150027
     },
     "6.99V_nominal_65uA": {
@@ -525,6 +541,7 @@
       "startup_good": 0.0280856,
       "fault_delay": 1.91294e-07,
       "startup_delay": 7.18785e-08,
+      "decay_1ma": 0.00219991,
       "width33": 0.00150027
     },
     "6.99V_low_12uA": {
@@ -556,6 +573,7 @@
       "startup_good": 0.0270679,
       "fault_delay": 2.10694e-07,
       "startup_delay": 7.20886e-08,
+      "decay_1ma": 0.00616946,
       "width33": 0.00149722
     },
     "6.99V_low_30uA": {
@@ -587,6 +605,7 @@
       "startup_good": 0.0276636,
       "fault_delay": 2.02181e-07,
       "startup_delay": 7.22803e-08,
+      "decay_1ma": 0.00616946,
       "width33": 0.00149722
     },
     "6.99V_low_65uA": {
@@ -618,6 +637,7 @@
       "startup_good": 0.0288105,
       "fault_delay": 1.89359e-07,
       "startup_delay": 7.265e-08,
+      "decay_1ma": 0.00616946,
       "width33": 0.00149722
     },
     "6.99V_high_12uA": {
@@ -649,6 +669,7 @@
       "startup_good": 0.0257034,
       "fault_delay": 2.15375e-07,
       "startup_delay": 7.06524e-08,
+      "decay_1ma": 0.000845604,
       "width33": 0.00150044
     },
     "6.99V_high_30uA": {
@@ -680,6 +701,7 @@
       "startup_good": 0.0262439,
       "fault_delay": 2.07233e-07,
       "startup_delay": 7.08106e-08,
+      "decay_1ma": 0.000845604,
       "width33": 0.00150044
     },
     "6.99V_high_65uA": {
@@ -711,6 +733,7 @@
       "startup_good": 0.027303,
       "fault_delay": 1.95473e-07,
       "startup_delay": 7.11138e-08,
+      "decay_1ma": 0.000845604,
       "width33": 0.00150044
     },
     "6.99V_weak_drive_12uA": {
@@ -742,6 +765,7 @@
       "startup_good": 0.0270679,
       "fault_delay": 2.10694e-07,
       "startup_delay": 7.20886e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149722
     },
     "6.99V_weak_drive_30uA": {
@@ -773,6 +797,7 @@
       "startup_good": 0.0276636,
       "fault_delay": 2.02181e-07,
       "startup_delay": 7.22803e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149722
     },
     "6.99V_weak_drive_65uA": {
@@ -804,6 +829,7 @@
       "startup_good": 0.0288105,
       "fault_delay": 1.89359e-07,
       "startup_delay": 7.265e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149722
     },
     "6.99V_clamp": {
@@ -836,6 +862,7 @@
       "startup_good": 0.0288105,
       "fault_delay": 1.89359e-07,
       "startup_delay": 7.265e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149714
     },
     "6.99V_pulldown": {
@@ -866,7 +893,8 @@
       "startup_hold": 3.3,
       "startup_good": 0.0288105,
       "fault_delay": 1.89359e-07,
-      "startup_delay": 7.265e-08
+      "startup_delay": 7.265e-08,
+      "decay_1ma": 0.0084359
     },
     "7.13V_nominal_12uA": {
       "pwm_lo": 0.0271614,
@@ -897,6 +925,7 @@
       "startup_good": 0.02601,
       "fault_delay": 2.15316e-07,
       "startup_delay": 6.83284e-08,
+      "decay_1ma": 0.00219991,
       "width33": 0.0015003
     },
     "7.13V_nominal_30uA": {
@@ -928,6 +957,7 @@
       "startup_good": 0.0265573,
       "fault_delay": 2.06928e-07,
       "startup_delay": 6.84917e-08,
+      "decay_1ma": 0.00219991,
       "width33": 0.0015003
     },
     "7.13V_nominal_65uA": {
@@ -959,6 +989,7 @@
       "startup_good": 0.0276104,
       "fault_delay": 1.95282e-07,
       "startup_delay": 6.88039e-08,
+      "decay_1ma": 0.00219991,
       "width33": 0.0015003
     },
     "7.13V_low_12uA": {
@@ -990,6 +1021,7 @@
       "startup_good": 0.0266845,
       "fault_delay": 2.12876e-07,
       "startup_delay": 6.90089e-08,
+      "decay_1ma": 0.00616946,
       "width33": 0.00149737
     },
     "7.13V_low_30uA": {
@@ -1021,6 +1053,7 @@
       "startup_good": 0.0272592,
       "fault_delay": 2.04845e-07,
       "startup_delay": 6.91885e-08,
+      "decay_1ma": 0.00616946,
       "width33": 0.00149737
     },
     "7.13V_low_65uA": {
@@ -1052,6 +1085,7 @@
       "startup_good": 0.0283657,
       "fault_delay": 1.90727e-07,
       "startup_delay": 6.95331e-08,
+      "decay_1ma": 0.00616946,
       "width33": 0.00149737
     },
     "7.13V_high_12uA": {
@@ -1083,6 +1117,7 @@
       "startup_good": 0.025416,
       "fault_delay": 2.18376e-07,
       "startup_delay": 6.76523e-08,
+      "decay_1ma": 0.000845604,
       "width33": 0.00150045
     },
     "7.13V_high_30uA": {
@@ -1114,6 +1149,7 @@
       "startup_good": 0.0259385,
       "fault_delay": 2.09465e-07,
       "startup_delay": 6.77995e-08,
+      "decay_1ma": 0.000845604,
       "width33": 0.00150045
     },
     "7.13V_high_65uA": {
@@ -1145,6 +1181,7 @@
       "startup_good": 0.0269424,
       "fault_delay": 1.98308e-07,
       "startup_delay": 6.80802e-08,
+      "decay_1ma": 0.000845604,
       "width33": 0.00150045
     },
     "7.13V_weak_drive_12uA": {
@@ -1176,6 +1213,7 @@
       "startup_good": 0.0266845,
       "fault_delay": 2.12876e-07,
       "startup_delay": 6.90089e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149737
     },
     "7.13V_weak_drive_30uA": {
@@ -1207,6 +1245,7 @@
       "startup_good": 0.0272592,
       "fault_delay": 2.04845e-07,
       "startup_delay": 6.91885e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149737
     },
     "7.13V_weak_drive_65uA": {
@@ -1238,6 +1277,7 @@
       "startup_good": 0.0283657,
       "fault_delay": 1.90727e-07,
       "startup_delay": 6.95331e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149737
     },
     "7.13V_clamp": {
@@ -1270,6 +1310,7 @@
       "startup_good": 0.0283657,
       "fault_delay": 1.90727e-07,
       "startup_delay": 6.95331e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149729
     },
     "7.13V_pulldown": {
@@ -1300,7 +1341,8 @@
       "startup_hold": 3.3,
       "startup_good": 0.0283657,
       "fault_delay": 1.90727e-07,
-      "startup_delay": 6.95331e-08
+      "startup_delay": 6.95331e-08,
+      "decay_1ma": 0.0084359
     },
     "7.40V_nominal_12uA": {
       "pwm_lo": 0.0274878,
@@ -1331,6 +1373,7 @@
       "startup_good": 0.0257394,
       "fault_delay": 2.19747e-07,
       "startup_delay": 6.33202e-08,
+      "decay_1ma": 0.00219991,
       "width33": 0.00150033
     },
     "7.40V_nominal_30uA": {
@@ -1362,6 +1405,7 @@
       "startup_good": 0.0262917,
       "fault_delay": 2.10715e-07,
       "startup_delay": 6.34657e-08,
+      "decay_1ma": 0.00219991,
       "width33": 0.00150033
     },
     "7.40V_nominal_65uA": {
@@ -1393,6 +1437,7 @@
       "startup_good": 0.0275724,
       "fault_delay": 2.00539e-07,
       "startup_delay": 6.37464e-08,
+      "decay_1ma": 0.00219991,
       "width33": 0.00150033
     },
     "7.40V_low_12uA": {
@@ -1424,6 +1469,7 @@
       "startup_good": 0.0263793,
       "fault_delay": 2.17512e-07,
       "startup_delay": 6.39395e-08,
+      "decay_1ma": 0.00616946,
       "width33": 0.00149763
     },
     "7.40V_low_30uA": {
@@ -1455,6 +1501,7 @@
       "startup_good": 0.0269652,
       "fault_delay": 2.08285e-07,
       "startup_delay": 6.41017e-08,
+      "decay_1ma": 0.00616946,
       "width33": 0.00149763
     },
     "7.40V_low_65uA": {
@@ -1486,6 +1533,7 @@
       "startup_good": 0.0283181,
       "fault_delay": 1.97576e-07,
       "startup_delay": 6.44154e-08,
+      "decay_1ma": 0.00616946,
       "width33": 0.00149763
     },
     "7.40V_high_12uA": {
@@ -1517,6 +1565,7 @@
       "startup_good": 0.0251151,
       "fault_delay": 2.22416e-07,
       "startup_delay": 6.25475e-08,
+      "decay_1ma": 0.000845604,
       "width33": 0.00150048
     },
     "7.40V_high_30uA": {
@@ -1548,6 +1597,7 @@
       "startup_good": 0.0256021,
       "fault_delay": 2.16274e-07,
       "startup_delay": 6.26774e-08,
+      "decay_1ma": 0.000845604,
       "width33": 0.00150048
     },
     "7.40V_high_65uA": {
@@ -1579,6 +1629,7 @@
       "startup_good": 0.0265463,
       "fault_delay": 2.03349e-07,
       "startup_delay": 6.29219e-08,
+      "decay_1ma": 0.000845604,
       "width33": 0.00150048
     },
     "7.40V_weak_drive_12uA": {
@@ -1610,6 +1661,7 @@
       "startup_good": 0.0263793,
       "fault_delay": 2.17512e-07,
       "startup_delay": 6.39395e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149763
     },
     "7.40V_weak_drive_30uA": {
@@ -1641,6 +1693,7 @@
       "startup_good": 0.0269652,
       "fault_delay": 2.08285e-07,
       "startup_delay": 6.41017e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149763
     },
     "7.40V_weak_drive_65uA": {
@@ -1672,6 +1725,7 @@
       "startup_good": 0.0283181,
       "fault_delay": 1.97576e-07,
       "startup_delay": 6.44154e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149763
     },
     "7.40V_clamp": {
@@ -1704,6 +1758,7 @@
       "startup_good": 0.0283181,
       "fault_delay": 1.97576e-07,
       "startup_delay": 6.44154e-08,
+      "decay_1ma": 0.0084359,
       "width33": 0.00149753
     },
     "7.40V_pulldown": {
@@ -1734,7 +1789,8 @@
       "startup_hold": 3.3,
       "startup_good": 0.0283181,
       "fault_delay": 1.97576e-07,
-      "startup_delay": 6.44154e-08
+      "startup_delay": 6.44154e-08,
+      "decay_1ma": 0.0084359
     }
   },
   "modes": {

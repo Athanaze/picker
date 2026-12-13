@@ -9,6 +9,10 @@ J3 inset 6.850 mm.
 J4 inset 6.850 mm.
 J1 vertical 14 × 9 mm overmould clears from 6.81 mm above PCB.
 J1 nominal four shell stakes and two locators seat in the PCB.
+F1   2 leads, nominal minimum drill wall clearance 0.280 mm.
+K1   4 leads, nominal minimum drill wall clearance 0.141 mm.
+K2   4 leads, nominal minimum drill wall clearance 0.141 mm.
+F1 nominal clearance to J2 1.900 mm.
 J2 straight 5.5 × 2.1 mm barrel, 9.5 mm projection and Ø11 mm grip clear.
 Grip clearance over PCB 1.00 mm nominal, 0.80 mm at minimum axis height.
 J3/J4 four Ø1 mm leads with Ø2.5 mm jackets and Ø2 mm driver paths clear.

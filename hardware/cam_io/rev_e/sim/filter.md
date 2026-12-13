@@ -1,4 +1,4 @@
-# Rev E servo converters and transient checks
+# Rev E2 servo converters and transient checks
 
 **Bench target • 6.99 V per axis.** A 7.4 V setpoint can exceed 7.4 V with an ordinary positive feedback tolerance, even before a servo brakes. The selected divider leaves measurable headroom for that event. Treat 7.4 V as a provisional test ceiling until the servo vendor confirms permissible voltage, duration and current. The actual servos, harness and supply still need qualification. No full-torque or stall rating follows from this analysis.
 

@@ -1,4 +1,4 @@
-"""Stress-test the input of the Rev E 12 V camera PCB with two bulk capacitors."""
+"""Stress-test the input of the Rev E2 12 V camera PCB with two bulk capacitors."""
 import concurrent.futures
 import itertools
 import json
@@ -17,13 +17,13 @@ def simulate(case):
     deck = shared.deck(group, name)
     if group == "entry":
         deck = deck.replace("BZT52C12", "BZT52B12")
-        deck = deck.replace("Rfuse jack fused 11m","Rfuse jack fused 5.8m")
+        deck = deck.replace("Rfuse jack fused 11m","Rfuse jack fused 10.7m")
         deck = deck.replace("C20 bulk 0 100u","""C20 bulk 0 100u
 Rextra bus extra {bulk_esr}
 Lextra extra bulk2 10n
 C60 bulk2 0 100u""")
     if group == "ripple":
-        deck = (deck.replace("lead+.031","lead+.030+.010+.010+.050")
+        deck = (deck.replace("lead+.031","lead+.030+.018+.010+.050")
                 .replace("includes two 22 uF", "includes four 22 uF")
                 .replace("C20 b 0 {bulk}","""C20 b 0 {bulk}
 Rextra bus a2 {esr2}

@@ -79,6 +79,24 @@ print("J1 vertical 14 × 9 mm overmould clears from 6.81 mm above PCB.")
 if parts["J1"].common(board).Volume > 1e-5:
     raise ValueError("J1 collides with PCB")
 print("J1 nominal four shell stakes and two locators seat in the PCB.")
+# Cross-check the ten nominal lead locations on F1, K1 and K2
+# against the actual drilled board. Count pins at a plane inside the PCB.
+for ref,expected in (("F1",2), ("K1",4), ("K2",4)):
+    part = parts[ref]
+    b = part.BoundBox
+    slab = Part.makeBox(b.XLength+2, b.YLength+2, .10,
+                        V(b.XMin-1, b.YMin-1, board.BoundBox.Center.z-.05))
+    inside = part.common(slab)
+    if len(inside.Solids)!=expected or part.common(board).Volume > 1e-5:
+        raise ValueError(f"{ref} lead count, bend or PCB collision")
+    walls = inside.distToShape(board)[0]
+    if walls < .12:
+        raise ValueError(f"{ref} nominal lead clearance {walls:.3f} mm")
+    print(f"{ref}   {expected} leads, nominal minimum drill wall clearance {walls:.3f} mm.")
+gap = parts['F1'].distToShape(parts['J2'])[0]
+if gap < 1:
+    raise ValueError("Check formed F1 clearance to J2")
+print(f"F1 nominal clearance to J2 {gap:.3f} mm.")
 # G-Switch DC-005H-D020 drawing. Jack centre height 6.50 ±0.20 mm.
 j = parts['J2'].Placement.Base
 axis = V(j.x+2.40,j.y+10.625,j.z+6.50)

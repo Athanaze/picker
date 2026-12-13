@@ -1,6 +1,6 @@
-# Rev E USB routing and boot checks
+# Rev E2 USB routing and boot checks
 
-The two longest parallel sections of the [Rev E PCB](../design/cam_io.kicad_pcb) are close to the **90 Ω differential** design target. The connector escape, D− crossover and MCU pads need the most attention on the prototype. The [generated report](results.md) includes the board hash, sampled sections, sensitivity cases and separate routes for each plug orientation.
+The two longest parallel sections of the [Rev E2 PCB](../design/cam_io.kicad_pcb) are close to the **90 Ω differential** design target. The connector escape, D− crossover and MCU pads need the most attention on the prototype. The [generated report](results.md) includes the board hash, sampled sections, sensitivity cases and separate routes for each plug orientation.
 
 ![Differential electric potential and impedance at regular sections of the routed USB pair](section.png)
 
@@ -36,7 +36,7 @@ uv run analyze.py
 sha256sum ../design/cam_io.kicad_pcb
 ```
 
-Compare the SHA-256 with the first paragraph of [results.md](results.md). Set `KICAD_PYTHON` if the interpreter importing `pcbnew` differs from `/usr/bin/python3`. The script pins its numerical dependencies. The extractor reads saved zone fills or refills missing zones in memory. It never saves the PCB. Run `uv run analyze.py --output /tmp/rev-e-usb` for a separate report. Review this page’s summary after a geometry change.
+Compare the SHA-256 with the first paragraph of [results.md](results.md). Set `KICAD_PYTHON` if the interpreter importing `pcbnew` differs from `/usr/bin/python3`. The script pins its numerical dependencies. The extractor reads saved zone fills or refills missing zones in memory. It never saves the PCB. Run `uv run analyze.py --output /tmp/rev-e2-usb` for a separate report. Review this page’s summary after a geometry change.
 
 ## Scope of the calculation
 

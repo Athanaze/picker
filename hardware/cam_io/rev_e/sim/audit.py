@@ -1,4 +1,4 @@
-"""Check the Rev E mesh inputs, balance, assumptions, convergence and report."""
+"""Check the Rev E2 mesh inputs, balance, assumptions, convergence and report."""
 import argparse
 import json
 from pathlib import Path
@@ -143,8 +143,8 @@ def report(dc,heat):
             'These are simulated temperatures at the pads under the middle cooling assumption. '
             'Bold flags VIN below 10 V where Q1 needs additional characterization, a servo header pad above 80 °C or a jack or [ceramic bank](filter.md#capacitance-under-bias) pad above 85 °C. '
             'Contact interfaces, insulation and the inside of the plug can be hotter than the pads.','',
-            '| Each servo | Lights | Efficiency | VIN | Jack W | Board heat W | J2 pad °C | J5/J6 pad °C | X5R pad °C |',
-            '|---:|---|---:|---:|---:|---:|---:|---:|---:|']
+            '| Each servo | Lights | Efficiency | VIN | Jack W | F1 W | F1 pad °C | Board heat W | J2 pad °C | J5/J6 pad °C | X5R pad °C |',
+            '|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     for key,c in rows.items():
         if not key.startswith('bench_'):
             continue
@@ -152,9 +152,12 @@ def report(dc,heat):
         v=c['bench_high']['protected_V']
         vin=f'**{v:.2f} V**' if v<10 else f'{v:.2f} V'
         lines.append(f'| {c["servo_A"]:g} A | {"On" if c["accessories"] else "Off"} | {c["efficiency"]:.0%} | '
-                     f'{vin} | {c["part_W"]["J2"]:.2f} | {c["heat_W"]:.2f} | {mark(pads["J2"],1,85)} | '
+                     f'{vin} | {c["part_W"]["J2"]:.2f} | {c["part_W"]["F1"]:.2f} | {pads["F1"]:.1f} | '
+                     f'{c["heat_W"]:.2f} | {mark(pads["J2"],1,85)} | '
                      f'{mark(max(pads["J5"],pads["J6"]),1,80)} | {mark(max(pads[p] for p in s.X5R),1,85)} |')
-    lines+=['','### Cooling sensitivity at 7.40 V with both lights on','',
+    lines+=['','F1 uses 18 mΩ warm in this screen. Measure the [fuse](../entry/README.md#input-fuse) '
+            'and the air around it separately. A pad temperature cannot be used as the ambient correction.',
+            '','### Cooling sensitivity at 7.40 V with both lights on','',
             'The first three temperature columns are junction estimates. The last two give the hottest mean pad at the jack and either servo header under the middle cooling assumption. '
             'The same temperature flags apply.','',
             '| Each servo | Efficiency | °C at h = 5 | °C at h = 10 | °C at h = 20 | J2 pad °C | J5/J6 pad °C |',
@@ -171,8 +174,8 @@ def report(dc,heat):
             '**Fixed** forces a third of the heat through each pad, including the most isolated one. '
             'The other tables and all pad temperatures use the finite model. '
             'The differences between the estimates show why the actual assembly needs measurements.','',
-            '| Rail | Source V | Efficiency | h | Input A | Ideal Tj | Finite Tj | Fixed Tj | Jack | Header | X5R |',
-            '|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
+            '| Rail | Source V | Efficiency | h | Input A | Ideal Tj | Finite Tj | Fixed Tj | Jack | F1 | Header | X5R |',
+            '|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     fields=('isothermal_proxy_C','junction_proxy_C','uncoupled_proxy_C')
     for corner,(vin,_,v) in s.CORNERS.items():
         for e in (90,95):
@@ -186,7 +189,7 @@ def report(dc,heat):
                 t=[mark(max(c[f].values()),1,150) for f in fields]
                 pads=c['max_pad_mean_C']
                 lines.append(f'| {v:.2f} V | {vin:.1f} | {e}% | {h} | {mark(c[corner]["input_A"],3,5)} | '
-                             f'{" | ".join(t)} | {mark(pads["J2"],1,85)} | '
+                             f'{" | ".join(t)} | {mark(pads["J2"],1,85)} | {pads["F1"]:.1f} | '
                              f'{mark(max(pads["J5"],pads["J6"]),1,80)} | {mark(max(pads[p] for p in s.X5R),1,85)} |')
     shifts=[max(abs(c[f][u]-rows[k][f][u]) for k,c in heat['0.1'].items()
                 for u in ('U3','U4')) for f in fields]
@@ -224,7 +227,7 @@ def main():
         raise ValueError("Update thermal.md with audit.py --write")
     hot=[k for k,c in heat['0.125'].items() if max(c['junction_proxy_C'].values())>150]
     overloaded=[k for k,c in heat['0.125'].items() if c[c["heat_input"]]["over_5A"]]
-    print('Checked Rev E copper, heat sources, hashes, convergence and report.')
+    print('Checked Rev E2 copper, heat sources, hashes, convergence and report.')
     print('Above 5 A demand:', ', '.join(overloaded) or 'none')
     print('Above 150 C converter estimate:', ', '.join(hot) or 'none')
     for pins,limit,part in [(('J2',),85,'jack'), (s.X5R,85,'X5R'),(('J5','J6'),80,'servo header')]:

@@ -18,27 +18,17 @@ board=Path('cam_io.kicad_pcb')
 foils=['F_Cu','In1_Cu','In2_Cu','B_Cu']
 layers=foils+['F_Paste','F_Mask','B_Mask','F_Silkscreen','B_Silkscreen','Edge_Cuts']
 files=[prod/'gerbers'/('cam_io-'+l+'.gbr') for l in layers]+[prod/'gerbers'/('cam_io-'+l+'.drl') for l in ['PTH','NPTH']]
-fab=prod/'cam_io_E_gerbers.zip'
+fab=prod/'cam_io_E2_gerbers.zip'
 review=Path('../JLCPCB')
-kit=review/'Rev-E-BOM2-UNPACK-FIRST.zip'
+kit=review/'Rev-E2-BOM3-UNPACK-FIRST.zip'
 csvs=[prod/(p+'_jlcpcb.csv') for p in ('bom','cpl')]
 
-def handoff_bytes():
-    # Keep only the actual uploads in the two machine-input folders.
-    paths = {'START-HERE.txt': review/'START-HERE.txt',
-             '01-PCB/'+fab.name: fab,
-             **{'02-PCBA/'+f.name: f for f in csvs},
-             **{'03-Review/'+f.name: f for f in extras}}
-    data = {name: f.read_bytes() for name, f in paths.items()}
-    data['SHA256SUMS'] = ''.join(
-        f"{hashlib.sha256(content).hexdigest()}  {name}\n"
-        for name, content in data.items()).encode('ascii')
-    return data
+uploads = {"Gerbers.zip": fab, "BOM.csv": csvs[0], "CPL.csv": csvs[1]}
 
 
 def package_kit(folder, write):
-    """Check every byte as well as archive paths. Flatten only for the CAD audit."""
-    data = handoff_bytes()
+    """The extracted kit contains just the three uploads. Verify before inspecting."""
+    data = {name: path.read_bytes() for name, path in uploads.items()}
     if write:
         with zipfile.ZipFile(kit, 'w') as z:
             for name, content in data.items():
@@ -50,7 +40,7 @@ def package_kit(folder, write):
         for name, content in data.items():
             stored = z.read(name)
             assert stored == content, f'Stale file in review kit: {name}'
-            (folder/Path(name).name).write_bytes(stored)
+            (folder/uploads[name].name).write_bytes(stored)
 
 
 def pack(out,inputs):
@@ -296,7 +286,7 @@ def inspect(d):
     stack=[copper(d,name) for name in foils]
     mask=copper(d,'F_Mask',256);rear=copper(d,'B_Mask',256);paste=copper(d,'F_Paste')
     plated=drills(d,'PTH');bare=drills(d,'NPTH')
-    assert len(bare)==9 and len(plated)==len(findall(b,'via'))+60
+    assert len(bare)==9 and len(plated)==len(findall(b,'via'))+62
     plug_report = plugged_vias(findall(b,'via'),plated,{'F':mask,'B':rear},x0,y0)
     assert sum(abs(g.bounds[2]-g.bounds[0]-g.bounds[3]+g.bounds[1])>.01 for g in plated)==7
     assert all(sheet.distance(g)>.199 for g in bare for sheet in stack)
@@ -393,11 +383,11 @@ def inspect(d):
         hit=next(i for i in tree.query(hole.buffer(.003),predicate='intersects') if i<n)
         joined[root(hit)].append(hole)
     usb_artwork(d,contacts,[unary_union(g) for g in joined.values()],paste,plated,bare)
-    print('Cam IO E  |  Independent artwork audit')
-    print('Order kit   3 uploads, 3 factory references, checklist and SHA256SUMS')
+    print('Cam IO E2  |  Independent artwork audit')
+    print('Order kit   Gerbers.zip, BOM.csv, CPL.csv. Factory references kept separately.')
     print('Fabrication ZIP   10 Gerbers + 2 drill files. Assembly   BOM + CPL CSV.')
     print('Board  98 x 96 mm   |   datum lower left   |   0.10 mm outline stroke')
-    print(f'{len(plated)} plated positions including 7 slots and {len(plated)-60} vias. {len(bare)} non-plated holes.')
+    print(f'{len(plated)} plated positions including 7 slots and {len(plated)-62} vias. {len(bare)} non-plated holes.')
     print(plug_report)
     print('3 tooling holes verified at Ø1.152 mm NPTH with Ø1.448 mm front/back mask openings.')
     print(f'{smt} SMT pad records on mask and paste.')

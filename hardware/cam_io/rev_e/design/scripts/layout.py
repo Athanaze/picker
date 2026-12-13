@@ -88,21 +88,20 @@ for i in range(8):
 for ref,y in [('D3',23.4),('D4',72.5)]:p(ref,10.5,y)
 # Entry and relay banks
 p('J2',52.30,8.705,270)
-p('F1',54.7,16.35,270);p('Q1',53.35,25.15)
+p('F1',62.5,10.2,270);p('Q1',53.35,25.15)
 p('D8',49.7,25.15,90);p('R54',49.7,21.12,90)
 p('D5',61.25,30.4);p('C20',49.25,34.6,180)
 p('C60',49.25,44.1,180)
-t('JACK',1.72,pad('J2',1),pad('F1',1))
-# Parallel the feed on the back and share current with the plated jack and drain.
-for x in (53.08,56.32):
-    for y,net in ((13.44,'JACK'),(14.7,'JACK'),(17.96,'FUSED'),(19.10,'FUSED')):
-        v(net,x,y)
+# Both faces share input current through the jack, formed fuse leads and drain.
+# Keep +12 V clear of J2's switched return. Tie the pours together near each bend.
 for side in ('F.Cu','B.Cu'):
-    zone('JACK',[(52.1,10.05),(57.2,10.05),(57.2,15.74),(52.1,15.74)],side)
-zone('FUSED',[(51.5,16.97),(57.5,16.97),(57.5,26.28),(51.5,26.28)],'B.Cu')
-# Fused drain (also exposed tab). Widen around the isolated gate pad.
-t('FUSED',1.72,pad('F1',2),(54.7,18.8),(55.75,19.85),(55.75,24.35),(54.95,25.15),pad('Q1',2))
-zone('FUSED',[(52.25,16.97),(57.05,16.97),(57.05,18.45),(57.05,19.7),(57.05,24.95),(55.8,26.2),(52.05,26.2),(52.05,24.1),(54.9,24.1),(54.9,20.25),(52.25,20.25)])
+    zone('JACK',[(51.7,9),(57.2,9),(57.2,2),(66.5,2),(66.5,11.7),(63.7,14.5),(51.7,14.5)],side)
+    zone('FUSED',[(51.5,14.95),(66.5,14.95),(66.5,19.15),(57.1,19.15),(57.1,25),(55.8,26.25),(52,26.25),(52,24.1),(54.8,24.1),(54.8,20.1),(51.5,20.1)],side)
+    t('JACK',2.2,pad('J2',1),(58.8,11.83),(62.5,8.13),pad('F1',1),back=side=='B.Cu')
+    t('FUSED',1.8,pad('F1',2),(57.2,16.2),(55.9,17.5),(55.9,24.2),(54.95,25.15),pad('Q1',2),back=side=='B.Cu')
+for x in (58.5,60.5):
+    for y,net in ((10.2,'JACK'),(13.3,'JACK'),(16.2,'FUSED'),(18.1,'FUSED')):
+        v(net,x,y)
 # Local Vgs clamp returns to source. The gate resistor limits zener current.
 t('GATE',.35,pad('Q1',1),(50.605,22.61),pad('D8',2),pad('R54',1))
 t('VIN',.55,pad('D8',1),(50.605,27.69),pad('Q1',3))
@@ -199,7 +198,7 @@ p('R21',42.7,70)
 def line(x,y,u,v,w=.15,back=False):
     B.line(at(x,y),at(u,v),'B.SilkS' if back else 'F.SilkS',w)
 txt('PICKER',37.9,44,size=2.35)
-txt('CAMERA   /   E',38,48.3,size=1.45)
+txt('CAMERA   /   E2',38,48.3,size=1.45)
 line(27,41,45,41,.3);line(27,51.2,49,51.2,.3)
 txt('CH32X035',38,53.75)
 txt('USB-C',31,89,back=True)
@@ -208,10 +207,10 @@ txt('BOOT',43,77.9)
 txt('ISP',42.9,87.6)
 txt('J1   USB',22.15,86)
 txt('3V3',21.2,82.3)
-txt('12V DC',66.8,4,size=1.5)
-txt('5A MAX',66.8,7)
-txt('CENTRE +',66.8,9.7)
-txt('F1  8A',60.7,16.4)
+txt('12V DC',72.2,4,size=1.5)
+txt('5A MAX',72.2,7)
+txt('CENTRE +',72.2,9.7)
+txt('F1  7A',68.6,14.1)
 txt('Q1',58.35,22.1)
 txt('D8',49.55,28.75)
 txt('TVS',61.4,33.6)
@@ -242,7 +241,7 @@ txt('X035',40.7,61.3)
 txt('USB ISP',69.8,81.2,size=1.4)
 txt('HOLD BOOT',69.8,84.2);txt('PLUG USB',69.8,86.7)
 line(60.8,79,60.8,88,.3)
-txt('PICKER   /   CAMERA ARM     E',51,40.8,size=2.35,back=True)
+txt('PICKER   /   CAMERA ARM     E2',51,40.8,size=2.35,back=True)
 line(24,46.5,78,46.5,.25,True)
 for j,lab in enumerate(['S1 - S8     V = 3V3 VIA 220R','G = GND     S = SIGNAL','DRY SWITCH ACROSS G AND S','','PAN / TILT     7V SERVOS','OUT1 / OUT2     12V DC ONLY','0.5A EACH   /   NO MAINS','','CONNECT BEFORE POWER ON','12V   5A   /   CENTRE POSITIVE']):
     if lab:txt(lab,51,50+j*3.2,size=1.28,back=True)
@@ -259,12 +258,12 @@ gv((23.58,46.1),(23.58,48.45),(21.28,67.2))
 if '--route' in sys.argv:
     import router
     router.route(B,X,Y,W,H,fanouts)
-B.write('cam_io.kicad_pcb',S(':title_block',S(':title','Picker • Camera arm USB controller'),S(':company','Athanaze / picker'),S(':rev','E'),S(':date','2026-12-13')),aux_origin=(X,Y+H))
+B.write('cam_io.kicad_pcb',S(':title_block',S(':title','Picker • Camera arm USB controller'),S(':company','Athanaze / picker'),S(':rev','E2'),S(':date','2026-12-13')),aux_origin=(X,Y+H))
 with open('production/cpl_jlcpcb.csv','w',newline='') as f:
     out=csv.writer(f,lineterminator='\n')
     out.writerow(['Designator','Mid X','Mid Y','Layer','Rotation'])
     for ref,fp in B.fps.items():
         if ref.startswith('H'):continue
         code=B.nl.comps[ref]['fields']['LCSC']
-        offset={'C49118551':-90,'C7420376':-90,'C5446':180,'C20526':180}.get(code,0)
+        offset={'C49118551':-90,'C7420376':-90,'C5446':180,'C20526':180,'C771743':180}.get(code,0)
         out.writerow([ref,'%.4fmm'%(fp['x']-X),'%.4fmm'%(H+Y-fp['y']),'Top',(fp['rot']+offset)%360])

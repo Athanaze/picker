@@ -1,4 +1,4 @@
-"""Rev E wiring and placement drawings from the KiCad board, assembly CSVs and top render."""
+"""Rev E2 wiring and placement drawings from the KiCad board, assembly CSVs and top render."""
 import argparse
 import base64
 import csv
@@ -38,7 +38,7 @@ def rotate(x, y, deg):
 
 def read_board():
     board = load(DESIGN / "cam_io.kicad_pcb")
-    require(find(find(board, "title_block"), "rev")[1] == "E", "Review board revision")
+    require(find(find(board, "title_block"), "rev")[1] == "E2", "Review board revision")
     x0, y0 = find(find(board, "setup"), "aux_axis_origin")[1:]
     edges = [find(l, "start")[1:3] for l in findall(board, "gr_line")
              if find(l, "layer")[1] == "Edge.Cuts"]
@@ -74,6 +74,8 @@ def read_board():
             terminals[ref].append((x+dx, y+dy, find(pad, "net")[1].removeprefix("/")))
     require(terminals.keys() == cpl.keys(), "Placement data differ from PCB")
     require(codes["J1"] == "C22464422" and codes["D8"] == "C22395569" and
+            codes["F1"] == "C178931" and codes["K1"] == codes["K2"] == "C771743" and
+            codes["R30"] == codes["R38"] == "C852635" and
             codes["R31"] == codes["R39"] == "C844262", "Review assembly BOM")
     # Verify the labelled connector pins in their actual on-board orientations.
     for i in range(1, 9):
@@ -122,7 +124,7 @@ def guide(centres, check):
     g = Drawing(1900, 1630)
     text, path = g.text, g.line
     text(52, 73, "Camera arm   /   Connector guide", 45, INK, True)
-    text(1846, 67, "REV E    •    ASSEMBLY BOM 2    /    TOP VIEW", 22, GREEN, True, "end")
+    text(1846, 67, "REV E2    •    ASSEMBLY BOM 3    /    TOP VIEW", 22, GREEN, True, "end")
     path([(52,108),(1848,108)], INK, 3)
     # The KiCad orthographic render has transparent padding. Derive the board
     # scale and centre from the opaque PCB, ignoring the soft shadow.
@@ -210,8 +212,8 @@ def references(fps, centres, check):
     """Locate parts using KiCad lands and local pad angles, never the CPL feeder correction."""
     g = Drawing(2160, 2260)
     g.text(94, 79, "Assembly map   /   Component side", 46, INK, True)
-    g.text(2060, 70, "REV E    •    ASSEMBLY BOM 2    /    98 × 96 mm", 22, GREEN, True, "end")
-    g.text(97, 126, "137 placements     /     117 surface mount     /     20 through-hole", 24, MUTED)
+    g.text(2060, 70, "REV E2    •    ASSEMBLY BOM 3    /    98 × 96 mm", 22, GREEN, True, "end")
+    g.text(97, 126, "137 placements     /     116 surface mount     /     21 through-hole", 24, MUTED)
     orange = "#ec7e25"
     g.svg.append(f'<rect x="1495" y="104" width="28" height="21" rx="4" fill="{orange}"/>')
     g.text(1537, 124, "Pin 1 or A1 on oriented parts", 22, INK, True)

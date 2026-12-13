@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Linux USB updater for Picker Cam IO Rev E, CH32X035G8R6 only."""
+"""Linux USB updater for Picker Cam IO Rev E2, CH32X035G8R6 only."""
 import argparse
 import errno
 import hashlib
@@ -41,7 +41,7 @@ def image():
     expected = hashlib.sha256(data).hexdigest() + '  cam_io_d.bin'
     check(expected in (BUILD/'SHA256SUMS').read_text().splitlines(), 'Image SHA256 mismatch')
     check(1024 <= len(data) <= MAX_SIZE and len(data) % 4 == 0
-          and data.startswith(HEADER) and DESCRIPTOR in data, 'Wrong Rev E image or size')
+          and data.startswith(HEADER) and DESCRIPTOR in data, 'Wrong Rev E2 image or size')
     print(f'Checked {len(data)} bytes, {expected}')
     return data
 
@@ -193,7 +193,7 @@ def wait_idle(path, uid):
                 check(dev in apps(), 'USB device changed during health check')
                 return dev.uid
         time.sleep(0.1)
-    raise RuntimeError(f'No healthy Rev E application on {path}, last error {last}')
+    raise RuntimeError(f'No healthy Rev E2 application on {path}, last error {last}')
 
 
 def pair(uid, isp_uid=None):
@@ -219,7 +219,7 @@ def run(args):
     if not (args.install or args.update or args.resume):
         print('Inspection only. No reset or writes.')
         for board in apps():
-            print('Rev E application', board.uid, board.path, board.port)
+            print('Rev E2 application', board.uid, board.path, board.port)
         for dev in roms():
             print('WCH ROM on', topology(dev))
             with ISP(dev) as isp:
@@ -231,7 +231,7 @@ def run(args):
     if args.update:
         check(not roms(), 'Disconnect other WCH ROM devices before updating')
         candidates = [d for d in apps() if not args.port or d.port == args.port.resolve()]
-        check(len(candidates) == 1, 'Expected one Rev E application. Check --port')
+        check(len(candidates) == 1, 'Expected one Rev E2 application. Check --port')
         board, = candidates
         uid, path = board.uid, board.path
         expected = pair(uid)
@@ -243,7 +243,7 @@ def run(args):
         expected = pair(uid)
     else:
         expected = checked_uid(args.install.upper(), 16)
-        check(not list(apps()), 'Isolate one Rev E board for initial installation')
+        check(not list(apps()), 'Isolate one Rev E2 board for initial installation')
 
     dev = wait_rom(path)
     path = topology(dev)

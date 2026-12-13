@@ -1,6 +1,6 @@
-# Camera arm USB controller · Rev E
+# Camera arm USB controller · Rev E2
 
-**Assembly BOM 2 · 98 × 96 mm · four layers · 137 parts**
+**Assembly BOM 3 · 98 × 96 mm · four layers · 137 parts**
 
 [**JLCPCB upload kit and instructions**](JLCPCB/README.md) · [Renders and drawings](media/README.md) · [Wiring](#wiring) · [Bring-up](../BRINGUP.md) · [USB updates](update/README.md)
 
@@ -13,7 +13,7 @@
 | What to review | Current files |
 |---|---|
 | Electrical and mechanical design | [Schematic PDF](design/production/schematic.pdf) · [KiCad project](design/cam_io.kicad_pro) · [PCB](design/cam_io.kicad_pcb) · [STEP](design/production/cam_io.step) · [A4 template](media/mounting.svg) |
-| Assembly and cost | [Upload ZIP](JLCPCB/Rev-E-BOM2-UNPACK-FIRST.zip) · [Part placements](media/references.png) · [Factory checks](sourcing/README.md) · [Ranked parts](sourcing/budget.md) · [Excel calculator](sourcing/Rev-E-costs-BOM-2.xlsx) |
+| Assembly and cost | [Upload ZIP](JLCPCB/Rev-E2-BOM3-UNPACK-FIRST.zip) · [Part placements](media/references.png) · [Factory checks](sourcing/README.md) · [Ranked parts](sourcing/budget.md) · [Excel calculator](sourcing/Rev-E2-costs-BOM-3.xlsx) |
 | Analysis | [Supply budget](sim/README.md) · [Heat at 30 °C](sim/thermal.md) · [Input protection](entry/README.md) · [Servo regulation](sim/filter.md) · [PWM and switches](sim/interfaces.md) · [USB fields](fields/README.md) |
 | Control | [WCH firmware](firmware/README.md) · [USB installation and recovery](update/README.md) · [Python API and CAM1 commands](../firmware/README.md) |
 
@@ -38,7 +38,7 @@ J1  USB-C → 3.3 V → CH32X035 → two buffered PWM signals → J5 and J6
 * **Motor power.** Each [TI TPS56837H](https://www.ti.com/lit/ds/symlink/tps56837h.pdf) has its own inductor, capacitor banks, feedback and soft start. The 8 A chip rating exceeds the capability of the whole system. The 7 A barrel jack and 4 A male headers have separate ratings from their mating plugs. **Never wire a servo to 12 V.**
 * **Voltage margin.** At 7.40 V nominal, divider and IC limits plus a modeled 3 A release can give 7.71 V. The same stress at the fitted setting gives 7.30 V, leaving about 20 µJ in the low-capacitance case before reaching 7.4 V. The circuit has no dedicated brake energy sink. The [load-release calculation](sim/filter.md#load-release-at-peak-inductor-current) excludes energy from the motor. Check the servo end of the cable in both directions.
 * **Logic.** The 3.3 V MCU drives two transistor buffers. At the 6.99 V target, ordinary [simulated PWM highs](sim/interfaces.md) span 4.27–4.80 V. A low-impedance servo input or internal clamp could change those values. Both converter power-good signals feed the monitor. It cannot measure current or guarantee safe voltage.
-* **Shared power.** At an assumed 3 A each and 7.4 V the pair needs 44.4 W. [Modeled 12 V demand](sim/README.md) is 4.22–4.47 A with lights off and 5.37–5.63 A with both 0.5 A loads on. Those are hypothetical currents. At low line and with cable loss the latter case can reach 6.26 A. Keep the lights disconnected for motor tests. Firmware allows both outputs and does not enforce this budget.
+* **Shared power.** At a hypothetical 3 A per servo and the fitted 6.99 V, [modeled 12 V demand](sim/README.md) is 3.98–4.22 A with lights off and 5.13–5.37 A with both 0.5 A loads on. At low line and high output tolerance, demand with lights can reach 6.07 A. Keep the lights disconnected for motor tests. Firmware cannot enforce this budget or detect a missed [relay pickup](sim/relay.md).
 
 **A 6 A power supply alone is insufficient.** In the [heat study](sim/README.md#stronger-supply), a sustained 3 A load on each axis can overheat the header even with lights off. The fitted design keeps the 5 A input ceiling. The [scope capture tool](sim/README.md#recording-real-motion) summarizes real current, voltage and returned energy when bench data are available.
 
@@ -51,7 +51,7 @@ Use the [component view](media/top.png) with J2 at the top. The PCB is 98 × 96 
 | Port | Connection |
 |---|---|
 | J1 | Vertical USB-C for data, logic power and updates. Removing USB can leave both motor supplies live. |
-| J2 | Regulated, protected 12 V DC, 5.5 × 2.1 mm center positive. The board is marked 5 A maximum. Turn the source off before inserting or removing the plug. The 8 A fuse will not reliably clear a fault from a 5 A supply. [Entry checks](entry/README.md). |
+| J2 | Regulated, protected 12 V DC, 5.5 × 2.1 mm center positive. The board is marked 5 A maximum. Turn the source off before inserting or removing the plug. The 7 A fuse will not reliably clear a fault from a 5 A supply. [Entry checks](entry/README.md). |
 | J3, J4 | Green screw terminals. From the component side, left ground and right switched positive. Normally open, powered outputs up to 0.5 A each for resistive 12 V loads within the total budget. No mains or external power feed. |
 | J5, J6 | Pan and tilt. Top to bottom GND, local +6.99 V, PWM. Verify the actual cable order. Never parallel outputs or connect another regulator to either rail. |
 | J7–J14 | S1–S8. Top to bottom 3.3 V through 220 Ω, ground, signal. For the [measured switch](../BRINGUP.md#measured-switch-cable), white goes to S, black to G, red insulated separately. Check continuity on each switch. Leave unused ports disabled. |
@@ -74,7 +74,16 @@ First installation uses BOOT while attaching USB. Routine updates are designed t
 
 [ERC](design/erc.txt) and [DRC](design/drc.txt) report zero violations with no waivers. The [artwork reconstruction](design/production/artwork-audit.txt) found no opens or shorts across 90 nets. The [placement checks](sourcing/README.md) reconcile 137 parts and 368 unique schematic pins. [Nominal fit](design/production/fit.txt) found zero collisions. [USB cross sections](fields/README.md) and the [power simulations](sim/README.md) document the limits of these predictions. The [thermal study](sim/thermal.md) identifies combinations that exceed temperature limits even below the 5 A input ceiling.
 
-Select **5 PCBs and 2 assemblies**. The [ranked estimate](sourcing/budget.md) is **$72.60** for two populated prototypes and three bare boards, or $36.30 per populated board. The five-assembly checkout showed $106.57. Requote the smaller batch before relying on the $33.97 saving. [Freight, tax and discount assumptions](sourcing/README.md#switzerland) are separate. Keep the same Gerber ZIP, BOM and CPL.
+**Cost per populated board in USD** · [Components and fees](sourcing/budget.md) · [Calculator](sourcing/Rev-E2-costs-BOM-3.xlsx)
+
+| Five PCBs fabricated | Prior unit cost | E2 unit estimate | Saving per unit | E2 total |
+|---|---:|---:|---:|---:|
+| Five assembled | $21.31 | **$20.01** | $1.31 | $100.04 |
+| Two assembled, three bare | $36.30 | **$33.37** | $2.93 | $66.74 |
+
+The two-assembly order is the prototype plan. The five-assembly baseline comes from the $106.57 checkout. The two-assembly baseline and both new totals are projections. Savings use unrounded batch totals. [Freight, tax and discounts](sourcing/README.md#switzerland) are separate.
+
+The [new input layout](entry/README.md) replaces an SMT fuse with a wave-soldered axial part, removing one $3.09 feeder charge and the five-piece purchase minimum. Two [G3F relays](sim/relay.md) lower the parts bill. Both 8 A converters retain the 21.3 kΩ and 2.00 kΩ precision feedback resistors. The USB-C connector, MCU, four copper layers, output headers and capacitor banks are unchanged. Requote **all three files together**. Check the 7 A fuse, new relay orientation and soldering process before authorizing fabrication.
 
 ## Reproduce
 
@@ -88,4 +97,4 @@ bash design/scripts/verify.sh
 (cd firmware && uv run --no-project --python 3.12 --with unicorn==2.1.4 python tests/execute.py)
 ```
 
-From a clean worktree in `design/`, run `bash scripts/sch.sh`, `bash scripts/pcb.sh --route`, `bash scripts/export.sh`, `python3 scripts/package.py > production/artwork-audit.txt` and `bash scripts/render.sh`. Review the [plugging map](sourcing/via_map.py), rerun FreeCAD fit, [USB fields](fields/README.md#repeat-after-changing-copper), [thermal solve](sim/thermal.md#repeat) and [factory checks](sourcing/README.md#repeat) after routing changes. The [FreeCAD generator](design/scripts/models.py) rebuilds the seven local part envelopes.
+From a clean worktree in `design/`, run `bash scripts/sch.sh`, `bash scripts/pcb.sh --route`, `bash scripts/export.sh`, `python3 scripts/package.py > production/artwork-audit.txt` and `bash scripts/render.sh`. Review the [plugging map](sourcing/via_map.py), rerun FreeCAD fit, [USB fields](fields/README.md#repeat-after-changing-copper), [thermal solve](sim/thermal.md#repeat) and [factory checks](sourcing/README.md#repeat) after routing changes. The [FreeCAD generator](design/scripts/models.py) rebuilds the eight local part envelopes.

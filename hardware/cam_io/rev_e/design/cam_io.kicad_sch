@@ -7,7 +7,7 @@
 	(title_block
 		(title "Camera motion and lighting | CH32X035G8R6")
 		(date "2026-12-13")
-		(rev "E")
+		(rev "E2")
 		(company "picker (github.com/Athanaze/picker), MIT licence")
 		(comment 1 "Top-side assembly | four copper layers")
 		(comment 2 "WCH USB ISP | 2 x 6.99 V PWM servo | 8 dry contacts | 2 switched 12 V")
@@ -11715,7 +11715,7 @@
 				)
 			)
 		)
-		(property "Value" "8A fast"
+		(property "Value" "7A fast"
 			(at 629.92 61.849 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11725,7 +11725,7 @@
 				)
 			)
 		)
-		(property "Footprint" "cam_io:Fuse_458"
+		(property "Footprint" "cam_io:Fuse_PICO_II_P12"
 			(at 629.92 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -11758,7 +11758,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C187562"
+		(property "LCSC" "C178931"
 			(at 629.92 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -11769,7 +11769,7 @@
 				)
 			)
 		)
-		(property "MPN" "0458008.DR"
+		(property "MPN" "0251007.NRT1L"
 			(at 629.92 66.04 0)
 			(hide yes)
 			(show_name no)
@@ -13189,7 +13189,7 @@
 				)
 			)
 		)
-		(property "Value" "SRD-12V-A"
+		(property "Value" "G3F-12MV3"
 			(at 736.6 158.369 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13199,7 +13199,7 @@
 				)
 			)
 		)
-		(property "Footprint" "cam_io:SRD_A"
+		(property "Footprint" "cam_io:Relay_G3F_M"
 			(at 736.6 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -13232,7 +13232,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C93716"
+		(property "LCSC" "C771743"
 			(at 736.6 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -13243,7 +13243,7 @@
 				)
 			)
 		)
-		(property "MPN" "SRD-12VDC-SL-A"
+		(property "MPN" "G3F-12MV3"
 			(at 736.6 165.1 0)
 			(hide yes)
 			(show_name no)
@@ -17369,7 +17369,7 @@
 				)
 			)
 		)
-		(property "Value" "SRD-12V-A"
+		(property "Value" "G3F-12MV3"
 			(at 736.6 239.649 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17379,7 +17379,7 @@
 				)
 			)
 		)
-		(property "Footprint" "cam_io:SRD_A"
+		(property "Footprint" "cam_io:Relay_G3F_M"
 			(at 736.6 246.38 0)
 			(hide yes)
 			(show_name no)
@@ -17412,7 +17412,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C93716"
+		(property "LCSC" "C771743"
 			(at 736.6 246.38 0)
 			(hide yes)
 			(show_name no)
@@ -17423,7 +17423,7 @@
 				)
 			)
 		)
-		(property "MPN" "SRD-12VDC-SL-A"
+		(property "MPN" "G3F-12MV3"
 			(at 736.6 246.38 0)
 			(hide yes)
 			(show_name no)

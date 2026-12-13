@@ -1,4 +1,4 @@
-# Camera controller Rev E · First-board checklist
+# Camera controller Rev E2 · First-board checklist
 
 [Upload kit](rev_e/JLCPCB/README.md) · [Connector key](rev_e/media/guide.png) · [Placement drawing](rev_e/media/references.png) · [USB installation](rev_e/update/README.md) · [Measurement procedure](rev_e/sim/README.md#recording-real-motion)
 
@@ -39,13 +39,13 @@ For S1 alone use `io.configure(enabled=0x01, nc=0x01, trip=0x01)`. Use 0x03 for 
 
 ## Powered checks
 
-- [ ] Support the mechanism independently. Start with USB and no motors. Use a protected, current-limited 12 V supply and a verified 5.5 × 2.1 mm center-positive plug. Switch the source **off** before inserting or removing it. Keep the 5 A total input limit. The 8 A fuse cannot reliably clear a fault on a 5 A source.
+- [ ] Support the mechanism independently. Start with USB and no motors. Use a protected, current-limited 12 V supply and a verified 5.5 × 2.1 mm center-positive plug. Switch the source **off** before inserting or removing it. Keep the 5 A total input limit. The 7 A fuse cannot reliably clear a fault on a 5 A source. Check [F1 lead forming, voltage drop and local ambient derating](rev_e/entry/README.md#input-fuse) on the fitted board.
 - [ ] With J3 and J4 unloaded, follow the [converter tests](rev_e/sim/filter.md#before-connecting-the-servos) and [firmware tests](rev_e/firmware/README.md#powered-tests-with-servos-disconnected) using electronic loads and a scope. Confirm both 6.99 V targets, power sequencing, load steps, ripple, release transients and safe PWM. Stop on an abnormal rail, unexpected motion command, missed trip or excessive temperature.
 - [ ] Qualify one unloaded servo at a time before any combined test. Confirm PWM thresholds, lead polarity and motion limits at the servo. Record voltage, input and motor currents, returned energy on braking and jack, header and converter temperatures. Stop before crossing any component or cable limit. Avoid forced stalls.
 - [ ] Review the [30 °C thermal study](rev_e/sim/thermal.md) and [load measurements](rev_e/sim/README.md#recording-real-motion) before increasing load. At 3 A continuous per axis the simulated header temperature can exceed 80 °C even with both lights off. A larger adapter alone cannot resolve this.
 
 ## Accessories
 
-J3 and J4 are normally open switched 12 V outputs, ground left and positive right in component view. Verify with a small resistive test load. Check pickup from cold and after warming, release, reset and loss of USB. Stop on chatter, missed pickup or supply dips. Use at most 0.5 A per output within the shared budget. Check lamp inrush before combining lighting with motion. Never connect mains or an external feed.
+J3 and J4 are normally open switched 12 V outputs, ground left and positive right in component view. Verify with a small resistive test load. Check [cold and hot pickup](rev_e/sim/relay.md) at the lowest qualified VIN, release, reset and loss of USB. Verify both physical contact voltages. The MCU reads back only its commands. Stop on chatter, missed pickup or supply dips. Use at most 0.5 A per output within the shared budget. Check lamp inrush before combining lighting with motion. Never connect mains or an external feed.
 
 A stop command disables PWM and relay drive. Servo supplies can remain live. Isolate 12 V before changing connections.

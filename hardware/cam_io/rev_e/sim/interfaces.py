@@ -1,4 +1,4 @@
-"""Simulate Rev E interfaces in ngspice and verify KiCad, BOM and firmware inputs."""
+"""Simulate Rev E2 interfaces in ngspice and verify KiCad, BOM and firmware inputs."""
 import argparse
 import concurrent.futures
 import csv
@@ -67,7 +67,9 @@ def check_design():
         expect(f"R{23+2*i}", "C25744", f"RB{n} GND")
         expect(f"Q{2+i}", "C20526", f"RB{n} GND COIL{n}")
         expect(f"D{6+i}", "C8598", f"VIN COIL{n}")
-        expect(f"K{n}", "C93716", f"OUT{n} COIL{n} AUX{n} VIN")
+        expect(f"K{n}", "C771743", f"OUT{n} COIL{n} AUX{n} VIN")
+        expect(f"F{2+i}", "C135409", f"VIN AUX{n}")
+        expect(f"J{3+i}", "C474892", f"OUT{n} GND")
     for i in range(8):
         n = i + 1
         expect(f"J{7+i}", "C49257", f"VSW{n} GND EXT{n}")
@@ -78,6 +80,8 @@ def check_design():
     for filename, snippets in {
             "board.h": ["PAN = 0, TILT = 1, RELAY1 = 7, RELAY2 = 8, STATUS = 9, POWER_N = 12"],
             "board.c": ["TIM2(0x28) = 47", "TIM2(0x2c) = 19999",
+                        "unsigned bits = c->armed ? (c->relays & 3u) : 0",
+                        "BSHR(GPIOB) = (bits << RELAY1) | ((bits ^ 3u) << (16 + RELAY1))",
                         "return !(INDR(GPIOB) & BIT(POWER_N))", "mode(GPIOB,POWER_N,PULL)",
                         "mode(port,switch_pin[i],PULL)", "mode(GPIOA,PAN,ALT_PUSH_PULL)",
                         "mode(GPIOA,TILT,ALT_PUSH_PULL)"]}.items():
@@ -147,6 +151,10 @@ def run(pair):
                      (".meas tran sense_at FIND v(pan) WHEN v(sense_n)=.99 FALL=2", PG)):
         deck = replace(deck, old, new)
     deck = replace(deck, "5m 0 11m 6)", "5m 0 15m {servo})", 2)
+    # 3 mA is still above the G3F's 0.6 V / 440 ohm release reference.
+    # A 1 mA threshold tracks further decay without assuming contact timing.
+    deck = replace(deck, ".end", """.meas tran decay_1ma TRIG v(rel) VAL=1.5 FALL=1 TARG i(Lwind) VAL=1m FALL=1
+.end""")
     if name != "pulldown":
         deck = replace(deck, ".end", """.meas tran width33 TRIG v(pwm) VAL=3.3 RISE=1 TARG v(pwm) VAL=3.3 FALL=1
 .end""")
@@ -165,6 +173,7 @@ def run(pair):
     high = ("neither", "pan_only", "tilt_only", "lim_hi", "pan_fault", "tilt_fault", "startup_hold")
     if not (max(v[k] for k in ("lim_lo", "both", "pg_release", "startup_good")) < .7
             and min(v[k] for k in high) > 1.8 and 0 < -v["gpio_rel"] < .006
+            and 0 < v["demag"] < v["decay_1ma"] < .0165
             and 0 < -v["gpio_pwm"] < .003 and max(v["pan_sink"], v["tilt_sink"]) < .4
             and 0 < v["fault_delay"] < 10e-6 and 0 < v["startup_delay"] < 10e-6):
         raise ValueError((voltage, name, v))

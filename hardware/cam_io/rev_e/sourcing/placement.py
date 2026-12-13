@@ -11,12 +11,14 @@ from sexp import find, findall, load
 # Supplier and KiCad pin numbers differ on the LED. The switch has two
 # internally connected legs per contact. J1 has four shell tabs on SH.
 ALIASES = {
+    # STEIPU supplier NO, low winding, COM and high winding.
+    "C771743": {"3": ["1"], "5": ["2"], "1": ["3"], "2": ["4"]},
     "C2297": {"1": ["2"], "2": ["1"]},
     "C318884": {"1": ["1"], "2": ["1"], "3": ["2"], "4": ["2"]},
     "C22464422": {"EP": ["SH"]},
 }
 # See README. Project limits on library-to-library pad-centre deltas, in mm.
-LIMITS = {"C22445513": .401, "C5359261": .428, "C187562": .136, "C20526": .139}
+LIMITS = {"C22445513": .401, "C5359261": .428, "C20526": .139}
 
 # Match supplier identifiers independently of the CAD generator. Each entry
 # specifies local x, y and copper width, height in mm. Pin 8 uses its anchor.
@@ -29,7 +31,6 @@ LANDS = {
         "9": (-.21, -.65, .40, 2.10), "10": (-.93, -1.40, .25, .60),
     },
     "C5359261": {"1": (-4.75, 0, 4.10, 4.10), "2": (4.75, 0, 4.10, 4.10)},
-    "C187562": {"1": (-1.2325, 0, 1.185, 2.05), "2": (1.2325, 0, 1.185, 2.05)},
     "C5155559": {"1": (3.125, -2.4, 1.8, 4.3), "2": (-3.125, -2.4, 1.7, 3.8),
                  "3": (.175, 2.4, 3.8, 1.6)},
     "C587036": {"1": (-2.54, 0, 1.7, 1.7), "2": (0, 0, 1.7, 1.7), "3": (2.54, 0, 1.7, 1.7)},
@@ -179,7 +180,7 @@ def compare(ref, code, footprint, pkg, origin, pose):
                       and find(pad, "drill")[1:] == [1.2] and pad[2] == "thru_hole"
                       and set(find(pad, "layers")[1:]) == {"*.Cu", "*.Mask"},
                       f"{ref}.{n}: A30-110 lead or ring mismatch")
-            if code in ("C2564", "C48970442", "C22395569"):
+            if code in ("C178931", "C771743", "C2564", "C48970442", "C22395569"):
                 check(delta < .001 and find(pad, "size")[1:] == [w, h],
                       f"{ref}.{n}: land differs from supplier")
             check(bool(find(pad, "drill")) == (i in drills), f"{ref}.{n}: mounting type")

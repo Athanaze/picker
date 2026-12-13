@@ -1,4 +1,4 @@
-"""Rev E symbols and footprints, adapted from the hand controller and manufacturer drawings."""
+"""Rev E2 symbols and footprints, adapted from the hand controller and manufacturer drawings."""
 from pathlib import Path
 import math,sexp,design
 from sexp import S,Sym,find,findall
@@ -117,7 +117,7 @@ def new(code,body,lands,marks=()):
     if code:
         # D8 uses the same SOD-123 envelope and stripe position as the original 12 V zener.
         envelope = 19077410 if code == 22395569 else code
-        fp.append(S(':model','${KIPRJMOD}/'+('' if code in (49118551,22464422,22445513,5359261,187562,5155559,587036) else '../../design/')+'lib/3dmodels/C%d.step'%envelope,S(':offset',S(':xyz',0,0,0)),S(':scale',S(':xyz',1,1,1)),S(':rotate',S(':xyz',0,0,0))))
+        fp.append(S(':model','${KIPRJMOD}/'+('' if code in (49118551,22464422,22445513,5359261,178931,771743,5155559,587036) else '../../design/')+'lib/3dmodels/C%d.step'%envelope,S(':offset',S(':xyz',0,0,0)),S(':scale',S(':xyz',1,1,1)),S(':rotate',S(':xyz',0,0,0))))
     else:
         fp.append(S(':fp_circle',S(':center',0,0),S(':end',3.1,0),S(':stroke',S(':width',.15),S(':type',':default')),S(':fill',':no'),S(':layer','F.SilkS')))
     if code==22445513:ti_rpa(fp)
@@ -153,13 +153,15 @@ new(135409,(-3.7,-1.5,3.7,1.5),[(1,-2.55,-.60,2,2,1.2),(2,2.55,.60,2,2,1.2)],
 new(5155559,(-10.625,-6.90,3.875,2.1),[(1,3.125,-2.4,1.8,4.3,1,3.5),
     (2,-3.125,-2.4,1.7,3.8,.9,3),(3,.175,2.4,3.8,1.6,3,.8)],
     [(-8,-7.05,3.9,-7.05),(-8,2.30,-2.5,2.30)])
-# Littelfuse 0458008.DR, 458 series datasheet p3. Use the 3.65 × 2.05
-# mm manufacturer's land envelope, with the 1.28 mm gap at midspan.
-new(187562,(-1.5875,-.7875,1.5875,.7875),[(1,-1.2325,0,1.185,2.05),(2,1.2325,0,1.185,2.05)])
+# Littelfuse 251 axial. The supplier lands measure 12.00 mm pitch.
+new(178931,(-3.56,-1.4,3.56,1.4),[(1,-6,0,2,2,1.2),(2,6,0,2,2,1.2)],
+    [(-3.7,-1.55,3.7,-1.55),(-3.7,1.55,3.7,1.55),(-3.7,-1.55,-3.7,1.55),(3.7,-1.55,3.7,1.55)])
 new(474892,(-3.5,-3.5,3.5,3.4),[(1,-1.75,0,2,2,1),(2,1.75,0,2,2,1)],[(-3.5,-3.45,3.5,-3.45),(-3.5,-3.45,-3.5,2.8),(3.5,-3.45,3.5,2.8)])
 new(49257,(-3.81,-1.27,3.81,1.27),[(i+2,i*2.54,0,1.6,1.6,1.1) for i in (-1,0,1)],[(-3.9,-1.35,3.9,-1.35),(-3.9,1.35,3.9,1.35),(-3.9,-1.35,-3.9,1.35)])
 new(587036,(-3.81,-1.27,3.81,1.27),[(i+2,i*2.54,0,1.7,1.7,1.05) for i in (-1,0,1)],[(-3.9,-1.35,3.9,-1.35),(-3.9,1.35,3.9,1.35),(-3.9,-1.35,-3.9,1.35)])
-new(93716,(-10.5,-7.8,8.8,7.8),[(n,x,y,2.3,2.3,1.5) for n,x,y in [(3,7.1,0),(2,5.1,6),(1,-7.1,-6),(4,5.1,-6)]],[(-10.6,-7.9,8.9,-7.9),(-10.6,7.9,8.9,7.9),(-10.6,-7.9,-10.6,7.9),(8.9,-7.9,8.9,7.9)])
+# STEIPU G3F-12MV3. Remap the manufacturer's bottom view to the existing
+# NO, coil low, COM and coil high symbol. Supplier CAD is rotated 180°.
+new(771743,(-10.5,-7.75,8.7,7.75),[(n,x,y,2.2,2.2,1.4) for n,x,y in [(3,7.1,0),(2,5.1,6),(1,-7.1,-6),(4,5.1,-6)]],[(-10.6,-7.9,8.9,-7.9),(-10.6,7.9,8.9,7.9),(-10.6,-7.9,-10.6,7.9),(8.9,-7.9,8.9,7.9)])
 # WCH G8R6 QSOP-28, dimensions per WCH package drawing and C49118551 land pattern.
 new(49118551,(-1.95,-4.95,1.95,4.95),
     [(i,-s*2.57,s*(j-7.5)*.635,1.64,.3556) for s in (1,-1)

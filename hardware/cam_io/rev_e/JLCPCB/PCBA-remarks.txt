@@ -10,4 +10,8 @@ mask clearance and bridges. Confirm any X-ray charge. Confirm J5/J6 Molex
 22-28-4030 seating and solder fill with 1.05 mm holes. Confirm the finished
 bore stays within 0.97 to 1.07 mm or request fit review. Verify staggered
 leads at F2/F3. Check D8 C22395569 stripe on pin 1, VIN. Use C844262 at
-R31/R39. Assemble all 137 parts including 20 through-hole components.
+R31/R39. Assemble all 137 parts including 21 through-hole components.
+
+F1 C178931 axial wave only. Form 0.64 mm leads to 12.00 mm pitch. Check
+K1/K2 C771743 orientation (CPL 90 deg). Both coils face the board centre,
+NO contacts face J3/J4. Confirm solder fill on both F1 leads and J2.

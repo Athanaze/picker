@@ -4,11 +4,11 @@ Complete electronics, multiphysics simulations, 3D-printable PETG / 3K carbon-fi
 
 ## Camera arm USB controller
 
-The [Rev E controller](cam_io/rev_e/README.md) drives the [50 cm camera arm](mechanical/cam_arm_hyperboloid/README.md). The 12 V adapter supplies two independent servo converters and two switched outputs. USB-C powers the logic and carries commands and firmware updates. **Engineering review only.** Check [current, braking and cooling](cam_io/rev_e/sim/README.md) and resolve factory questions before fabrication.
+The [Rev E2 controller](cam_io/rev_e/README.md) drives the [50 cm camera arm](mechanical/cam_arm_hyperboloid/README.md). The 12 V adapter supplies two independent servo converters and two switched outputs. USB-C powers the logic and carries commands and firmware updates. **Engineering review only.** Check [current, braking and cooling](cam_io/rev_e/sim/README.md) and resolve factory questions before fabrication.
 
 | Power and relay connectors | Mechanism |
 |:---:|:---:|
-| [![Power edge of Rev E](cam_io/rev_e/media/ports.png)](cam_io/rev_e/media/README.md) | [![Pan and tilt arm](mechanical/cam_arm_hyperboloid/media/hyper_arm_hero.png)](mechanical/cam_arm_hyperboloid/README.md) |
+| [![Power edge of Rev E2](cam_io/rev_e/media/ports.png)](cam_io/rev_e/media/README.md) | [![Pan and tilt arm](mechanical/cam_arm_hyperboloid/media/hyper_arm_hero.png)](mechanical/cam_arm_hyperboloid/README.md) |
 
 | Task | Files |
 |---|---|
@@ -63,7 +63,7 @@ flowchart LR
     CAM_M["Overhead Mast Cam<br/>48.4° / 0-60° head"]
     ESP["Dual ESP32-CAM (OV2640)<br/>FRONT/REAR AprilTag<br/>+ 150-200 ms Watchdog"]
   end
-  subgraph ARM["Camera arm · Rev E prototype"]
+  subgraph ARM["Camera arm · Rev E2 prototype"]
     CTRL["CH32X035G8R6"]
     LIMIT["Up to 8 end switches"] --> CTRL
     DC["12 V input"] --> REG["Two 6.99 V converters"]
@@ -168,7 +168,7 @@ hardware/
   README.md                 this hardware overview
   SHOPPING_LIST.md          remaining parts to buy (GH1.25 cables, no-melt supplies, optional upgrades) & FSR400B guide
   THIRD_PARTY.md            third-party KiCad, CAD & test-vector licence inventory
-  cam_io/                   Rev E CH32X035 USB camera controller
+  cam_io/                   Rev E2 CH32X035 USB camera controller
     media/                  renders, wiring diagrams and placement map
     design/production/      JLCPCB kit, schematic PDF, STEP and artwork audit
     firmware/               MCU source, tests, USB installer and release binary

@@ -1,4 +1,4 @@
-"""Camera controller, Rev E. Sheet coordinates in 100 mil units, local labels per terminal."""
+"""Camera controller, Rev E2. Sheet coordinates in 100 mil units, local labels per terminal."""
 from pathlib import Path
 import csv,json,collections
 G=2.54
@@ -7,8 +7,8 @@ mpn=json.loads(Path(__file__).with_name('mpn.json').read_text())
 P={49118551:'QSOP-28_WCH_P0.635mm',22464422:'USB_C_HRO_TYPE-C-31-D-06A_Vertical',
    318884:'SW_Push_1P1T_XKB_TS-1187A',5446:'SOT-23-3',20526:'SOT-23-3',7420376:'SOT-23-6',
    2297:'LED_0805_2012Metric',53151897:'JST_GH_SM02B-GHS-TB_1x02_P1.25mm_Horizontal_JLC',
-   5155559:'DC005H',474892:'KF350',49257:'Servo_254',587036:'Molex_22284030',93716:'SRD_A',48970442:'RYHG_D6.3_P2.5',5359261:'L_FXL1050',
-   2564:'TO-220AB_Vertical',187562:'Fuse_458',135409:'PPTC_A30_110_P5.1',19077567:'SMB',8598:'SOD123',
+   5155559:'DC005H',474892:'KF350',49257:'Servo_254',587036:'Molex_22284030',771743:'Relay_G3F_M',48970442:'RYHG_D6.3_P2.5',5359261:'L_FXL1050',
+   2564:'TO-220AB_Vertical',178931:'Fuse_PICO_II_P12',135409:'PPTC_A30_110_P5.1',19077567:'SMB',8598:'SOD123',
    22395569:'SOD123_BZT52',12891:'C_1206',22445513:'TI_RPA0010A'}
 def part(ref,x,y,sym,code,nets,val=None):
     code=int(code)
@@ -56,7 +56,7 @@ part('D3',183,33,'SRV05-4',7420376,'EXT1 GND EXT2 EXT3 +3V3 EXT4')
 part('D4',183,66,'SRV05-4',7420376,'EXT5 GND EXT6 EXT7 +3V3 EXT8')
 frame('03     DC power entry  /  common return',214,11,325,49,'Regulated 12 V DC, 5 A max   •   5.5 × 2.1 mm centre positive   •   insert before energising')
 part('J2',227,26,'Jack',5155559,'JACK GND GND','DC-005H')
-part('F1',248,26,'Fuse',187562,'JACK FUSED','8A fast')
+part('F1',248,26,'Fuse',178931,'JACK FUSED','7A fast')
 part('Q1',272,26,'PMOS_GDS',2564,'GATE FUSED VIN')
 part('D8',284,31,'Zener',22395569,'VIN GATE')
 r(54,284,36,'2k2','GATE')
@@ -72,7 +72,7 @@ for i,axis in enumerate(('PAN','TILT')):
     r(22+i*2,226,y,'470R','REL'+j,b);r(23+i*2,226,y+9,'10k',b);npn(2+i,246,y,b,low)
     part('D'+str(6+i),268,y,'Diode',8598,'VIN '+low,'B5819W')
     part('F'+str(2+i),267,y+10,'Fuse',135409,'VIN '+p,'PPTC 1.1A')
-    part('K'+j,290,y,'Relay',93716,f'{out} {low} {p} VIN','SRD-12V-A')
+    part('K'+j,290,y,'Relay',771743,f'{out} {low} {p} VIN','G3F-12MV3')
     part('J'+str(3+i),314,y,'Terminal',474892,out+' GND','12V '+j)
     y=139+16*i;b='PWR'+j
     r(26+2*i,228,y,'10k',v,b);r(27+2*i,250,y,'2k2',b)

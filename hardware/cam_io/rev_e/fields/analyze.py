@@ -277,7 +277,7 @@ def run(board,output):
     with (output/'results.md').open('w') as out:
         def row(s=''):
             print(s,file=out)
-        row('# Rev E USB field results')
+        row('# Rev E2 USB field results')
         row()
         row(f'KiCad {g["kicad"]} extracted `{board.name}` with SHA-256 `{g["sha256"]}`. '
             f'{"In-memory refill." if g["refill"] else "Saved zone fills used."}')

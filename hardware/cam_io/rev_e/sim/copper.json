@@ -1,5 +1,5 @@
 {
-  "sha256": "856fc7f6c7901499a38ff952e5b1c755ab85ba3c4a3873462f3ccdcfc6b47a65",
+  "sha256": "7ed3d1407fa80a229d4e69ff9b28100bc6134f9e86f48fbcef5f67bffa08fb36",
   "kicad": "10.0.6",
   "refill": false,
   "thickness": 1.6,
@@ -108,65 +108,65 @@
   "0.075": {
     "nets": {
       "JACK": {
-        "cells": 10637,
+        "cells": 51740,
         "residual_uA": 0.0,
-        "loss_mW": 13.342,
+        "loss_mW": 17.761,
         "mV": {
           "J2.1": 0.0,
-          "F1.1": -2.6683
+          "F1.1": -3.5521
         },
         "pitch_mm": 0.075
       },
       "FUSED": {
-        "cells": 15411,
+        "cells": 31969,
         "residual_uA": 0.0,
-        "loss_mW": 37.106,
+        "loss_mW": 49.495,
         "mV": {
           "F1.2": 0.0,
-          "Q1.2": -7.4212
+          "Q1.2": -9.899
         },
         "pitch_mm": 0.075
       },
       "VIN": {
-        "cells": 82770,
-        "residual_uA": 0.0001,
-        "loss_mW": 72.818,
+        "cells": 81776,
+        "residual_uA": 0.0,
+        "loss_mW": 73.11,
         "mV": {
           "Q1.3": 0.0,
           "C20.1": -4.3792,
           "C60.1": -8.1661,
           "D8.1": 0.1593,
-          "U3.8": -12.2273,
+          "U3.8": -12.3755,
           "F2.1": -14.9827,
-          "K1.4": -15.7491,
+          "K1.4": -15.7508,
           "U4.8": -17.7933,
           "F3.1": -10.7009,
-          "K2.4": -12.0963
+          "K2.4": -12.0979
         },
         "pitch_mm": 0.075
       },
       "GND": {
-        "cells": 6008034,
-        "residual_uA": 0.0001,
-        "loss_mW": 17.087,
+        "cells": 5947111,
+        "residual_uA": 0.0,
+        "loss_mW": 19.416,
         "mV": {
           "J2.2": 0.0,
-          "U1.7": 1.3974,
-          "C20.2": 1.1498,
-          "C60.2": 1.252,
-          "R54.2": 0.9174,
-          "J5.1": 2.6396,
-          "J3.2": 1.1455,
-          "Q2.2": 1.1828,
-          "U3.9": 0.2517,
-          "U3.3": 0.5481,
-          "R31.2": 0.5481,
-          "J6.1": 2.965,
-          "J4.2": 0.9518,
-          "Q3.2": 1.1526,
-          "U4.9": 0.5692,
-          "U4.3": 0.8656,
-          "R39.2": 0.8656
+          "U1.7": 1.8149,
+          "C20.2": 1.5442,
+          "C60.2": 1.662,
+          "R54.2": 1.2719,
+          "J5.1": 3.1639,
+          "J3.2": 1.4739,
+          "Q2.2": 1.5481,
+          "U3.9": 0.7507,
+          "U3.3": 1.0496,
+          "R31.2": 1.0496,
+          "J6.1": 3.4334,
+          "J4.2": 1.2452,
+          "Q3.2": 1.52,
+          "U4.9": 1.0238,
+          "U4.3": 1.3211,
+          "R39.2": 1.3211
         },
         "pitch_mm": 0.075
       },
@@ -192,32 +192,32 @@
         "pitch_mm": 0.05
       },
       "AUX1": {
-        "cells": 3625,
+        "cells": 3520,
         "residual_uA": 0.0,
-        "loss_mW": 0.735,
+        "loss_mW": 0.749,
         "mV": {
           "F2.2": 0.0,
-          "K1.3": -1.4707
+          "K1.3": -1.4983
         },
         "pitch_mm": 0.075
       },
       "OUT1": {
-        "cells": 5975,
+        "cells": 5656,
         "residual_uA": 0.0,
-        "loss_mW": 1.342,
+        "loss_mW": 1.36,
         "mV": {
           "K1.1": 0.0,
-          "J3.1": -2.6835
+          "J3.1": -2.7202
         },
         "pitch_mm": 0.075
       },
       "COIL1": {
-        "cells": 2534,
+        "cells": 2463,
         "residual_uA": 0.0,
         "loss_mW": 0.015,
         "mV": {
           "K1.2": 0.0,
-          "Q2.3": -0.4885
+          "Q2.3": -0.491
         },
         "pitch_mm": 0.075
       },
@@ -243,115 +243,115 @@
         "pitch_mm": 0.05
       },
       "AUX2": {
-        "cells": 3625,
+        "cells": 3520,
         "residual_uA": 0.0,
-        "loss_mW": 0.735,
+        "loss_mW": 0.749,
         "mV": {
           "F3.2": 0.0,
-          "K2.3": -1.4707
+          "K2.3": -1.4983
         },
         "pitch_mm": 0.075
       },
       "OUT2": {
-        "cells": 5975,
+        "cells": 5656,
         "residual_uA": 0.0,
-        "loss_mW": 1.342,
+        "loss_mW": 1.36,
         "mV": {
           "K2.1": 0.0,
-          "J4.1": -2.6835
+          "J4.1": -2.7202
         },
         "pitch_mm": 0.075
       },
       "COIL2": {
-        "cells": 2534,
+        "cells": 2463,
         "residual_uA": 0.0,
         "loss_mW": 0.015,
         "mV": {
           "K2.2": 0.0,
-          "Q3.3": -0.4885
+          "Q3.3": -0.491
         },
         "pitch_mm": 0.075
       }
     },
     "summary": {
-      "total_mW": 246.253,
-      "jack_to_drain_mV": 10.089,
+      "total_mW": 265.746,
+      "jack_to_drain_mV": 13.451,
       "PAN7": {
-        "jack_to_regulator_copper_mV": 22.569,
-        "feedback_to_header_mV": 6.766,
-        "header_vs_mcu_ground_mV": 1.242,
-        "analog_vs_power_ground_mV": 0.296
+        "jack_to_regulator_copper_mV": 26.577,
+        "feedback_to_header_mV": 6.789,
+        "header_vs_mcu_ground_mV": 1.349,
+        "analog_vs_power_ground_mV": 0.299
       },
       "TILT7": {
-        "jack_to_regulator_copper_mV": 28.452,
-        "feedback_to_header_mV": 6.774,
-        "header_vs_mcu_ground_mV": 1.568,
-        "analog_vs_power_ground_mV": 0.296
+        "jack_to_regulator_copper_mV": 32.268,
+        "feedback_to_header_mV": 6.787,
+        "header_vs_mcu_ground_mV": 1.618,
+        "analog_vs_power_ground_mV": 0.297
       }
     }
   },
   "0.1": {
     "nets": {
       "JACK": {
-        "cells": 5952,
+        "cells": 29124,
         "residual_uA": 0.0,
-        "loss_mW": 13.273,
+        "loss_mW": 17.774,
         "mV": {
           "J2.1": 0.0,
-          "F1.1": -2.6546
+          "F1.1": -3.5549
         },
         "pitch_mm": 0.1
       },
       "FUSED": {
-        "cells": 8544,
+        "cells": 17819,
         "residual_uA": 0.0,
-        "loss_mW": 37.689,
+        "loss_mW": 50.11,
         "mV": {
           "F1.2": 0.0,
-          "Q1.2": -7.5378
+          "Q1.2": -10.022
         },
         "pitch_mm": 0.1
       },
       "VIN": {
-        "cells": 46131,
+        "cells": 45751,
         "residual_uA": 0.0001,
-        "loss_mW": 72.965,
+        "loss_mW": 73.165,
         "mV": {
           "Q1.3": 0.0,
           "C20.1": -4.3989,
           "C60.1": -8.1693,
           "D8.1": 0.1961,
-          "U3.8": -12.0752,
+          "U3.8": -12.1771,
           "F2.1": -15.6703,
-          "K1.4": -16.5377,
+          "K1.4": -16.5382,
           "U4.8": -17.7304,
           "F3.1": -11.0754,
-          "K2.4": -12.6196
+          "K2.4": -12.6202
         },
         "pitch_mm": 0.1
       },
       "GND": {
-        "cells": 3380262,
+        "cells": 3346139,
         "residual_uA": 0.0,
-        "loss_mW": 16.992,
+        "loss_mW": 19.305,
         "mV": {
           "J2.2": 0.0,
-          "U1.7": 1.3888,
-          "C20.2": 1.1413,
-          "C60.2": 1.2433,
-          "R54.2": 0.9099,
-          "J5.1": 2.6254,
-          "J3.2": 1.1367,
-          "Q2.2": 1.1741,
-          "U3.9": 0.221,
-          "U3.3": 0.5275,
-          "R31.2": 0.5275,
-          "J6.1": 2.9367,
-          "J4.2": 0.9427,
-          "Q3.2": 1.1432,
-          "U4.9": 0.5586,
-          "U4.3": 0.8669,
-          "R39.2": 0.8669
+          "U1.7": 1.803,
+          "C20.2": 1.5322,
+          "C60.2": 1.6498,
+          "R54.2": 1.2619,
+          "J5.1": 3.1463,
+          "J3.2": 1.4625,
+          "Q2.2": 1.5364,
+          "U3.9": 0.7159,
+          "U3.3": 1.0251,
+          "R31.2": 1.0251,
+          "J6.1": 3.4014,
+          "J4.2": 1.2337,
+          "Q3.2": 1.5074,
+          "U4.9": 1.0096,
+          "U4.3": 1.3188,
+          "R39.2": 1.3188
         },
         "pitch_mm": 0.1
       },
@@ -377,32 +377,32 @@
         "pitch_mm": 0.06
       },
       "AUX1": {
-        "cells": 2016,
+        "cells": 1988,
         "residual_uA": 0.0,
-        "loss_mW": 0.73,
+        "loss_mW": 0.733,
         "mV": {
           "F2.2": 0.0,
-          "K1.3": -1.4608
+          "K1.3": -1.4668
         },
         "pitch_mm": 0.1
       },
       "OUT1": {
-        "cells": 3204,
+        "cells": 3180,
         "residual_uA": 0.0,
-        "loss_mW": 1.317,
+        "loss_mW": 1.321,
         "mV": {
           "K1.1": 0.0,
-          "J3.1": -2.634
+          "J3.1": -2.6412
         },
         "pitch_mm": 0.1
       },
       "COIL1": {
-        "cells": 1444,
+        "cells": 1412,
         "residual_uA": 0.0,
         "loss_mW": 0.014,
         "mV": {
           "K1.2": 0.0,
-          "Q2.3": -0.4734
+          "Q2.3": -0.4755
         },
         "pitch_mm": 0.1
       },
@@ -428,115 +428,115 @@
         "pitch_mm": 0.06
       },
       "AUX2": {
-        "cells": 2016,
+        "cells": 1988,
         "residual_uA": 0.0,
-        "loss_mW": 0.73,
+        "loss_mW": 0.733,
         "mV": {
           "F3.2": 0.0,
-          "K2.3": -1.4608
+          "K2.3": -1.4668
         },
         "pitch_mm": 0.1
       },
       "OUT2": {
-        "cells": 3116,
+        "cells": 3180,
         "residual_uA": 0.0,
-        "loss_mW": 1.32,
+        "loss_mW": 1.321,
         "mV": {
           "K2.1": 0.0,
-          "J4.1": -2.6398
+          "J4.1": -2.6412
         },
         "pitch_mm": 0.1
       },
       "COIL2": {
-        "cells": 1444,
+        "cells": 1412,
         "residual_uA": 0.0,
         "loss_mW": 0.014,
         "mV": {
           "K2.2": 0.0,
-          "Q3.3": -0.4734
+          "Q3.3": -0.4755
         },
         "pitch_mm": 0.1
       }
     },
     "summary": {
-      "total_mW": 248.615,
-      "jack_to_drain_mV": 10.192,
+      "total_mW": 268.061,
+      "jack_to_drain_mV": 13.577,
       "PAN7": {
-        "jack_to_regulator_copper_mV": 22.489,
-        "feedback_to_header_mV": 6.798,
-        "header_vs_mcu_ground_mV": 1.237,
-        "analog_vs_power_ground_mV": 0.306
+        "jack_to_regulator_copper_mV": 26.47,
+        "feedback_to_header_mV": 6.821,
+        "header_vs_mcu_ground_mV": 1.343,
+        "analog_vs_power_ground_mV": 0.309
       },
       "TILT7": {
-        "jack_to_regulator_copper_mV": 28.481,
-        "feedback_to_header_mV": 6.793,
-        "header_vs_mcu_ground_mV": 1.548,
-        "analog_vs_power_ground_mV": 0.308
+        "jack_to_regulator_copper_mV": 32.317,
+        "feedback_to_header_mV": 6.806,
+        "header_vs_mcu_ground_mV": 1.598,
+        "analog_vs_power_ground_mV": 0.309
       }
     }
   },
   "0.125": {
     "nets": {
       "JACK": {
-        "cells": 3958,
+        "cells": 18544,
         "residual_uA": 0.0,
-        "loss_mW": 14.636,
+        "loss_mW": 17.92,
         "mV": {
           "J2.1": 0.0,
-          "F1.1": -2.9271
+          "F1.1": -3.584
         },
         "pitch_mm": 0.125
       },
       "FUSED": {
-        "cells": 5531,
+        "cells": 11463,
         "residual_uA": 0.0,
-        "loss_mW": 37.701,
+        "loss_mW": 49.33,
         "mV": {
           "F1.2": 0.0,
-          "Q1.2": -7.5403
+          "Q1.2": -9.8661
         },
         "pitch_mm": 0.125
       },
       "VIN": {
-        "cells": 29925,
+        "cells": 29514,
         "residual_uA": 0.0001,
-        "loss_mW": 72.789,
+        "loss_mW": 73.157,
         "mV": {
           "Q1.3": 0.0,
           "C20.1": -4.4042,
           "C60.1": -8.1799,
           "D8.1": 0.2132,
-          "U3.8": -12.1074,
+          "U3.8": -12.2939,
           "F2.1": -15.032,
-          "K1.4": -15.8642,
+          "K1.4": -15.8664,
           "U4.8": -17.8716,
           "F3.1": -10.745,
-          "K2.4": -12.2047
+          "K2.4": -12.2069
         },
         "pitch_mm": 0.125
       },
       "GND": {
-        "cells": 2167758,
+        "cells": 2145978,
         "residual_uA": 0.0001,
-        "loss_mW": 17.103,
+        "loss_mW": 19.448,
         "mV": {
           "J2.2": 0.0,
-          "U1.7": 1.392,
-          "C20.2": 1.1427,
-          "C60.2": 1.245,
-          "R54.2": 0.9117,
-          "J5.1": 2.6411,
-          "J3.2": 1.137,
-          "Q2.2": 1.1762,
-          "U3.9": 0.2135,
-          "U3.3": 0.526,
-          "R31.2": 0.526,
-          "J6.1": 2.9541,
-          "J4.2": 0.943,
-          "Q3.2": 1.145,
-          "U4.9": 0.5554,
-          "U4.3": 0.8694,
-          "R39.2": 0.8694
+          "U1.7": 1.8127,
+          "C20.2": 1.5395,
+          "C60.2": 1.6579,
+          "R54.2": 1.2666,
+          "J5.1": 3.1693,
+          "J3.2": 1.4676,
+          "Q2.2": 1.544,
+          "U3.9": 0.717,
+          "U3.3": 1.0321,
+          "R31.2": 1.0321,
+          "J6.1": 3.426,
+          "J4.2": 1.2389,
+          "Q3.2": 1.5146,
+          "U4.9": 1.0136,
+          "U4.3": 1.3285,
+          "R39.2": 1.3285
         },
         "pitch_mm": 0.125
       },
@@ -562,32 +562,32 @@
         "pitch_mm": 0.075
       },
       "AUX1": {
-        "cells": 1285,
+        "cells": 1273,
         "residual_uA": 0.0,
-        "loss_mW": 0.785,
+        "loss_mW": 0.78,
         "mV": {
           "F2.2": 0.0,
-          "K1.3": -1.5704
+          "K1.3": -1.5609
         },
         "pitch_mm": 0.125
       },
       "OUT1": {
-        "cells": 2064,
+        "cells": 2128,
         "residual_uA": 0.0,
-        "loss_mW": 1.315,
+        "loss_mW": 1.305,
         "mV": {
           "K1.1": 0.0,
-          "J3.1": -2.6293
+          "J3.1": -2.6094
         },
         "pitch_mm": 0.125
       },
       "COIL1": {
-        "cells": 939,
+        "cells": 925,
         "residual_uA": 0.0,
         "loss_mW": 0.013,
         "mV": {
           "K1.2": 0.0,
-          "Q2.3": -0.4269
+          "Q2.3": -0.4277
         },
         "pitch_mm": 0.125
       },
@@ -613,50 +613,50 @@
         "pitch_mm": 0.075
       },
       "AUX2": {
-        "cells": 1285,
+        "cells": 1273,
         "residual_uA": 0.0,
-        "loss_mW": 0.785,
+        "loss_mW": 0.78,
         "mV": {
           "F3.2": 0.0,
-          "K2.3": -1.5704
+          "K2.3": -1.5609
         },
         "pitch_mm": 0.125
       },
       "OUT2": {
-        "cells": 2064,
+        "cells": 2128,
         "residual_uA": 0.0,
-        "loss_mW": 1.315,
+        "loss_mW": 1.305,
         "mV": {
           "K2.1": 0.0,
-          "J4.1": -2.6293
+          "J4.1": -2.6094
         },
         "pitch_mm": 0.125
       },
       "COIL2": {
-        "cells": 939,
+        "cells": 925,
         "residual_uA": 0.0,
         "loss_mW": 0.013,
         "mV": {
           "K2.2": 0.0,
-          "Q3.3": -0.4269
+          "Q3.3": -0.4277
         },
         "pitch_mm": 0.125
       }
     },
     "summary": {
-      "total_mW": 247.485,
-      "jack_to_drain_mV": 10.467,
+      "total_mW": 265.081,
+      "jack_to_drain_mV": 13.45,
       "PAN7": {
-        "jack_to_regulator_copper_mV": 22.788,
-        "feedback_to_header_mV": 6.833,
-        "header_vs_mcu_ground_mV": 1.249,
-        "analog_vs_power_ground_mV": 0.312
+        "jack_to_regulator_copper_mV": 26.461,
+        "feedback_to_header_mV": 6.855,
+        "header_vs_mcu_ground_mV": 1.357,
+        "analog_vs_power_ground_mV": 0.315
       },
       "TILT7": {
-        "jack_to_regulator_copper_mV": 28.894,
-        "feedback_to_header_mV": 6.812,
-        "header_vs_mcu_ground_mV": 1.562,
-        "analog_vs_power_ground_mV": 0.314
+        "jack_to_regulator_copper_mV": 32.335,
+        "feedback_to_header_mV": 6.825,
+        "header_vs_mcu_ground_mV": 1.613,
+        "analog_vs_power_ground_mV": 0.315
       }
     }
   }

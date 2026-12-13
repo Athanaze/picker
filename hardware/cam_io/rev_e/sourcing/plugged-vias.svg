@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1536" height="1272" viewBox="0 0 1536 1272">
-<title>Cam IO Rev E • Solder mask plugging map</title>
-<desc>Top view. Plug the 280 red vias of 0.300 mm drill diameter only. All 60 plated component holes and slots and 9 unplated holes must stay open.</desc>
+<title>Cam IO Rev E2 • Solder mask plugging map</title>
+<desc>Top view. Plug the 279 red vias of 0.300 mm drill diameter only. All 62 plated component holes and slots and 9 unplated holes must stay open.</desc>
 <defs>
 <g id="drills">
 <circle cx="2" cy="88" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
@@ -151,21 +151,16 @@
 <circle cx="51" cy="64" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="51" cy="48" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="51.5" cy="37.4" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
-<circle cx="53.08" cy="76.56" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
-<circle cx="53.08" cy="75.3" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
-<circle cx="53.08" cy="72.04" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
-<circle cx="53.08" cy="70.9" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
-<circle cx="56.32" cy="76.56" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
-<circle cx="56.32" cy="75.3" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
-<circle cx="56.32" cy="72.04" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
-<circle cx="56.32" cy="70.9" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="57" cy="24" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
-<circle cx="58" cy="88" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
+<circle cx="58" cy="89" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="58" cy="56" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="58" cy="8" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="58.4" cy="46.4" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="58.4" cy="37.8" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
-<circle cx="59" cy="80" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
+<circle cx="58.5" cy="79.8" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
+<circle cx="58.5" cy="76.7" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
+<circle cx="58.5" cy="73.8" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
+<circle cx="58.5" cy="71.9" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="59.09" cy="49.9" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="59.09" cy="15.9" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="59.2" cy="70.38" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
@@ -174,6 +169,10 @@
 <circle cx="60.16" cy="32.85" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="60.32" cy="63.98" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="60.32" cy="29.98" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
+<circle cx="60.5" cy="79.8" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
+<circle cx="60.5" cy="76.7" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
+<circle cx="60.5" cy="73.8" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
+<circle cx="60.5" cy="71.9" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="61.16" cy="70.38" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="61.16" cy="36.38" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="61.862" cy="15.95" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
@@ -195,12 +194,12 @@
 <circle cx="64.98" cy="63.98" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="64.98" cy="29.98" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="65.5" cy="59.6" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
-<circle cx="66" cy="88" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
-<circle cx="66" cy="80" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="66" cy="41" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="66" cy="8" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="66.11" cy="70.38" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="66.11" cy="36.38" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
+<circle cx="67" cy="88" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
+<circle cx="67" cy="80" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="67" cy="57" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="67" cy="23" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
 <circle cx="67.12" cy="66.85" r=".15" fill="#b42318" stroke="#f45137" stroke-width=".22"/>
@@ -325,17 +324,19 @@
 <circle cx="24.45" cy="59.05" r="0.6" fill="#234266"/>
 <circle cx="41.25" cy="53.95" r="0.6" fill="#234266"/>
 <circle cx="42.45" cy="59.05" r="0.6" fill="#234266"/>
+<circle cx="62.5" cy="85.8" r="0.6" fill="#234266"/>
+<circle cx="62.5" cy="73.8" r="0.6" fill="#234266"/>
 <circle cx="53.35" cy="67.39" r="0.65" fill="#234266"/>
 <circle cx="53.35" cy="64.85" r="0.65" fill="#234266"/>
 <circle cx="53.35" cy="62.31" r="0.65" fill="#234266"/>
-<circle cx="16" cy="64.9" r="0.75" fill="#234266"/>
-<circle cx="22" cy="62.9" r="0.75" fill="#234266"/>
-<circle cx="28" cy="77.1" r="0.75" fill="#234266"/>
-<circle cx="28" cy="64.9" r="0.75" fill="#234266"/>
-<circle cx="34" cy="64.9" r="0.75" fill="#234266"/>
-<circle cx="40" cy="62.9" r="0.75" fill="#234266"/>
-<circle cx="46" cy="77.1" r="0.75" fill="#234266"/>
-<circle cx="46" cy="64.9" r="0.75" fill="#234266"/>
+<circle cx="16" cy="64.9" r="0.7" fill="#234266"/>
+<circle cx="22" cy="62.9" r="0.7" fill="#234266"/>
+<circle cx="28" cy="77.1" r="0.7" fill="#234266"/>
+<circle cx="28" cy="64.9" r="0.7" fill="#234266"/>
+<circle cx="34" cy="64.9" r="0.7" fill="#234266"/>
+<circle cx="40" cy="62.9" r="0.7" fill="#234266"/>
+<circle cx="46" cy="77.1" r="0.7" fill="#234266"/>
+<circle cx="46" cy="64.9" r="0.7" fill="#234266"/>
 <path d="M28.8 7.75L29.4 7.75" stroke="#234266" stroke-width="0.6" stroke-linecap="round"/>
 <path d="M28.8 3.45L29.4 3.45" stroke="#234266" stroke-width="0.6" stroke-linecap="round"/>
 <path d="M33.6 7.75L34.2 7.75" stroke="#234266" stroke-width="0.6" stroke-linecap="round"/>
@@ -359,7 +360,7 @@
 <g font-family="DejaVu Sans, sans-serif" fill="#132d48">
 <rect width="1536" height="136" fill="#132d48"/>
 <text x="52" y="65" font-size="46" font-weight="bold" fill="white">Via plugging map</text>
-<text x="54" y="108" font-size="23" fill="#d4e3f1">Cam IO   /   Rev E   /   Component side   /   98 × 96 mm</text>
+<text x="54" y="108" font-size="23" fill="#d4e3f1">Cam IO   /   Rev E2   /   Component side   /   98 × 96 mm</text>
 <text x="1482" y="79" font-size="26" fill="white" text-anchor="end">Fabrication reference only</text>
 <text x="546" y="179" font-size="20" text-anchor="middle">J2   •   12 V input edge</text>
 <g transform="translate(56 1160) scale(10 -10)">
@@ -371,14 +372,14 @@
 <path d="M1070 200V1160" stroke="#ced8e1" stroke-width="2"/>
 <g font-size="22">
 <circle cx="1118" cy="224" r="10" fill="#b42318" stroke="#f45137" stroke-width="5"/>
-<text x="1145" y="233" fill="#b42318" font-size="27" font-weight="bold">Plug 280 vias</text>
+<text x="1145" y="233" fill="#b42318" font-size="27" font-weight="bold">Plug 279 vias</text>
 <text x="1104" y="276">Ø0.300 mm drill only</text>
 <text x="1104" y="310">Fill with solder mask ink.</text>
 <text x="1104" y="344">Cover both faces.</text>
 <path d="M1102 382H1498" stroke="#ced8e1" stroke-width="2"/>
 <circle cx="1118" cy="430" r="11" fill="#234266"/>
-<text x="1145" y="439" font-size="25" font-weight="bold">Keep 60 PTH open</text>
-<text x="1104" y="483">53 round holes</text>
+<text x="1145" y="439" font-size="25" font-weight="bold">Keep 62 PTH open</text>
+<text x="1104" y="483">55 round holes</text>
 <text x="1104" y="517">7 slots, including 4 at J1</text>
 <circle cx="1118" cy="582" r="11" fill="#acbac7"/>
 <text x="1145" y="591" font-size="25" font-weight="bold">Keep 9 NPTH open</text>
@@ -393,6 +394,6 @@
 <text x="1104" y="1135" font-size="19">Use drill files for dimensions.</text>
 </g>
 <path d="M56 1210H1498" stroke="#ced8e1" stroke-width="2"/>
-<text x="56" y="1248" font-family="DejaVu Sans Mono, monospace" font-size="18">cam_io_E_gerbers.zip   /   SHA-256   d86289051806bb81fa7d7fb21ec571ae95e73c6a1b2de1828c6610ce27248e79</text>
+<text x="56" y="1248" font-family="DejaVu Sans Mono, monospace" font-size="18">cam_io_E2_gerbers.zip   /   SHA-256   4c930d7d6e566e17a3abd2b1a0d9e63a401c1f6083b788686d84dd9a879e461f</text>
 </g>
 </svg>

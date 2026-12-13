@@ -14,11 +14,16 @@ BARE_LOT = Decimal("8.00")
 FEEDER = Decimal("3.09")
 QUOTED_ASSEMBLIES = 5
 FIXED = {"Setup": "8.24", "Stencil": "1.55", "Hand-soldering labor": "3.61"}
+# The two-board comparison was a projection. Only the five-board lot was quoted.
+BASELINE = {2: Decimal("72.60"), 5: Decimal("106.57")}
+QUOTED_SMT = 313
+QUOTED_MANUAL = 60  # Includes the four through-hole shell joints on J1.
 VARIABLE = {"SMT assembly": "2.82", "Manual assembly": "4.98", "Nitrogen reflow": "0.91"}
 
 # Protect the reviewed parts, including the two independent 5.1 kΩ sink resistors.
 REVIEWED = {
-    "J2": ("C5155559", WAVE), "F1": ("C187562", SMT), "C60": ("C48970442", WAVE),
+    "J2": ("C5155559", WAVE), "F1": ("C178931", WAVE), "C60": ("C48970442", WAVE),
+    "K1": ("C771743", WAVE), "K2": ("C771743", WAVE),
     "J5": ("C587036", WAVE), "J6": ("C587036", WAVE),
     "U3": ("C22445513", SMT), "U4": ("C22445513", SMT),
     "L1": ("C5359261", SMT), "L2": ("C5359261", SMT),
@@ -43,8 +48,7 @@ def price(item, qty):
 
 
 def purchase(item, installed):
-    # These rules reproduce the 38 purchase quantities in the assembly export.
-    # Recheck against checkout before relying on an extrapolated batch size.
+    # Calibrated on the reference checkout. Recheck the new codes and quantities.
     if installed == 0 or item["tier"] == "Basic":
         return installed
     return max(item["minimum"], installed + item["loss"])
@@ -104,13 +108,18 @@ def estimate(bom, parts, count, boards):
     if boards not in QUANTITIES:
         raise ValueError("Pricing covers two or five full assemblies on a five-board PCB order")
     materials = sum(part_cost(row, parts[key], boards) for key, row in bom.items())
-    # Fixed lines and totals scaled per assembled PCB are separate on the actual
-    # invoice preview. No separate shell or placement review fee appears in that quote.
+    # Scale each joint charge from its original five-board subtotal. Keep the
+    # hand-soldering labor fee fixed. Only round after applying both ratios.
+    scale = {
+        "SMT assembly": Decimal(count["smt"]) / QUOTED_SMT,
+        "Manual assembly": Decimal(count["manual"] + count["shell"]) / QUOTED_MANUAL,
+        "Nitrogen reflow": Decimal(1),
+    }
     lines = {
         "Parts including allowances": money(materials),
         "Extended SMT feeders": money((count["Extended"] - count["wave_ext"]) * FEEDER),
         **{name: Decimal(cost) for name, cost in FIXED.items()},
-        **{name: money(Decimal(cost) * boards / QUOTED_ASSEMBLIES)
+        **{name: money(Decimal(cost) * scale[name] * boards / QUOTED_ASSEMBLIES)
            for name, cost in VARIABLE.items()},
     }
     lines["**Assembly and parts**"] = sum(lines.values())
@@ -129,7 +138,25 @@ def report(bom, snapshot, lands):
                if parts[code]["tier"] == "Extended" and parts[code]["process"] == SMT]
     prices = [estimate(bom, parts, c, n) for n in QUANTITIES]
     lines = [
-        "# Rev E JLCPCB availability and assembly budget", "",
+        "# Rev E2 · Assembly BOM 3 · JLCPCB manufacturing estimate", "",
+        "Five PCBs are fabricated in both cases. The prototype order populates two and leaves three bare. "
+        "Each per-board figure includes its share of the entire order. "
+        "Freight, taxes, discounts and unquoted services are excluded.", "",
+        "## Savings at the same assembly quantity", "",
+        "All prices are USD. The comparison uses the 13 December 2026 five-assembly checkout and a "
+        "two-assembly projection from the same checkout. Both new totals are estimates.", "",
+        "| Assembled | Reference lot | New lot | Reference each | New each | Saved each | Saved per lot |",
+        "|---:|---:|---:|---:|---:|---:|---:|",
+    ]
+    for qty, amounts in zip(QUANTITIES, prices):
+        reference = BASELINE[qty]
+        total = amounts["**Manufacturing total**"]
+        saved = reference - total
+        lines.append(f"| {qty} | {reference:.2f} | {total:.2f} | {money(reference/qty):.2f} | "
+                     f"**{money(total/qty):.2f}** | **{money(saved/qty):.2f}** | {saved:.2f} |")
+    lines += [
+        "", "Savings per board use the lot difference before rounding.", "",
+        "## Factory and component costs in USD", "",
         f"Snapshot taken {snapshot['as_of']}. Checked {len(bom)} distinct codes for Economic PCBA. "
         "All met the stock threshold for both quantities. No X-ray or audit flags were set.", "",
         f"{c['Basic']} Basic, {c['Preferred']} Preferred Extended, {c['Extended']} Extended. "
@@ -139,12 +166,10 @@ def report(bom, snapshot, lands):
         "The two unplated locator holes are excluded.", "",
         f"**{len(feeders)} feeder charges per order** at USD {FEEDER} each apply to "
         f"{', '.join(feeders)}. The {c['wave_ext']} Extended through-hole types incur no feeder fee.", "",
-        "## Prototype order and quote in USD", "",
-        "**Select 5 PCBs and 2 assemblies** for two populated prototypes and three spare bare boards. "
-        "The five-assembly reference uses the 13 December checkout. The two-assembly column is a projection. "
-        "Shipping, import charges, taxes, coupons and unquoted extras are excluded. "
-        "See [assumptions and safeguards](README.md#what-the-budget-covers).", "",
-        "| Item | 2 assembled · estimate | 5 assembled · reference |", "|---|---:|---:|",
+        f"SMT assembly scales with {c['smt']}/{QUOTED_SMT} joints and manual assembly with "
+        f"{c['manual'] + c['shell']}/{QUOTED_MANUAL}, including the USB shell. Both also scale with the "
+        "number assembled. See [pricing assumptions](README.md#what-the-budget-covers).", "",
+        "| Item | 2 assembled · estimate | 5 assembled · estimate |", "|---|---:|---:|",
         *[f"| {k} | {v:.2f} | {prices[1][k]:.2f} |" for k, v in prices[0].items()],
         "", "## Component details", "",
         "Quantities in the last two columns include allowances for minimums and loss. "

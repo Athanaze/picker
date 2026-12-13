@@ -2,7 +2,7 @@
 # requires-python = ">=3.12,<3.14"
 # dependencies = ["numpy==2.5.5","scipy==1.18.1","shapely==2.2.0","pyamg==5.4.1"]
 # ///
-"""Rev E fixed-load screens, using the project's shared four-layer sheet solvers."""
+"""Rev E2 fixed-load screens, using the project's shared four-layer sheet solvers."""
 import hashlib
 import json
 import os
@@ -25,10 +25,10 @@ RAILS = ('PAN7', 'TILT7')
 CORNERS = {'bench': (12., .1, 6.99), 'bench_high': (11.4, .2, 7.13),
            'nominal': (12., .1, 7.40), 'adverse': (11.4, .2, 7.40)}
 # Vsource, cable loop resistance, regulated servo voltage. Per-path resistances in ohms.
-JACK, FUSE, FET, FOIL = .050, .010, .030, .010
+JACK, FUSE, FET, FOIL = .050, .018, .030, .010
 R_JB = 17.6  # illustrative effective resistance when three power pads are at the same temperature
 PSI_JB = 17.2  # TI SLVSHH7A section 5.4, TPS56837H
-PARTS = {'D8': 'C22395569', 'J2': 'C5155559', 'F1': 'C187562', 'Q1':'C2564',
+PARTS = {'K1':'C771743','K2':'C771743','D8': 'C22395569', 'J2': 'C5155559', 'F1': 'C178931', 'Q1':'C2564',
          'U3': 'C22445513','U4': 'C22445513','L1':'C5359261','L2':'C5359261',
          'C20':'C48970442','C60':'C48970442','J5':'C587036','J6':'C587036',
          'R30':'C852635','R38':'C852635','R31':'C844262','R39':'C844262'}

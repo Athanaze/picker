@@ -1,6 +1,6 @@
-# CAM1 control protocol · Camera arm Rev E
+# CAM1 control protocol · Camera arm Rev E2
 
-The [Linux client](../host/cam_io.py) sends commands to the [CH32X035G8R6 firmware](../rev_e/firmware/README.md) over USB-C. The [controller](src/controller.c) checks each request and samples the switch and power inputs. This directory contains shared protocol code. Build and install the application from the [Rev E project](../rev_e/README.md).
+The [Linux client](../host/cam_io.py) sends commands to the [CH32X035G8R6 firmware](../rev_e/firmware/README.md) over USB-C. The [controller](src/controller.c) checks each request and samples the switch and power inputs. This directory contains shared protocol code. Build and install the application from the [Rev E2 project](../rev_e/README.md).
 
 ## Central computer
 
@@ -33,7 +33,7 @@ def run(control_frames, pan_limits, tilt_limits):
 
 ## Bench checks
 
-Disconnect servos and accessories. Follow the [unloaded Rev E checks](../rev_e/firmware/README.md#bench-checks) before connecting the mechanism. Support the arm independently. Loss of PWM may release a load or leave a servo holding its last command.
+Disconnect servos and accessories. Follow the [unloaded Rev E2 checks](../rev_e/firmware/README.md#bench-checks) before connecting the mechanism. Support the arm independently. Loss of PWM may release a load or leave a servo holding its last command.
 
 ### USB only
 
@@ -69,7 +69,7 @@ Each reply is `CAM1 result fault power armed closed active tripped pan_us tilt_u
 
 ## Build and verification
 
-See the [Rev E build and test commands](../rev_e/firmware/README.md#build-and-test) for compiled firmware, pin checks and emulation.
+See the [Rev E2 build and test commands](../rev_e/firmware/README.md#build-and-test) for compiled firmware, pin checks and emulation.
 
 ## Unattended updates
 
