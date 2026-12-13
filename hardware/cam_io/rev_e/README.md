@@ -2,7 +2,7 @@
 
 **Engineering review only. Hold fabrication and full-load use.** The two red Surpass Hobby S2000ML servos use independent power converters. This prototype targets **6.99 V**. It cannot yet guarantee either servo’s advertised torque. The previous [Rev D](../rev_d/README.md) supplies 6 V and should stay out of the full-power build.
 
-[Power and heat](sim/thermal.md) · [Supply budget](sim/README.md) · [Schematic](design/production/schematic.pdf) · [KiCad](design/cam_io.kicad_pro) · [STEP](design/production/cam_io.step) · [Component costs](sourcing/budget.md) · [Assembly review](sourcing/README.md)
+[Power and heat](sim/thermal.md) · [Supply budget](sim/README.md) · [Schematic](design/production/schematic.pdf) · [KiCad](design/cam_io.kicad_pro) · [STEP](design/production/cam_io.step) · [Component costs](sourcing/budget.md) · [Excel calculator](sourcing/Rev-E-costs-BOM-2.xlsx) · [Assembly review](sourcing/README.md)
 
 | USB-C and BOOT | Barrel jack and two switched outputs |
 |:---:|:---:|

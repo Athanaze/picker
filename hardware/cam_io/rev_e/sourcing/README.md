@@ -2,7 +2,7 @@
 
 **Hold fabrication.** The 38 [catalog codes](catalog.json) met Economic assembly, process and stock checks at the recorded time. Servo current, braking, converter and connector heat, assembly and price remain open. No order has been placed.
 
-[Costs ranked for two assemblies](budget.md#cost-by-component-for-two-assemblies) · [Assembly note](order-note.txt) · [Art and drill checks](../design/production/artwork-audit.txt) · [Power testing](../README.md#qualification-sequence)
+[Costs ranked for two assemblies](budget.md#cost-by-component-for-two-assemblies) · [Excel calculator](Rev-E-costs-BOM-2.xlsx) · [Assembly note](order-note.txt) · [Art and drill checks](../design/production/artwork-audit.txt) · [Power testing](../README.md#qualification-sequence)
 
 ## Why the cost increased
 
@@ -26,7 +26,7 @@ For two populated boards and three spare bare boards the [first Rev E estimate](
 
 * **Feedback.** Both lower resistors remain 2.00 kΩ, 0.1%, 25 ppm/°C, 0402. The 21.3 kΩ upper resistors and [6.99 V set point](../sim/filter.md#setpoint-startup-and-supervision) stay the same. Changing to 1% parts would consume voltage headroom during braking.
 * **Input.** The new [gate clamp](../entry/README.md#gate-protection) has a tighter specified voltage range at 5 mA. Check marking 2WH and the stripe at pin 1. Six new simulation cases cover the specified limits. The mechanical model reuses the original SOD-123 envelope.
-* **Verification.** Only seven component properties changed in each KiCad source file. Both supplier land patterns match the originals. All 12 new fabrication plots matched the original plots after excluding timestamps. The released review kit retains the original Gerber archive and placement CSV byte for byte. A fresh copper and heat solve reproduced the [previous temperatures](../sim/thermal.md). The [regression tests](test_checks.py) reject changes to the approved part assignments and check the feedback and clamp connections.
+* **Verification.** Only seven component properties changed in each KiCad source file. Both supplier land patterns match the originals. All 12 new fabrication plots matched the original plots after excluding timestamps. The review kit retains the original Gerber archive and placement CSV byte for byte. A fresh copper and heat solve reproduced the [previous temperatures](../sim/thermal.md). The [regression tests](test_checks.py) reject changes to the approved part assignments and check the feedback and clamp connections.
 
 ### Cost cuts ruled out
 
@@ -70,6 +70,8 @@ The [budget](budget.md) uses the [same public fabrication calculation](../../sou
 The saved catalog has no X-ray flag for either regulator. The [factory fee schedule](https://jlcpcb.com/help/article/pcb-assembly-price) covers inspection of leadless packages. If JLCPCB requires it for all four regulators, allow another **$6.56** at $1.64 each. Confirm this before payment.
 
 ### Switzerland
+
+The [Excel calculator](Rev-E-costs-BOM-2.xlsx) lists all 38 component codes. Enter any confirmed invoice discount in `Order!C33`. It defaults to zero.
 
 Treat these as planning cases. The [sample freight](../../sourcing/switzerland.md) of $18 is a DHL price for five bare boards. Assembled freight, the actual exchange rate and the invoice are unconfirmed. The examples assume 0.87315 CHF per USD, [DHL Express Worldwide](https://ebilling.dhl.com/gpp/web/faq/ch/) advancing the tax without a deferment account, CHF 19 for that service and [8.1% VAT](https://www.bazg.admin.ch/en/receipt-of-letters-and-parcels) on the converted shipment plus that fee. Totals use unrounded amounts.
 
