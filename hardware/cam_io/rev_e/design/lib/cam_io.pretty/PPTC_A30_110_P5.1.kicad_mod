@@ -1,0 +1,105 @@
+(footprint "PPTC_A30_110_P5.1"
+	(version 20260206)
+	(generator "cam_io")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 -3 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "PPTC_A30_110_P5.1"
+		(at 0 3 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_rect
+		(start -3.7 -1.5)
+		(end 3.7 1.5)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+	)
+	(pad "1" thru_hole rect
+		(at -2.55 -0.6)
+		(size 2 2)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+	)
+	(pad "2" thru_hole circle
+		(at 2.55 0.6)
+		(size 2 2)
+		(drill 1.2)
+		(layers "*.Cu" "*.Mask")
+	)
+	(fp_rect
+		(start -3.95 -1.85)
+		(end 3.95 1.85)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+	)
+	(fp_line
+		(start -3.95 -1.55)
+		(end -3.95 1.55)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start 3.95 -1.55)
+		(end 3.95 1.55)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -1.1 -1.75)
+		(end 1.1 -1.75)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+	)
+	(fp_line
+		(start -1.1 1.75)
+		(end 1.1 1.75)
+		(stroke
+			(width 0.15)
+			(type default)
+		)
+		(layer "F.SilkS")
+	)
+	(model "${KIPRJMOD}/../../design/lib/3dmodels/C135409.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

@@ -1,0 +1,23 @@
+Cam IO E  |  Independent artwork audit
+Outer package  5 files    •    Inner fabrication ZIP  10 Gerbers + 2 drill files
+Board  98 x 96 mm   |   datum lower left   |   0.10 mm outline stroke
+340 plated positions including 7 slots and 280 vias. 9 non-plated holes.
+280 plugged Ø0.300 mm vias covered on both sides. Minimum drill to mask opening F 0.3700 mm, B 0.6020 mm.
+3 tooling holes verified at Ø1.152 mm NPTH with Ø1.448 mm front/back mask openings.
+313 SMT pad records on mask and paste.
+F legend minimum stroke 0.150 mm, minimum mask clearance 0.185 mm.
+B legend minimum stroke 0.150 mm, minimum mask clearance 0.220 mm.
+In1_Cu: 168 solid GND vias, 20 GND pads with 3–4 spokes. Minimum via / PTH drill to other copper 0.393 / 0.495 mm.
+In2_Cu: 168 solid GND vias, 20 GND pads with 3–4 spokes. Minimum via / PTH drill to other copper 0.393 / 0.495 mm.
+373 pad records on 90 nets including no-connects. Zero opens and zero shorts.
+HRO TYPE-C-31-D-06A • 16 paste lands, 4 stake slots without paste and 2 locators match. Both plug orientations checked.
+D+ → PC17, D− → PC16, separate 5.1k CC returns, VBUS → U2, ESD, BOOT copper checked.
+Reconstructed from Gerbonara 1.6.3 copper contours, drilled voids and assumed conductive PTH barrels.
+KiCad pad and via centres label the resulting islands. This checks plot geometry, not plating or assembly quality.
+1def8fb463254791b83b4981eee8995a0944a32580da3eed56893cb88b525453 cam_io.kicad_pcb
+a5f0c1dff256c05275660a50df7ca5d5ac58b15ad5173f8533ebece6cf087980 bom_jlcpcb.csv
+10f41507953281a5bd760de3a4aad86dbd4dce5be543fa12b7ac1c9a8f8fa3c6 cpl_jlcpcb.csv
+86305d5079189102006b629db0ed18b8d53f8d5072215df293e763e607a480ca order-note.txt
+afd500af14291955f4f75d3d16695a71149fef6ea8d31ad51a9786a01dccb49d plugged-vias.png
+d86289051806bb81fa7d7fb21ec571ae95e73c6a1b2de1828c6610ce27248e79 cam_io_E_gerbers.zip
+dd8d6714daa26aea5857f53874bf215d2a67e1b8aa930df8cc11019983500d8a cam_io_E_JLCPCB.zip

@@ -6,6 +6,14 @@
 
 ## Camera arm USB controller
 
+**[Camera Rev E · power review and renders](hardware/cam_io/rev_e/README.md)** · [12 V budget](hardware/cam_io/rev_e/sim/README.md) · [Temperature study](hardware/cam_io/rev_e/sim/thermal.md) · [Ranked costs](hardware/cam_io/rev_e/sourcing/budget.md)
+
+**Hold fabrication for the two red S2000ML servos.** Rev C and D supply 6 V. Rev E uses separate 6.99 V converters and buffered PWM. Simultaneous peak current, braking voltage and temperature still need measurement before any full-torque claim. The 12 V adapter is rated for 5 A total.
+
+[![Rev E camera arm controller showing the independent pan and tilt stages](hardware/cam_io/rev_e/media/assembled.png)](hardware/cam_io/rev_e/README.md)
+
+### Earlier revisions
+
 **[Rev D cost prototype and renders](hardware/cam_io/rev_d/README.md)** · [Ranked costs](hardware/cam_io/rev_d/sourcing/budget.md) · [WCH USB updates](hardware/cam_io/rev_d/update/README.md)
 
 Rev D uses a $0.54 WCH MCU and a $0.23 vertical USB-C receptacle. Two assembled boards are estimated at $57.42 before shipping. Confirm all four USB shell joints with JLCPCB before ordering. The STM32 instructions below are for Rev C.
@@ -203,6 +211,7 @@ The Three.js + Rapier simulator runs the SO-101 arm and Amazing Hand on a wheele
 
 | Subsystem | State | Where |
 |---|---|---|
+| **Camera arm · WCH Rev E** | Power prototype on hold for motor characterization and factory review. | [Power and thermal study](hardware/cam_io/rev_e/sim/thermal.md) |
 | **Camera arm · STM32F072 Rev C** | KiCad checks, Gerber connectivity and firmware tests passed. Physical USB recovery, power-up and loaded motion still need testing. | [Board and renders](hardware/cam_io/README.md) · [Test plan](hardware/cam_io/BRINGUP.md) |
 | **`STM32G431CBT6` Rev-B2 4-Tier PCB (MEMS-Hardened)** | Complete & verified: 0 ERC / 0 DRC, `206/206` netlist parity, **`497/497` pinout/polarity & MEMS keepout audit (`0` vias & `0` stray copper under `U3` IMU / `MK1` mic)**, `100%` unbroken `B.Cu` GND under USB, **58/58 placed CPL parts `< 0.10 mm` (`0 DNP`, incl. populated `J6` Qwiic I²C `C53055320` at `0.0001 mm`)**, `PT=0` Economic PCBA (`$53.75` JLC / `~54.2–56.1 CHF` landed for 2 pcs, safely `< CHF 61.73` VAT cliff). **Ordered — ready for Day-1 bring-up.** | [`hardware/fsr_usb_stm32g431/`](hardware/fsr_usb_stm32g431/README.md) · [`BRINGUP_AND_ORDER_CHECKLIST.md`](hardware/fsr_usb_stm32g431/BRINGUP_AND_ORDER_CHECKLIST.md) |
 | **Bare-Metal `STM32G431` Firmware & Day-1 `bringup_check.py`** | Cross-compiled zero-SDK C11 firmware (`22.6 KB` Flash = `17.2%`, `2.9 KB` static SRAM, **`196/196` host unit tests PASS**, `< 1 ms` `INT1` crash latch, `256 → 32 kSPS` 129-tap FIR, USB CDC `POST`/`STATUS`) + turnkey Day-1 DFU flasher, self-test & kitchen-scale LUT calibrator (**`37/37` `pytest` PASS**). | [`firmware/`](hardware/fsr_usb_stm32g431/firmware/README.md) · [`bringup_check.py`](hardware/fsr_usb_stm32g431/bringup_check.py) |

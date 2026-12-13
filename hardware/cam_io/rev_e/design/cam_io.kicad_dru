@@ -1,0 +1,23 @@
+(version 1)
+# JLCPCB 4-layer, 1 oz rules not covered by the board-wide minimums (checked 2026-12-13,
+# https://jlcpcb.com/capabilities/pcb-capabilities)
+(rule "JLC 4-layer 1 oz plated component pads 0.20 mm annulus"
+    (constraint annular_width (min 0.20mm))
+    (condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'"))
+(rule "JLC PTH hole to copper 0.30 mm"
+	(constraint hole_clearance (min 0.30mm))
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'"))
+(rule "JLC pad hole to pad hole 0.45 mm"
+	(constraint hole_to_hole (min 0.45mm))
+	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Pad_Type == 'Through-hole' && B.Pad_Type == 'Through-hole'"))
+(rule "JLC SMD pad to pad 0.15 mm"
+	(constraint clearance (min 0.15mm))
+	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.Net != B.Net"))
+(rule "JLC NPTH to copper 0.2 mm"
+	(constraint hole_clearance (min 0.2mm))
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'"))
+(rule "Silkscreen text >= 1.0 mm / 0.15 mm (JLC legend)"
+	(layer "?.Silkscreen")
+	(constraint text_height (min 1.0mm))
+	(constraint text_thickness (min 0.15mm))
+	(condition "A.Type == 'Text' || A.Type == 'Field'"))

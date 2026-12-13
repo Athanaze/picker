@@ -1,5 +1,9 @@
 # Camera arm USB controller · Rev D
 
+**[Camera Rev E · power review and renders](../rev_e/README.md)** · [12 V budget](../rev_e/sim/README.md) · [Temperature study](../rev_e/sim/thermal.md) · [Ranked costs](../rev_e/sourcing/budget.md)
+
+**Hold fabrication for the two red S2000ML servos.** Rev C and D supply 6 V. Rev E uses separate 6.99 V converters and buffered PWM. Simultaneous peak current, braking voltage and temperature still need measurement before any full-torque claim. The 12 V adapter is rated for 5 A total.
+
 **Cost prototype for the two red S2000ML servos.** Two assembled boards are estimated at **$57.42 before shipping**, $6.84 below [Rev C](../README.md). The WCH chip provides native USB, two hardware PWM channels, eight switch inputs, two relay outputs, a status LED and a power monitor. It needs no external PWM chip, USB bridge or separate programmer.
 
 [Cost by part](sourcing/budget.md#cost-by-component-for-two-assemblies) · [Schematic PDF](design/production/schematic.pdf) · [KiCad board](design/cam_io.kicad_pcb) · [STEP assembly](design/production/cam_io.step) · [USB updater](update/README.md) · [Factory review](sourcing/README.md)

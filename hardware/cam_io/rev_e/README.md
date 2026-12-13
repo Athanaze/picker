@@ -1,0 +1,81 @@
+# Camera arm USB controller · Rev E
+
+**Engineering review only. Hold fabrication and full-load use.** The two red Surpass Hobby S2000ML servos use independent power converters. This prototype targets **6.99 V**. It cannot yet guarantee either servo’s advertised torque. The previous [Rev D](../rev_d/README.md) supplies 6 V and should stay out of the full-power build.
+
+[Power and heat](sim/thermal.md) · [Supply budget](sim/README.md) · [Schematic](design/production/schematic.pdf) · [KiCad](design/cam_io.kicad_pro) · [STEP](design/production/cam_io.step) · [Component costs](sourcing/budget.md) · [Assembly review](sourcing/README.md)
+
+| USB-C and BOOT | Barrel jack and two switched outputs |
+|:---:|:---:|
+| [![USB edge and pan and tilt converters](media/assembled.png)](media/assembled.png) | [![12 V power entry, relays and screw terminals](media/ports.png)](media/ports.png) |
+| [![Component locations](media/top.png)](media/top.png) | [![Back with wiring legend](media/back.png)](media/back.png) |
+
+## What the photos establish
+
+The two servo photos show **S2000ML**, 20 KG and a maximum torque marking of at least 27 kgf·cm. The [matching standalone listing](https://www.rcwarehouse.nl/shop/1939211-surpass-hobby-s2000ml-20kg-7-4v-digital-servo-metal-gear-waterproof-cnc-for-rc-car-models-quadcopter-helicopter-robot-intelligent-robot-arm-6404) distinguishes 20 kgf·cm rated from 27 kgf·cm maximum and lists 7.4 V. [Planet RC](https://planet-rc.ch/sp-860010-11-surpass-brushless-hvservo-20kg-s2000ml-27kg-0-2sec-en/) gives a 4.8–7.4 V range. Treat **7.4 V as a provisional upper limit**. The listings do not establish a continuous torque duty cycle, stall or acceleration current, PWM input characteristics or tolerance for energy returned while braking. The current rating of a bundled motor controller cannot fill those gaps.
+
+The [product photograph](https://imgaz2.staticbg.com/thumb/large/oaupload/banggood/images/68/84/73da3e14-3347-4d60-af79-b75510d98f99.jpg.webp) matches the model and torque markings. An [archived AliExpress title](https://ms.pricearchive.org/aliexpress.com/item/1005009140889840) also identifies S2000ML but adds no usable electrical limits.
+
+The adapter photo shows **XSI-1205000DEX, 12.0 V DC, 5.0 A, 60.0 W**, center positive. Check the plug dimensions, lead resistance and fault protection. No private photographs are included.
+
+## Where the power goes
+
+```text
+J2  12 V DC → F1 → Q1 → protected bus ┬→ U3 + L1 → J5 pan power
+                                     ├→ U4 + L2 → J6 tilt power
+                                     └→ F2 and F3 → relays → J3 and J4 lights
+
+J1  USB-C → 3.3 V → CH32X035 → two buffered PWM signals → J5 and J6
+```
+
+* **Motor power.** Each [TI TPS56837H](https://www.ti.com/lit/ds/symlink/tps56837h.pdf) has its own inductor, capacitor banks, feedback and soft start. The 8 A chip rating exceeds the capability of the whole system. The 7 A barrel jack and 4 A male headers have separate ratings from their mating plugs. **Never wire a servo to 12 V.**
+* **Voltage margin.** At 7.40 V nominal, divider and IC limits plus a modeled 3 A release can give 7.71 V. The same stress at the fitted setting gives 7.30 V, leaving about 20 µJ in the low-capacitance case before reaching 7.4 V. The circuit has no dedicated brake energy sink. The [load-release calculation](sim/filter.md#load-release-at-peak-inductor-current) excludes energy from the motor. Check the servo end of the cable in both directions.
+* **Logic.** The 3.3 V MCU drives two transistor buffers. At the 6.99 V target, ordinary [simulated PWM highs](sim/interfaces.md) span 4.27–4.80 V. A low-impedance servo input or internal clamp could change those values. Both converter power-good signals feed the monitor. It cannot measure current or guarantee safe voltage.
+* **Shared power.** At an assumed 3 A each and 7.4 V the pair needs 44.4 W. [Modeled 12 V demand](sim/README.md) is 4.22–4.47 A with lights off and 5.37–5.63 A with both 0.5 A loads on. Those are hypothetical currents. At low line and with cable loss the latter case can reach 6.26 A. Keep the lights disconnected for motor tests. Firmware allows both outputs and does not enforce this budget.
+
+**A 6 A power supply alone is insufficient.** In the [heat study](sim/README.md#stronger-supply), a sustained 3 A load on each axis can overheat the header even with lights off. The fitted design keeps the 5 A input ceiling. The [scope capture tool](sim/README.md#recording-real-motion) summarizes real current, voltage and returned energy when bench data are available.
+
+## Wiring
+
+Use the [component view](media/top.png) with J2 at the top. The PCB is 98 × 96 mm with four M3 positions. Check the [A4 mounting template](media/mounting.svg) at actual size. Leave both faces open to airflow. Insulate Q1’s live tab and secure cables independently.
+
+| Port | Connection |
+|---|---|
+| J1 | Vertical USB-C for data, logic power and updates. Removing USB can leave both motor supplies live. |
+| J2 | Regulated, protected 12 V DC, 5.5 × 2.1 mm center positive. The board is marked 5 A maximum. Turn the source off before inserting or removing the plug. The 8 A fuse will not reliably clear a fault from a 5 A supply. [Entry checks](entry/README.md). |
+| J3, J4 | Green screw terminals. From the component side, left ground and right switched positive. Normally open, powered outputs up to 0.5 A each for resistive 12 V loads within the total budget. No mains or external power feed. |
+| J5, J6 | Pan and tilt. Top to bottom GND, local +6.99 V, PWM. Verify the actual cable order. Never parallel outputs or connect another regulator to either rail. |
+| J7–J14 | S1–S8. Top to bottom 3.3 V through 220 Ω, ground, signal. For the [measured switch](../BRINGUP.md#measured-switch-cable), white goes to S, black to G, red insulated separately. Check continuity on each switch. Leave unused ports disabled. |
+
+## USB installation
+
+Rev E reuses the [Rev D WCH firmware](../rev_d/firmware/README.md), the [USB updater](../rev_d/update/README.md) and the [CAM1 client](../host/cam_io.py). The updater and binary retain their Rev D names and identifiers. Pair the physical unit individually. The verification script checks the same firmware pin contract against the Rev E schematic. Keep the STM32 software away from this board.
+
+First installation uses BOOT while attaching USB. Routine updates are designed to run from the central computer without touching the board. With an intact application and pairing complete, run `../rev_d/update/update-remote.sh pi@picker-pi` from here, substituting the actual SSH destination. Keep BOOT accessible for recovery. Manual entry can be necessary after a failed update. No physical loader or cable test has run.
+
+## Qualification sequence
+
+1. **Before ordering**, determine the real peak, duration, RMS current and returned energy of each servo with its actual lead on a protected, instrumented test fixture. Start unloaded within the verified voltage range. Support the arm independently and keep clear of its travel. Record startup, simultaneous reversals, loaded holding and braking. Do not force a stall. Resolve [fabrication, price and connector questions](sourcing/README.md) and re-evaluate the budget against those measurements.
+2. **On a first article**, inspect polarity, rail isolation, orientation, recessed USB shell joints and connector solder fill. Start with USB only. Test both cable orientations, two remote updates, BOOT recovery, trips on all eight disconnected and pressed switches, host timeout, relays off and PWM disabled at reset.
+3. **Use electronic loads before motors.** Bring up J2 with a current-limited source and open accessory outputs. Check converter startup, PG, unloaded voltage, ripple, both load steps and releases, USB backfeed and power sequencing. Follow the [loop and load procedure](sim/filter.md#before-connecting-the-servos). Stop before any source, contact or component limit is reached.
+4. **Test one servo, then both** only after the previous checks pass. Scope the voltage and PWM at each servo plug. Log input current and temperature at 30 °C ambient until stable for the real duty cycle. Include the jack, fuse, MOSFET, power ICs, inductors, ceramics, headers, female contacts and cables. Treat any overshoot above verified limits, sag, loss of control, unexpected movement, thermal limit, USB reset or shutdown as a failed test. Revisit the input and cooling or add a measured-energy clamp before retrying.
+5. **Add lights last** within the measured reserve. Verify hot relay pickup and lamp inrush. If the adapter or board cannot support the combined case, leave J3/J4 unloaded. A separate light supply requires its own switching arrangement.
+
+## Evidence and cost
+
+[ERC](design/erc.txt) and [DRC](design/drc.txt) report zero violations with no waivers. The [artwork reconstruction](design/production/artwork-audit.txt) found no opens or shorts across 90 nets. The [placement checks](sourcing/README.md) reconcile 137 parts and 368 unique schematic pins. [Nominal fit](design/production/fit.txt) found zero collisions. [USB cross sections](fields/README.md) and the [power simulations](sim/README.md) document the limits of these predictions. The [thermal study](sim/thermal.md) identifies combinations that exceed temperature limits even below the 5 A input ceiling.
+
+The [ranked JLCPCB estimate](sourcing/budget.md) is **$76.46 for two assembled boards** including fabrication of five bare PCBs, or $108.40 for five assembled. Freight, import charges and discounts are excluded. This exceeds the earlier [Swiss planning target](sourcing/README.md#switzerland). The factory package is for review only.
+
+## Reproduce
+
+Use the full repository with KiCad CLI 10.0.6, FreeCAD’s Python module, ngspice, uv and the [firmware toolchain](../rev_d/firmware/README.md#build-and-test). The verifier uses the archived fabrication files and makes no connection to hardware.
+
+```sh
+uv venv --python 3.12 .venv
+source .venv/bin/activate
+uv pip install shapely==2.2.0 gerbonara==1.6.3 cairosvg
+bash design/scripts/verify.sh
+(cd ../rev_d/firmware && uv run --no-project --python 3.12 --with unicorn==2.1.4 python tests/execute.py)
+```
+
+From a clean worktree in `design/`, run `bash scripts/sch.sh`, `bash scripts/pcb.sh --route`, `bash scripts/export.sh`, `python3 scripts/package.py > production/artwork-audit.txt` and `bash scripts/render.sh`. Review the [plugging map](sourcing/via_map.py), rerun FreeCAD fit, [USB fields](fields/README.md#repeat-after-changing-copper), [thermal solve](sim/thermal.md#repeat) and [factory checks](sourcing/README.md#repeat) after routing changes. The [FreeCAD generator](design/scripts/models.py) rebuilds the seven local part envelopes.

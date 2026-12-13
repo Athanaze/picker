@@ -2,7 +2,13 @@
 
 Complete electronics, multiphysics simulations, 3D-printable PETG / 3K carbon-fiber mechanical kits, printable AprilTag calibration targets, corridor buggy guide, and host CLI for the **picker** raspberry-harvesting robot (SO-101 arm + Pollen Robotics [Amazing Hand](https://github.com/pollen-robotics/AmazingHand) on an Absima "Hot Shot" 1:10 4WD rover).
 
-## Camera arm · Rev C USB controller
+## Camera arm USB controller
+
+**[Camera Rev E · power review and renders](cam_io/rev_e/README.md)** · [12 V budget](cam_io/rev_e/sim/README.md) · [Temperature study](cam_io/rev_e/sim/thermal.md) · [Ranked costs](cam_io/rev_e/sourcing/budget.md)
+
+**Hold fabrication for the two red S2000ML servos.** Rev C and D supply 6 V. Rev E uses separate 6.99 V converters and buffered PWM. Simultaneous peak current, braking voltage and temperature still need measurement before any full-torque claim. The 12 V adapter is rated for 5 A total.
+
+### Earlier revisions
 
 The [Rev D cost prototype](cam_io/rev_d/README.md) has the same mounting holes and servo connections. It uses a different USB-C footprint, WCH firmware and [USB updater](cam_io/rev_d/update/README.md). Check the [factory review](cam_io/rev_d/sourcing/README.md) before choosing a revision.
 

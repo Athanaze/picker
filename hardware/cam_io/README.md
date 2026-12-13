@@ -1,5 +1,9 @@
 # Camera arm USB controller · Rev C
 
+**[Camera Rev E · power review and renders](rev_e/README.md)** · [12 V budget](rev_e/sim/README.md) · [Temperature study](rev_e/sim/thermal.md) · [Ranked costs](rev_e/sourcing/budget.md)
+
+**Hold fabrication for the two red S2000ML servos.** Rev C and D supply 6 V. Rev E uses separate 6.99 V converters and buffered PWM. Simultaneous peak current, braking voltage and temperature still need measurement before any full-torque claim. The 12 V adapter is rated for 5 A total.
+
 **[Rev D cost prototype and renders](rev_d/README.md)** · [Ranked costs](rev_d/sourcing/budget.md) · [WCH programming](rev_d/update/README.md)
 
 The newer design saves an estimated $6.84 for two assembled boards. JLCPCB still needs to confirm soldering of the shorter USB shell stakes. The STM32 files, renders and instructions below apply only to Rev C.
