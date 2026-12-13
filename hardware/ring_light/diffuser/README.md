@@ -2,6 +2,8 @@
 
 The [alignment hoop](alignment.stl) joins the five sectors through their ten mounting holes. Start with the exposed LEDs and the short spacers. Try the [sample strip](coupon.stl) before printing the full cover. A diffuser can soften individual reflections on glossy objects, but it also costs light.
 
+[See the soldering setup](../README.md#hold-the-boards-for-soldering) · [Wire the ring](../README.md#join-the-five-sections) · [Print the A4 template](../media/fit.pdf)
+
 ## Print one set
 
 | Part | Exposed LEDs | Diffused light |
@@ -18,17 +20,15 @@ Print at 100% scale, broad face down, spacers upright, without supports. Leave r
 
 The hoop's five small scallops mark the gaps between boards. **Each board straddles the longer hole pair**, 57.70 mm centre to centre. The shorter pair, 41.67 mm apart, crosses a seam. The 3.6 mm printed holes sit on a 161 mm bolt circle and mate with 3.4 mm PCB holes. Check for shrinkage and curl before assembly.
 
-```text
-Towards subject
-       screw head + washer
-       alignment hoop       3 mm
-       diffuser             optional, 0.8 mm
-       insulating spacer    3 mm bare or 12 mm with diffuser
-       LED side of PCB      LEDs face the subject
-       rear solder pads     keep wires clear of hardware
-       washer + nut
-Towards camera
-```
+[![Mounting order from the mat upwards with short spacers at left and diffuser option at right](../media/fasteners.svg)](../media/fasteners.svg)
+
+The soldering setup uses the left-hand arrangement. Put the screw heads down on a flat heat-resistant mat. Use the teal hoop and ten short gold spacers as shown. Colours in these renders identify the parts.
+
+| Hoop with all ten spacers installed | First two sections with pads facing up |
+|---|---|
+| [![Screw heads below the hoop support the fixture](../media/fixture.jpg)](../media/fixture.jpg) | [![Two sections fitted to the hoop with a gap at the notch](../media/first-boards.jpg)](../media/first-boards.jpg) |
+
+[![Lower the final PCB over the two upright screws before fitting the last washers and nuts](../media/lower-board.jpg)](../media/lower-board.jpg)
 
 1. With power disconnected, fit all screws loosely. Align each scallop to a seam. Keep the back accessible for the wire links.
 2. The nominal gaps widen from 0.63 mm at the inner edge to 0.80 mm at the outer edge. Use thin removable shims if needed. Keep every board edge clear of its neighbour. Tighten gently in alternating positions around the hoop, then remove shims.

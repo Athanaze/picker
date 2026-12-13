@@ -4,9 +4,11 @@
 
 150 mm opening · 190 mm outside diameter · 75 neutral white LEDs · one switched 12 V output
 
-[Order files](fabrication) · [Cost](costs.md) · [Wiring template](media/fit.pdf) · [Mount and diffuser](diffuser) · [Schematic](schematic.pdf) · [KiCad](ring.kicad_pro) · [One sector in STEP](ring.step)
+[Soldering setup](#hold-the-boards-for-soldering) · [Wire connections](#join-the-five-sections) · [Order files](fabrication) · [Cost](costs.md) · [Wiring template](media/fit.pdf) · [Mount and diffuser](diffuser) · [Schematic](schematic.pdf) · [KiCad](ring.kicad_pro) · [One sector in STEP](ring.step)
 
-[![Five identical sections aligned around the camera aperture, viewed from the LED side](media/assembled.png)](media/assembled.png)
+[![LED side of the assembled ring with its printed hoop and ten nylon screws](media/assembled.png)](media/assembled.png)
+
+*CAD view from the LED side. The teal hoop, gold spacers and white fasteners are colour-coded for assembly. Wire shapes and hardware are illustrative.*
 
 The [manufacturing estimate](costs.md) is **CHF 18.90 for the complete set** before freight and taxes. An eligible $6 assembly coupon brings it to CHF 13.66. JLCPCB [restricts coupons on combined orders](https://jlcpcb.com/help/article/how-do-i-use-a-coupon-for-my-order). The soldering required at home is eight short wires and one power lead.
 
@@ -34,15 +36,39 @@ Request placement confirmation. Check the following before releasing production.
 * Verify **all 15 LED rotations** against the top view. D1 is at the left, next to the 01 group. The wide land, white bar and housing chamfer mark cathode 1, counterclockwise of each LED centre. D1–D3 share R1. Continue clockwise in groups of three.
 * The [HR6 drawing, page 2](https://datasheet.lcsc.com/datasheet/pdf/7c7c6a350d25154a970cc54c902be65b.pdf?productCode=C516132#page=2) gives 2.33 × 2.38 mm and 1.10 × 2.38 mm lands with a 0.50 mm gap. CPL positions are land-pair midpoints. The housing centre is 0.3075 mm closer to the cathode. Confirm this offset in the proof. Match the exact LED code and avoid substitutions.
 
+## Hold the boards for soldering
+
+**Use the printed hoop as the fixture.** Leave the power disconnected. Set the screw heads on a flat, heat-resistant, nonslip mat. The LEDs face the mat and all twenty wire pads face up. Fit the diffuser only after soldering and testing.
+
+[Print the hoop](diffuser/alignment.stl) · [Print ten short spacers](diffuser/spacer-3.stl) · [Fasteners and print settings](diffuser/README.md) · [A4 positioning template](media/fit.pdf)
+
+| 1 · Set up the hoop | 2 · Fit the boards |
+|---|---|
+| [![Ten screws stand upright through the teal hoop with gold spacers on top](media/fixture.jpg)](media/fixture.jpg) | [![Two sections loosely secured, with six posts still free for the other three boards](media/first-boards.jpg)](media/first-boards.jpg) |
+| Fit a washer under each screw head. Pass ten M3 × 12 mm nylon screws up through the hoop. Slide one **3 mm spacer** onto each screw. | Lower each PCB over a **wide pair** of screws, 57.7 mm apart. Each notch on the hoop marks a seam. Add a washer and nut at each hole and leave them loose. |
+
+[![Two arrows show the fifth board sliding down over its screws, with the solder pads facing up](media/lower-board.jpg)](media/lower-board.jpg)
+
+**3 · Align and steady the ring.** Centre each gap over a notch. Leave about 0.63 mm between boards at the inner edge and 0.80 mm at the outer edge. Finger-tighten opposite nuts in turn. Check that the ring sits flat without rocking, the LEDs clear the mat and all spacers sit flat. The hoop supports the boards while the wires flex.
+
+[![Fastener cross-section with pads up, showing the 3 mm spacers for soldering and 12 mm spacers for the optional diffuser](media/fasteners.svg)](media/fasteners.svg)
+
+Use the left-hand stack for soldering. The right-hand stack shows the optional cover. Check screw engagement with the actual washers and nuts.
+
 ## Join the five sections
 
-[![Actual-size rear wiring plan with red and blue links, a feed at A and unused pads at E](media/fit.svg)](media/fit.pdf)
+Rotate the assembly so the power cable exits at the top. **A–E are positions in this rear view.** All five boards are identical. The [full-size wiring guide](media/fit.pdf) uses the same orientation. Print it on A4 at 100% and check its 100 mm scale.
 
-1. Print the [rear-view template](media/fit.pdf) at 100% on A4 and measure its 100 mm scale. A through E name the positions on the template. The boards are identical.
-2. Assemble the [alignment hoop](diffuser/README.md) with ten M3 nylon fasteners and **3 mm insulating spacers** for exposed LEDs. Each board occupies a 72° position and spans 71.52°. Leave a small gap between boards, about 0.63 mm at the inner edge and 0.80 mm at the outer edge. The structure carries the load. Wires need slack.
-3. With power disconnected, turn the LEDs face down. Join A to B, B to C, C to D and D to E. At each seam solder **outer + to outer +** and **inner − to inner −**. Cut eight short pieces of flexible insulated wire to fit the roughly 7.5 mm pad-centre spacing. Leave room for slight movement. Keep the links clear of screw heads and secure the feed separately.
-4. Leave the E-to-A seam open. Solder one two-conductor feed to A’s remaining pads. Leave E’s spare pads clear and insulate them because they are live in use. For a detachable cable, put a single keyed XT60 pair inline with recessed contacts on the powered side. Verify the moulded marks and continuity before mating.
-5. Check continuity from A to E on each rail. Check that the rails are isolated from one another, and inspect each pad for solder bridges. Never parallel outputs. Leave the other output off during testing.
+[![Rear view of the ring on the hoop. A at upper left takes power. Four pairs of jumpers lead through B, C and D to E at upper right. Tape holds the cable to the mat.](media/wired-ring.jpg)](media/wired-ring.jpg)
+
+| Four seams · bridge both rails | Top seam · feed A only |
+|---|---|
+| [![Red wire joins the outer plus pads, black wire joins the inner minus pads](media/bridge.jpg)](media/bridge.jpg) | [![The two feed wires terminate on the left board. Both right-hand pads are unused.](media/feed.jpg)](media/feed.jpg) |
+| Join **A–B, B–C, C–D and D–E**. On each seam connect outer **+ to +** in red and inner **− to −** in black. | **Leave E–A open.** Solder the cable to A on the left. Insulate the two exposed pads on E after inspection. They are live when powered. |
+
+1. Cut eight flexible insulated jumpers to suit the roughly 7.5 mm pad-centre spacing. Leave a small arch in each wire. Keep the hot tip clear of the plastic and avoid pressing on the unsupported board edges.
+2. Tape the insulated feed cable to the mat with a little slack while soldering. Add permanent strain relief on the mount before removing the tape. For a detachable lead, fit one keyed XT60 pair inline with recessed contacts on the powered side.
+3. With the supply disconnected, check continuity from A to E on each rail. Make sure the rails are isolated from each other and inspect every joint for bridges. Verify the cable polarity before connecting one controller output. Never parallel the outputs.
 
 | [Rev E2 controller](../cam_io/rev_e/README.md), component side, J2 at top | Board A, rear |
 |---|---|
