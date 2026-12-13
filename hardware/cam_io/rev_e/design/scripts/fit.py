@@ -65,8 +65,10 @@ for gap, ref in margins:
 # dimensions are a mating assumption. Verify the real plug before ordering.
 V = FreeCAD.Vector
 paths = {}
-def approach(label, shape):
+def approach(label, shape, mating=None):
     for ref, obj in [("board",board),*parts.items(),*paths.items()]:
+        if ref == mating:
+            continue  # clearance to neighbouring items only, no contact or crimp model
         if obj.BoundBox.intersect(shape.BoundBox) and obj.common(shape).Volume > 1e-5:
             raise ValueError(f'{label} interferes with {ref}')
     paths[label] = shape
@@ -79,6 +81,17 @@ print("J1 vertical 14 × 9 mm overmould clears from 6.81 mm above PCB.")
 if parts["J1"].common(board).Volume > 1e-5:
     raise ValueError("J1 collides with PCB")
 print("J1 nominal four shell stakes and two locators seat in the PCB.")
+# Access to BOOT matters while the USB grip is in place. A narrow blunt
+# insulating tool can reach the switch even if a fingertip cannot.
+sw = parts['SW1'].Placement.Base
+approach('BOOT tool',Part.makeCylinder(2,25,V(sw.x,sw.y,parts['SW1'].BoundBox.ZMax)), 'SW1')
+print('SW1 vertical Ø4 mm tool clears the assumed J1 grip.')
+# Check all ten female housings at once, with a 25 mm straight cable envelope.
+for i in range(5,15):
+    ref = f'J{i}'
+    a = parts[ref].Placement.Base
+    approach(ref+' cable',Part.makeBox(4.2,9.0,25,V(a.x-2.1,a.y-4.5,a.z+2.25)),ref)
+print('J5–J14 ten straight 4.2 × 9.0 mm housings clear neighbours. Verify mating contacts separately.')
 # Cross-check the ten nominal lead locations on F1, K1 and K2
 # against the actual drilled board. Count pins at a plane inside the PCB.
 for ref,expected in (("F1",2), ("K1",4), ("K2",4)):

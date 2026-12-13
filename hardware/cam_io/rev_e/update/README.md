@@ -52,6 +52,8 @@ Park and support the mechanism before releasing holding torque. Stop the control
 
 For multiple camera controllers, append `--port /dev/picker-cam-io-APP_UID` to the routine command. Replace `APP_UID` with the recorded 24 digits. The [SSH wrapper](update-remote.sh) stages the image, manifest and Python files on the host before accessing USB. The log returns at completion. A successful programming command confirms that the application reported idle. No motion commands are replayed. The robot software must configure and arm explicitly.
 
+If an unread USB reply is abandoned, the application can briefly detach and re-enumerate in application mode. If a handover acknowledgement is lost or late, the loader request is cancelled. Inspect again and check the physical port and UID before any retry.
+
 Disconnect any other WCH devices in loader mode before programming. If SSH drops, the update outcome is unknown. Wait for the previous installer to exit and inspect again. If the application is healthy, use the routine command as needed. If the same paired device is still in ISP, use `--resume` to rewrite and verify the whole image. If initial installation failed before pairing, repeat the isolated procedure. If neither mode responds, check USB power, cable, permissions and physical BOOT entry. A failed verification prevents the updater from requesting reboot.
 
 ## What is checked

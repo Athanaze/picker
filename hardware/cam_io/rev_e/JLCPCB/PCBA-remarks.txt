@@ -1,17 +1,9 @@
-Please confirm before production. No substitutions or omitted joints.
+Confirm before production. Fit all 137 parts incl. 21 through-hole. No substitutions or skipped joints. Stop and contact us if infeasible.
 
-J1 HRO TYPE-C-31-D-06A, C22464422. Confirm seating and solder all 16 SMT
-contacts and four 1.35 mm shell stakes. The stakes end below the back face
-in 1.20 x 0.60 mm plated slots on 1.6 mm FR-4. Confirm solder fill and
-inspection for all four stakes. Stop and contact us if this is not feasible.
-
-Check U3/U4 TI RPA0010A pin 1, VIN fingers, split paste on pads 6 and 9,
-mask clearance and bridges. Confirm any X-ray charge. Confirm J5/J6 Molex
-22-28-4030 seating and solder fill with 1.05 mm holes. Confirm the finished
-bore stays within 0.97 to 1.07 mm or request fit review. Verify staggered
-leads at F2/F3. Check D8 C22395569 stripe on pin 1, VIN. Use C844262 at
-R31/R39. Assemble all 137 parts including 21 through-hole components.
-
-F1 C178931 axial wave only. Form 0.64 mm leads to 12.00 mm pitch. Check
-K1/K2 C771743 orientation (CPL 90 deg). Both coils face the board centre,
-NO contacts face J3/J4. Confirm solder fill on both F1 leads and J2.
+J1 HRO C22464422. Solder all 16 SMT pins and four 1.35 mm shell stakes recessed in 1.20 x 0.60 mm plated slots on 1.6 mm PCB. Confirm seating, solder fill and inspection of all four stakes.
+U1 CH32X035G8R6. Keep factory USB loader and option bytes intact. No firmware or protection changes.
+U3/U4 TI RPA0010A. Confirm pin 1, VIN fingers, split paste 6/9, 1:1 mask, plugged via clearance, bridge inspection and X-ray cost.
+J5/J6 C587036. Confirm finished bores 0.97-1.07 mm or request fit review.
+Check insertion and solder fill at J2, J3/J4 (1.00 mm) and K1/K2 (1.40 mm). K1/K2 C771743 CPL 90 deg, coils inward, NO toward J3/J4.
+F1 C178931 axial wave, form 0.64 mm leads to 12 mm pitch. Check fill. F2/F3 staggered.
+D8 C22395569 stripe at pin 1 VIN. R31/R39 C844262.

@@ -6,7 +6,8 @@ static Controller ctl;
 static Parser parser;
 static uint32_t millis, last_tick, handover_time;
 static bool lost, connected, waiting_reply;
-static enum { NORMAL, WAIT_ACK, DETACHED, ISP_FAILED } handover;
+static enum { NORMAL, WAIT_ACK, DETACHED, RECONNECT, HALTED } handover;
+static const tusb_rhport_init_t dev = {.role=TUSB_ROLE_DEVICE,.speed=TUSB_SPEED_FULL};
 
 uint32_t tusb_time_millis_api(void) { return millis; }
 
@@ -26,6 +27,9 @@ void tud_cdc_tx_complete_cb(uint8_t index) {
 }
 
 static void reset_session(void) {
+    // FIFO clearing alone cannot recall an IN already armed for DMA. A bus
+    // reset or unconfiguration has already closed the non-control endpoints.
+    bool abandoned = waiting_reply && tud_mounted();
     if (ctl.configured || ctl.armed) controller_stop(&ctl,LINK_LOST);
     ctl.dfu_requested = false;
     board_apply(&ctl);
@@ -34,6 +38,13 @@ static void reset_session(void) {
     handover = NORMAL;
     tud_cdc_read_flush();
     tud_cdc_write_clear();
+    if (abandoned) {
+        // Reset both endpoint state machines, including DATA toggles. Never
+        // manufacture a completion that could count as a DFU acknowledgement.
+        handover = tusb_deinit(0) ? RECONNECT : HALTED;
+        handover_time = millis;
+        connected = lost = false;
+    }
 }
 
 static void tick(void) {
@@ -60,13 +71,17 @@ static void tick(void) {
 void app_init(void) {
     board_init();
     last_tick = SYS_CYCLES;
-    const tusb_rhport_init_t dev = {.role=TUSB_ROLE_DEVICE,.speed=TUSB_SPEED_FULL};
     if (!tusb_init(0,&dev)) for (;;) {}
 }
 
 void app_poll(void) {
     tick();
-    if (handover == ISP_FAILED) return; // latched until power cycle
+    if (handover == HALTED) return; // latched until power cycle
+    if (handover == RECONNECT) {
+        if (millis - handover_time >= 100u)
+            handover = tusb_init(0,&dev) ? NORMAL : HALTED;
+        return;
+    }
     if (handover == DETACHED) {
         if (millis - handover_time < 100u) return;
         if (board_select_isp()) board_reset();
@@ -74,23 +89,28 @@ void app_poll(void) {
             // Do not reset into an uncertain boot state or retry unlocking.
             controller_stop(&ctl,LINK_LOST);
             board_apply(&ctl);
-            handover = ISP_FAILED;
+            handover = HALTED;
         }
         return;
     }
     dcd_int_handler(0);
     tud_task_ext(0,false);
     if (handover == WAIT_ACK) {
-        // The updater can close its tty immediately after receiving CAM1.
-        if (!waiting_reply) {
+        // A completion observed on the expiry or link-loss poll is too late.
+        if (lost || millis - handover_time >= 100u) reset_session();
+        else if (!waiting_reply) {
             tud_disconnect();
             handover = DETACHED;
             handover_time = millis;
-        } else if (lost || millis - handover_time >= 100u) reset_session();
+        }
         return;
     }
     bool ready = tud_cdc_connected() && tud_ready();
-    if (lost || (!ready && connected)) reset_session();
+    if (lost || (!ready && connected)) {
+        connected = ready;
+        reset_session();
+        return;
+    }
     connected = ready;
     if (!ready && tud_cdc_available()) tud_cdc_read_flush();
     // Only one response in flight. DFU must see its own confirmed USB IN.

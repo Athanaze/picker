@@ -2,7 +2,7 @@
 
 **[Download the three uploads](Rev-E2-BOM3-UNPACK-FIRST.zip)** · [Factory checklist](START-HERE.txt) · [Placement drawing](../media/references.png) · [Board guide](../README.md) · [Costs](../sourcing/budget.md)
 
-**Hold fabrication.** The kit contains the files for a factory review. Check motor current, braking voltage and [temperature](../sim/thermal.md#both-servos-at-3-a-with-the-lights-off) first. Get written confirmation on J1, J5/J6 and U3/U4 before approving production. No order or factory acceptance is recorded.
+**[Hold fabrication pending these checks](../PREORDER.md).** The kit contains the files for a factory review. Check motor current, braking voltage and [temperature](../sim/thermal.md#both-servos-at-3-a-with-the-lights-off) first. Get written confirmation on J1, J5/J6 and U3/U4 before approving production. No order or factory acceptance is recorded.
 
 ## Upload in this order
 
@@ -45,7 +45,7 @@ Choose **Economic PCBA, top side, lead-free**. Include through-hole assembly. **
 - [ ] J1 A1 sits at upper left. Confirm **16 USB-C contacts plus four recessed shell joints**. The 1.35 mm stakes end inside the 1.6 mm board. Confirm seating and inspection. Check both unplated USB locators.
 - [ ] U1, U3 and U4 have pin 1 at lower left. Verify the converter input lands, split paste on pads 6 and 9 and thermal copper. Confirm polarity at D8 (stripe towards the bottom), C20/C60 (positive right) and the input protection.
 - [ ] Verify 12.00 mm lead pitch and wave soldering at F1. Confirm [K1 and K2](../sim/relay.md) at 90° in the CPL with the normally open contacts towards the terminal blocks.
-- [ ] Check both relays, terminal blocks, fuses, jack and ten headers. Confirm the J5/J6 finished bore and solder fill. Inspect the [engineering notes](../sourcing/README.md#fabrication-details).
+- [ ] Check both relays, terminal blocks, fuses, jack and ten headers. Confirm the J5/J6 finished bore and solder fill. Confirm factory boot access on U1, fit and fill at J3/J4 and K1/K2, and solder mask at U3/U4. Inspect the [engineering notes](../sourcing/README.md#fabrication-details).
 - [ ] Release only after the [load qualification](../README.md#qualification-sequence) and factory review. Archive the approved proofs with the final order.
 
 [![Reference locations for all 137 parts](../media/references.png)](../media/references.png)

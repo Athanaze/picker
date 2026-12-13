@@ -4,7 +4,7 @@
 
 This 98 × 96 mm board uses a CH32X035G8R6, USB-C data and two independent 6.99 V converters for pan and tilt. It supports eight optional end switches and two 12 V switched accessory outputs.
 
-**Review only.** Keep fabrication on hold pending motor current and braking measurements, [thermal qualification](rev_e/sim/thermal.md) and factory confirmation of the USB-C shell joints, servo headers and regulator assembly.
+**[Order decision and test results](rev_e/PREORDER.md).** Keep fabrication on hold pending motor current and braking measurements, [thermal qualification](rev_e/sim/thermal.md) and factory confirmation of the USB-C shell joints, servo headers and regulator assembly.
 
 [![Rev E2 camera arm controller](rev_e/media/assembled.png)](rev_e/media/README.md)
 

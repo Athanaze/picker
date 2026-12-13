@@ -29,6 +29,7 @@ python3 ../sim/interfaces.py
 python3 ../sim/relay.py
 python3 ../entry/transients.py
 python3 ../sim/release.py
+python3 ../sim/phase.py
 (cd ../sim && python3 -m unittest test_capture)
 (cd ../firmware && make check)
 kicad-cli sch export netlist --format kicadxml -o "$scratch/pins.xml" cam_io.kicad_sch

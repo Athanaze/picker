@@ -76,6 +76,8 @@ The [150 pF X7R](https://jlcpcb.com/partdetail/1946-0603B151K500NT/C1594) across
 
 ## Load release at peak inductor current
 
+**Timing matters.** This section starts with the high-side switch already off. The [last-pulse sweep](phase.md) also checks earlier release times and finds higher peaks, including values above the provisional 7.4 V ceiling.
+
 Assume that at the peak of a 3 A load cycle, the load disappears, the high-side switch turns off and the inductor discharges into the local bank. Equating magnetic and capacitor energy gives `Vpeak = √(V0² + L Ipk² / C)`. A separate ngspice 47 simulation below includes nominal low-side resistance, 25 °C maximum winding resistance and an illustrative 1 mΩ capacitor-bank ESR. Both calculations end with the first zero of inductor current.
 
 | Case | V0 | VIN | L | C | Lossless peak | ngspice peak | First zero |

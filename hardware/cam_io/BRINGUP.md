@@ -13,6 +13,22 @@
 
 [![Connector guide](rev_e/media/guide.png)](rev_e/media/guide.png)
 
+## USB-only input test
+
+After installing the application, disconnect USB and keep the barrel supply, motors and accessories physically disconnected. Start with all switch ports empty. Reconnect USB normally with SW1 released. Run these commands from `hardware/cam_io` on the Linux USB host. Replace `APP_UID` with the 24 hexadecimal digits printed after installation.
+
+```sh
+python3 host/usb_bench.py --uid APP_UID
+```
+
+Repeat with the other USB-C plug orientation. Then unplug USB, attach **one released NC switch** to S1 using [the wiring below](#measured-switch-cable), restore USB and run
+
+```sh
+python3 host/usb_bench.py --uid APP_UID --switch 1
+```
+
+Follow the press and release prompts. Repeat with `--switch 2` through `--switch 8`, removing USB power before moving the switch each time. The [test](host/usb_bench.py) issues only status requests. It checks five consecutive samples per state and rejects a reported fault, power-good, active output or unexpected closed input. It cannot detect voltage on a rail that has failed to assert power-good. A pass verifies only what the MCU reports. For actual motion, explicitly set the enabled, NC and trip masks for every protected input. The host default trip mask is zero.
+
 ## Measured switch cable
 
 Continuity tests on the sample match a changeover switch with white as common. The drawing shows the two-wire connection for S1. Repeat the checks on each additional cable with all power disconnected.

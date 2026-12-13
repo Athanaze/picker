@@ -116,6 +116,51 @@ static void arm(void) {
     command("SET 1550 850 3\n","CAM1 0 0 1 1");
     assert(PWM1==1550 && PWM2==850 && relays==3);
 }
+// A terminal can close after OUT and before retrieving the bulk IN reply.
+// While that reply was live, only a new USB session may accept commands.
+static void recover_abandoned_in(void) {
+    off();
+    assert(USB8(0)==6 && !(AFIO_CTLR&128) && !TX(3) && (CTRL(3)&3)==2);
+    packet(0x23,NULL,0); // delayed ACK cannot satisfy a DFU request
+    ms(99);
+    assert(USB8(0)==6 && !R32(0xe000ed10));
+    ms(1);
+    assert(USB8(0)==0x29 && (AFIO_CTLR&128) && !USB8(3));
+    assert(!R32(0x40022004) && !R32(0x40022028) && !R32(0xe000ed10));
+    assert(!TX(3) && (CTRL(3)&3)==2);
+    enumerate();
+    off();
+}
+// Exercise every subset of normally closed switches on J7 through J14.
+// Start from released contacts, then evaluate the first raw sample before debounce.
+static void check_nc_masks(void) {
+    const unsigned ports[] = {GPIOA,GPIOB,GPIOA,GPIOA,GPIOA,GPIOB,GPIOB,GPIOB};
+    const unsigned pins[] = {6,0,4,5,7,3,4,6};
+    for (unsigned closed=0; closed<256; ++closed) {
+        INDR(GPIOA) = INDR(GPIOB) = 0xffff;
+        for (unsigned i=0; i<8; ++i)
+            if (closed & BIT(i)) INDR(ports[i]) &= ~BIT(pins[i]);
+        assert(switches()==closed);
+        for (unsigned enabled=0; enabled<256; ++enabled) {
+            Controller c = {.armed=true, .configured=true, .closed=enabled,
+                .limits={.enabled=enabled, .nc=enabled, .trip=enabled},
+                .pulse={1200,1600}, .relays=3};
+            controller_sample(&c,switches(),true);
+            assert(c.tripped==(enabled & ~closed) && c.armed==!c.tripped);
+            board_apply(&c);
+            (void)BSHR(GPIOB);
+            if (c.tripped) {
+                assert(c.fault==END_STOP);
+                off();
+            } else assert(PWM1==1200 && PWM2==1600 && relays==3);
+        }
+    }
+    Controller idle={0};
+    board_apply(&idle);
+    (void)BSHR(GPIOB);
+    off();
+    puts("PASS 256 switch states x 256 NC trip masks on both PWM and relay outputs");
+}
 int main(void) {
     R32(GPIOC+0x1c) = R32(GPIOC+4) = 0x44444444;
     INDR(GPIOA) = INDR(GPIOB) = 0xffff;
@@ -138,6 +183,9 @@ int main(void) {
         assert(((R32(ports[i])>>(4*pins[i]))&15)==8);
         INDR(ports[i]) |= BIT(pins[i]);
     }
+    check_nc_masks();
+    INDR(GPIOA) = INDR(GPIOB) = 0xffff;
+    INDR(GPIOB) &= ~BIT(12);
     enumerate();
     ms(100);
     packet(2,"BAD",3); // duplicate DATA toggle ignored
@@ -161,8 +209,20 @@ int main(void) {
     INDR(GPIOB) &= ~BIT(12);
     ms(100);
     arm();
+    send("SET 1200 900 3\n");
+    control_out(0x21,0x22,0); // DTR down before SET status IN
+    recover_abandoned_in();
+    command("GET\n","CAM1 0 8 1 0 0 0 0 0 0 0\n");
+    arm();
+    send("GET\n");
+    poll(1); // USB reset itself already discards all outstanding transfers
+    off();
+    assert(USB8(0)==0x29 && !TX(3) && (CTRL(3)&3)==2);
+    enumerate();
+    arm();
     control_out(0x21,0x22,0);
     off();
+    assert(USB8(0)==0x29); // no pending reply, normal DTR reconnect
     control_out(0x21,0x22,3);
     arm();
     USB8(5)=4;
@@ -183,9 +243,26 @@ int main(void) {
     command("DFU\n","CAM1 9 9");
     off();
     send("DFU\n");
-    ms(110);
-    assert(!R32(0xe000ed10) && (AFIO_CTLR&128));
-    ack(3); // late ACK must not reboot
+    control_out(0x21,0x22,0); // interrupted before receiving DFU reply
+    recover_abandoned_in();
+    command("GET\n","CAM1 0 0 1 0 0 0 0 0 0 0\n");
+    send("DFU\n");
+    ms(99);
+    SYS_CYCLES += CYCLES_MS; // ACK observed on the expiry tick
+    ack(3);
+    assert(USB8(0)==0x29 && !R32(0xe000ed10));
+    command("GET\n","CAM1 0 0 1 0 0 0 0 0 0 0\n");
+    send("DFU\n");
+    SYS_CYCLES += 3*CYCLES_MS; // sample overrun and ACK on the same poll
+    ack(3);
+    assert(USB8(0)==0x29 && !R32(0xe000ed10));
+    command("GET\n","CAM1 0 0 0 0 0 0 0 0 0 0\n");
+    send("DFU\n");
+    ms(99);
+    assert(USB8(0)==0x29 && !R32(0xe000ed10));
+    ms(1); // unclaimed DFU reply expires
+    recover_abandoned_in();
+    command("GET\n","CAM1 0 0 1 0 0 0 0 0 0 0\n");
     command("STOP\n","CAM1 0");
     command("DFU\n","CAM1 0 0 1 0");
     assert(!(AFIO_CTLR&0x8f) && USB8(0)==6);
@@ -196,5 +273,5 @@ int main(void) {
     assert(R32(0x4002200c)==BIT(14) && R32(0x40022010)==BIT(7));
     assert(!R32(0x40022008)); // option byte key untouched
     assert(R32(0xe000ed10)==BIT(31));
-    puts("PASS X035 register fixture, CDC enumeration, GPIO, PWM, trips, link loss and ISP handoff");
+    puts("PASS X035 register fixture, CDC enumeration, GPIO, PWM, trips, abandoned IN recovery and ISP handoff");
 }

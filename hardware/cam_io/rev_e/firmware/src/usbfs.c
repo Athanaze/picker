@@ -38,6 +38,12 @@ void dcd_disconnect(uint8_t port) {
     board_usb(false);
     USB(0) = 6; // reset SIE, clear all
 }
+bool dcd_deinit(uint8_t port) {
+    (void)port;
+    // TinyUSB has already called dcd_disconnect and stopped the SIE.
+    reset_endpoints(0);
+    return true;
+}
 bool dcd_init(uint8_t port, const tusb_rhport_init_t *init) {
     (void)init;
     USB(0) = 0;

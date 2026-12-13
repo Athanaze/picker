@@ -23,9 +23,16 @@ python3 -BI ../update/flash.py --check-image
 python3 -m venv build/emu
 build/emu/bin/python -m pip install unicorn==2.1.4
 build/emu/bin/python tests/execute.py
+build/emu/bin/python tests/loopback.py
 ```
 
 This runs the linked RV32 code from reset through USB configuration, motion commands, a switch trip and the software reset request. The harness supplies clock ticks, packet bytes and peripheral flags. It checks the exact flash register writes, then denies each handover readback in turn and verifies that the firmware stays disarmed without retrying or resetting. It does not model the analog PHY, timer waveforms, USB host timing, power transients, WCH loader or physical chip.
+
+[Loopback](tests/loopback.py) runs the production installer with the test ROM, boots the decoded image, and drives the production client through a Linux pseudo-terminal. Tests include two paired updates and a failed verification followed by recovery. It also exercises the USB-only receipt check, every input pattern, individual NC trips, the relay masks, PWM registers, power loss, timeout and a dropped line. Discovery, DMA events, register input, timing and the factory ROM are simulated. The client exchanges real CAM1 frames. The native fixture separately checks all 65,536 combinations of input state and enabled NC trip masks.
+
+## Interrupted USB sessions
+
+Closing a terminal with an unread IN reply could previously leave stale data in endpoint 3, even though the outputs had shut down. The firmware now disarms and reinitializes the USB stack after a 100 ms detach when it must discard an outstanding transfer. A lost session or expired 100 ms ISP request takes priority over a simultaneous acknowledgement. After a disconnect, discover the same UID again and read fresh status before explicitly configuring and arming. Do not replay motion. Check this behaviour on real USB hardware. A normal close with no reply pending keeps the USB device attached.
 
 ## Board connections
 

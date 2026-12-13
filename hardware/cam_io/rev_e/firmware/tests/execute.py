@@ -64,15 +64,35 @@ def request(kind, req, value, length=0):
         packet(0x40)
     return response
 
-def command(text):
+def command(text, acknowledge=True):
     packet(0x42, text.encode()+b"\n")
     for _ in text:
         poll()
     assert read(USB+46, 2) & 3 == 0
     response = bytes(cpu.mem_read(dma(3), read(USB+44, 2)))
     assert response.startswith(b"CAM1 0 "), response
-    packet(0x23)
+    if acknowledge:
+        packet(0x23)
     return response
+
+def enumerate_usb():
+    poll(1)
+    assert request(0x80, 6, 0x100, 18)[8:14] == bytes.fromhex("feca01400002")
+    request(0, 5, 9)
+    assert read(USB+3, 1) == 9
+    request(0, 9, 1)
+    request(0x21, 0x22, 3)
+
+def drop_with_pending_reply():
+    request(0x21, 0x22, 0)
+    assert read(USB, 1) == 6 and not read(0x40000034, 8)
+    assert not read(USB+44, 2) and read(USB+46, 2) & 3 == 2
+    packet(0x23)  # late ACK on the old session
+    for _ in range(100):
+        poll(tick=True)
+    assert read(USB, 1) == 0x29 and not read(USB+3, 1)
+    assert not read(0xe000ed10) and not read(0x40022028)
+    enumerate_usb()
 
 write(0x40010808, 0xffff)
 write(0x40010c08, 0xefff)
@@ -80,14 +100,14 @@ write(0x40021004, 0x50)
 run(0)
 assert read(USB, 1) == 0x29 and read(0x40021004) == 0
 assert read(0x40003000, 2) == 0xcccc
-poll(1)
-assert request(0x80, 6, 0x100, 18)[8:14] == bytes.fromhex("feca01400002")
-request(0, 5, 9)
-assert read(USB+3, 1) == 9
-request(0, 9, 1)
-request(0x21, 0x22, 3)
+enumerate_usb()
 for _ in range(100):
     poll(tick=True)
+command("CFG 255 0 255 950 1900 800 1750")
+command("ARM")
+command("SET 1200 900 3", acknowledge=False)
+drop_with_pending_reply()
+assert command("GET") == b"CAM1 0 8 1 0 0 0 0 0 0 0\n"
 command("CFG 255 0 255 950 1900 800 1750")
 command("ARM")
 command("SET 1400 1600 2")
@@ -97,6 +117,10 @@ write(0x40010808, 0xffbf)
 poll(tick=True)
 assert not read(0x40000034, 8)
 assert command("GET").startswith(b"CAM1 0 5 1 0 0 0 1 ")
+command("STOP")
+command("DFU", acknowledge=False)
+drop_with_pending_reply()
+assert command("GET").startswith(b"CAM1 0 0 1 0 ")
 command("STOP")
 command("DFU")
 assert read(USB, 1) == 6
@@ -140,4 +164,4 @@ for denied in (0x0c, 0x10, None):
         cpu.emu_start(entry, 0xffffffff, count=2000)
         assert read(0x4002200c) == 0x5000 and read(0xe000ed10) == 0x80000000
     assert trace == expected, trace  # no OBKEYR, no erase or program writes, no retries
-print("PASS RV32 startup, USB, PWM, interlock, ISP keys, reset and failed readbacks")
+print("PASS RV32 startup, USB, PWM, interlock, abandoned IN recovery, ISP keys, reset and failed readbacks")

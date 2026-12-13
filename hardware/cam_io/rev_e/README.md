@@ -2,9 +2,9 @@
 
 **Assembly BOM 3 · 98 × 96 mm · four layers · 137 parts**
 
-[**JLCPCB upload kit and instructions**](JLCPCB/README.md) · [Renders and drawings](media/README.md) · [Wiring](#wiring) · [Bring-up](../BRINGUP.md) · [USB updates](update/README.md)
+[**Pre-order checks and remaining risks**](PREORDER.md) · [**JLCPCB upload kit and instructions**](JLCPCB/README.md) · [Renders and drawings](media/README.md) · [Wiring](#wiring) · [Bring-up](../BRINGUP.md) · [USB updates](update/README.md)
 
-**Hold fabrication and full-load use.** The two red S2000ML servos each have an independent 6.99 V supply and buffered PWM. Both 8 A converters share a 12 V, 5 A input. Sustained 3 A loads on both servos can overheat the connectors. Measure motor current and braking voltage and confirm the connector assembly with the factory before approving production.
+**Hold fabrication and full-load use.** The two red S2000ML servos each have an independent 6.99 V supply and buffered PWM. Both 8 A converters share a 12 V, 5 A input. Sustained 3 A loads on both servos can overheat the connectors. A [load release at the start of a switching pulse](sim/phase.md) can exceed the provisional servo voltage ceiling in simulation. Confirm current, release and braking behaviour and factory assembly before approving production.
 
 | USB-C and BOOT | Barrel jack and switched outputs |
 |:---:|:---:|
@@ -36,7 +36,7 @@ J1  USB-C → 3.3 V → CH32X035 → two buffered PWM signals → J5 and J6
 ```
 
 * **Motor power.** Each [TI TPS56837H](https://www.ti.com/lit/ds/symlink/tps56837h.pdf) has its own inductor, capacitor banks, feedback and soft start. The 8 A chip rating exceeds the capability of the whole system. The 7 A barrel jack and 4 A male headers have separate ratings from their mating plugs. **Never wire a servo to 12 V.**
-* **Voltage margin.** At 7.40 V nominal, divider and IC limits plus a modeled 3 A release can give 7.71 V. The same stress at the fitted setting gives 7.30 V, leaving about 20 µJ in the low-capacitance case before reaching 7.4 V. The circuit has no dedicated brake energy sink. The [load-release calculation](sim/filter.md#load-release-at-peak-inductor-current) excludes energy from the motor. Check the servo end of the cable in both directions.
+* **Voltage margin.** At the fitted 6.99 V setting, the [end-of-pulse case](sim/filter.md#load-release-at-peak-inductor-current) reaches 7.302 V at high static voltage. The [release timing study](sim/phase.md) found 7.420 V if the same 3 A load disappears just after turn-on, and 7.476 V in a longer-pulse stress case. Both exceed the provisional 7.4 V ceiling even without motor regeneration. The circuit has no dedicated braking energy sink. Verify both the converter and the servo end of the cable.
 * **Logic.** The 3.3 V MCU drives two transistor buffers. At the 6.99 V target, ordinary [simulated PWM highs](sim/interfaces.md) span 4.27–4.80 V. A low-impedance servo input or internal clamp could change those values. Both converter power-good signals feed the monitor. It cannot measure current or guarantee safe voltage.
 * **Shared power.** At a hypothetical 3 A per servo and the fitted 6.99 V, [modeled 12 V demand](sim/README.md) is 3.98–4.22 A with lights off and 5.13–5.37 A with both 0.5 A loads on. At low line and high output tolerance, demand with lights can reach 6.07 A. Keep the lights disconnected for motor tests. Firmware cannot enforce this budget or detect a missed [relay pickup](sim/relay.md).
 
@@ -58,7 +58,7 @@ Use the [component view](media/top.png) with J2 at the top. The PCB is 98 × 96 
 
 ## USB installation
 
-Use the [CH32X035G8R6 firmware](firmware/README.md), [WCH USB updater](update/README.md) and [CAM1 client](../host/cam_io.py). Identify and pair the physical unit individually. The [pin test](firmware/tests/netlist.py) checks all 28 MCU contacts against this schematic.
+Use the [CH32X035G8R6 firmware](firmware/README.md), [WCH USB updater](update/README.md) and [CAM1 client](../host/cam_io.py). Identify and pair the physical unit individually. The [USB-only receipt test](../BRINGUP.md#usb-only-input-test) checks each input after installation. The [pin test](firmware/tests/netlist.py) checks all 28 MCU contacts against this schematic.
 
 First installation uses BOOT while attaching USB. Routine updates are designed to run from the central computer without touching the board. With an intact application and pairing complete, follow the [remote update procedure](update/README.md#routine-update-and-recovery). Keep BOOT accessible for recovery after a failed update. A physical loader and data cable still need testing.
 
@@ -95,6 +95,7 @@ source .venv/bin/activate
 uv pip install shapely==2.2.0 gerbonara==1.6.3 cairosvg==2.9.1 pillow==13.0.0
 bash design/scripts/verify.sh
 (cd firmware && uv run --no-project --python 3.12 --with unicorn==2.1.4 python tests/execute.py)
+(cd firmware && uv run --no-project --python 3.12 --with unicorn==2.1.4 python tests/loopback.py)
 ```
 
 From a clean worktree in `design/`, run `bash scripts/sch.sh`, `bash scripts/pcb.sh --route`, `bash scripts/export.sh`, `python3 scripts/package.py > production/artwork-audit.txt` and `bash scripts/render.sh`. Review the [plugging map](sourcing/via_map.py), rerun FreeCAD fit, [USB fields](fields/README.md#repeat-after-changing-copper), [thermal solve](sim/thermal.md#repeat) and [factory checks](sourcing/README.md#repeat) after routing changes. The [FreeCAD generator](design/scripts/models.py) rebuilds the eight local part envelopes.
