@@ -14,6 +14,7 @@ python3 check_artwork.py
 python3 costs.py
 python3 analyze.py
 python3 power.py
+python3 mass.py
 python3 template.py
 export PYTHONPATH="${FREECAD_LIB:-/usr/lib/freecad/lib}"
 "${FREECAD_PYTHON:-/usr/bin/python3}" fit.py

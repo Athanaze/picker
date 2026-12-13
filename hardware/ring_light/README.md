@@ -1,59 +1,68 @@
-# Camera ring light · Rev A
+# Camera ring light · Rev B
 
-**150 mm clear opening · 190 mm outside diameter · 4000 K neutral white · one switched 12 V output**
+**Order five identical boards and have JLCPCB populate all five. Together they make one light.**
 
-[Assembly files](fabrication) · [Cost breakdown](costs.md) · [Schematic](schematic.pdf) · [Full-size mounting template](media/fit.pdf) · [Optional diffuser](diffuser) · [KiCad](ring.kicad_pro) · [STEP](ring.step)
+150 mm opening · 190 mm outside diameter · 75 neutral white LEDs · one switched 12 V output
 
-[![KiCad render of the 72-LED ring with a keyed XT60 connector](media/assembled.png)](media/assembled.png)
+[Order files](fabrication) · [Cost](costs.md) · [Wiring template](media/fit.pdf) · [Mount and diffuser](diffuser) · [Schematic](schematic.pdf) · [KiCad](ring.kicad_pro) · [One sector in STEP](ring.step)
 
-**Prototype for engineering review.** The calculated load is 0.299 A at 12 V and 0.453 A in the highest intact stress case. Verify the finished ring on a current-limited supply before using a [camera controller](../cam_io/rev_e/README.md) output. No physical unit has been measured. Factory acceptance of the cutout, soldering and placement is pending.
+[![Five identical sections aligned around the camera aperture, viewed from the LED side](media/assembled.png)](media/assembled.png)
 
-## Light for the camera
+The [manufacturing estimate](costs.md) is **CHF 18.90 for the complete set** before freight and taxes. An eligible $6 assembly coupon brings it to CHF 13.66. JLCPCB [restricts coupons on combined orders](https://jlcpcb.com/help/article/how-do-i-use-a-coupon-for-my-order). The soldering required at home is eight short wires and one power lead.
 
-The 20 mm band carries 72 evenly spaced [Honglitronic HR6 emitters](https://jlcpcb.com/partdetail/C516132) on a 180 mm circle. The [manufacturer sheet](https://datasheet.lcsc.com/datasheet/pdf/7c7c6a350d25154a970cc54c902be65b.pdf?productCode=C516132) lists 3800–4250 K, 120° and minimum Ra 95 at 60 mA. The sheet is marked under development. At our estimated 12.45 mA per emitter, check the actual tint, colour rendering and brightness with a reference target. R9 is unspecified. This matters for red fruit.
+**Prototype awaiting bench tests and factory review.** The calculated current is 0.311 A at 12 V and 0.472 A in the high-draw case. The light uses resistors to set the current. It has no hard 0.5 A limiter or reverse-polarity protection. Measure it on a protected bench supply before connecting the controller.
 
-The [bare-ring model](performance.md) estimates **349 lm** and **1040 lux** on axis 30 cm away at 12 V measured at the ring. Start with the bare board. Lock the camera exposure and white balance. Check a glossy subject for distracting individual reflections. If needed, try the [small stepped coupon](diffuser/coupon.stl) before printing [the entire diffuser](diffuser/diffuser.stl). Check the exposure and colours again with the cover installed.
+## Order one section five times
 
-| Component side | Mounting and wiring |
+Use the three files in [fabrication](fabrication) together in one job. The uploaded artwork, BOM and placements describe **one** section. Set **PCB quantity 5, assembly quantity 5, one design, single PCB, top-side Economic assembly**. Let the factory arrange the boards for production.
+
+| Input | Expected preview for one PCB |
 |---|---|
-| [![Component locations](media/top.png)](media/top.png) | [![A4 1 to 1 mounting template](media/fit.svg)](media/fit.pdf) |
+| [Gerbers.zip](fabrication/Gerbers.zip) | One curved board, about 81.73 × 81.73 mm across the file axes, eight Gerbers and two drill files |
+| [BOM.csv](fabrication/BOM.csv) | 15 × [C516132](https://jlcpcb.com/partdetail/C516132) and 5 × [C17887](https://jlcpcb.com/partdetail/18575-1206W4F3000T5E/C17887) |
+| [CPL.csv](fabrication/CPL.csv) | 20 top-side placements, mm from lower left, fractional angles |
 
-Use four M3 mounting points at 45° increments from the axes, 90° apart on a 161 mm circle. Leave the centre clear. Support the PCB near the plug while mating. Use strain relief and verify actual plug dimensions. The [optional diffuser](diffuser/README.md) mounts on 9 mm spacers with about 8.3 mm optical clearance. Keep air paths open on both faces.
+Choose **1.6 mm two-layer green FR-4**, 1 oz copper, lead-free HASL, white legend, tented vias and full electrical test. Both copper layers and plated vias are used. The four back pads take wires after delivery. They have no paste or component placements. There is no through-hole assembly.
 
-For a moving mount, weigh the ring, cover, fasteners and suspended cable together. **Every extra 50 g at 50 cm adds 2.5 kgf·cm** of static pitch torque when horizontal. The [boom calculations](../mechanical/cam_arm_hyperboloid/README.md) use camera-only payload examples. Confirm balance and servo load before adding the ring to the arm.
-
-## Connect one output
-
-With power disconnected, use an **XT60 female pigtail** between the camera board and the upright [XT60PB-M](https://jlcpcb.com/partdetail/Changzhou_AmassElec-XT60PB_M_GY/C19268037). Check continuity, the moulded marks on both housings and the terminal voltage before mating. The ring has no reverse-polarity protection. Never use an unregulated battery simply because its plug fits.
-
-| Camera board, looking at the component side with J2 at the top | Ring, looking at the LEDs with J1 at the top |
+| Top · parts fitted by JLCPCB | Rear · wire pads at both ends |
 |---|---|
-| J3 **or** J4 right terminal, switched +12 V | J1 pin 1, flat end on the right, marked + |
-| Same output, left terminal, ground | J1 pin 2, chamfered end on the left, marked − |
+| [![Sector with fifteen LEDs and five resistors](media/top.png)](media/top.png) | [![Outside pads marked plus and inside pads marked minus](media/rear.png)](media/rear.png) |
 
-Leave the other output disconnected during testing. Never parallel the relays. The 0.5 A per-output limit and shared 5 A input budget both apply. Neither board enforces the 0.5 A limit. The 24 strings each contain three series LEDs and an independent 300 Ω ballast resistor. There is no PWM controller or dimmer. Use the relay for on/off control only.
+Request placement confirmation. Check the following before releasing production.
 
-1. Inspect polarity and all 24 groups. Start with a protected supply at zero volts with the limit set below 0.5 A. Increase to 12 V. Check that all 72 emitters light evenly. Stop if current limits, a string is dark or a part heats abnormally.
-2. Measure cold and thermally settled current across the intended regulated supply range, including any high-line condition up to 12.6 V. Check the voltage across each 300 Ω resistor. A typical 3.74 V indicates about 12.5 mA. Multiple shorted LEDs in a string can overheat a resistor even below the total current limit.
-3. Check pad, package, connector and cover temperatures in the final mounting at 30 °C ambient. The [copper model](thermal.md) predicts hot spots under restricted airflow. Verify thermal margin on the prototype before sustained operation.
-4. On Rev E2, qualify the servos first with the lights disconnected. Verify [relay pickup and release](../cam_io/rev_e/sim/relay.md) cold and hot. Add the ring only within the measured reserve. [Shared supply simulations](power.md) reach **5.14 A** at low line with two continuous 3 A servo loads and 90% assumed efficiency. That case exceeds the adapter rating. Monitor the ring voltage and image brightness through real arm movements. Cable losses and bus sag reduce light output.
+* Review the [curved board outline](https://jlcpcb.com/help/article/pcb-dimensions), temporary supports and final price. Keep two Ø3.4 mm mounting holes and three Ø1.152 mm [tooling holes](https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order) per section. The closest component body is at least 2.90 mm from an edge in the artwork check. JLCPCB [requires 2.5 mm](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service).
+* Verify **all 15 LED rotations** against the top view. D1 is at the left, next to the 01 group. The wide land, white bar and housing chamfer mark cathode 1, counterclockwise of each LED centre. D1–D3 share R1. Continue clockwise in groups of three.
+* The [HR6 drawing, page 2](https://datasheet.lcsc.com/datasheet/pdf/7c7c6a350d25154a970cc54c902be65b.pdf?productCode=C516132#page=2) gives 2.33 × 2.38 mm and 1.10 × 2.38 mm lands with a 0.50 mm gap. CPL positions are land-pair midpoints. The housing centre is 0.3075 mm closer to the cathode. Confirm this offset in the proof. Match the exact LED code and avoid substitutions.
 
-## Order review
+## Join the five sections
 
-The estimate for five PCBs is **$45.35 with two populated** or **$51.11 with all five populated**, before freight and taxes. The additional three assemblies cost about $5.76 in total. See [materials, assembly, substrate and segmentation costs](costs.md). These estimates exclude a mating cable. Verify the live quote for this shape.
+[![Actual-size rear wiring plan with red and blue links, a feed at A and unused pads at E](media/fit.svg)](media/fit.pdf)
 
-The [fabrication folder](fabrication) contains exactly three machine inputs. Submit as its own PCB design. The camera board uses a different stack and different files.
+1. Print the [rear-view template](media/fit.pdf) at 100% on A4 and measure its 100 mm scale. A through E name the positions on the template. The boards are identical.
+2. Assemble the [alignment hoop](diffuser/README.md) with ten M3 nylon fasteners and **3 mm insulating spacers** for exposed LEDs. Each board occupies a 72° position and spans 71.52°. Leave a small gap between boards, about 0.63 mm at the inner edge and 0.80 mm at the outer edge. The structure carries the load. Wires need slack.
+3. With power disconnected, turn the LEDs face down. Join A to B, B to C, C to D and D to E. At each seam solder **outer + to outer +** and **inner − to inner −**. Cut eight short pieces of flexible insulated wire to fit the roughly 7.5 mm pad-centre spacing. Leave room for slight movement. Keep the links clear of screw heads and secure the feed separately.
+4. Leave the E-to-A seam open. Solder one two-conductor feed to A’s remaining pads. Leave E’s spare pads clear and insulate them because they are live in use. For a detachable cable, put a single keyed XT60 pair inline with recessed contacts on the powered side. Verify the moulded marks and continuity before mating.
+5. Check continuity from A to E on each rail. Check that the rails are isolated from one another, and inspect each pad for solder bridges. Never parallel outputs. Leave the other output off during testing.
 
-| Field | File | Expected preview |
-|---|---|---|
-| PCB fabrication | [Gerbers.zip](fabrication/Gerbers.zip) intact | 190 mm round, 150 mm centre routed out, eight Gerbers and two drills |
-| Assembly BOM | [BOM.csv](fabrication/BOM.csv) | 3 codes, 97 placements, no substitutions |
-| Assembly CPL | [CPL.csv](fabrication/CPL.csv) | Top, mm, lower-left datum, fractional angles |
+| [Rev E2 controller](../cam_io/rev_e/README.md), component side, J2 at top | Board A, rear |
+|---|---|
+| J3 **or** J4 right terminal, switched +12 V | Outer pad, marked +, pin 1 |
+| Same output, left terminal, ground | Inner pad, marked −, pin 2 |
 
-* Use a single two-layer **1.6 mm green FR-4** PCB, 1 oz copper, lead-free HASL, white silkscreen, tented vias and full electrical test. Both metal-core options require a different design. Use Economic assembly, top only, lead-free, including wave assembly of J1. Request confirmation of production files and component placement.
-* Have JLCPCB review handling of the [irregular outline](https://jlcpcb.com/help/article/pcb-dimensions), internal routing and any temporary panel supports. Confirm the three existing Ø1.152 mm [tooling holes](https://jlcpcb.com/help/article/how-to-add-tooling-holes-for-pcb-assembly-order) and four Ø3.2 mm mounting holes. Confirm the clear aperture in the proof. Ø150 mm is nominal. Allow manufacturing tolerance for anything that must pass through.
-* Review **all LED rotations** on the [component view](media/top.png). The wide land, white bar and chamfer identify cathode 1, counterclockwise of each LED centre. D1 is just clockwise of the connector. D1–D3 form string 01 with R1. Continue clockwise in groups of three. The [HR6 drawing, p. 2](https://datasheet.lcsc.com/datasheet/pdf/7c7c6a350d25154a970cc54c902be65b.pdf?productCode=C516132#page=2) gives a 2.33 × 2.38 mm cathode land, a 1.10 × 2.38 mm anode land and 0.50 mm gap. The CPL origin is the land-pair midpoint. The housing centre is displaced 0.3075 mm toward the cathode. Confirm the assembler preserves this offset. The R1206 pad-centre pitch is 2.96 mm.
-* The [Amass drawing](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2312211037_Changzhou-Amass-Elec-XT60PB-M-G-Y_C19268037.pdf) specifies 7.2 mm pitch and Ø4.0 mm holes. Supplier CAD uses larger holes. Check actual lead fit, solder fill on both power pads, orientation, mating force and cable clearance before approving. Models are nominal envelopes.
+The two conductors carry power down the chain. Electrically all five sections are in parallel. Each section has five strings, each with three series LEDs and a 300 Ω resistor. Use the relay for on/off control. The [wiring model](power.md) includes both rails, the four seams and the first jumper’s higher current.
+
+## Check the prototype
+
+* **Power.** Start with a current-limited supply at zero volts and the limit below 0.5 A. Ramp up to a regulated 12 V. One sector typically draws 62 mA and the full set about 311 mA. Check that all 25 groups light evenly. Stop on a current limit, hot joint or dark group. Measure current after warm-up and check voltage at the last board. Low-current LED voltage has no guaranteed minimum in the supplier sheet. The [0.472 A stress result](performance.md) leaves just 28 mA of calculated margin.
+* **Temperature.** Leave both faces ventilated. At 30 °C ambient the [thermal model](thermal.md) puts the hottest board spot at 52 °C with typical power and open airflow. High draw with weak cooling reaches 97 °C. Verify pad, package and plastic temperatures under sustained load in the final mount. The model does not qualify LED junction temperature.
+* **Shared supply.** Qualify the servos with the light disconnected first. Verify [relay pickup and release](../cam_io/rev_e/sim/relay.md) cold and hot. The [combined model](power.md) reaches **5.147 A** at low line with two continuous 3 A servo loads and 90% efficiency. This exceeds a 5 A adapter. Add the light only with measured headroom for movement and braking. Check for brightness variation during motion.
+* **Balance.** [Estimated moving mass](mass.md) is 67 g exposed or 78 g with diffuser including fasteners and a cable allowance, excluding the camera and attachment bracket. At 50 cm horizontal reach that adds about 3.33 or 3.91 kgf·cm to the [camera arm](../mechanical/cam_arm_hyperboloid/README.md). Weigh the finished assembly and verify balance before mounting.
+
+## Decide whether to diffuse
+
+The [LED data sheet](https://datasheet.lcsc.com/datasheet/pdf/7c7c6a350d25154a970cc54c902be65b.pdf?productCode=C516132) lists 3800–4250 K, 120° and minimum Ra 95 at 60 mA. The sheet is marked under development. R9 is unspecified. Our typical current is 12.45 mA per emitter. The [optical model](performance.md) estimates **364 lm** bare and about **1080 lux** on axis at 30 cm with 12 V at the ring.
+
+Start with exposed LEDs. Lock exposure and white balance and photograph a colour target and a glossy subject. If points of light appear in reflections, try the [stepped ABS sample](diffuser/coupon.stl) about 11 mm above the LEDs. For the full [diffuser](diffuser/diffuser.stl), change to **12 mm spacers** and retest colour, exposure and temperature. Keep the perimeter open.
 
 ## Reproduce
 
@@ -69,4 +78,4 @@ bash verify.sh
 uv run thermal.py
 ```
 
-The [LED, resistor and XT60 model generator](parts/models.py) rebuilds nominal envelopes using FreeCAD. Refresh the PCB fills, schematic export, STEP, renders, template, Gerbers, placement data, analyses and manifest after CAD changes. Keep cost estimates and supplier checks tied to the same parts.
+The [LED and resistor model generator](parts/models.py) rebuilds nominal envelopes using FreeCAD. Refresh the PCB fills, schematic export, STEP, renders, template, Gerbers, placement data, analyses and manifest after CAD changes. Keep cost estimates and supplier checks tied to the same parts.

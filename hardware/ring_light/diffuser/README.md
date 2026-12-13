@@ -1,28 +1,53 @@
-# Optional ring light diffuser
+# Five-board alignment hoop and optional diffuser
 
-Compare a bare ring and a sample at the intended working distance. Lock the camera exposure and white balance. Look for individual dots in reflections, shadows, brightness loss and colour shift. A diffuser may help with glossy objects. Its transmission and uniformity depend on the filament and surface finish.
+The [alignment hoop](alignment.stl) joins the five sectors through their ten mounting holes. Start with the exposed LEDs and the short spacers. Try the [sample strip](coupon.stl) before printing the full cover. A diffuser can soften individual reflections on glossy objects, but it also costs light.
 
-## Print the sample first
+## Print one set
 
-Print [coupon.stl](coupon.stl) flat, stepped face up. The 60 × 30 mm strip has three 20 mm bands. From the hole end they are **0.6, 0.8 and 1.0 mm** thick. Check that an M3 screw passes the 3.6 mm hole. Hold each section about 8 mm above the LEDs using an insulating support.
+| Part | Exposed LEDs | Diffused light |
+|---|---|---|
+| [Alignment hoop](alignment.stl), Ø168 × 3 mm | 1 | 1 |
+| Ø6 mm spacers, Ø3.5 mm bore | 10 × [3 mm](spacer-3.stl) | 10 × [12 mm](spacer-12.stl) |
+| [Diffuser](diffuser.stl), Ø190 × 0.8 mm | Omit | 1 |
+| M3 nylon screws, approximate under-head length | 10 × 12 mm | 10 × 22 mm |
+| Nylon nuts and washers | 10 nuts and 20 washers | 10 nuts and 20 washers |
 
-Use natural translucent or lightly pigmented white ABS, solid fill, 0.2 mm layers including the first, no supports and the same settings for both parts. Opaque white can block too much light. If the middle band works well, print [diffuser.stl](diffuser.stl) flat at 100% scale. Its thickness is 0.8 mm, four layers. Use a bed with space for the 190 mm diameter and any brim. Check for curl before mounting. Frosted sheet cut to the same profile is an alternative if the print warps or scatters unevenly.
+Print at 100% scale, broad face down, spacers upright, without supports. Leave room for a brim. Both configurations leave a 150 mm opening. Use rigid insulating material for the hoop and spacers. Commercial insulating spacers of the same dimensions also work. Keep all screw heads, washers, nuts and spacers within 6 mm diameter. Check thread engagement with the actual washers and nuts.
 
-## Fit and test
+## Orient the five sectors
 
-With power disconnected, align the rounded notch with the XT60. The ring measures 190 mm outside and 150 mm inside. Four 3.6 mm holes lie on a 161 mm bolt circle at 45°, 135°, 225° and 315°. Use four M3 nylon screws with nuts, washers and separate 9 mm spacers. Keep hardware within a 6 mm diameter at the board. Tighten gently without bending the film or board.
+The hoop's five small scallops mark the gaps between boards. **Each board straddles the longer hole pair**, 57.70 mm centre to centre. The shorter pair, 41.67 mm apart, crosses a seam. The 3.6 mm printed holes sit on a 161 mm bolt circle and mate with 3.4 mm PCB holes. Check for shrinkage and curl before assembly.
 
-* The nominal gap over a 0.7 mm LED is 8.3 mm. The KiCad STEP gives 8.215 mm if the spacers sit on the exported substrate solid. Verify the actual gap and ensure the cover cannot sag onto a component.
-* The opening leaves 1.03 mm minimum clearance around a centred 20 × 11 mm mating housing. Check the actual cable moulding, latch and finger access. The notch interrupts the diffuser near the plug, so check for a bright spot there.
-* Keep the perimeter open. Check temperature with the final mounting, cover and duty cycle. Remove the cover if it softens, sags or traps too much heat.
-
-## Rebuild and verify
-
-Run from this folder with FreeCAD 1.1 and its Python bindings. Adjust the library path for other installations. The check reads the binary STLs and verifies closed, oriented triangles, size, volume, through-holes and nominal assembly clearance.
-
-```sh
-export PYTHONPATH=/usr/lib/freecad/lib
-/usr/bin/python3 build.py --check --assembly ../ring.step
+```text
+Towards subject
+       screw head + washer
+       alignment hoop       3 mm
+       diffuser             optional, 0.8 mm
+       insulating spacer    3 mm bare or 12 mm with diffuser
+       LED side of PCB      LEDs face the subject
+       rear solder pads     keep wires clear of hardware
+       washer + nut
+Towards camera
 ```
 
-Omit `--check` to regenerate both files. Edit `THICKNESS` and its expected STL height together for a different sample thickness.
+1. With power disconnected, fit all screws loosely. Align each scallop to a seam. Keep the back accessible for the wire links.
+2. The nominal gaps widen from 0.63 mm at the inner edge to 0.80 mm at the outer edge. Use thin removable shims if needed. Keep every board edge clear of its neighbour. Tighten gently in alternating positions around the hoop, then remove shims.
+3. Check that spacers sit flat on the PCB and that wires have slack and separate strain relief. Support the assembly independently of its wires. The thin diffuser alone cannot hold the boards straight.
+
+The short spacers keep the hoop close to the board to reduce clipping at short working distances. With the diffuser, 12 mm spacers give a nominal **11.3 mm gap** over 0.7 mm LEDs. The hoop goes on the subject side of the diffuser and leaves the region between radii 84 and 95 mm open.
+
+## Compare diffusion
+
+Print the 60 × 30 mm sample flat with steps up. From the test-hole end the 20 mm bands measure 0.6, 0.8 and 1.0 mm thick. Use natural translucent or lightly pigmented white ABS, solid fill and 0.2 mm layers including the first. Opaque white may block too much light. Hold each sample about 11 mm over the LEDs on an insulating support. Compare brightness, reflections, colour and dark seams at fixed exposure and white balance. If the middle band works well, use the same settings for the full diffuser. Frosted sheet cut to the same profile is another option.
+
+Keep the perimeter open for cooling. Confirm temperatures with the final mounting and duty cycle. Remove a cover that curls, softens or sags toward the LEDs.
+
+## Verify the geometry
+
+From this directory, using FreeCAD 1.1 with its Python bindings, run
+
+```sh
+PYTHONPATH=/usr/lib/freecad/lib /usr/bin/python3 build.py --check --assembly ../ring.step
+```
+
+Omit `--check` to regenerate all five STLs. The script checks mesh closure, orientation, hole count, size and volume. Against the nominal KiCad STEP it checks the rotated neighbouring sector, M3 and spacer clearance, LED placement and optical gap. The closest component is 2.52 mm from a spacer. Using the exported substrate solid as the spacer seat gives a gap of 11.22 mm. Printing tolerances, thermal distortion and optical performance need physical checks.

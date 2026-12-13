@@ -21,9 +21,9 @@ The [Rev E2 controller](cam_io/rev_e/README.md) drives the [50 cm camera arm](me
 
 [**4000 K ring light**](ring_light/README.md) · [JLCPCB files](ring_light/fabrication) · [Cost](ring_light/costs.md) · [Mounting](ring_light/media/fit.pdf) · [Diffuser and test coupon](ring_light/diffuser)
 
-One 12 V camera output drives 72 LEDs around a 150 mm opening. The ring draws about 0.30 A at 12 V in simulation. Check cooling and the [combined supply demand](ring_light/power.md) before adding it to a moving arm.
+Five identical assembled sections make one 75-LED ring with a 150 mm opening. The ring draws about 0.31 A from one switched 12 V output in simulation. Check cooling and the [combined supply demand](ring_light/power.md) before adding it to a moving arm.
 
-[![Camera ring with XT60 connector](ring_light/media/assembled.png)](ring_light/README.md)
+[![Camera ring assembled from five identical sections](ring_light/media/assembled.png)](ring_light/README.md)
 
 ## Hand sensor board and mechanical kits
 

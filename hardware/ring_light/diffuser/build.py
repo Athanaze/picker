@@ -1,4 +1,4 @@
-"""Build the optional ring diffuser and a stepped material coupon in millimetres."""
+"""Make the five-sector alignment hoop, standoff, diffuser and optical sample."""
 from pathlib import Path
 from collections import Counter
 import argparse
@@ -11,9 +11,19 @@ import MeshPart
 
 V = App.Vector
 OUT = Path(__file__).resolve().parent
-THICKNESS, GAP = 0.8, 9.0
-FASTENERS = tuple(V(80.5 * math.cos(math.radians(a)), 80.5 * math.sin(math.radians(a)), 0)
-                  for a in (45, 135, 225, 315))
+THICKNESS, STANDOFF, HOOP, SHORT = .8, 12, 3, 3
+TRIM = 9.24
+
+
+def polar(r, angle):
+    """Clockwise from twelve o'clock, millimetres from the optical axis."""
+    a = math.radians(angle)
+    return V(r * math.sin(a), r * math.cos(a), 0)
+
+
+SECTORS = tuple(72 * i for i in range(5))
+MOUNTS = tuple(polar(80.5, k + a) for k in SECTORS for a in (24, 66))
+LEDS = tuple(polar(90, k + 12.25 + i * 65.5 / 14) for k in SECTORS for i in range(15))
 
 
 def check(valid, message):
@@ -21,74 +31,87 @@ def check(valid, message):
         raise ValueError(message)
 
 
-def ring():
-    plate = Part.makeCylinder(95, THICKNESS).cut(Part.makeCylinder(75, THICKNESS))
-    # The curved lip leaves the LED centreline behind the diffuser.
-    opening = Part.makeBox(24, 30, THICKNESS, V(-12, 65, 0))
-    plate = plate.cut(opening.common(Part.makeCylinder(89.1, THICKNESS)))
-    edges = [e for e in plate.Edges if abs(e.Length - THICKNESS) < .0001
-             and abs(abs(e.CenterOfMass.x) - 12) < .0001]
-    check(len(edges) == 4, "Notch corner count")
-    plate = plate.makeFillet(1.5, edges)
-    for c in FASTENERS:
-        plate = plate.cut(Part.makeCylinder(1.8, THICKNESS, c))
+def sleeve(inner, outer, height):
+    return Part.makeCylinder(outer, height).cut(Part.makeCylinder(inner, height))
+
+
+def ring(outer, height, marks=False):
+    plate = sleeve(75, outer, height)
+    for c in MOUNTS:
+        plate = plate.cut(Part.makeCylinder(1.8, height, c))
+    if marks:
+        # A small scallop in the outer edge centres each inter-board seam.
+        for k in SECTORS:
+            plate = plate.cut(Part.makeCylinder(1, height, polar(outer, 9 + k)))
     return plate.removeSplitter()
 
 
 def coupon():
-    # A single connected stepped strip. The screw test hole marks the thin end.
     strip = Part.makeBox(60, 30, .6)
     strip = strip.fuse(Part.makeBox(40, 30, .2, V(20, 0, .6)))
     strip = strip.fuse(Part.makeBox(20, 30, .2, V(40, 0, .8)))
     return strip.cut(Part.makeCylinder(1.8, 1, V(5, 5, 0))).removeSplitter()
 
 
-def fit(plate):
-    installed = plate.copy()
-    installed.translate(V(0, 0, GAP))
-    check(abs(installed.BoundBox.ZMin - .7 - 8.3) < 1e-5, "LED air gap")
-    # Sweep a conservative rectangular plug through the cover from the PCB.
-    for w, d in ((16, 8.1), (20, 11)):
-        plug = Part.makeBox(w, d, 32, V(-w / 2, 82 - d / 2, 0))
-        margin = installed.distToShape(plug)[0]
-        check(margin >= 1, "Notch clearance")
-        print(f"{w} × {d:g} mm housing at (0, 82) clears by {margin:.3f} mm.")
-    for c in FASTENERS:
-        shank = Part.makeCylinder(1.5, 16, c)
-        seat = Part.makeCylinder(3, THICKNESS, c)
-        expected = math.pi * (3**2 - 1.8**2) * THICKNESS
-        check(installed.distToShape(shank)[0] > .299, "M3 shank clearance")
-        check(abs(plate.common(seat).Volume - expected) < 1e-5, "Washer overhang")
-        check(90 - 1.4 - c.Length - 3 >= 5, "LED package to spacer clearance")
-    path = Part.makeCircle(90)
-    check(plate.common(path).Length >= 2 * math.pi * 90 - .001, "LED centreline coverage")
-    print("4 × M3 pass, Ø6 mm washer seats supported, 8.3 mm nominal LED air gap.")
+def moved(obj, xyz):
+    result = obj.copy()
+    result.translate(xyz)
+    return result
 
 
-def check_assembly(plate, path):
-    """Compare the released KiCad STEP, origin at the lower-left board corner."""
+def fit(plate, hoop, post):
+    for c in MOUNTS:
+        shank = Part.makeCylinder(1.5, 22, c)
+        for part, thick in ((plate, THICKNESS), (hoop, HOOP)):
+            check(part.distToShape(shank)[0] > .299, "M3 shank clearance")
+            expected = math.pi * (3**2 - 1.8**2) * thick
+            seat = part.common(Part.makeCylinder(3, thick, c))
+            check(abs(seat.Volume - expected) < 1e-5, "Washer support")
+        check(moved(post, c).distToShape(shank)[0] > .249, "Spacer bore")
+        check(min((c - p).Length for p in LEDS) > 9, "LED to spacer")
+    for p in LEDS:
+        check(plate.isInside(p + V(0, 0, THICKNESS / 2), 1e-5, True), "Light aperture")
+        check(hoop.distToShape(Part.Vertex(p))[0] > 5.99, "Obstructed LED")
+    print(f"Ten Ø6 mm seats supported, 75 LED centres clear, nominal gap {STANDOFF - .7:g} mm.")
+
+
+def check_assembly(path, post):
+    """Replicate the sector STEP about the optical axis. Check the physical solids."""
     items = Part.read(str(path)).childShapes()
     board = max(items, key=lambda obj: obj.BoundBox.XLength)
     items.remove(board)
-    check(len(items) == 97, "Expected 72 LEDs, 24 resistors and one connector")
-    top = V(95, 95, board.BoundBox.ZMax)
-    cover = plate.copy()
-    cover.translate(top + V(0, 0, GAP))
-    plug = max(items, key=lambda obj: obj.BoundBox.ZMax)
-    check(cover.distToShape(plug)[0] > 2, "Plug collision")
-    air = min(cover.BoundBox.ZMin - obj.BoundBox.ZMax for obj in items if obj is not plug)
-    check(air > 8, "STEP package height")
-    print(f"Using the exported board solid as the spacer seat gives {air:.3f} mm air gap.")
+    check(len(items) == 20, "Need one populated sector with 15 LEDs and five resistors")
+    d = 75 * math.sin(math.radians(TRIM))
+    centre = V(-d, -d, 0)
+    top = centre + V(0, 0, board.BoundBox.ZMax)
+    clear = STANDOFF + top.z - max(item.BoundBox.ZMax for item in items)
+    check(10 <= clear <= 12, "STEP optical gap")
+    bare = clear - STANDOFF + SHORT
+    check(bare > 2, "Bare hoop clearance")
+    neighbour = board.copy()
+    neighbour.rotate(centre, V(0, 0, 1), -72)
+    gap = board.distToShape(neighbour)[0]
+    check(abs(gap - 150 * math.sin(math.radians(TRIM - 9))) < .01, "Inter-board spacing")
+    # Rotational symmetry makes these two spacer/board comparisons repeat five times.
     nearest = float("inf")
-    for pos in FASTENERS:
+    for pos in MOUNTS[:2]:
         shank = Part.makeCylinder(1.5, 4, top + pos - V(0, 0, 3))
-        check(shank.distToShape(board)[0] > .09, "PCB mounting hole")
-        spacer = Part.makeCylinder(3, GAP, top + pos)
-        nearby = [item for item in items
-                  if (item.Placement.Base - top - pos).Length < 18]
-        nearest = min(nearest, *(spacer.distToShape(item)[0] for item in nearby))
-    check(nearest > 1, "Spacer collision")
-    print(f"KiCad STEP checked, closest nominal spacer to component {nearest:.3f} mm.")
+        margin = shank.distToShape(board)[0]
+        check(abs(margin - .2) < .01, "M3 clearance in Ø3.4 board drill")
+        spacer = moved(post, top + pos)
+        nearest = min(nearest, *(spacer.distToShape(item)[0] for item in items))
+    check(nearest > .25, "Spacer collision")
+    # Terminal centres are asymmetric. Apply the package's optical offset
+    # in local axes before the KiCad rotation (see parts/models.py).
+    centres = [item.Placement.multVec(V(-.3075, 0, 0)) for item in items
+               if item.BoundBox.ZLength > .65]
+    check(len(centres) == 15, "LED count")
+    for p in LEDS[:15]:
+        check(min(math.hypot(p.x + centre.x - q.x, p.y + centre.y - q.y)
+                  for q in centres) < .002, "LED centre differs from STEP")
+    print(f"Bare hoop clears the maximum component height by {bare:.3f} mm.")
+    print(f"STEP checks   seam {gap:.3f} mm, nearest component to post {nearest:.3f} mm,"
+          f" optical gap from exported board solid {clear:.3f} mm.")
 
 
 def export(name, part, spans, genus, verify):
@@ -122,11 +145,15 @@ def export(name, part, spans, genus, verify):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify existing STLs without rewriting")
-    parser.add_argument("--assembly", type=Path, help="also check the KiCad ring.step model")
+    parser.add_argument("--assembly", type=Path, help="also check the KiCad single-sector STEP")
     args = parser.parse_args()
-    plate = ring()
-    fit(plate)
+    plate, hoop = ring(95, THICKNESS), ring(84, HOOP, True)
+    post = sleeve(1.75, 3, STANDOFF)
+    fit(plate, hoop, post)
     if args.assembly:
-        check_assembly(plate, args.assembly)
-    export("diffuser", plate, (190, 190, .8), 5, args.check)
+        check_assembly(args.assembly, post)
+    export("diffuser", plate, (190, 190, THICKNESS), 11, args.check)
+    export("alignment", hoop, (168, 168, HOOP), 11, args.check)
+    export("spacer-12", post, (6, 6, STANDOFF), 1, args.check)
+    export("spacer-3", sleeve(1.75, 3, SHORT), (6, 6, SHORT), 1, args.check)
     export("coupon", coupon(), (60, 30, 1), 1, args.check)

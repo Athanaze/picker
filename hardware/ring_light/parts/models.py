@@ -1,4 +1,4 @@
-"""Rebuild three nominal mechanical models with python3 models.py [output folder].
+"""Rebuild two nominal mechanical models with python3 models.py [output folder].
 
 Requires FreeCAD 1.1, Xvfb and xvfb-run. Coordinates are mm in the unrotated
 KiCad footprint, positive Y up, PCB top at Z=0. Colors, terminal detailing
@@ -25,17 +25,6 @@ def prism(points, z, height):
 def rounded(x, y, z, w, h, dz, r):
     block = Part.makeBox(w,h,dz,V(x-w/2,y-h/2,z))
     return block.makeFillet(r,[e for e in block.Edges if e.BoundBox.ZLength > dz*.99])
-
-
-def xt60():
-    """AMASS XT60PB-M.G.Y, pp. 2–3. Positive contact toward the square end."""
-    shell = prism([(-8,1.45),(-5.4,4.05),(8,4.05),(8,-4.05),(-5.4,-4.05),(-8,-1.45)],0,16)
-    socket = prism([(-7,1),(-4.95,3.05),(7,3.05),(7,-3.05),(-4.95,-3.05),(-7,-1)],5,12)
-    yield "Housing", shell.cut(socket), (.99,.72,.045)
-    for x in (-3.6,3.6):
-        yield "Tail", Part.makeCylinder(1.6,3,V(x,0,-3)), GOLD
-        tip = Part.makeCylinder(1.75,9,V(x,0,5))
-        yield "Contact",tip.makeFillet(.24,[e for e in tip.Edges if e.BoundBox.ZMin>13.9]),GOLD
 
 
 def led():
@@ -70,7 +59,7 @@ def export(out):
     import ImportGui
     import Part
     V = App.Vector
-    for code, builder, size in [('C19268037',xt60,(16,8.1,19)),('C516132',led,(3.5,2.8,.70)),
+    for code, builder, size in [('C516132',led,(3.5,2.8,.70)),
                                 ('C17887',resistor,(3.2,1.6,.55))]:
         doc = App.newDocument(code)
         for label,shape,color in builder():
@@ -107,7 +96,7 @@ def main():
                        env=dict(os.environ, HOME=work,QT_QPA_PLATFORM='xcb'))
         if error.exists():
             raise RuntimeError(error.read_text())
-        for code in ('C19268037','C516132','C17887'):
+        for code in ('C516132','C17887'):
             path = Path(work)/(code+'.step')
             data = re.sub(r"'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d'","'2026-12-13T00:00:00'",path.read_text())
             (out/path.name).write_text(data)

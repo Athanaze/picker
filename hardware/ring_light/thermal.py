@@ -19,7 +19,7 @@ import pyamg
 import analyze as light
 import check_artwork as art
 
-PITCHES = (.2, .125)
+PITCHES = (.15, .10)
 COOLING = ((10, 10), (5, 5), (2, 10))
 LOADS = ((12., light.R, 0.), (12.6, light.R_LOW, light.LOW))
 CU, FR4 = 390., .30
@@ -29,17 +29,23 @@ CORE, FOIL = .00151, .000035
 def mesh(pitch):
     data = art.archive()
     drills = shp.unary_union(data['PTH'] + data['NPTH'])
-    x = np.arange(pitch/2, 190, pitch)
-    r2 = (x-95)**2 + (x[:,None]-95)**2
-    valid = (r2 < 95**2) & (r2 > 75**2)
+    profile = art.profile(data['Edge_Cuts'])
+    expected = light.AREA * 1e6 / light.SEGMENTS
+    art.check(abs(profile.area-expected)<.15, 'Segment area')
+    a,b,c,d = profile.bounds
+    x = np.arange(a+pitch/2, c, pitch)
+    y = np.arange(b+pitch/2, d, pitch)
+    valid = shp.contains_xy(profile, x, y[:,None])
     def cells(poly):
         a,b,c,d = poly.bounds
-        sl = (slice(*x.searchsorted([b,d])), slice(*x.searchsorted([a,c])))
-        return sl, shp.contains_xy(poly, x[sl[1]], x[sl[0], None])
+        sl = (slice(*y.searchsorted([b,d])), slice(*x.searchsorted([a,c])))
+        return sl, shp.contains_xy(poly, x[sl[1]], y[sl[0], None])
     for bore in shp.get_parts(drills):
         sl, inside = cells(bore)
         valid[sl][inside] = False
     count = int(valid.sum())
+    area = profile.difference(drills).area
+    art.check(abs(count*pitch**2/area - 1)<.002, 'Discretised area')
     ids = np.full(valid.shape, -1, dtype=np.int32)
     ids[valid] = np.arange(count)
 
@@ -53,10 +59,13 @@ def mesh(pitch):
 
     pads = {}
     for name, (area, _) in art.design()[0].items():
+        if not name.startswith(('D','R')):
+            continue
         sl, inside = cells(area)
         pixels = ids[sl][inside]
         art.check(pixels.size > 0 and min(pixels) >= 0 and labels[0][sl][inside].all(), name)
         pads[name] = pixels
+    art.check(len(pads) == 2*(light.PER_BOARD+light.STRINGS), 'Loaded pad count')
     # Vertical links through laminate and assumed copper barrels on drilled walls.
     vertical = np.full(count, FR4 * (pitch*.001)**2 / CORE)
     for bore in data['PTH']:
@@ -95,7 +104,7 @@ def solve(pitch):
         solver = pyamg.ruge_stuben_solver(matrix, max_coarse=50)
         for volts, resistance, shift in LOADS:
             current, resistor, _ = light.solve(volts, resistance, shift)
-            power = current*volts*light.BRANCHES
+            power = current*volts*light.STRINGS
             led = (current*volts-resistor)/light.SERIES
             rhs = np.zeros(nodes)
             for name, indices in pads.items():
@@ -127,25 +136,27 @@ def report(solutions):
 
 The model assumes 30 °C air around the ring. Each pair of coefficients describes front and rear heat loss in W/(m²·K), including convection and radiation. A front coefficient of 2 represents restricted cooling under a cover. All coefficients are scenarios. Check the actual mount and diffuser after thermal soak.
 
-| Front / rear | Load | Input W | Hottest LED pad °C | Hottest resistor pad °C | Peak sheet °C |
-|---|---|---:|---:|---:|---:|"""]
+| Front / rear | Load | Board W | Ring W | Hottest LED pad °C | Hottest resistor pad °C | Peak sheet °C |
+|---|---|---:|---:|---:|---:|---:|"""]
     for (top, bottom, volts), (led, res, peak, watts, _, _) in fine.items():
         name = 'Typical' if volts == 12 else 'High'
-        rows.append(f'| {top} / {bottom} | {name} | {watts:.2f} | {led:.1f} | {res:.1f} | {peak:.1f} |')
+        rows.append(f'| {top} / {bottom} | {name} | {watts:.3f} | {light.SEGMENTS*watts:.2f} | {led:.1f} | {res:.1f} | {peak:.1f} |')
     rows.append(f"""
 Each pad column shows the highest mean over an individual solder land. The peak column includes both faces. Keep LED local ambient below 85 °C, establish junction margin to 110 °C separately and check resistor derating when its ambient exceeds 70 °C. See the [electrical assumptions and component data](performance.md).
 
 ## Calculation
 
-The two sheets use [plotted copper and drills](fabrication/Gerbers.zip) on a 190 / 150 mm annulus. Each square cell conducts laterally through half the 1.51 mm FR-4 core plus 35 µm copper where neighbouring cells share a copper island. Conductivities are 0.30 and 390 W/(m·K). Through-board conductance is core conductivity times cell area divided by thickness. Plated holes add an assumed 18 µm copper wall over the core thickness, distributed around each bore. Edges and hole walls lose no heat to air.
+The model uses the [plotted outline, copper and drills](fabrication/Gerbers.zip) of one {light.SPAN:.2f}° segment cut between radii 75 and 95 mm. Five identical boards share the load equally and exchange no heat across their gaps.
 
-Each [branch](analyze.py) uses its calculated current. LED heat is I × Vf per device and resistor heat is I²R. All input power becomes heat, split equally between the two lands of each part. This omits optical escape, detailed package paths, nearby heat sources, wire conduction and local thermal feedback. The higher load uses a fixed adverse voltage shift. No heat sink or metal backing is credited.
+The model represents each board with two sheets. Each square cell conducts laterally through half the 1.51 mm FR-4 core plus 35 µm copper where neighbouring cells share a copper island. Conductivities are 0.30 and 390 W/(m·K). Through-board conductance is core conductivity times cell area divided by thickness. Plated holes add an assumed 18 µm copper wall over the core thickness, distributed around each bore. Edges and hole walls lose no heat to air.
+
+Each of five [branches per board](analyze.py) uses its calculated current. LED heat is I × Vf per device and resistor heat is I²R. All input power becomes heat, split equally between the two lands of each part. This omits optical escape, detailed package paths, nearby heat sources, wire conduction and local thermal feedback. The higher load uses a fixed adverse voltage shift. No heat sink or metal backing is credited.
 
 ## Checks
 
 The {PITCHES[0]} and {PITCHES[1]} mm grids contain {n1:,} and {n2:,} nodes. Refinement changed the hottest LED pad by at most {delta[0]:.2f} °C, the hottest resistor pad by {delta[1]:.2f} °C and the peak sheet by {delta[2]:.2f} °C across the six cases. Results above use the finer grid. The largest relative solver residual was {residual:.1e}. The largest relative difference between input and rejected heat was {balance:.1e}. Both checks require errors below 10⁻⁶. These checks do not bound material or airflow uncertainty.
 
-Run `uv run thermal.py` from the ring directory. The console shows front and rear coefficients, supply, three temperatures, power, residual and heat error. Use `uv run thermal.py --write` to refresh the table after review.
+Run `uv run thermal.py` from the ring directory. The console shows front and rear coefficients, supply, three temperatures, board power, residual and heat error. Use `uv run thermal.py --write` to refresh the table after review.
 
 Gerber ZIP SHA-256 `{sha256((art.FAB / 'Gerbers.zip').read_bytes()).hexdigest()}`""")
     return '\n'.join(rows) + '\n'

@@ -1,26 +1,36 @@
 KiCad 10.0.6 passed ERC and DRC with schematic parity and zone refill.
-Verified 74 nets including each series path and LED polarity. 97 CPL positions on the top side.
-194 projected lands, largest supplier-centre difference 0.0426 mm. 72 optical centres at R90 mm.
-190 / 150 mm concentric outlines. Two copper layers. Nominal Gerber and drill geometry.
-192 SMT lands on mask and paste, two connector bores, 24 tented vias, four M3 and three tooling holes.
-Minimum clearances in mm. Edge 0.300, NPTH to copper 0.200, via bore to mask opening 1.269.
-74 nets, 24 series strings. Zero opens, shorts or floating islands assuming conductive plated barrels.
-bef191b8bdfba4822f0419b73744854b08e1203e564823472e39972ef7de4199 ring.kicad_pcb
-e2bb5d5dc984599a94fd7a64654478ae60c65e9e29cbc99ffe271f15f25248ab fabrication/Gerbers.zip
-de8122cffe5304d15a870e9b3ac685b3488e7866c4d6ef720c32898702ea2096 fabrication/BOM.csv
-81e4eb164ac475ffb38dde45c4435db0f1261ff30542f5153ca3051cc1be67fb fabrication/CPL.csv
-Cost calculations checked against the three supplier codes.
+Verified 17 nets including each series path and LED polarity. 20 CPL positions on the top side.
+40 projected lands, largest supplier-centre difference 0.0426 mm. 15 optical centres at R90 mm.
+Nominal sector 81.725 × 81.725 mm. Assembled ID 150 mm, OD 190 mm. Component inset ≥ 2.905 mm.
+Rear jumper pad centre spacing across seam. VIN 7.546 mm, GND 7.479 mm.
+Five pieces on 72° centres. Minimum seam 0.628 mm. LED pitch 7.347 mm within each piece and 10.205 mm across the seam.
+F legend stroke ≥ 0.150 mm, mask clearance 0.253 mm, profile clearance 2.145 mm.
+B legend stroke ≥ 0.160 mm, mask clearance 1.074 mm, profile clearance 1.860 mm.
+40 front SMT lands matched to mask and paste. Four rear wire pads with mask only.
+Nine tented vias, two M3 clearance holes and three tooling holes.
+Minimum copper gaps in mm. Other net 0.330, profile 0.300, NPTH 0.200.
+Minimum drill gaps in mm. Bore to bore 1.500, bore to profile 2.300, via bore to mask opening 1.173.
+17 nets and five series strings. Zero opens, shorts or floating islands assuming conductive barrels.
+3a10c36625c22075316720e35f163eecfeff16529bc0c1a71166732a366ee5ee ring.kicad_pcb
+57c89506e187a53d1c4ee09b5d7875597f855be4de68fcf8aad663ff0edc542e fabrication/Gerbers.zip
+becc176b230ea922581178e862747c905ecf2913fab6a4780ce57386c90fae82 fabrication/BOM.csv
+4153b3f5b38f3411fc1b28ebcdcfb76cada5ec5b021150e75def3041afb89787 fabrication/CPL.csv
+Validated five-board estimate with the two BOM codes, 100 components and one SMT feeder fee.
 Checked electrical, fault, illumination and thermal estimates.
-Checked 21 ngspice DC cases including both servo rails and single-output accessory load.
-Verified mounting template against the routed positions.
-Inner edge nominal component clearance 2.950 mm at J1.
-Outer edge nominal component clearance 3.585 mm at D32.
-97 nominal component models. Zero volume collisions between components or between XT60 and substrate.
-16 × 8.1 mm housing at (0, 82) clears by 2.679 mm.
-20 × 11 mm housing at (0, 82) clears by 1.030 mm.
-4 × M3 pass, Ø6 mm washer seats supported, 8.3 mm nominal LED air gap.
-Using the exported board solid as the spacer seat gives 8.215 mm air gap.
-KiCad STEP checked, closest nominal spacer to component 3.055 mm.
-diffuser.stl   5512 triangles, closed and oriented, 8.24 cm³.
+Checked 25 ngspice DC cases including seam losses, both servo rails and single-output accessory load.
+Five-sector mass and pitch moment estimates match the plots, BOM and STL files.
+Verified 1:1 template, ten mounting positions and eight jumper spans against routed positions.
+Inner edge nominal component clearance 7.900 mm at R1.
+Outer edge nominal component clearance 3.585 mm at D2.
+Start edge nominal component clearance 2.932 mm at D1.
+End edge nominal component clearance 2.932 mm at D15.
+20 components match STEP poses. Zero nominal component or substrate collisions.
+Ten Ø6 mm seats supported, 75 LED centres clear, nominal gap 11.3 mm.
+Bare hoop clears the maximum component height by 2.215 mm.
+STEP checks   seam 0.628 mm, nearest component to post 2.518 mm, optical gap from exported board solid 11.215 mm.
+diffuser.stl   8552 triangles, closed and oriented, 8.46 cm³.
+alignment.stl   9944 triangles, closed and oriented, 13.16 cm³.
+spacer-12.stl   1184 triangles, closed and oriented, 0.22 cm³.
+spacer-3.stl   1184 triangles, closed and oriented, 0.06 cm³.
 coupon.stl   624 triangles, closed and oriented, 1.43 cm³.
 Release hashes match the exported board, schematic, models, renders and machine files.

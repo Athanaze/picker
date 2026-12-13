@@ -1,0 +1,58 @@
+(footprint "Wire_link_2P"
+	(version 20260206)
+	(generator "pcbnew")
+	(layer "F.Cu")
+	(property "Reference" "REF**"
+		(at 0 -7.3 0)
+		(layer "F.SilkS")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "Wire_link_2P"
+		(at 0 7.3 0)
+		(layer "F.Fab")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd exclude_from_pos_files exclude_from_bom)
+	(fp_rect
+		(start -2.25 -5.8)
+		(end 2.25 5.8)
+		(stroke
+			(width 0.1)
+			(type default)
+		)
+		(fill no)
+		(layer "F.Fab")
+	)
+	(pad "1" smd roundrect
+		(at 0 4)
+		(size 4.5 3.6)
+		(layers "F.Cu" "F.Mask")
+		(roundrect_rratio 0.12)
+	)
+	(pad "2" smd roundrect
+		(at 0 -4)
+		(size 4.5 3.6)
+		(layers "F.Cu" "F.Mask")
+		(roundrect_rratio 0.12)
+	)
+	(fp_rect
+		(start -2.5 -6.05)
+		(end 2.5 6.05)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+	)
+)
