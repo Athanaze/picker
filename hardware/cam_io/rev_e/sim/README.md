@@ -20,7 +20,7 @@ A deficit means the requested load cannot be counted on. A real source might sag
 | Study | Evidence |
 |---|---|
 | [Copper and temperature](thermal.md) | Four-layer DC and thermal meshes at 30 °C. The scenarios include both the fitted voltage and 7.4 V. Read the component limits alongside the supply current. |
-| [Input network](../entry/README.md) | 61 ngspice runs covering input ramp, reversed polarity, surge, bulk capacitor sharing and switching pulses. A live insertion produces high modeled inrush. |
+| [Input network](../entry/README.md) | 67 ngspice runs covering input ramp, reversed polarity, surge, bulk capacitor sharing and switching pulses. A live insertion produces high modeled inrush. |
 | [Converters](filter.md) | Filter, capacitor bias, divider, power-good signal, current limit and five [ngspice load releases](release.py). A 7.4 V setting overshoots in all tested release cases. |
 | [PWM and sensing](interfaces.md) | 56 signal and 10 sequencing cases including pin, source and firmware checks, receiver loading and independent power-good faults. |
 | [USB fields](../fields/README.md) | Electrostatic cross sections using the actual board. This does not qualify USB signal integrity or emissions. |

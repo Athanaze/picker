@@ -115,7 +115,9 @@ def new(code,body,lands,marks=()):
     box(x1-.25,y1-.25,x2+.25,y2+.25,'F.CrtYd',.05)
     for m in marks:fp.append(line(*m))
     if code:
-        fp.append(S(':model','${KIPRJMOD}/'+('' if code in (49118551,22464422,22445513,5359261,187562,5155559,587036) else '../../design/')+'lib/3dmodels/C%d.step'%code,S(':offset',S(':xyz',0,0,0)),S(':scale',S(':xyz',1,1,1)),S(':rotate',S(':xyz',0,0,0))))
+        # D8 uses the same SOD-123 envelope and stripe position as the original 12 V zener.
+        envelope = 19077410 if code == 22395569 else code
+        fp.append(S(':model','${KIPRJMOD}/'+('' if code in (49118551,22464422,22445513,5359261,187562,5155559,587036) else '../../design/')+'lib/3dmodels/C%d.step'%envelope,S(':offset',S(':xyz',0,0,0)),S(':scale',S(':xyz',1,1,1)),S(':rotate',S(':xyz',0,0,0))))
     else:
         fp.append(S(':fp_circle',S(':center',0,0),S(':end',3.1,0),S(':stroke',S(':width',.15),S(':type',':default')),S(':fill',':no'),S(':layer','F.SilkS')))
     if code==22445513:ti_rpa(fp)
@@ -179,9 +181,9 @@ new(2564,(-1.85,-5.27,3.2,5.27),[(n,0,(n-2)*2.54,2.5,2,1.3) for n in (1,2,3)],
 # Honor RYHG D6.3 ±0.5, 2.5 pitch, leads Ø0.5 or Ø0.6. Mark pin 1 positive.
 new(48970442,(-3.4,-3.4,3.4,3.4),[(1,-1.25,0,1.75,1.75,1.1),(2,1.25,0,1.75,1.75,1.1)],
     [(-2.75,-1.4,-1.85,-1.4),(-2.3,-1.78,-2.3,-1.14)])
-for code,x,y,p,w,h in [(5359261,5.75,5,4.75,4.10,4.10),(19077567,2.3,1.8,2.59,2.05,2.25),(8598,1.4,.85,1.7,1.2,.95),(19077410,1.425,.90,1.635,.91,1.22),(12891,1.6,.85,1.59,1.48,1.73)]:
+for code,x,y,p,w,h in [(5359261,5.75,5,4.75,4.10,4.10),(19077567,2.3,1.8,2.59,2.05,2.25),(8598,1.4,.85,1.7,1.2,.95),(22395569,1.425,.90,1.635,.91,1.22),(12891,1.6,.85,1.59,1.48,1.73)]:
     marks=[]
-    if code in (19077410,19077567,8598):
+    if code in (22395569,19077567,8598):
         edge=-p-w*.5-.3
         marks=[(edge,-y,edge,y),(edge,-y,-x+.25,-y),(edge,y,-x+.25,y)]
     new(code,(-x,-y,x,y),[(1,-p,0,w,h),(2,p,0,w,h)],marks)

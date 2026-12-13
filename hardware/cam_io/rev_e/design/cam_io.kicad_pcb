@@ -3069,7 +3069,7 @@
 				)
 			)
 		)
-		(property "Value" "BZT52C12"
+		(property "Value" "BZT52B12"
 			(at 0 2.4 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -3105,7 +3105,7 @@
 				)
 			)
 		)
-		(property "MPN" "BZT52C12"
+		(property "MPN" "BZT52B12"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -3117,7 +3117,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C19077410"
+		(property "LCSC" "C22395569"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -5220,7 +5220,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0402BRD072KL"
+		(property "MPN" "TNPW04022K00BEED"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -5232,7 +5232,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C852711"
+		(property "LCSC" "C844262"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -13116,7 +13116,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0402BRD072KL"
+		(property "MPN" "TNPW04022K00BEED"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -13128,7 +13128,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C852711"
+		(property "LCSC" "C844262"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)

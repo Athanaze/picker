@@ -16,6 +16,7 @@ def simulate(case):
     group, name, params = case
     deck = shared.deck(group, name)
     if group == "entry":
+        deck = deck.replace("BZT52C12", "BZT52B12")
         deck = deck.replace("Rfuse jack fused 11m","Rfuse jack fused 5.8m")
         deck = deck.replace("C20 bulk 0 100u","""C20 bulk 0 100u
 Rextra bus extra {bulk_esr}
@@ -57,7 +58,15 @@ def run():
                         f"esr2={b}m esl2={esl2}n bulk2=120u cin={c}u period={period}u on=.75 phase={phase}u")
         else:
             tests = shared.CASES[group].copy()
+            # Supplement the deliberately wide stress envelope with the actual
+            # BZT52B12 limits at the datasheet test current of 5 mA.
+            if group == "gate":
+                for side, vz in (("min", 11.76), ("max", 12.24)):
+                    for r in (2178, 2222):
+                        tests[f"b12_{side}_{r}"] = f"rgate={r} vz={vz} cg=2760p"
             if group == "entry":
+                for side, vz in (("min", 11.76), ("max", 12.24)):
+                    tests["b12_cold_" + side] = tests["cold"].replace("vz=12 ", f"vz={vz} ")
                 tests = {k:v.replace("cin=30u","cin=100u").replace("cin=60u","cin=176u")
                          for k,v in tests.items()}
         with concurrent.futures.ThreadPoolExecutor(3) as pool:

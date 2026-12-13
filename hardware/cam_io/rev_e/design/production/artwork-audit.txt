@@ -14,10 +14,10 @@ HRO TYPE-C-31-D-06A • 16 paste lands, 4 stake slots without paste and 2 locato
 D+ → PC17, D− → PC16, separate 5.1k CC returns, VBUS → U2, ESD, BOOT copper checked.
 Reconstructed from Gerbonara 1.6.3 copper contours, drilled voids and assumed conductive PTH barrels.
 KiCad pad and via centres label the resulting islands. This checks plot geometry, not plating or assembly quality.
-1def8fb463254791b83b4981eee8995a0944a32580da3eed56893cb88b525453 cam_io.kicad_pcb
-a5f0c1dff256c05275660a50df7ca5d5ac58b15ad5173f8533ebece6cf087980 bom_jlcpcb.csv
+856fc7f6c7901499a38ff952e5b1c755ab85ba3c4a3873462f3ccdcfc6b47a65 cam_io.kicad_pcb
+9f50140ed60911a891e370821faa6f2e5833068a00bc1214cc9b638e5f54aa7f bom_jlcpcb.csv
 10f41507953281a5bd760de3a4aad86dbd4dce5be543fa12b7ac1c9a8f8fa3c6 cpl_jlcpcb.csv
-86305d5079189102006b629db0ed18b8d53f8d5072215df293e763e607a480ca order-note.txt
+51325e0e9c74874e04134641f1f0538e3cc65bf5fddfb793817cb887dd298779 order-note.txt
 afd500af14291955f4f75d3d16695a71149fef6ea8d31ad51a9786a01dccb49d plugged-vias.png
 d86289051806bb81fa7d7fb21ec571ae95e73c6a1b2de1828c6610ce27248e79 cam_io_E_gerbers.zip
-dd8d6714daa26aea5857f53874bf215d2a67e1b8aa930df8cc11019983500d8a cam_io_E_JLCPCB.zip
+1ca422c1bf877fda9de031dd757679bbd0980ed4a383ff44e44293a1e57d881a cam_io_E_JLCPCB.zip

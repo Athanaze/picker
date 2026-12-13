@@ -28,10 +28,10 @@ CORNERS = {'bench': (12., .1, 6.99), 'bench_high': (11.4, .2, 7.13),
 JACK, FUSE, FET, FOIL = .050, .010, .030, .010
 R_JB = 17.6  # illustrative effective resistance when three power pads are at the same temperature
 PSI_JB = 17.2  # TI SLVSHH7A section 5.4, TPS56837H
-PARTS = {'J2': 'C5155559', 'F1': 'C187562', 'Q1':'C2564',
+PARTS = {'D8': 'C22395569', 'J2': 'C5155559', 'F1': 'C187562', 'Q1':'C2564',
          'U3': 'C22445513','U4': 'C22445513','L1':'C5359261','L2':'C5359261',
          'C20':'C48970442','C60':'C48970442','J5':'C587036','J6':'C587036',
-         'R30':'C852635','R38':'C852635','R31':'C852711','R39':'C852711'}
+         'R30':'C852635','R38':'C852635','R31':'C844262','R39':'C844262'}
 X5R = tuple(f'C{n}' for n in (22,23,25,26,27,37,38,39,30,31,33,34,35,41,42,43))
 PARTS.update({ref:'C12891' for ref in X5R})
 SHARED = ['power/copper.py', 'power/copper_extract.py', 'fields/extract.py',

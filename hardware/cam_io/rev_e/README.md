@@ -9,6 +9,8 @@
 | [![USB edge and pan and tilt converters](media/assembled.png)](media/assembled.png) | [![12 V power entry, relays and screw terminals](media/ports.png)](media/ports.png) |
 | [![Component locations](media/top.png)](media/top.png) | [![Back with wiring legend](media/back.png)](media/back.png) |
 
+**[Assembly BOM 2](sourcing/README.md#assembly-bom-2)** changes the 12 V gate clamp and two precision feedback resistors. Both 8 A converters, the 8 A input fuse, the four-layer stack and the USB programming circuit are unchanged. The board artwork and component positions are identical to the first Rev E build files. The renders still show the correct layout.
+
 ## What the photos establish
 
 The two servo photos show **S2000ML**, 20 KG and a maximum torque marking of at least 27 kgf·cm. The [matching standalone listing](https://www.rcwarehouse.nl/shop/1939211-surpass-hobby-s2000ml-20kg-7-4v-digital-servo-metal-gear-waterproof-cnc-for-rc-car-models-quadcopter-helicopter-robot-intelligent-robot-arm-6404) distinguishes 20 kgf·cm rated from 27 kgf·cm maximum and lists 7.4 V. [Planet RC](https://planet-rc.ch/sp-860010-11-surpass-brushless-hvservo-20kg-s2000ml-27kg-0-2sec-en/) gives a 4.8–7.4 V range. Treat **7.4 V as a provisional upper limit**. The listings do not establish a continuous torque duty cycle, stall or acceleration current, PWM input characteristics or tolerance for energy returned while braking. The current rating of a bundled motor controller cannot fill those gaps.
@@ -64,7 +66,7 @@ First installation uses BOOT while attaching USB. Routine updates are designed t
 
 [ERC](design/erc.txt) and [DRC](design/drc.txt) report zero violations with no waivers. The [artwork reconstruction](design/production/artwork-audit.txt) found no opens or shorts across 90 nets. The [placement checks](sourcing/README.md) reconcile 137 parts and 368 unique schematic pins. [Nominal fit](design/production/fit.txt) found zero collisions. [USB cross sections](fields/README.md) and the [power simulations](sim/README.md) document the limits of these predictions. The [thermal study](sim/thermal.md) identifies combinations that exceed temperature limits even below the 5 A input ceiling.
 
-The [ranked JLCPCB estimate](sourcing/budget.md) is **$76.46 for two assembled boards** including fabrication of five bare PCBs, or $108.40 for five assembled. Freight, import charges and discounts are excluded. This exceeds the earlier [Swiss planning target](sourcing/README.md#switzerland). The factory package is for review only.
+The [ranked JLCPCB estimate](sourcing/budget.md) is **$75.96 for two assembled boards** ($37.98 each) including fabrication of five bare PCBs, or $108.13 for five assembled ($21.63 each). Freight, import charges and discounts are excluded. This exceeds the earlier [Swiss planning target](sourcing/README.md#switzerland). The factory package is for review only.
 
 ## Reproduce
 

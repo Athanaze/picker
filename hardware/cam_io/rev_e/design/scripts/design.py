@@ -9,7 +9,7 @@ P={49118551:'QSOP-28_WCH_P0.635mm',22464422:'USB_C_HRO_TYPE-C-31-D-06A_Vertical'
    2297:'LED_0805_2012Metric',53151897:'JST_GH_SM02B-GHS-TB_1x02_P1.25mm_Horizontal_JLC',
    5155559:'DC005H',474892:'KF350',49257:'Servo_254',587036:'Molex_22284030',93716:'SRD_A',48970442:'RYHG_D6.3_P2.5',5359261:'L_FXL1050',
    2564:'TO-220AB_Vertical',187562:'Fuse_458',135409:'PPTC_A30_110_P5.1',19077567:'SMB',8598:'SOD123',
-   19077410:'SOD123_BZT52',12891:'C_1206',22445513:'TI_RPA0010A'}
+   22395569:'SOD123_BZT52',12891:'C_1206',22445513:'TI_RPA0010A'}
 def part(ref,x,y,sym,code,nets,val=None):
     code=int(code)
     k='C'+str(code)
@@ -18,7 +18,7 @@ def part(ref,x,y,sym,code,nets,val=None):
     assert all(r['ref']!=ref for r in C)
     C.append(dict(ref=ref,at=(x,y,90 if sym in ['R','C'] else 0),sym=sym,fp=fp,lcsc=k,mpn=mpn[k],value=val or mpn[k],pins=nets))
 def r(n,x,y,val,a,b='GND'):
-    code={'220R':22962,'470R':25117,'1k':11702,'2k2':25879,'4k7':25900,'5k1':25905,'10k':25744,'11k':25950,'100k':25803,'21k3/0.1%':852635,'2k/0.1%':852711,'1k5':25867,'3k3':25890}[val]
+    code={'220R':22962,'470R':25117,'1k':11702,'2k2':25879,'4k7':25900,'5k1':25905,'10k':25744,'11k':25950,'100k':25803,'21k3/0.1%':852635,'2k/0.1%':844262,'1k5':25867,'3k3':25890}[val]
     part('R'+str(n),x,y,'R',code,a+' '+b,val)
 def c(n,x,y,val,a,b='GND'):
     code={'100n':1525,'10n':15195,'1u':52923,'4u7':19666,'100n/50':14663,'22u/25':12891,'150p':1594}[val]
@@ -58,7 +58,7 @@ frame('03     DC power entry  /  common return',214,11,325,49,'Regulated 12 V DC
 part('J2',227,26,'Jack',5155559,'JACK GND GND','DC-005H')
 part('F1',248,26,'Fuse',187562,'JACK FUSED','8A fast')
 part('Q1',272,26,'PMOS_GDS',2564,'GATE FUSED VIN')
-part('D8',284,31,'Zener',19077410,'VIN GATE')
+part('D8',284,31,'Zener',22395569,'VIN GATE')
 r(54,284,36,'2k2','GATE')
 part('D5',304,22,'Diode',19077567,'VIN GND')
 part('C60',304,29,'Polar',48970442,'VIN GND','100u/35')

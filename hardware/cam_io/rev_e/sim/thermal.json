@@ -1,15 +1,15 @@
 {
   "sha256": {
-    "rev_e/design/cam_io.kicad_pcb": "1def8fb463254791b83b4981eee8995a0944a32580da3eed56893cb88b525453",
-    "rev_e/design/production/bom_jlcpcb.csv": "a5f0c1dff256c05275660a50df7ca5d5ac58b15ad5173f8533ebece6cf087980",
-    "rev_e/entry/transients.json": "1bd5dc7f953cfe630cc4b84713973d7446ef24c1c51798f47064b54c1688e057",
-    "rev_e/sim/screen.py": "5181ab76794eefff807d5ea29dd6d4fdfe1693cf9c32f7db478e0d570a75e763",
+    "rev_e/design/cam_io.kicad_pcb": "856fc7f6c7901499a38ff952e5b1c755ab85ba3c4a3873462f3ccdcfc6b47a65",
+    "rev_e/design/production/bom_jlcpcb.csv": "9f50140ed60911a891e370821faa6f2e5833068a00bc1214cc9b638e5f54aa7f",
+    "rev_e/entry/transients.json": "2351bf1d080b5d7aaa980fc91576c04efbe2c6e70e5392f88b4bebb250901aef",
+    "rev_e/sim/screen.py": "4808d04dd8f1cd6a2319be9f38b94da665e2f9475457a31f201ca36882208e55",
     "sim/power/copper.py": "7919514986bb4f64fcec3e870520dd810766812b1c3d6c05c32436cf8b287f16",
     "sim/power/copper_extract.py": "3236f1dabe157b02df1e8fe6404cd40612582224d5cfa1e658c596ceb98da51c",
     "sim/fields/extract.py": "36974b4f776238b1d1e01d634fd417568b6882d9fc5dfcf5b4428e1dde56f68a",
     "sim/thermal/thermal.py": "b8285d21ee2bc64dad2935237a7062c6feaaf77257197cbeb78d5dbffc9c305e",
     "sim/thermal/extract.py": "317c4add0b3efb88b5cbc311b2e583f605773a25270b80dee4bc66e17a6bfc41",
-    "rev_e/sim/copper.json": "0e1d679fb5f4ddcc8d352b1c065de1f6dba470ab230e04fb3e905ab28b02d0a8"
+    "rev_e/sim/copper.json": "c9821d8af18a0a56810c2fb32de273b4428f76fe346828eda7d0ef2d5d025d8d"
   },
   "0.125": {
     "1A_off_90": {

@@ -69,6 +69,31 @@ class Checks(unittest.TestCase):
                 altered["C49118551"][k] = value
                 audit(self.bom, altered, self.lands)
 
+    def test_assembly_bom_2(self):
+        # Keep the supplier patterns, approved order codes and full MPNs paired.
+        for code, mpn, refs, x, width, height in [
+            ("C22395569", "BZT52B12", ["D8"], 1.6351, .91, 1.22),
+            ("C844262", "TNPW04022K00BEED", ["R31", "R39"], .4328, .5657, .54),
+        ]:
+            with self.subTest(code=code):
+                self.assertEqual(self.bom[code]["mpn"], mpn)
+                self.assertCountEqual(self.bom[code]["refs"], refs)
+                self.assertCountEqual(self.lands[code]["pads"], [
+                    ["1", -x, 0., width, height], ["2", x, 0., width, height]])
+
+    def test_reject_power_substitutions(self):
+        for ref, code in [
+            ("R31", "C844262"), ("R39", "C844262"), ("D8", "C22395569"),
+            ("F1", "C187562"), ("U3", "C22445513"), ("U4", "C22445513"),
+            ("L1", "C5359261"), ("L2", "C5359261"),
+        ]:
+            with self.subTest(ref=ref):
+                altered = copy.deepcopy(self.bom)
+                altered[code]["refs"].remove(ref)
+                altered["C25900"]["refs"].append(ref)
+                with self.assertRaisesRegex(ValueError, f"{ref}: expected {code}"):
+                    audit(altered, self.parts, self.lands)
+
     def test_factory_process_and_joints(self):
         altered = copy.deepcopy(self.parts)
         altered["C22464422"]["process"] = "Wave Soldering"
@@ -110,7 +135,8 @@ class Checks(unittest.TestCase):
             ("Q1", "2", "VIN"), ("Q1", "3", "FUSED"), ("D8", "1", "GATE"),
             ("U1", "3", "USB_DM"), ("R3", "2", "GND"), ("U1", "7", "+3V3"),
             ("F2", "2", "AUX2"), ("F3", "2", "AUX1"),
-            ("C20", "1", "GND"), ("R54", "1", "GND"),
+            ("C20", "1", "GND"), ("R54", "1", "GND"), ("D8", "2", "VIN"),
+            ("R31", "1", "FB2"), ("R39", "1", "FB1"),
         ]:
             with self.subTest(ref=ref, pin=pin), self.assertRaisesRegex(ValueError, ref):
                 function_checks({**nets, (ref, pin): wrong})

@@ -30,7 +30,9 @@ For [Cjiang FXL1050-4R7-M, C5359261](https://jlcpcb.com/partdetail/6172037-FXL10
 
 ## Setpoint, startup and supervision
 
-The [21.3 kΩ](https://jlcpcb.com/partdetail/YAGEO-RT0402BRD0721K3L/C852635) and [2 kΩ](https://jlcpcb.com/partdetail/YAGEO-RT0402BRD072KL/C852711) Yageo RT resistors are 0.1%, 25 ppm/°C. For each resistor let `e = 0.001 + |ΔT| × TCR`. Evaluate `V = VFB × (1 + Rtop/Rbottom)` with opposite resistance deviations and VFB at the corresponding extreme. TI specifies 0.591–0.609 V over junction temperature in a 5 V continuous conduction test. Applying that interval to these targets is a screening assumption. The bounds omit ground offset, FB bias, ageing, switching ripple and light-load behaviour.
+R30 and R38 use the [Yageo 21.3 kΩ](https://jlcpcb.com/partdetail/YAGEO-RT0402BRD0721K3L/C852635) upper resistor. R31 and R39 use the [Vishay 2.00 kΩ](https://jlcpcb.com/partdetail/VishayIntertech-TNPW04022K00BEED/C844262) lower resistor. Both specify 0.1% and 25 ppm/°C. At 0.609 V, each lower resistor dissipates less than 0.187 mW even with a −0.25% resistance shift. The [TNPW0402 data sheet](https://www.vishay.com/docs/28758/tnpw_e3.pdf) lists 63 mW at 70 °C in standard mode.
+
+For each resistor let `e = 0.001 + |ΔT| × TCR`. Evaluate `V = VFB × (1 + Rtop/Rbottom)` with opposite resistance deviations and VFB at the corresponding extreme. TI specifies 0.591–0.609 V over junction temperature in a 5 V continuous conduction test. Applying that interval to these targets is a screening assumption. The bounds omit ground offset, FB bias, ageing, switching ripple and light-load behaviour.
 
 | Divider | Nominal | With resistor tolerance at 25 °C | With ±60 °C resistor drift from 25 °C |
 |---|---:|---:|---:|

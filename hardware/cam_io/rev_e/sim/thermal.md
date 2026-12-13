@@ -6,7 +6,7 @@ The fitted 21.3 kΩ and 2.00 kΩ dividers target 6.99 V at each feedback point. 
 
 <!-- begin figures -->
 
-KiCad 10.0.6, board SHA-256 `1def8fb463254791b83b4981eee8995a0944a32580da3eed56893cb88b525453`. The saved copper has 340 plated holes including vias.
+KiCad 10.0.6, board SHA-256 `856fc7f6c7901499a38ff952e5b1c755ab85ba3c4a3873462f3ccdcfc6b47a65`. The saved copper has 340 plated holes including vias.
 
 ### Combined loads at 30 °C
 

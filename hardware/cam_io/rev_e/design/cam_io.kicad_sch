@@ -11921,7 +11921,7 @@
 				)
 			)
 		)
-		(property "Value" "BZT52C12"
+		(property "Value" "BZT52B12"
 			(at 721.36 74.549 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11964,7 +11964,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C19077410"
+		(property "LCSC" "C22395569"
 			(at 721.36 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -11975,7 +11975,7 @@
 				)
 			)
 		)
-		(property "MPN" "BZT52C12"
+		(property "MPN" "BZT52B12"
 			(at 721.36 78.74 0)
 			(hide yes)
 			(show_name no)
@@ -15072,7 +15072,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C852711"
+		(property "LCSC" "C844262"
 			(at 172.72 317.5 0)
 			(hide yes)
 			(show_name no)
@@ -15083,7 +15083,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0402BRD072KL"
+		(property "MPN" "TNPW04022K00BEED"
 			(at 172.72 317.5 0)
 			(hide yes)
 			(show_name no)
@@ -19252,7 +19252,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C852711"
+		(property "LCSC" "C844262"
 			(at 172.72 477.52 0)
 			(hide yes)
 			(show_name no)
@@ -19263,7 +19263,7 @@
 				)
 			)
 		)
-		(property "MPN" "RT0402BRD072KL"
+		(property "MPN" "TNPW04022K00BEED"
 			(at 172.72 477.52 0)
 			(hide yes)
 			(show_name no)

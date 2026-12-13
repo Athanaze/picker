@@ -179,7 +179,7 @@ def compare(ref, code, footprint, pkg, origin, pose):
                       and find(pad, "drill")[1:] == [1.2] and pad[2] == "thru_hole"
                       and set(find(pad, "layers")[1:]) == {"*.Cu", "*.Mask"},
                       f"{ref}.{n}: A30-110 lead or ring mismatch")
-            if code in ("C2564", "C48970442", "C19077410"):
+            if code in ("C2564", "C48970442", "C22395569"):
                 check(delta < .001 and find(pad, "size")[1:] == [w, h],
                       f"{ref}.{n}: land differs from supplier")
             check(bool(find(pad, "drill")) == (i in drills), f"{ref}.{n}: mounting type")

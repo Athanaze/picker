@@ -53,7 +53,7 @@ def check_design():
         expect(f"U{3+i}", "C22445513", f"- FB{n} GND PWR{n} SS{n} SW{n} BST{n} VIN GND MODE{n}")
         expect(f"J{5+i}", "C587036", f"GND {rail} PWM{n}")
         for k, (code, nodes) in enumerate([
-                ("C852635", f"{rail} FB{n}"), ("C852711", f"FB{n} GND"),
+                ("C852635", f"{rail} FB{n}"), ("C844262", f"FB{n} GND"),
                 ("C25879", f"{axis} BASE{n}"), ("C25744", f"BASE{n} GND"),
                 ("C25900", f"{rail} INV{n}"), ("C25867", f"{rail} SIG{n}"),
                 ("C25890", f"SIG{n} GND"), ("C22962", f"SIG{n} PWM{n}")]):
