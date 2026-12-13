@@ -16,7 +16,9 @@ def ring(shape):
 
 def extract(path):
     board = pcb.LoadBoard(str(path))
-    layers = {pcb.F_Cu:'F', pcb.B_Cu:'B'}
+    if board.GetCopperLayerCount() != 4:
+        raise ValueError("Rev C requires four copper layers and two internal references")
+    layers = {pcb.F_Cu:'F', pcb.In1_Cu:'I1', pcb.In2_Cu:'I2', pcb.B_Cu:'B'}
     tracks = board.Tracks()
     zones = [z for z in board.Zones() if not z.GetIsRuleArea()]
     refill = any(z.GetFilledPolysList(l).OutlineCount()==0

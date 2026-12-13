@@ -1,0 +1,26 @@
+Camera arm USB controller   /   Rev C   /   Prototype
+
+Use cam_io_C_gerbers.zip for fabrication, intact.
+Use bom_jlcpcb.csv and cpl_jlcpcb.csv for top-side Economic assembly.
+Attach plugged-vias.png as a reference image with the following note.
+
+Plug all 299 diameter 0.300 mm vias with solder mask ink and cover both sides.
+Keep all 58 plated component holes and slots open, including the four USB-C
+shell slots. Leave all nine unplated holes open. Do not change the outline,
+tooling holes or USB locators. Please confirm J1 contact alignment and solder
+all four of its shell stakes in addition to its 16 surface contacts.
+
+Before paying
+* Check 98 x 96 mm, four layers, JLC04161H-7628, 1.6 mm FR-4. No controlled
+  impedance service. Outer copper 1 oz, inner copper 0.5 oz, both inner
+  layers ground. Green solder mask, white legend, lead-free OSP.
+* Confirm Plugged via covering and the three existing tooling holes.
+* Confirm lead-free assembly including all 19 through-hole parts, F2/F3
+  staggered leads and J1 USB4145-03-0230-C shell joints.
+* Check 36 part codes and 134 placements. Verify pin 1 and polarity in the
+  placement preview. Resolve any substitutions or changes before payment.
+* Check the delivered price including shipping and taxes. The estimate
+  assumes five bare boards with two selected for full assembly.
+
+Order checklist and first power-up
+https://github.com/Athanaze/picker/blob/main/hardware/cam_io/BRINGUP.md

@@ -1,0 +1,83 @@
+Camera arm dual cold start, shared 12 V feed, both accessory relays open
+.include model.lib
+.param vs=12 rise=2m lead=.08 ind=1u bulk_esr=.038 rgate=2.2k vz=12 vth=3 cg=2760p
+* No current limiting applied to the source. Hot insertion is a stress case.
+Vsource supply 0 PWL(0 0 10u 0 {10u+rise} {vs})
+Rsource supply lead {lead}
+Llead lead plug {ind}
+Rjack plug jack 20m
+Rfuse jack fused 11m
+* IRF4905PbF body diode, bidirectional channel with smooth turn-on.
+* Drive normalized to 20 mohm at |Vgs|=10 V. vth spans 2 to 4 V.
+* The clamp at unity avoids extrapolating a lower resistance at larger drive.
+Dbody fused bus pm_body
+.model pm_body D(Is=1u N=1.4 Rs=.024 Cjo=760p)
+Bq fused bus I={V(fused,bus)*min(1,max(0,(V(bus,gate)-vth)/(10-vth)))/.020}
+* Ciss-Crss and Crss at |Vds|=25 V. Also exercise increased effective Cgs.
+Cgs gate bus {cg}
+Cgd gate fused 640p
+* BZT52C12, cathode at source. BV is the knee intercept for 25 ohms at 5 mA.
+R54 gate 0 {rgate}
+D8 gate bus gate_clamp
+.model gate_clamp D(Is=1n N=1.5 Rs=25 Bv={vz-.125} Ibv=5m Cjo=100p)
+* D5 nominal upper knee and slope to its 21.5 V, 27.91 A clamp point.
+Btvs bus 0 I={max(0,V(bus)-15.9)/.2006}
+Dneg 0 bus pm_body
+Rbulk bus leg {bulk_esr}
+Lbulk leg bulk 10n
+C20 bulk 0 100u
+Roff bus 0 100k
+
+Rfeed1 bus v1 10m
+Rin1 v1 c1 3m
+Cin1 c1 0 15.1u
+X1 boot1 en1 0 sw1 v1 fb1 TPS54302_TRANS PARAMS: STEADY_STATE=0
+Cboot1 boot1 sw1 100n
+Csw1 sw1 0 100p
+L1 sw1 lout1 10u
+Rdc1 lout1 rail1 57m
+Rtop1 rail1 fb1 100k
+Rbot1 fb1 0 11k
+Cff1 rail1 fb1 68p
+Resr1 rail1 cap1 3m
+Cout1 cap1 0 43u
+Rload1 rail1 0 12
+
+Rfeed2 bus v2 10m
+Rin2 v2 c2 3m
+Cin2 c2 0 15.1u
+X2 boot2 en2 0 sw2 v2 fb2 TPS54302_TRANS PARAMS: STEADY_STATE=0
+Cboot2 boot2 sw2 100n
+Csw2 sw2 0 100p
+L2 sw2 lout2 10u
+Rdc2 lout2 rail2 57m
+Rtop2 rail2 fb2 100k
+Rbot2 fb2 0 11k
+Cff2 rail2 fb2 68p
+Resr2 rail2 cap2 3m
+Cout2 cap2 0 43u
+Rload2 rail2 0 12
+
+.ic v(en1)=0 v(en2)=0
+.include options.inc
+.save v(bus) v(rail1) v(rail2) i(L1) i(L2) i(Llead) i(Lbulk)
+.tran 50n 7m 0 20n uic
+.meas tran bus_max MAX v(bus) FROM=0 TO=7m
+.meas tran bus_min_after_ramp MIN v(bus) FROM=2.1m TO=7m
+.meas tran line_peak MAX i(Llead) FROM=0 TO=7m
+.meas tran line_end_avg AVG i(Llead) FROM=6.5m TO=7m
+.meas tran bulk_peak MAX i(Lbulk) FROM=0 TO=7m
+.meas tran bulk_min MIN i(Lbulk) FROM=0 TO=7m
+.meas tran rise1 WHEN v(rail1)=5.4 RISE=1
+.meas tran high1 MAX v(rail1) FROM=0 TO=7m
+.meas tran il_peak1 MAX i(L1) FROM=0 TO=7m
+.meas tran avg1 AVG v(rail1) FROM=6.5m TO=7m
+.meas tran pp1 PP v(rail1) FROM=6.5m TO=7m
+.meas tran min1 MIN v(rail1) FROM=6.5m TO=7m
+.meas tran rise2 WHEN v(rail2)=5.4 RISE=1
+.meas tran high2 MAX v(rail2) FROM=0 TO=7m
+.meas tran il_peak2 MAX i(L2) FROM=0 TO=7m
+.meas tran avg2 AVG v(rail2) FROM=6.5m TO=7m
+.meas tran pp2 PP v(rail2) FROM=6.5m TO=7m
+.meas tran min2 MIN v(rail2) FROM=6.5m TO=7m
+.end

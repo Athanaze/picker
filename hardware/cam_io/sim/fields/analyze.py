@@ -84,6 +84,10 @@ def lengths(g):
 def merge_copper(g):
     shapes = defaultdict(list)
     for layer,name,outer,holes in g['copper']:
+        # The near reference is In1.Cu. Do not project the rear trace or
+        # In2.Cu into a fictitious conductor underneath the top pair.
+        if layer not in ('F','I1'):
+            continue
         item = Polygon(outer,holes)
         if not item.is_valid:
             item = item.buffer(0)  # remove zero-width slits in KiCad pours
@@ -112,7 +116,7 @@ def section(copper,center,n):
 
 
 def modeled(cuts,omit=False,etch=0.):
-    layers = {'F':[], 'B':[]}
+    layers = {'F':[], 'I1':[]}
     # Optional etch perturbation changes each side of both signal conductors.
     for layer,name,a,b in cuts:
         if name in PAIR:
@@ -123,7 +127,7 @@ def modeled(cuts,omit=False,etch=0.):
         else:
             continue
         layers[layer].append((a,b,i))
-    return sorted(layers['F']),sorted(layers['B'])
+    return sorted(layers['F']),sorted(layers['I1'])
 
 
 def analytic_test():
@@ -197,8 +201,8 @@ def run(board,output):
     end = start+t*length
     print(f'Parallel {length:.3f} mm at {pitch:.4f} pitch from {start} to {end}',flush=True)
     traces = unary_union([LineString([a,b]).buffer(w/2) for _,a,b,w in g['usb']])
-    missing = traces.difference(copper['B','GND'])
-    plane_coverage = 100*traces.intersection(copper['B','GND']).area/traces.area
+    missing = traces.difference(copper['I1','GND'])
+    plane_coverage = 100*traces.intersection(copper['I1','GND']).area/traces.area
     runs = []
     for span,origin,axis,normal,pitch_s,wp,wm in pairs:
         sections = []
@@ -226,14 +230,14 @@ def run(board,output):
     assert delta<2, 'refine the grid'
     cases = [
         ('Nominal',{}),
-        ('FR-4 Dk 4.1',dict(er=4.1)),
-        ('FR-4 Dk 4.8',dict(er=4.8)),
-        ('Finished 1.44 mm',dict(core=1.35)),
-        ('Finished 1.76 mm',dict(core=1.67)),
-        ('Cu 30 µm',dict(copper=.030, core=1.52)),
-        ('Cu 40.64 µm, mask 15.24/30.48 µm',dict(copper=.04064,mask=.01524,gap_mask=.03048,core=1.48824)),
-        ('Mask 5/20 µm',dict(mask=.005,gap_mask=.020,core=1.52)),
-        ('Mask 15/40 µm',dict(mask=.015,gap_mask=.040,core=1.50)),
+        ('Prepreg Dk 4.1',dict(er=4.1)),
+        ('Prepreg Dk 4.8',dict(er=4.8)),
+        ('Prepreg 189.4 µm',dict(core=.1894)),
+        ('Prepreg 231.4 µm',dict(core=.2314)),
+        ('Cu 30 µm',dict(copper=.030)),
+        ('Cu 40.64 µm, mask 15.24/30.48 µm',dict(copper=.04064,mask=.01524,gap_mask=.03048)),
+        ('Mask 5/20 µm',dict(mask=.005,gap_mask=.020)),
+        ('Mask 15/40 µm',dict(mask=.015,gap_mask=.040)),
         ('Signal width −30 µm',dict(etch=-.015)),
         ('Signal width +30 µm',dict(etch=.015)),
         ('Other nets removed',dict(omit=True)),
@@ -246,6 +250,8 @@ def run(board,output):
         results.append((name,r))
     nognd=strip([item for item in top if item[2]],bottom)
     results.append(('All top returns removed',nognd))
+    if not 81 <= fine["Z"] <= 99 or not 81 <= np.mean([r["Z"] for _,_,_,r in samples]) <= 99:
+        raise ValueError("USB main run outside 90 Ω ±10% design window")
     output.mkdir(exist_ok=True,parents=True)
     figure(mesh,[(pair[0],[(d,r['Z']) for d,_,_,r in run])
                  for pair,run in zip(pairs,runs)],output/'section.png')
@@ -260,7 +266,7 @@ def run(board,output):
         row(f'The longest parallel F.Cu overlap runs **{length:.3f} mm** from '
             f'({start[0]:.3f}, {start[1]:.3f}) to ({end[0]:.3f}, {end[1]:.3f}) mm. '
             f'D+ / D− widths are {w_p:.3f} / {w_m:.3f} mm with a {pitch-(w_p+w_m)/2:.3f} mm edge gap. '
-            f'B.Cu ground underlies {plane_coverage:.2f}% of the plan area of the front USB tracks, including branches.')
+            f'In1.Cu ground underlies {plane_coverage:.2f}% of the plan area of the front USB tracks, including branches.')
         row()
         if missing.area>.0001:
             x0,y0,x1,y1 = missing.bounds
@@ -323,7 +329,7 @@ def run(board,output):
         row('| --- | --- | ---: | ---: |')
         for layer,name,a,b in sorted(cuts,key=lambda x:(x[0],x[2])):
             if b>-6 and a<6:
-                row(f'| {layer}.Cu | {name or "Unassigned"} | {max(a,-6.):.4f} | {min(b,6.):.4f} |')
+                row(f'| {layer.replace("I1","In1")}.Cu | {name or "Unassigned"} | {max(a,-6.):.4f} | {min(b,6.):.4f} |')
         row()
         row('## Numerical checks')
         row()

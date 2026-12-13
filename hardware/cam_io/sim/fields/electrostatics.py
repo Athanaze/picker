@@ -40,12 +40,13 @@ def solve(x, y, dielectric, label):
     return matrix, ((u[:,0]-u[:,1])/2).reshape(label.shape)
 
 
-def strip(top, bottom, h=.01, core=1.51, copper=.035, mask=.010, gap_mask=.030,
-          er=4.5, boundary=6., field=False):
+def strip(top, bottom, h=.01, core=.2104, copper=.035, mask=.010, gap_mask=.030,
+          er=4.4, boundary=6., field=False):
     """Each layer contains transverse intervals (left, right, label)."""
     x = axis([round(p,5) for a,b,i in top+bottom for p in (a,b)
               if -boundary < p < boundary] + [-boundary,boundary], h)
-    y = axis([-(boundary+core), -core-copper-mask, -core-copper, -core,
+    inner = .0152
+    y = axis([-(boundary+core), -core-inner, -core,
               0., gap_mask, copper, copper+mask, boundary], h)
     X,Y = np.meshgrid(x,y)
     label = np.full(X.shape,-1)
@@ -54,11 +55,11 @@ def strip(top, bottom, h=.01, core=1.51, copper=.035, mask=.010, gap_mask=.030,
     medium = np.ones((len(y)-1,len(x)-1))
     medium[(ymid[:,0]>-core)&(ymid[:,0]<0),:] = er
     medium[(ymid[:,0]>=0)&(ymid[:,0]<gap_mask),:] = 3.8
-    medium[(ymid[:,0]<-core)&(ymid[:,0]>-core-copper-mask),:] = 3.8
-    for layer,base in ((top,0.),(bottom,-core-copper)):
+    medium[ymid[:,0] < -core,:] = 4.5
+    for layer,base in ((top,0.),(bottom,-core-inner)):
         for a,b,k in layer:
             a,b = round(a,5),round(b,5)
-            where = (X>=a)&(X<=b)&(Y>=base-1e-9)&(Y<=base+copper+1e-9)
+            where = (X>=a)&(X<=b)&(Y>=base-1e-9)&(Y<=base+(copper if layer is top else inner)+1e-9)
             label[where] = k
             if layer is top:
                 medium[(xmid>a)&(xmid<b)&(ymid>0)&(ymid<copper+mask)] = 3.8

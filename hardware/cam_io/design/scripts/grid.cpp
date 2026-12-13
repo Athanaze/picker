@@ -14,7 +14,8 @@ double sq(double a){return a*a;}
 void stamp(Obstacle o,string net,double radius){
     auto [q,l,x,y,u,v,r,kind]=o;
     bool own=q==net;
-    double limit=.17+r+radius,vlim=.465+r;
+    // Keep plugged via centres 0.15 + 0.35 + 0.015 mm from exposed pads.
+    double limit=.17+r+radius,vlim=(kind?.515:.465)+r;
     int minx=max(0,(int)floor(10*(min(x,u)-vlim))),miny=max(0,(int)floor(10*(min(y,v)-vlim)));
     int maxx=min(W-1,(int)ceil(10*(max(x,u)+vlim))),maxy=min(W-1,(int)ceil(10*(max(y,v)+vlim)));
     for(int j=miny;j<=maxy;j++)for(int i=minx;i<=maxx;i++){

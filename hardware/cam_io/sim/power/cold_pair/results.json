@@ -1,0 +1,76 @@
+{
+  "published": {
+    "sha256": "a341bdc4abacb290dedb007525b2caf03627477207c8afc27b09e88a9b45599f",
+    "status": "interrupted"
+  },
+  "gear": {
+    "sha256": "112485bccdbc7e4948426655fd4df1e1d8a01a1204f4e69eaccc58f314f7fdf9",
+    "status": "interrupted"
+  },
+  "gear_shunt": {
+    "sha256": "b82b82f440ca702371db7ca077dd6884c33c59f600a9a0dd5ad807f6e7199d75",
+    "status": "interrupted"
+  },
+  "trap_damped": {
+    "sha256": "7e738a3b5782f889d9147d33d31d4ecf9ce19f44e22a58389e8db8fab29468f4",
+    "status": "interrupted"
+  },
+  "trap_strong": {
+    "sha256": "e545b9aefa43149daa0462b90ffc9a933e8cc80160b7175fac4c5f46f8dac268",
+    "status": "interrupted"
+  },
+  "trapezoid": {
+    "sha256": "5d04958552202290ec7fcd93e5641a727a664b038c071ef44dbb29efa0846ef5",
+    "status": "interrupted"
+  },
+  "trap_klu": {
+    "sha256": "b53603354fb634f036e8da985a560dfd60a277fc99f48cd56cd7cb5fa6f85850",
+    "status": "interrupted"
+  },
+  "gear_klu": {
+    "sha256": "93b2851adc9604b01d75c4d2c367761a0acf32372fb7d1243cd90518b27a69b8",
+    "status": "interrupted"
+  },
+  "sweep_trap": {
+    "sha256": "076b7281b457d455c992d9b1ace123901fe3e7b9b05b0de5a07f4c1407080ade",
+    "status": "timestep failure"
+  },
+  "sweep_gear": {
+    "sha256": "392ea0f5804efeef1d060f22b8997b2b0793df8cc15873de47c48553bea8ceb3",
+    "status": "completed",
+    "integration_s": {
+      "avg1": [
+        0.0065,
+        0.007
+      ],
+      "avg2": [
+        0.0065,
+        0.007
+      ],
+      "line_end_avg": [
+        0.0065,
+        0.007
+      ]
+    },
+    "measurements": {
+      "bus_max": 11.9978,
+      "bus_min_after_ramp": 11.8847,
+      "line_peak": 1.29482,
+      "line_end_avg": 0.531417,
+      "bulk_peak": 0.994358,
+      "bulk_min": -0.738346,
+      "rise1": 0.00596384,
+      "high1": 6.08293,
+      "il_peak1": 1.21037,
+      "avg1": 6.03862,
+      "pp1": 0.164561,
+      "min1": 5.91837,
+      "rise2": 0.00596384,
+      "high2": 6.08293,
+      "il_peak2": 1.21037,
+      "avg2": 6.03862,
+      "pp2": 0.164561,
+      "min2": 5.91837
+    }
+  }
+}

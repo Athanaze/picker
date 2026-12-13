@@ -267,7 +267,7 @@ class Board:
 
     def write(self, path, title_block, thickness=1.6, aux_origin=(0, 0)):
         layers = S(":layers",
-                   S(0, "F.Cu", ":signal"), S(2, "B.Cu", ":signal"),
+                   S(0, "F.Cu", ":signal"), S(4, "In1.Cu", ":power"), S(6, "In2.Cu", ":power"), S(2, "B.Cu", ":signal"),
                    S(9, "F.Adhes", ":user", "F.Adhesive"), S(11, "B.Adhes", ":user", "B.Adhesive"),
                    S(13, "F.Paste", ":user"), S(15, "B.Paste", ":user"),
                    S(5, "F.SilkS", ":user", "F.Silkscreen"), S(7, "B.SilkS", ":user", "B.Silkscreen"),
@@ -277,19 +277,25 @@ class Board:
                    S(25, "Edge.Cuts", ":user"), S(27, "Margin", ":user"),
                    S(31, "F.CrtYd", ":user", "F.Courtyard"), S(29, "B.CrtYd", ":user", "B.Courtyard"),
                    S(35, "F.Fab", ":user"), S(33, "B.Fab", ":user"))
-        diel = thickness - 2 * 0.035 - 2 * 0.01
+        # JLC04161H-7628. The finished stack is nominally 1.6 mm.
+        def insulator(i,kind,h,dk):
+            return S(":layer", f"dielectric {i}", S(":type",kind), S(":thickness",h),
+                     S(":material","FR4"), S(":epsilon_r",dk), S(":loss_tangent",.02))
         stack = S(":stackup",
                   S(":layer", "F.SilkS", S(":type", "Top Silk Screen"), S(":color", "White")),
                   S(":layer", "F.Paste", S(":type", "Top Solder Paste")),
                   S(":layer", "F.Mask", S(":type", "Top Solder Mask"), S(":color", "Green"), S(":thickness", 0.01)),
                   S(":layer", "F.Cu", S(":type", "copper"), S(":thickness", 0.035)),
-                  S(":layer", "dielectric 1", S(":type", "core"), S(":thickness", r4(diel)), S(":material", "FR4"),
-                    S(":epsilon_r", 4.5), S(":loss_tangent", 0.02)),
+                  insulator(1,"prepreg",.2104,4.4),
+                  S(":layer", "In1.Cu", S(":type","copper"), S(":thickness",.0152)),
+                  insulator(2,"core",1.065,4.5),
+                  S(":layer", "In2.Cu", S(":type","copper"), S(":thickness",.0152)),
+                  insulator(3,"prepreg",.2104,4.4),
                   S(":layer", "B.Cu", S(":type", "copper"), S(":thickness", 0.035)),
                   S(":layer", "B.Mask", S(":type", "Bottom Solder Mask"), S(":color", "Green"), S(":thickness", 0.01)),
                   S(":layer", "B.Paste", S(":type", "Bottom Solder Paste")),
                   S(":layer", "B.SilkS", S(":type", "Bottom Silk Screen"), S(":color", "White")),
-                  S(":copper_finish", "HAL lead-free"), S(":dielectric_constraints", ":no"))
+                  S(":copper_finish", "OSP"), S(":dielectric_constraints", ":no"))
         setup = S(":setup", stack, S(":pad_to_mask_clearance", 0), S(":allow_soldermask_bridges_in_footprints", ":no"),
                   S(":tenting", S(":front", ":yes"), S(":back", ":yes")),
                   S(":aux_axis_origin", r4(aux_origin[0]), r4(aux_origin[1])),

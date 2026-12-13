@@ -1,4 +1,5 @@
 """Reference problems for the DC grid. Run with the copper solver environment."""
+import math
 import unittest
 
 import copper
@@ -12,6 +13,24 @@ def fixture():
         "holes": [],
         "pads": {"A": ("line", (.05, .10), .10), "B": ("line", (9.95, .10), .10)},
     }
+
+
+def four_layer_fixture(bridge):
+    # Two drills, with a single ring cell per layer and terminal. The chosen
+    # layer alone carries a nine-square strip between those cells. The other
+    # layers have isolated annuli, so their extra barrel segments draw zero.
+    data = {
+        "copper": [], "thickness": 1.6,
+        "holes": [("line", (.05, .05), .1, .1, "A"),
+                  ("line", (1.15, .05), .1, .1, "B")],
+        "pads": {"A": ("line", (.05, .05), .2), "B": ("line", (1.15, .05), .2)},
+    }
+    for layer in ("F", "I1", "I2", "B"):
+        pieces = [(0, 1.2)] if layer == bridge else [(0, .2), (1, 1.2)]
+        for left, right in pieces:
+            data["copper"].append((layer, "line", [(left, 0), (right, 0),
+                                                   (right, .1), (left, .1)], []))
+    return data
 
 
 class GridTests(unittest.TestCase):
@@ -40,6 +59,29 @@ class GridTests(unittest.TestCase):
         self.assertAlmostEqual(result["mV"]["A"] - result["mV"]["B"], result["loss_mW"], delta=.001)
         data["holes"].pop()
         with self.assertRaisesRegex(ValueError, "Disconnected"):
+            copper.solve(data, "line", {"A": 1, "B": -1}, .1)
+
+    def test_four_layer_sheet_and_barrel(self):
+        # The same current must traverse the right number of vertical
+        # segments at each end of a bridge on each possible copper layer.
+        for layer, depth, foil in (("F", 0, 30), ("I1", .2355, 15.2),
+                                   ("I2", 1.3157, 15.2), ("B", 1.5512, 30)):
+            with self.subTest(layer=layer):
+                data = four_layer_fixture(layer)
+                r = copper.solve(data, "line", {"A": 1, "B": -1}, .1)
+                strip = 9 * copper.RHO / (foil * 1e-6)
+                walls = 2 * depth * copper.RHO / (math.pi * .1 * copper.PLATING)
+                self.assertAlmostEqual(-r["mV"]["B"], (strip + walls)*1e3, places=4)
+                self.assertAlmostEqual(r["loss_mW"], (strip + walls)*1e3, places=3)
+
+    def test_four_layer_isolated_annuli(self):
+        with self.assertRaisesRegex(ValueError, "Disconnected"):
+            copper.solve(four_layer_fixture(None), "line", {"A": 1, "B": -1}, .1)
+
+    def test_incomplete_stack(self):
+        data = four_layer_fixture("I1")
+        data["copper"] = [p for p in data["copper"] if p[0] != "I2"]
+        with self.assertRaisesRegex(ValueError, "incomplete copper stack"):
             copper.solve(data, "line", {"A": 1, "B": -1}, .1)
 
     def test_strip(self):

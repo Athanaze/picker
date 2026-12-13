@@ -1,4 +1,4 @@
-"""Camera controller, Rev B. Sheet coordinates in 100 mil units, local labels per terminal."""
+"""Camera controller, Rev C. Sheet coordinates in 100 mil units, local labels per terminal."""
 from pathlib import Path
 import csv,json,collections
 G=2.54
@@ -8,7 +8,7 @@ P={80488:'LQFP-48_7x7mm_P0.5mm',5291559:'USB_C_GCT_USB4145-03-0230-C_Vertical',
    318884:'SW_Push_1P1T_XKB_TS-1187A',5446:'SOT-23-3',20526:'SOT-23-3',7420376:'SOT-23-6',
    2297:'LED_0805_2012Metric',53151897:'JST_GH_SM02B-GHS-TB_1x02_P1.25mm_Horizontal_JLC',
    381116:'DC005',474892:'KF350',49257:'Servo_254',93716:'SRD_A',48970442:'RYHG_D6.3_P2.5',2983092:'L_0605',
-   2564:'TO-220AB_Vertical',57525:'Fuse_1206',910830:'PPTC_1206',19077567:'SMB',8598:'SOD123',
+   2564:'TO-220AB_Vertical',57525:'Fuse_1206',135409:'PPTC_A30_110_P5.1',19077567:'SMB',8598:'SOD123',
    19077410:'SOD123_BZT52',12891:'C_1206',311983:'TPS_DDC'}
 def part(ref,x,y,sym,code,nets,val=None):
     code=int(code)
@@ -71,7 +71,7 @@ for i,axis in enumerate(('PAN','TILT')):
     j=str(i+1);v=axis+'6'; y=65+32*i;low='COIL'+j;b='RB'+j;p='AUX'+j;out='OUT'+j
     r(22+i*2,226,y,'470R','REL'+j,b);r(23+i*2,226,y+9,'10k',b);npn(2+i,246,y,b,low)
     part('D'+str(6+i),268,y,'Diode',8598,'VIN '+low,'B5819W')
-    part('F'+str(2+i),267,y+10,'Fuse',910830,'VIN '+p,'PPTC 1A')
+    part('F'+str(2+i),267,y+10,'Fuse',135409,'VIN '+p,'PPTC 1.1A')
     part('K'+j,290,y,'Relay',93716,f'{out} {low} {p} VIN','SRD-12V-A')
     part('J'+str(3+i),314,y,'Terminal',474892,out+' GND','12V '+j)
     y=139+16*i;b='PWR'+j

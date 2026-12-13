@@ -30,7 +30,7 @@ def placements(items):
 
 
 def edge_margin(body, board):
-    # Signed XY clearance of the full model envelope to the 98 x 90 mm outline.
+    # Signed XY clearance of the full model envelope to the 98 x 96 mm outline.
     # The closest point can lie on one of the four 2 mm corner radii.
     dx = min(body.XMin-board.XMin, board.XMax-body.XMax)
     dy = min(body.YMin-board.YMin, board.YMax-body.YMax)
@@ -45,25 +45,54 @@ items = s.childShapes()
 assert len(items) == 135
 board = max(items, key=lambda obj:obj.BoundBox.XLength)
 items.remove(board)
-assert abs(board.BoundBox.XLength-98) < .001 and abs(board.BoundBox.YLength-90) < .001
+assert abs(board.BoundBox.XLength-98) < .001 and abs(board.BoundBox.YLength-96) < .001
 parts = placements(items)
 print('KiCad STEP • nominal component envelopes. Units mm.')
 print('Board',board.BoundBox)
 print('Assembly',s.BoundBox)
-# JLCPCB Assembly Terms, section 2.3. Only the three edge connectors are
-# queued for a factory review of the through-hole placement and panel tooling.
-edge_connectors = ('J2','J3','J4')
-margins = {ref:edge_margin(item.BoundBox,board.BoundBox) for ref,item in parts.items()}
-ordinary = sorted((gap,ref) for ref,gap in margins.items() if ref not in edge_connectors)
-print(f'{len(ordinary)} component envelopes checked against 2.50 mm body-to-edge clearance.')
-print(f'Minimum clearance {ordinary[0][0]:.3f} mm at {ordinary[0][1]}.')
-for ref in edge_connectors:
-    gap = margins[ref]
-    direction = 'overhang' if gap < 0 else 'inset'
-    print(f'{ref} {abs(gap):.3f} mm {direction}. Factory confirmation required for edge placement.')
-violations = [(ref,round(gap,4)) for gap,ref in ordinary if gap < 2.50 - 1e-6]
-if violations:
-    raise ValueError(f'Component envelope below 2.50 mm edge clearance: {violations}')
+# JLCPCB assembly terms §2.3. All fitted components must clear the outline.
+margins = sorted((edge_margin(item.BoundBox,board.BoundBox), ref)
+                 for ref,item in parts.items())
+print(f'{len(margins)} component envelopes checked against 2.50 mm body-to-edge clearance.')
+print(f'Minimum clearance {margins[0][0]:.3f} mm at {margins[0][1]}.')
+for gap, ref in margins:
+    if ref in ('J2','J3','J4'):
+        print(f'{ref} inset {gap:.3f} mm.')
+    if gap < 2.50 - 1e-6:
+        raise ValueError(f'{ref} is only {gap:.3f} mm from the board edge')
+
+# Straight insertion envelopes in lower-left board coordinates. The barrel
+# dimensions are a mating assumption. Verify the real plug before ordering.
+V = FreeCAD.Vector
+paths = {}
+def approach(label, shape):
+    for ref, obj in [("board",board),*parts.items(),*paths.items()]:
+        if obj.BoundBox.intersect(shape.BoundBox) and obj.common(shape).Volume > 1e-5:
+            raise ValueError(f'{label} interferes with {ref}')
+    paths[label] = shape
+
+# XKB X-DC-005-5A-2.0 A1 drawing. Jack centre height 6.50 ±0.15 mm.
+j = parts['J2'].Placement.Base
+axis = V(j.x+2.35,j.y+10.60,j.z+6.50)
+if abs(parts['J2'].BoundBox.YMax-axis.y) > .001:
+    raise ValueError('Check the orientation of the J2 mouth')
+def axial(radius, start, length):
+    return Part.makeCylinder(radius, length, axis+V(0,start,0), V(0,1,0))
+approach('J2 barrel',axial(2.75,-9.50,9.50).cut(axial(1.05,-9.6,9.7)))
+approach('J2 grip',axial(5.50,0,25))
+print('J2 straight 5.5 × 2.1 mm barrel, 9.5 mm projection and Ø11 mm grip clear.')
+print('Grip clearance over PCB 1.00 mm nominal, 0.85 mm at minimum axis height.')
+# KF350 model. A 4.5 mm stripped tip enters each cage. Test all four wires
+# together with the plug fitted and leave room to reach each screw vertically.
+for ref in ('J3','J4'):
+    t = parts[ref].Placement.Base
+    for offset in (-1.75,1.75):
+        tip = V(t.x+offset,t.y+.15,t.z+2.44)
+        name = f'{ref} {offset:+}'
+        approach(name+' wire',Part.makeCylinder(.5,4.5,tip,V(0,1,0)))
+        approach(name+' jacket',Part.makeCylinder(1.25,25,tip+V(0,4.5,0),V(0,1,0)))
+        approach(name+' driver',Part.makeCylinder(1.,25,V(t.x+offset,t.y-.1,t.z+8.42)))
+print('J3/J4 four Ø1 mm leads with Ø2.5 mm jackets and Ø2 mm driver paths clear.')
 n = 0
 for (ref_a,a),(ref_b,b) in itertools.combinations(parts.items(),2):
     if not a.BoundBox.intersect(b.BoundBox):
@@ -73,5 +102,5 @@ for (ref_a,a),(ref_b,b) in itertools.combinations(parts.items(),2):
         print('Collision',ref_a,ref_b,vol)
         n += 1
 print(len(parts),'parts,',n,'pairwise volume intersections above 0.00001 mm³.')
-print('Excludes contact with the PCB, tolerances, external plugs, wiring and tool access.')
+print('Nominal models only. Check actual mating hardware, seating, tolerances and strain relief.')
 assert not n

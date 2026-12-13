@@ -53,13 +53,16 @@ TMPDIR=$(realpath -- "${TMPDIR:-/tmp}")
 export TMPDIR
 work=$(mktemp -d "$TMPDIR/cam_io.XXXXXXXX")
 trap 'rm -rf -- "$work"' EXIT
-mkdir -p "$work"/{design/scripts,sim/{power/extra,power/cold,fields,harness,thermal}}
+mkdir -p "$work"/{design/scripts,sim/{power/extra,power/cold,power/cold_pair,fields,harness,thermal}}
 cd "$root"
+mkdir -p "$work/cooling"
+cp cooling/spreader.py "$work/cooling/"
 cp design/cam_io.kicad_{pcb,pro,dru} "$work/design/"
 cp design/scripts/{design.py,mpn.json} "$work/design/scripts/"
 for part in power fields harness thermal; do
     cp sim/"$part"/*.py "$work/sim/$part/"
 done
+cp sim/power/cold_pair/{probe.py,pair.cir} "$work/sim/power/cold_pair/"
 cp sim/power/cold/probe.py "$work/sim/power/cold/"
 cp sim/power/*.cir "$work/sim/power/"
 cp sim/power/extra/*.cir "$work/sim/power/extra/"
@@ -84,6 +87,17 @@ for n in ("2", "3"):
 PY
 echo 'Checking the single-rail TI cold start with damped trapezoidal integration'
 python3 cold/probe.py --ti "$archive" --case trapezoid >cold/results.json
+
+echo 'Replaying each complete simultaneous startup from the verified solver set'
+pair_args=()
+while IFS= read -r solver; do
+    pair_args+=(--case "$solver")
+done < <(python3 -c 'import json,sys
+for k,v in json.load(open(sys.argv[1])).items():
+    if v["status"] == "completed":
+        print(k)' "$root/sim/power/cold_pair/results.json")
+((${#pair_args[@]})) || { echo 'No complete dual startup'; exit 1; }
+python3 cold_pair/probe.py --ti "$archive" "${pair_args[@]}" >cold_pair/results.json
 
 echo 'Solving copper at all three pitches and auditing the new measurements'
 "${grid[@]}" copper_test.py
@@ -135,7 +149,8 @@ def compare(saved, fresh, key, atol):
 from_power = {p.relative_to(root) for sub in ("power", "power/extra")
               for p in (root / "sim" / sub).glob("*.json")}
 cold = Path("sim/power/cold/results.json")
-outputs = from_power | {cold, Path("sim/harness/results.json"), Path("sim/thermal/results.json")}
+pair = Path("sim/power/cold_pair/results.json")
+outputs = from_power | {cold, pair, Path("sim/harness/results.json"), Path("sim/thermal/results.json")}
 actual = set(Path("sim").rglob("*.json"))
 if actual != outputs:
     raise SystemExit(f"Unexpected or missing simulation outputs: {sorted(actual ^ outputs)}")
@@ -145,6 +160,8 @@ for path in sorted(outputs):
         # Other attempted solvers, including incomplete traces, are recorded
         # separately. This run must complete the whole 8.5 ms startup deck.
         saved = {"trapezoid": saved["trapezoid"]}
+    if path == pair:
+        saved = {k:v for k,v in saved.items() if v["status"] == "completed"}
     atol = 1e-12
     if path.name == "copper.json":
         atol = .000101  # One least-significant digit in the grid residuals (µA).

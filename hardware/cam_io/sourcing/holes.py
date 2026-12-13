@@ -1,4 +1,4 @@
-"""Check nominal component holes and pad gaps against JLCPCB 2-layer, 1 oz limits."""
+"""Check nominal component holes and pad gaps against JLCPCB 4-layer, 1 oz limits."""
 from itertools import combinations
 from math import dist, hypot
 from sexp import find, findall
@@ -100,13 +100,13 @@ def verify_holes(board):
             if rotation % 180:
                 bore = bore[::-1]
             ring = min(pad - hole for pad, hole in zip(size, bore)) / 2
-            require(ring, .18, label + " PTH ring")
+            require(ring, .20, label + " PTH ring")
             rings.append(ring)
             hole = outline(center, bore, min(bore)/2)
             holes.append((label, hole))
             lands.append((label, outline(center, size, 0 if p[3] == "rect" else min(size)/2), None))
             other = min(track_gap(hole, line) for net, line in tracks if net != find(p, "net")[1])
-            require(other, .28, label + " PTH to other-net track")
+            require(other, .30, label + " PTH to other-net track")
             clearances.append(other)
     for (a, first), (b, second) in combinations(holes + locators, 2):
         require(gap(first, second), .45, f"{a} to {b} drill spacing")

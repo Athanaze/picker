@@ -1,6 +1,6 @@
-# Camera arm USB controller · Rev B
+# Camera arm USB controller · Rev C
 
-The [50 cm camera arm](../mechanical/cam_arm_hyperboloid/README.md) has two red S2000ML servos. This 98 × 90 mm board lets a Linux computer control pan, tilt and two lights over USB-C. The STM32F072 generates the servo pulses and monitors up to eight end switches.
+The [50 cm camera arm](../mechanical/cam_arm_hyperboloid/README.md) has two red S2000ML servos. This 98 × 96 mm board lets a Linux computer control pan, tilt and two lights over USB-C. The STM32F072 generates the servo pulses and monitors up to eight end switches.
 
 [**Full render gallery**](media/README.md) · [Wiring](#what-plugs-in) · [USB setup](firmware/README.md) · [Ordering](#order-and-cost) · [Bench checklist](BRINGUP.md) · [Verification](#what-the-checks-establish)
 
@@ -8,12 +8,14 @@ The [50 cm camera arm](../mechanical/cam_arm_hyperboloid/README.md) has two red 
 |:---:|:---:|
 | [![Component side from the USB-C edge with BOOT and RESET in front](media/assembled.png)](media/assembled.png) | [![Opposite edge showing the DC jack, green terminals and blue relays](media/ports.png)](media/ports.png) |
 
-**Rev B is a prototype. Hold the order for connector clearance review and confirm the intended load against the [thermal results](sim/thermal/README.md).** The [revision notes](design/README.md#why-rev-b-changed) cover the upright GCT connector, radial input capacitor and IRF4905 with gate protection. **Keep the exposed Q1 metal tab insulated. It carries fused input voltage.** These are KiCad renders. Physical fit, USB recovery and loaded motion still need bench tests. Use the [first-board checklist](BRINGUP.md) before ordering or powering the board. **Turn the adapter off before inserting or removing the barrel plug.**
+**Rev C is ready for prototype review.** The [redesign](design/README.md#why-rev-c-changed) clears all 134 component bodies from the board edge and reduces the modeled peak regulator temperature by about 23 °C in open air. Allow 6 mm of extra space at the power connector edge. Provide airflow across both faces. [Restricted cooling still fails](sim/thermal/README.md) at the 1.5 A per servo test point with both lights on.
+
+The renders show the proposed assembly. Confirm [factory setup](sourcing/README.md) before payment and use the [first-board checklist](BRINGUP.md) before connecting any servo. **Insulate the exposed Q1 tab. It carries fused input voltage. Turn the adapter off before inserting or removing the barrel plug.**
 
 | I want to… | Start here |
 |---|---|
-| Inspect the circuit or mount the board | [Schematic PDF](design/production/schematic.pdf) · [KiCad project](design/README.md) · [3D STEP](design/production/cam_io.step) · [Mounting dimensions](design/README.md#mechanical-interface) |
-| Review the JLCPCB order | [Download assembly kit](https://raw.githubusercontent.com/Athanaze/picker/main/hardware/cam_io/design/production/cam_io_B_JLCPCB.zip) · [Placement map](media/references.png) · [Estimated cost](sourcing/budget.md) · [Factory checklist](sourcing/README.md) |
+| Inspect the circuit or mount the board | [Schematic PDF](design/production/schematic.pdf) · [KiCad project](design/README.md) · [3D STEP](design/production/cam_io.step) · [Mounting dimensions](design/README.md#mechanical-interface) · [A4 template](media/mounting.svg) |
+| Review the JLCPCB order | [Download assembly kit](https://raw.githubusercontent.com/Athanaze/picker/main/hardware/cam_io/design/production/cam_io_C_JLCPCB.zip) · [Placement map](media/references.png) · [Estimated cost](sourcing/budget.md) · [Factory checklist](sourcing/README.md) |
 | Connect a switch | [Two-wire diagram](media/switch.svg) · [Measured wire pairs](BRINGUP.md#measured-switch-cable) · [Test the stop response](firmware/README.md#bench-checks) |
 | Flash and control the board | [Remote updates](firmware/README.md#unattended-updates) · [USB recovery](firmware/README.md#first-installation-and-recovery) · [Firmware image](firmware/release/cam_io.bin) · [Python client](host/cam_io.py) · [Command reference](firmware/README.md#wire-protocol-cam1) |
 
@@ -31,7 +33,7 @@ Read the pin orders **from the component side, with USB-C at the bottom**. Open 
 | J5, J6 | Pan at the base (J5), tilt at the yoke (J6) | Each has a separate nominal 6.0 V regulator and 50 Hz PWM. From top to bottom in the guide, the pins are ground, +6 V and signal. |
 | J7–J14 | S1–S8 limit modules | From top to bottom, the pins are 3.3 V through 220 Ω, ground and signal. Use ground and signal only for a passive contact. Unused ports can stay empty. |
 
-**The servo and switch headers have different power pin orders.** Rev B provides both power and PWM to each servo. Keep an external UBEC and direct Pi PWM disconnected from these leads. The [legacy Pi wiring](../mechanical/cam_arm_hyperboloid/README.md#7-servo-wiring) is a separate configuration.
+**The servo and switch headers have different power pin orders.** Rev C provides both power and PWM to each servo. Keep an external UBEC and direct Pi PWM disconnected from these leads. The [legacy Pi wiring](../mechanical/cam_arm_hyperboloid/README.md#7-servo-wiring) is a separate configuration.
 
 ### First switch on J7
 
@@ -65,27 +67,34 @@ The [Linux Python API and CLI](firmware/README.md#central-computer) control both
 
 ## Power limits to verify
 
-**There is no verified continuous servo current rating yet.** The two [TPS54302](https://www.ti.com/product/TPS54302) converters each have a 3 A component rating. At 40 °C ambient with two 0.5 A accessories, the previous 1.5 A sustained target per servo gives a modeled 128–136 °C at the hotter converter depending on how it sheds heat through its pins. TI recommends a maximum junction temperature of 125 °C.
+**There is no verified continuous servo current rating yet.** The regulator’s 3 A part rating does not establish a board rating. The [thermal analysis](sim/thermal/README.md) tests 40 °C ambient, two 1.5 A servo loads and two 0.5 A accessory loads. The two columns below use identical electrical loads. The [TPS54302](https://www.ti.com/lit/ds/symlink/tps54302.pdf#page=4) recommended junction limit is 125 °C.
 
-[![Board temperature maps for open and restricted cooling at the same load](sim/thermal/heat.png)](sim/thermal/README.md)
+| Open-air assumption | Restricted cooling |
+|:---:|:---:|
+| [![Open air, bare PCB and with optional plate](sim/thermal/heat.png)](sim/thermal/heat.png) | [![Restricted cooling, bare PCB and with optional plate](sim/thermal/restricted.png)](sim/thermal/restricted.png) |
+| Bare board **113–115 °C**. With plate **108 °C**. | Bare board **137–140 °C**. With plate **131 °C**. |
+
+**Plan for moving air.** Doubling the assumed surface heat transfer from 10 to 20 W/(m²·K) drops the bare board estimate to 99–101 °C. At [90% conversion efficiency](sim/thermal/cases.md), the hotter regulator reaches **136.5 °C in open air** or **120.8 °C with stronger airflow**. The latter leaves only 4.2 °C below the limit. Measure losses, mated jack drop and component temperatures. The [optional insulated spreader](cooling/README.md) adds about 51 g of aluminium, takes 6 mm below the PCB and can warm other parts. Leave it off the first open-air test.
 
 | Test | Start here | What to verify |
 |---|---|---|
 | First power-up | No servos or accessories, then 0.25 A and 0.50 A dummy loads per channel at room temperature | Check the [scope and temperature checklist](BRINGUP.md#2-controlled-12-v-tests) before increasing either load. |
-| Sustained use | Measure actual current RMS, braking and local temperature | A 1.25 A load per channel with accessories gives a 116 °C estimate in open air and 140 °C with restricted cooling. F1's allowance falls from 3.75 A at 25 °C to 3.0 A at 70 °C local ambient. |
+| Sustained use | Measure RMS current, conversion efficiency, braking and local temperature | At 1 A per servo with accessories, restricted cooling gives 104 °C at the hotter converter but local hot spots at the relays and 3.3 V regulator still need checks. F1 allows 3.75 A at 25 °C local air and 3 A at 70 °C. |
 | Peaks | Keep the total input below 5 A, including accessories | The [electrical stress tests](sim/power/README.md#loading-to-test) establish no safe peak duration. A 3 A demand on each servo with both lights on can require over 5.5 A at the jack. |
 
 The S2000ML stall current and braking energy are unknown. There is no dedicated braking clamp. Measure both rails during cold startup, load changes and braking. A [ripple sweep](sim/power/README.md#c20-ripple-sensitivity) found short intervals above C20's continuous current rating. Keep loaded motion on hold until the hardware checks pass.
 
 ## Order and cost
 
-Use the updated Rev B files together. The corrected layout moves USB pull-down R2, so an earlier Rev B placement CSV will put it in the wrong place. Check the [package hashes](design/production/artwork-audit.txt). Unpack [`cam_io_B_JLCPCB.zip`](design/production/cam_io_B_JLCPCB.zip) once. The MCU needs its first flash over USB after assembly.
+Use the matched Rev C files. Compare the [package hashes](design/production/artwork-audit.txt). Unpack [**cam_io_C_JLCPCB.zip**](design/production/cam_io_C_JLCPCB.zip) once. The five files include the marked drill image and the note for JLCPCB. The assembled MCU needs a first flash over USB.
 
 | File in the kit | Where to use it |
 |---|---|
-| [`cam_io_B_gerbers.zip`](design/production/cam_io_B_gerbers.zip) | Upload intact for fabrication. Check 98 × 90 mm, two layers, 1.6 mm FR-4 and the plated USB slots. |
+| [`cam_io_C_gerbers.zip`](design/production/cam_io_C_gerbers.zip) | Upload intact for fabrication. Check 98 × 96 mm, four layers, 1.6 mm FR-4, **JLC04161H-7628** without controlled impedance, lead-free OSP, plugged vias and plated USB slots. |
 | [`bom_jlcpcb.csv`](design/production/bom_jlcpcb.csv) | Match all 36 part codes in Economic PCBA, including the relays and connectors. |
-| [`cpl_jlcpcb.csv`](design/production/cpl_jlcpcb.csv) | Check all 134 top-side placements against the [reference map](media/references.png). Expect 117 surface-mount and 17 through-hole parts plus the four USB shell joints. |
+| [`cpl_jlcpcb.csv`](design/production/cpl_jlcpcb.csv) | Check all 134 top-side placements against the [reference map](media/references.png). Expect 115 surface-mount and 19 through-hole parts plus four USB shell joints. |
+| [`plugged-vias.png`](sourcing/plugged-vias.png) | Attach separately for fabrication review. Only the 299 red vias should be plugged. |
+| [`order-note.txt`](sourcing/order-note.txt) | Paste the plugging instructions and use the checklist to review the quote. |
 
 | Component side · compare with the placement preview | Underside · check labels and through-hole joints |
 |:---:|:---:|
@@ -95,34 +104,37 @@ All 36 part codes were in stock for both quantities in the [13 December 2026 cat
 
 | Assembled boards | Manufacturing total | Per assembled board |
 |---|---:|---:|
-| 2 | USD 64.68 | USD 32.34 |
-| 5 | USD 94.83 | USD 18.97 |
+| 2 | USD 64.26 | USD 32.13 |
+| 5 | USD 94.58 | USD 18.92 |
 
-**Swiss prototype order** — Select two assemblies. With a USD 9 coupon shown on the invoice and USD 12.68 freight, the example delivered amount is USD 68.36, about CHF 59.69. Check the [freight limit, actual invoice and exchange rate](sourcing/switzerland.md) before relying on this estimate.
+**Swiss prototype order** — Two assemblies cost an estimated **USD 64.26** before freight. A USD 9 invoice discount and USD 13.12 freight would give USD 68.38, approximately **CHF 59.71**. At the sample exchange rate only USD 0.33 remains under the CHF 60 planning target. Freight is a weight-based example. Verify the [actual invoice, exchange rate and shipping](sourcing/switzerland.md) before payment.
 
-Before payment confirm all 134 placements, the three tooling holes and factory soldering of the four 2.30 mm USB shell stakes. The [factory checklist](sourcing/README.md) covers locator fit and J2–J4 edge clearances.
+Confirm the stack and lead-free OSP finish are offered together with Economic assembly. Check all 134 placements, the three tooling holes, both staggered F2/F3 lead patterns, J1 locator holes and factory soldering of the four 2.30 mm USB shell stakes. The [factory checklist](sourcing/README.md) covers the changes and remaining checks.
 
 ## What the checks establish
 
 [![Front and back copper plotted from the fabrication archive, viewed through the component side](media/copper.png)](media/copper.png)
 
-Both copper layers use the **same component-side orientation**. Orange traces carry 12 V and the switched outputs. Green traces carry the two 6 V rails. The [artwork audit](design/production/artwork-audit.txt) checks the exported Gerbers and drill files independently of the layout editor.
+[![Inner ground planes and thermal spoke examples from the Gerber files](media/planes.png)](media/planes.png)
+
+All four copper layers use the **same component-side orientation**. Orange traces carry 12 V and the switched outputs. Green traces carry the two 6 V rails. The [artwork audit](design/production/artwork-audit.txt) independently checks all four copper plots, drilled positions, legend, mask, paste, inner connections and USB routing.
 
 | [USB differential pair](sim/fields/results.md) | [Servo and switch harnesses](sim/harness/results.md) |
 |:---:|:---:|
 | [![USB electric potential and differential impedance along the routed traces](sim/fields/section.png)](sim/fields/section.png) | [![Modelled coupling for four different servo and switch cable layouts](sim/harness/pickup.png)](sim/harness/pickup.png) |
-| 91.5 Ω mean on the longest 4 mm parallel run. | Twisting the switch pair reduced pickup in the model. |
+| 90.0 Ω mean on the longest 4 mm parallel run. | Twisting the switch pair reduced pickup in the model. |
 
 | Check | Result and boundary |
 |---|---|
 | [KiCad ERC](design/erc.txt) and [DRC](design/drc.txt) | All KiCad checks enabled. Zero errors, warnings, unconnected pads, exclusions or schematic mismatches. A clean rebuild produced the same PCB hash. |
 | [Parts and placement](sourcing/README.md) | 374 schematic pin assignments and 134 component placements checked against explicit expectations and supplier pad geometry. The assembler still needs to confirm its own rotations. |
 | [Fabrication artwork](design/production/artwork-audit.txt) | Reopened the archive and reconstructed 99 nets from copper and drill files, including unused pads. Zero opens or shorts. Seven plated slots and nine non-plated holes. Both J1 orientations traced through the copper to the MCU. |
-| [STEP fit](design/production/fit.txt) | All 134 STEP positions match the CPL with no model intersections. J2, J3 and J4 require explicit factory clearance review. The other 131 bodies clear the 2.5 mm edge rule. |
-| [Heat map and loss model](sim/thermal/README.md) | 17 steady-state cases, three grid pitches and two heat-sharing assumptions. Several cases exceed the recommended junction temperature. |
-| [Power and signals](sim/power/README.md) | The two TI models reached 5.359–6.284 V at the servo ends across the completed load tests. The [high-input case](sim/power/extra/README.md) required alternate solver settings. One [single-converter cold start](sim/power/cold/results.json) completed with damped trapezoidal integration. Both rails starting together still need measurement. The live-insertion model drew up to 89 A. The [adapter ramp sweep](sim/power/README.md#adapter-rise-time) also shows why cold startup needs a bench capture. |
-| [DC copper](sim/power/copper.json) | At 4.70 A modeled input, the fine grid gave 36 and 44 mV drop to the two converters. External cables and component losses are additional. |
-| [USB field solver](sim/fields/results.md) | About 92 Ω at the centre of the longest parallel region. Some short escapes exceed 120 Ω locally. The longest estimated orientation-dependent skew is about 32 ps. This is a 2-D field estimate. USB interoperability needs a real host and cable. |
+| [STEP fit](design/production/fit.txt) | 134 placements matched with no intersections. Minimum body-to-edge clearance 2.690 mm. Nominal straight barrel plug, terminal wire and screwdriver paths clear. Check the actual adapter and enclosure. |
+| [Heat map and loss model](sim/thermal/README.md) | 36 steady-state cases, three grid pitches and two heat-sharing assumptions. Several cases exceed the recommended junction temperature. |
+| [Power and signals](sim/power/README.md) | The two TI models reached 5.359–6.284 V at the servo ends across the completed load tests. The [high-input case](sim/power/extra/README.md) required alternate solver settings. The [simultaneous cold start](sim/power/cold_pair/README.md) with two 12 Ω loads gave 6.039 V mean on both outputs over the final 0.5 ms. Three exact-endpoint readings were unavailable. Confirm with the actual adapter and servos. The live-insertion model drew up to 89 A. The [adapter ramp sweep](sim/power/README.md#adapter-rise-time) also shows why cold startup needs a bench capture. |
+| [Hot relay restart](sim/power/relay_pickup/README.md) | Eight supply, contact and load cases. Low input voltage, high contact resistance and a warm winding can prevent the second output switching on. Test after heat soak with the [bench helper](sim/power/relay_pickup/README.md#run-both-restart-sequences). |
+| [DC copper](sim/power/copper.json) | At 4.70 A modeled input, the fine grid gave 23 and 31 mV drop to the two converters. External cables and component losses are additional. |
+| [USB field solver](sim/fields/results.md) | 90.45 Ω on the fine mesh at the centre. Shorter sections reach 107.6 Ω locally. Maximum estimated skew about 32 ps. This 2-D model needs follow-up with a real host, a data cable, both orientations and full firmware transfers. |
 | [3-D openEMS and ngspice](sim/harness/results.md) | Four harness geometries and 32 passive-switch cases. Twisting signal and return reduced coupling in the modeled geometry. Actual wired modules, common-ground noise and emissions need measurement. |
 | [Firmware tests](firmware/README.md#build-and-verification) | Host integration, all 256 polarity masks, fault handling, binary checks, simulated USB updates and Cortex-M0 execution with modeled peripherals passed. Physical DFU transfers, recovery and motion still need testing. |
 

@@ -1,4 +1,4 @@
-"""Produce the 3-file handoff, then re-read the archived copper and reconstruct its connectivity."""
+"""Produce the handoff, then re-read the archived copper and reconstruct its connectivity."""
 import csv,hashlib,math,os,sys,zipfile,warnings,tempfile,collections
 from dataclasses import replace
 from pathlib import Path
@@ -11,12 +11,15 @@ from shapely.strtree import STRtree
 from sexp import find,findall,load
 from pcbkit import rot
 
+if not __debug__:
+    raise SystemExit("Enable Python assertions when checking artwork")
 prod=Path('production')
 board=Path('cam_io.kicad_pcb')
-layers=['F_Cu','B_Cu','F_Paste','F_Mask','B_Mask','F_Silkscreen','B_Silkscreen','Edge_Cuts']
+foils=['F_Cu','In1_Cu','In2_Cu','B_Cu']
+layers=foils+['F_Paste','F_Mask','B_Mask','F_Silkscreen','B_Silkscreen','Edge_Cuts']
 files=[prod/'gerbers'/('cam_io-'+l+'.gbr') for l in layers]+[prod/'gerbers'/('cam_io-'+l+'.drl') for l in ['PTH','NPTH']]
-fab=prod/'cam_io_B_gerbers.zip'
-kit=prod/'cam_io_B_JLCPCB.zip'
+fab=prod/'cam_io_C_gerbers.zip'
+kit=prod/'cam_io_C_JLCPCB.zip'
 csvs=[prod/(p+'_jlcpcb.csv') for p in ('bom','cpl')]
 
 def pack(out,inputs):
@@ -41,8 +44,42 @@ def shape(p,quad_segs=32):
     return Polygon(p.outline).buffer(0)
 def layer(d,k):
     return gn.GerberFile.open(d/('cam_io-'+k+'.gbr'))
-def copper(d,k):
-    return unary_union([shape(p) for o in layer(d,k).objects for p in o.to_primitives()])
+def copper(d,k,quad_segs=32):
+    return unary_union([shape(p,quad_segs) for o in layer(d,k).objects for p in o.to_primitives()])
+
+def plugged_vias(vias, plated, masks, x0, y0):
+    """Check the archived drills and both mask plots for JLC soldermask plugging."""
+    # https://jlcpcb.com/capabilities/pcb-capabilities (Plugged vias)
+    # Use actual drill coordinates, not nominal KiCad centres. Deduct the exact
+    # drill radius to avoid a polygon chord overstating the clearance.
+    index = STRtree(plated)
+    seen = set()
+    closest = {side:math.inf for side in masks}
+    problems = []
+    for via in vias:
+        x,y = find(via,'at')[1:]
+        pt = Point(x-x0,y0-y)
+        h = index.nearest(pt)
+        xmin,ymin,xmax,ymax = plated[h].bounds
+        centre = Point((xmin+xmax)/2,(ymin+ymax)/2)
+        diameter = xmax-xmin
+        if h in seen or centre.distance(pt) > .001:
+            raise ValueError(f'Missing unique via drill near {pt}')
+        seen.add(h)
+        if (diameter > .5000001 or abs(diameter-.30) > 1e-7
+                or abs(ymax-ymin-diameter) > 1e-7):
+            raise ValueError(f'Expected round 0.30 mm via at {centre}, maximum plugged drill 0.50 mm')
+        for side, openings in masks.items():
+            gap = centre.distance(openings) - diameter/2
+            closest[side] = min(closest[side],gap)
+            if gap < .35-.0008:  # less than 1 µm including mask curve discretization
+                kind = 'exposed' if gap <= 0 else 'too close'
+                problems.append(f'{side} ({centre.x:.3f}, {centre.y:.3f}) {kind} {gap:.4f} mm')
+    if problems or not seen or not all(math.isfinite(v) for v in closest.values()):
+        raise ValueError(f'Plugged via audit: {len(problems)} violations of 0.350 mm mask clearance. '
+                         + ' | '.join(problems))
+    return (f'{len(seen)} plugged Ø0.300 mm vias covered on both sides. Minimum drill to mask opening '
+            + ', '.join(f'{side} {gap:.4f} mm' for side,gap in closest.items()) + '.')
 
 def silk_audit(d,side):
     """Check JLCPCB legend rules on plotted ink, including text, arcs and filled marks."""
@@ -151,18 +188,88 @@ def usb_artwork(d, pads, islands, paste, plated, bare):
             dimension(probe(plated,stake),stake,1.2,.6)
             assert not paste.intersects(stake.buffer(.65))
 
+def check_tooling(bare, mask, rear, paste, top, bottom):
+    """Read JLC tooling drill sizes and mask relief from the actual archive."""
+    for x,y in [(3,93),(95,93),(10,2)]:
+        centre = Point(x,y)
+        for items, diameter in ((bare,1.152),(mask.geoms,1.448),(rear.geoms,1.448)):
+            hits = [g for g in items if g.contains(centre)]
+            assert len(hits)==1,(x,y,diameter)
+            shape = hits[0]
+            a,b,c,d = shape.bounds
+            assert centre.distance(shape.centroid)<.001 and abs(c-a-diameter)<.001
+            assert abs(d-b-diameter)<.001 and abs(shape.area-math.pi*(diameter/2)**2)<.001
+        assert min(top.distance(centre),bottom.distance(centre))>.99
+        assert paste.distance(centre)>.724
+
+def check_plane(d, layer_name, islands, plated, identity, hole_islands):
+    """Check the local connection to this inner plane before joining the barrels."""
+    objs = layer(d,layer_name).objects
+    assert all(isinstance(o,(go.Flash,go.Region)) for o in objs),layer_name
+    pads = [shape(p) for o in objs if isinstance(o,go.Flash) for p in o.to_primitives()]
+    zone = unary_union([shape(p) for o in objs if isinstance(o,go.Region) for p in o.to_primitives()])
+    assert len(pads)==len(plated)
+    index=STRtree(pads)
+    # A ground via must land on this plane itself. A return path through
+    # some other layer would hide a cut plane or a detached relief here.
+    main = max(islands,key=lambda i:islands[i].area)
+    assert islands[main].area > .90*98*96,layer_name
+    assert set(islands)==set(hole_islands),layer_name
+    net_of_pad={}
+    closest={'via':math.inf,'PTH':math.inf}
+    spokes=[]
+    solids=0
+    for h,hole in enumerate(plated):
+        net,kind=identity[h]
+        centre=hole.centroid
+        hits=index.query(centre,predicate='intersects')
+        assert len(hits)==1,(layer_name,net,hole.bounds)
+        i=hits[0];pad=pads[i]
+        assert i not in net_of_pad and pad.contains(hole),hole.bounds
+        net_of_pad[i]=net
+        # Width allowance covers drill coordinate rounding and round-pad tessellation.
+        ring=hole.distance(pad.boundary)
+        assert ring>=(.149 if kind=='via' else .199),(layer_name,net,hole.bounds,ring)
+        assert (hole_islands[h]==main)==(net=='/GND'),(layer_name,net,hole.bounds)
+        if net!='/GND':
+            closest[kind]=min(closest[kind],hole.distance(zone))
+        elif kind=='via':
+            assert zone.contains(centre),(layer_name,net,hole.bounds)
+            solids+=1
+        else:
+            # Midway across the relief gap, count the copper spokes rather
+            # than relying on the thermal settings in the KiCad zone.
+            cut=pad.buffer(.10).boundary.intersection(zone)
+            widths=[line.length for line in getattr(cut,'geoms',[cut])]
+            assert 3<=len(widths)<=4 and min(widths)>.30,(layer_name,hole.bounds,widths)
+            spokes.append(len(widths))
+    for h,hole in enumerate(plated):
+        net,kind=identity[h]
+        for i in index.query(hole,predicate='dwithin',distance=1.0):
+            if net_of_pad[i]!=net:
+                closest[kind]=min(closest[kind],hole.distance(pads[i]))
+    assert closest['via']>=.199 and closest['PTH']>=.299,(layer_name,closest)
+    return (f"{layer_name}: {solids} solid GND vias, {len(spokes)} GND pads with "
+            f"{min(spokes)}–{max(spokes)} spokes. Minimum via / PTH drill to other copper "
+            f"{closest['via']:.3f} / {closest['PTH']:.3f} mm.")
+
 def inspect(d):
     b=load(board)
     x0,y0=find(find(b,'setup'),'aux_axis_origin')[1:]
-    assert layer(d,'Edge_Cuts').bounding_box()==((-.05,-.05),(98.05,90.05))
+    assert layer(d,'Edge_Cuts').bounding_box()==((-.05,-.05),(98.05,96.05))
     assert all(layer(d,k).objects for k in layers)
     legends = [silk_audit(d,side) for side in ('F','B')]
-    top=copper(d,'F_Cu');bottom=copper(d,'B_Cu')
-    mask=copper(d,'F_Mask');rear=copper(d,'B_Mask');paste=copper(d,'F_Paste')
+    for name,position in zip(foils,('L1,Top','L2,Inr','L3,Inr','L4,Bot')):
+        source=(d/('cam_io-'+name+'.gbr')).read_text()
+        assert f'TF.FileFunction,Copper,{position}*' in source,name
+    stack=[copper(d,name) for name in foils]
+    mask=copper(d,'F_Mask',256);rear=copper(d,'B_Mask',256);paste=copper(d,'F_Paste')
     plated=drills(d,'PTH');bare=drills(d,'NPTH')
-    assert len(bare)==9 and len(plated)==len(findall(b,'via'))+54
+    assert len(bare)==9 and len(plated)==len(findall(b,'via'))+58
+    plug_report = plugged_vias(findall(b,'via'),plated,{'F':mask,'B':rear},x0,y0)
     assert sum(abs(g.bounds[2]-g.bounds[0]-g.bounds[3]+g.bounds[1])>.01 for g in plated)==7
-    assert all(min(top.distance(g),bottom.distance(g))>.199 for g in bare)
+    assert all(sheet.distance(g)>.199 for g in bare for sheet in stack)
+    check_tooling(bare,mask,rear,paste,stack[0],stack[-1])
     all_holes=unary_union(plated+bare)
     expected=[];ss=[];smt=0
     for fp in findall(b,'footprint'):
@@ -177,32 +284,50 @@ def inspect(d):
             assert mask.contains(point),desc
             if p[2]=='thru_hole':
                 assert rear.contains(point) and not paste.contains(point),desc
-                expected.append((point,find(p,'drill')[-2:] if len(find(p,'drill'))==4 else [find(p,'drill')[1]]*2))
+                expected.append((point,find(p,'drill')[-2:] if len(find(p,'drill'))==4 else [find(p,'drill')[1]]*2,
+                                 find(p,'net')[1], 'PTH'))
             else:
                 assert paste.contains(point) and all_holes.distance(point)>.15,desc
                 smt+=1
             ss.append((name,p[1],point,find(p,'net')[1],p[2]))
     for v in findall(b,'via'):
         x,y=find(v,'at')[1:]
-        expected.append((Point(x-x0,y0-y),[find(v,'drill')[1]]*2))
+        expected.append((Point(x-x0,y0-y),[find(v,'drill')[1]]*2,find(v,'net')[1],'via'))
     idx=STRtree(plated)
-    assert len({idx.nearest(p) for p,sz in expected})==len(plated)==len(expected)
-    for p,sz in expected:
-        g=plated[idx.nearest(p)]
+    assert len({idx.nearest(p) for p,sz,net,kind in expected})==len(plated)==len(expected)
+    identity={}
+    for p,sz,net,kind in expected:
+        h=idx.nearest(p)
+        g=plated[h]
+        identity[h]=(net,kind)
         a,c,e,f=g.bounds
         assert p.distance(g.centroid)<.001 and math.dist(sorted(sz),sorted([e-a,f-c]))<.001,(p,g.bounds,sz)
     # Rebuild the connectivity graph from etched and drilled polygons with plated barrels.
-    tc=top.difference(all_holes);bc=bottom.difference(all_holes)
-    comps=list(tc.geoms)+list(bc.geoms);n=len(tc.geoms)
+    comps=[];side=[];by_layer=[];contacts_per_layer=[]
+    for name,foil in zip(foils,stack):
+        shapes=list(foil.difference(all_holes).geoms)
+        by_layer.append(dict(enumerate(shapes,start=len(comps))))
+        contacts_per_layer.append([])
+        comps.extend(shapes)
+        side.extend([name]*len(shapes))
+    n=len(by_layer[0])
     tree=STRtree(comps);parent=list(range(len(comps)))
     def root(i):
         if parent[i]!=i:parent[i]=root(parent[i])
         return parent[i]
     for g in plated:
         touches=list(tree.query(g.buffer(.003),predicate='intersects'))
-        assert min(touches)<n<=max(touches),g.bounds
+        assert sorted(side[i] for i in touches)==sorted(foils),g.bounds
+        for k,name in enumerate(foils):
+            contacts_per_layer[k].append(next(i for i in touches if side[i]==name))
         for i in touches:parent[root(i)]=root(touches[0])
+    planes=[check_plane(d,foils[k],by_layer[k],plated,identity,contacts_per_layer[k])
+            for k in (1,2)]
     nets=collections.defaultdict(set);pieces=collections.defaultdict(set)
+    for h,(net,kind) in identity.items():
+        island=root(contacts_per_layer[0][h])
+        nets[net].add(island)
+        pieces[island].add(net)
     contacts={}
     for ref,pin,point,net,kind in ss:
         pt=plated[idx.nearest(point)].buffer(.003) if kind=='thru_hole' else point
@@ -221,23 +346,41 @@ def inspect(d):
         hit=next(i for i in tree.query(hole.buffer(.003),predicate='intersects') if i<n)
         joined[root(hit)].append(hole)
     usb_artwork(d,contacts,[unary_union(g) for g in joined.values()],paste,plated,bare)
-    print('Cam IO B  |  Independent artwork audit')
-    print('Outer package  3 files    •    Inner fabrication ZIP  8 Gerbers + 2 drill files')
-    print('Board  98 x 90 mm   |   datum lower left   |   0.10 mm outline stroke')
-    print(f'{len(plated)} plated positions including 7 slots and {len(plated)-54} vias. {len(bare)} non-plated holes.')
+    print('Cam IO C  |  Independent artwork audit')
+    print('Outer package  5 files    •    Inner fabrication ZIP  10 Gerbers + 2 drill files')
+    print('Board  98 x 96 mm   |   datum lower left   |   0.10 mm outline stroke')
+    print(f'{len(plated)} plated positions including 7 slots and {len(plated)-58} vias. {len(bare)} non-plated holes.')
+    print(plug_report)
+    print('3 tooling holes verified at Ø1.152 mm NPTH with Ø1.448 mm front/back mask openings.')
     print(f'{smt} SMT pad records on mask and paste.')
-    for result in legends: print(result)
+    for result in legends+planes: print(result)
     print(f'{len(ss)} pad records on {len(nets)} nets including no-connects. Zero opens and zero shorts.')
     print('GCT USB4145 • 16 paste lands, 4 stake slots without paste and 2 locators match. Both plug orientations checked.')
     print('D+ → PA12, D− → PA11, separate 5.1k CC returns, VBUS → U2, ESD, BOOT and RESET copper checked.')
     print('Reconstructed from Gerbonara 1.6.3 copper contours, drilled voids and assumed conductive PTH barrels.')
-    print('KiCad pad centres label the resulting islands. This checks plot geometry, not plating or assembly quality.')
-    for f in [board,*csvs,fab,kit]:print(hashlib.sha256(f.read_bytes()).hexdigest(),f.name)
+    print('KiCad pad and via centres label the resulting islands. This checks plot geometry, not plating or assembly quality.')
+    for f in [board,*csvs,*extras,fab,kit]:print(hashlib.sha256(f.read_bytes()).hexdigest(),f.name)
 if __name__=='__main__':
+    sys.path.insert(0,str(Path("../sourcing").resolve()))
+    import via_map
+    extras = [via_map.HERE/"order-note.txt",via_map.HERE/"plugged-vias.png"]
+    handoff = [fab,*csvs,*extras]
     if '--verify' not in sys.argv:
-        pack(fab,files);pack(kit,[fab,*csvs])
+        pack(fab,files)
+        # The Gerber digest is printed on the drawing. The regular audit
+        # independently re-reads both archives and the generated via map.
+        import cairosvg
+        drawing = via_map.render(check_audit=False)
+        via_map.OUTPUT.write_text(drawing, encoding="utf-8")
+        cairosvg.svg2png(bytestring=drawing.encode(),output_width=3072,output_height=2544,
+                         write_to=str(extras[1]))
+        pack(kit,handoff)
+    if via_map.OUTPUT.read_text() != via_map.render(check_audit=False):
+        raise SystemExit("Archived drill map changed")
+    if not all(f.is_file() for f in handoff):
+        raise SystemExit("Missing assembly files")
     with tempfile.TemporaryDirectory() as folder:
         d=Path(folder)
-        unpack(kit,[fab,*csvs],d)
+        unpack(kit,handoff,d)
         unpack(d/fab.name,files,d)
         inspect(d)

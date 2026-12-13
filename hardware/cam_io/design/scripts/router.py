@@ -61,7 +61,7 @@ def route(B,X,Y,W,H,fanouts):
         lines=[str(len(obstacles))]+[' '.join(map(str,o)) for o in obstacles]+[' '.join(map(str,(n,*a,*b,w))) for _,_,n,a,b,w in jobs]
         paths=subprocess.check_output([exe],input='\n'.join(lines)+'\n',text=True).splitlines()
     for path,(_,_,n,a,b,w) in zip(paths,jobs,strict=True):
-        if path=='-':continue
+        if path=='-':raise RuntimeError(f'No path for {n} from {a} to {b}')
         fields=list(map(float,path.split()))
         pts=[(X+x,Y+y,int(l)) for x,y,l in zip(fields[1::3],fields[2::3],fields[3::3])]
         for (x,y,l),(u,v,k) in zip(pts,pts[1:]):
@@ -81,7 +81,7 @@ def stitch(B,X,Y,W,H):
             if len(find(p,'at'))>3 and find(p,'at')[3]%180:d,e=e,d
             if ref.startswith('H'):d=e=6.6 if int(ref[1:])<=4 else 2.1
             geo=box(x-d/2,y-e/2,x+d/2,y+e/2)
-            avoid.append(geo.buffer(.48))
+            avoid.append(geo.buffer(.53))  # 0.15 drill radius + 0.35 mask clearance + 0.03 margin
             if pp['net']=='/GND' and p[2]=='smd':grounds.append((x,y,ref))
             elif pp['net']!='/GND':top.append(geo.buffer(.3))
     for a in B.items:

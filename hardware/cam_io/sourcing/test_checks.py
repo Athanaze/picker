@@ -10,7 +10,7 @@ from catalog import read_bom, BOM, PARTS, PADS
 from check import audit, quantities, estimate
 from placement import compare, verify, find, findall, load, DESIGN, read_cpl
 from holes import verify_holes, track_gap
-from pins import input_checks
+from pins import function_checks
 from swiss_budget import screen
 
 
@@ -43,19 +43,19 @@ class Checks(unittest.TestCase):
     def test_assembly_counts(self):
         audit(self.bom, self.parts, self.lands)
         n = quantities(self.bom, self.parts, self.lands)
-        self.assertEqual((n["smt"], n["manual"], n["shell"]), (327, 50, 4))
-        self.assertEqual((n["SMT Assembly"], n["Wave Soldering"]), (117, 17))
+        self.assertEqual((n["smt"], n["manual"], n["shell"]), (323, 54, 4))
+        self.assertEqual((n["SMT Assembly"], n["Wave Soldering"]), (115, 19))
         self.assertEqual((n["Basic"], n["Preferred"], n["Extended"]), (19, 5, 12))
         usb = self.lands["C5291559"]
         self.assertEqual(len(usb["drills"]), 4)
         self.assertEqual(sum(p[0] == "0" for p in usb["pads"]), 4)
         total = estimate(self.bom, self.parts, n, 2)
-        self.assertEqual(n["wave_ext"], 6)
-        self.assertEqual(str(total["Extended SMT feeders"]), "18.42")
+        self.assertEqual(n["wave_ext"], 7)
+        self.assertEqual(str(total["Extended SMT feeders"]), "15.35")
         for boards in (2, 5):
             lines = estimate(self.bom, self.parts, n, boards)
             self.assertEqual(str(lines["USB shell joints"]), {2: "0.13", 5: "0.33"}[boards])
-            self.assertEqual(str(lines["**Manufacturing total**"] - lines["**Assembly and parts**"]), "5.30")
+            self.assertEqual(str(lines["**Manufacturing total**"] - lines["**Assembly and parts**"]), "8.00")
             self.assertEqual(lines["**Per assembled board**"],
                              round(lines["**Manufacturing total**"] / boards, 2))
 
@@ -77,6 +77,19 @@ class Checks(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "drills"):
             audit(self.bom, self.parts, missing)
 
+    def test_radial_fuses(self):
+        origin = find(find(self.board, "setup"), "aux_axis_origin")[1:3]
+        poses = read_cpl(BOM.with_name("cpl_jlcpcb.csv"))
+        for ref in ("F2", "F3"):
+            def review(fp):
+                compare(ref, "C135409", fp, self.lands["C135409"], origin, poses[ref])
+            review(self.fps[ref])
+            for field, bad in [("drill", [.9]), ("size", [1.8, 1.8]), ("layers", ["*.Cu", "*.Mask", "F.Paste"])]:
+                with self.subTest(ref=ref, field=field), self.assertRaisesRegex(ValueError, "A30-110"):
+                    wrong = copy.deepcopy(self.fps[ref])
+                    find(next(iter(findall(wrong, "pad"))), field)[1:] = bad
+                    review(wrong)
+
     def test_contact_map(self):
         nets = {}
         for ref, fp in self.fps.items():
@@ -84,16 +97,17 @@ class Checks(unittest.TestCase):
                 if find(pad, "net"):
                     name = find(pad, "net")[1]
                     nets[ref, pad[1]] = "NC" if name.startswith("unconnected-") else name.removeprefix("/")
-        input_checks(nets)
+        function_checks(nets)
         for ref, pin, wrong in [
             ("J1", "A5", "CC2"), ("J1", "B5", "CC1"), ("J1", "A6", "USB_DM"),
             ("J1", "B7", "USB_DP"), ("J1", "A1", "VBUS"), ("J1", "B9", "GND"),
             ("J1", "SH", "VBUS"), ("J1", "A8", "GND"), ("J1", "B8", "USB_DM"), ("R2", "1", "CC1"),
             ("Q1", "2", "VIN"), ("Q1", "3", "FUSED"), ("D8", "1", "GATE"),
+            ("F2", "2", "AUX2"), ("F3", "2", "AUX1"),
             ("C20", "1", "GND"), ("R54", "1", "GND"),
         ]:
             with self.subTest(ref=ref, pin=pin), self.assertRaisesRegex(ValueError, ref):
-                input_checks({**nets, (ref, pin): wrong})
+                function_checks({**nets, (ref, pin): wrong})
 
     def test_gct_land_and_locator_geometry(self):
         origin = find(find(self.board, "setup"), "aux_axis_origin")[1:3]

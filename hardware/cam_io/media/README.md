@@ -1,4 +1,4 @@
-# Camera arm controller · Rev B render gallery
+# Camera arm controller · Rev C render gallery
 
 [Board guide](../README.md) · [Wiring](#connector-guide) · [Switch cable](#two-wire-limit-switch) · [Assembly map](#assembly-map) · [Copper](#copper-layers) · [Simulation plots](#simulation-plots) · [STEP model](../design/production/cam_io.step)
 
@@ -24,6 +24,10 @@ The underside view flips the board left to right. USB-C stays at the bottom. Com
 |:---:|:---:|
 | [![Top view with switches on the left and servo headers on the right](top.png)](top.png) | [![Underside with wiring legend, through-hole pads and USB recovery instructions](back.png)](back.png) |
 
+## Mounting template
+
+Use the [A4 drawing at actual size](mounting.svg) to check the extension at the power connector edge and the four M3 fixing points. Verify the printed 100 mm line and both outline dimensions. The dashed line marks the old edge.
+
 ## Connector guide
 
 Keep USB-C at the bottom when reading this drawing. The servo centre pin carries 6 V. The switch centre pin is ground.
@@ -44,9 +48,13 @@ Compare pin 1, polarity and connector orientation against the [placement CSV](..
 
 ## Copper layers
 
-The two plots use [fabrication data](../design/production/cam_io_B_gerbers.zip) and share a component-side coordinate system. The right panel looks through the board, so a via stays in the same position across both views.
+The outer layers use [fabrication data](../design/production/cam_io_C_gerbers.zip) and share a component-side coordinate system. The right panel looks through the board, so a via stays in the same position across both views.
 
 [![Front and back Gerber copper with ground, 12 V, 6 V, switch nodes, logic power and drill locations](copper.png)](copper.png)
+
+The inner ground planes connect to 183 ground vias each. Insets show a terminal, a USB shield stake and the converter vias. Zoom in to compare the thermal spokes and the copper clearances. The [via drawing](../sourcing/plugged-vias.svg) distinguishes plugged holes from soldered joints and mechanical holes.
+
+[![Inner plane plots and detailed views of the thermal spokes and antipads](planes.png)](planes.png)
 
 ## Simulation plots
 
@@ -58,6 +66,8 @@ The two plots use [fabrication data](../design/production/cam_io_B_gerbers.zip) 
 
 [![Temperature map of the same controller with two cooling assumptions](../sim/thermal/heat.png)](../sim/thermal/README.md)
 
-Both maps use 1.25 A per servo and two 0.5 A accessories at 40 °C ambient. The [thermal report](../sim/thermal/README.md) explains the cooling assumptions, estimated junction temperatures and the reduced initial bench loads.
+[![Restricted airflow comparison at the same power](../sim/thermal/restricted.png)](../sim/thermal/restricted.png)
+
+The maps compare the bare underside and the [optional insulated plate](../cooling/README.md) in open air and with restricted cooling. All use 1.50 A per servo and two 0.5 A accessories at 40 °C ambient. The [thermal report](../sim/thermal/README.md) explains the cooling assumptions, estimated junction temperatures and the reduced initial bench loads.
 
 [Recreate the views](../design/README.md#render-the-board) · [Review the simulation limits](../README.md#what-the-checks-establish) · [Check the first board](../BRINGUP.md) · [Assemble the arm](../../mechanical/cam_arm_hyperboloid/README.md)

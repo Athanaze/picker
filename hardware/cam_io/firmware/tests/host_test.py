@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT.parent/'host'), str(ROOT)]
 from cam_io import CamIO, Rejected
 import flash
+import relay_bench
+from unittest.mock import patch
 
 sim = ctypes.CDLL(str(ROOT/'build'/'sim.so'))
 sim.feed.argtypes = [ctypes.c_uint, ctypes.c_char_p]
@@ -44,6 +46,51 @@ class Integration(unittest.TestCase):
         self.thread.join()
         os.close(self.master)
         os.close(self.slave)
+
+    def test_relay_bench(self):
+        masks = []
+        now = [0.]
+        def pause(seconds):
+            now[0] += seconds
+            sim.advance(round(1000*seconds),0,1)
+        with CamIO(self.port) as io:
+            def observe(t, mask):
+                st = io.status()
+                self.assertEqual((st.pan_us,st.tilt_us,st.relays), (0,0,mask))
+                masks.append((round(t,3),mask))
+            relay_bench.exercise(io, 2, observe, lambda:now[0], pause)
+            self.assertEqual(masks, [(0,3),(2,1),(3,3),(4,2),(5,3),(6,0)])
+            io.status().require_idle()
+
+    def test_relay_bench_abort(self):
+        def power_fail(*args):
+            sim.advance(1,0,0)
+        with self.assertRaises(Rejected):
+            with CamIO(self.port) as io:
+                relay_bench.exercise(io,1,power_fail)
+        with CamIO(self.port) as io:
+            state = io.status()
+            self.assertEqual((state.fault,state.armed,state.relays),(4,0,0))
+        sim.reset_sim()
+        sim.advance(100,0,1)
+        def cancel(*args):
+            raise KeyboardInterrupt
+        with self.assertRaises(KeyboardInterrupt):
+            with CamIO(self.port) as io:
+                relay_bench.exercise(io,1,cancel)
+        with CamIO(self.port) as io:
+            io.status().require_idle()
+
+    def test_relay_bench_bounds(self):
+        with patch.object(relay_bench,"devices") as scan, patch("builtins.print"):
+            relay_bench.main([])
+            scan.assert_not_called()
+            for seconds in ("0","61"):
+                with self.assertRaises(ValueError):
+                    relay_bench.main(["--prime-seconds",seconds])
+            scan.return_value = []
+            with self.assertRaises(RuntimeError):
+                relay_bench.main(["--run-with-dummy-loads","--uid","E"*24])
 
     def test_session(self):
         with CamIO(self.port) as io:

@@ -1,4 +1,4 @@
-"""Read the two copper layers, pads, drills and outline with KiCad's Python."""
+"""Read the four copper layers, pads, drills and outline with KiCad's Python."""
 from pathlib import Path
 import importlib.util
 import json

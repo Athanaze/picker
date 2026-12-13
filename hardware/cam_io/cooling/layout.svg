@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="954" viewBox="0 0 1380 954" font-family="DejaVu Sans,sans-serif">
+<rect width="1380" height="954" fill="#f7faf9"/>
+<text x="54" y="58" font-size="34" font-weight="700" text-anchor="start" fill="#102e3b">Camera controller  /  Optional heat spreader</text>
+<text x="1326" y="54" font-size="17" font-weight="700" text-anchor="end" fill="#006a60">MECHANICAL ACCESSORY    /    mm</text>
+<path stroke="#70939b" stroke-width="1.5" d="M54 85 L1326 85"/>
+<rect x="88" y="162" width="686" height="672" rx="14.0" fill="#d7e3e7" stroke="#102e3b" stroke-width="1.8"/>
+<circle cx="193" cy="806" r="21.0" fill="#486372"/>
+<circle cx="193" cy="806" r="11.9" fill="#fff"/>
+<path stroke="#70939b" stroke-width="1.5" d="M187 806 L199 806"/>
+<path stroke="#70939b" stroke-width="1.5" d="M193 800 L193 812"/>
+<circle cx="746" cy="806" r="21.0" fill="#486372"/>
+<circle cx="746" cy="806" r="11.9" fill="#fff"/>
+<path stroke="#70939b" stroke-width="1.5" d="M740 806 L752 806"/>
+<path stroke="#70939b" stroke-width="1.5" d="M746 800 L746 812"/>
+<circle cx="193" cy="232" r="21.0" fill="#486372"/>
+<circle cx="193" cy="232" r="11.9" fill="#fff"/>
+<path stroke="#70939b" stroke-width="1.5" d="M187 232 L199 232"/>
+<path stroke="#70939b" stroke-width="1.5" d="M193 226 L193 238"/>
+<circle cx="746" cy="232" r="21.0" fill="#486372"/>
+<circle cx="746" cy="232" r="11.9" fill="#fff"/>
+<path stroke="#70939b" stroke-width="1.5" d="M740 232 L752 232"/>
+<path stroke="#70939b" stroke-width="1.5" d="M746 226 L746 238"/>
+<rect x="543" y="309" width="175" height="140" rx="0" fill="#006a60" stroke="none" stroke-width="1.8"/>
+<text x="630.5" y="386.0" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">A</text>
+<rect x="543" y="547" width="175" height="140" rx="0" fill="#006a60" stroke="none" stroke-width="1.8"/>
+<text x="630.5" y="624.0" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">B</text>
+<rect x="431" y="309" width="98" height="35" rx="0" fill="#006a60" stroke="none" stroke-width="1.8"/>
+<text x="480.0" y="333.5" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">C</text>
+<rect x="487" y="358" width="42" height="98" rx="0" fill="#006a60" stroke="none" stroke-width="1.8"/>
+<text x="508.0" y="414.0" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">D</text>
+<rect x="214" y="708" width="70" height="63" rx="0" fill="#006a60" stroke="none" stroke-width="1.8"/>
+<text x="249.0" y="746.5" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">E</text>
+<path stroke="#70939b" stroke-width="1.5" d="M88 153 L88 118"/>
+<path stroke="#70939b" stroke-width="1.5" d="M774 153 L774 118"/>
+<path stroke="#70939b" stroke-width="1.5" d="M88 132 L404 132"/>
+<path stroke="#70939b" stroke-width="1.5" d="M458 132 L774 132"/>
+<text x="431" y="139" font-size="19" font-weight="700" text-anchor="middle" fill="#102e3b">98</text>
+<path stroke="#70939b" stroke-width="1.5" d="M82 162 L42 162"/>
+<path stroke="#70939b" stroke-width="1.5" d="M82 834 L42 834"/>
+<path stroke="#70939b" stroke-width="1.5" d="M56 162 L56 476"/>
+<path stroke="#70939b" stroke-width="1.5" d="M56 520 L56 834"/>
+<text x="56" y="505" font-size="19" font-weight="700" text-anchor="middle" fill="#102e3b">96</text>
+<text x="88" y="876" font-size="18" font-weight="700" text-anchor="start" fill="#486372">(0, 0)    USB-C edge</text>
+<text x="774" y="876" font-size="18" font-weight="400" text-anchor="end" fill="#486372">Barrel jack faces up the page</text>
+<text x="88" y="916" font-size="17" font-weight="400" text-anchor="start" fill="#102e3b">Looking through the PCB from above. Keep this orientation when placing pads.</text>
+<text x="837" y="148" font-size="24" font-weight="700" text-anchor="start" fill="#102e3b">Aluminium plate</text>
+<text x="837" y="186" font-size="18" font-weight="400" text-anchor="start" fill="#102e3b">2 thick    /    R2 corners    /    4 × Ø3.4 through</text>
+<text x="837" y="219" font-size="18" font-weight="400" text-anchor="start" fill="#486372">Hole centres from lower left</text>
+<text x="837" y="251" font-size="18" font-weight="700" text-anchor="start" fill="#102e3b">(15, 4)    (94, 4)    (15, 86)    (94, 86)</text>
+<path stroke="#70939b" stroke-width="1.5" d="M837 277 L1326 277"/>
+<text x="837" y="321" font-size="24" font-weight="700" text-anchor="start" fill="#102e3b">Installed pad envelopes</text>
+<text x="882" y="360" font-size="17" font-weight="700" text-anchor="start" fill="#486372">Zone</text>
+<text x="1050" y="360" font-size="17" font-weight="700" text-anchor="start" fill="#486372">Lower left</text>
+<text x="1200" y="360" font-size="17" font-weight="700" text-anchor="start" fill="#486372">W × H</text>
+<rect x="837" y="381" width="30" height="30" rx="4" fill="#006a60" stroke="none" stroke-width="1.8"/>
+<text x="852" y="404" font-size="18" font-weight="700" text-anchor="middle" fill="white">A</text>
+<text x="882" y="404" font-size="18" font-weight="700" text-anchor="start" fill="#102e3b">U3 / L1</text>
+<text x="1050" y="404" font-size="18" font-weight="400" text-anchor="start" fill="#102e3b">(65, 55)</text>
+<text x="1200" y="404" font-size="18" font-weight="400" text-anchor="start" fill="#102e3b">25 × 20</text>
+<rect x="837" y="426" width="30" height="30" rx="4" fill="#006a60" stroke="none" stroke-width="1.8"/>
+<text x="852" y="449" font-size="18" font-weight="700" text-anchor="middle" fill="white">B</text>
+<text x="882" y="449" font-size="18" font-weight="700" text-anchor="start" fill="#102e3b">U4 / L2</text>
+<text x="1050" y="449" font-size="18" font-weight="400" text-anchor="start" fill="#102e3b">(65, 21)</text>
+<text x="1200" y="449" font-size="18" font-weight="400" text-anchor="start" fill="#102e3b">25 × 20</text>
+<rect x="837" y="471" width="30" height="30" rx="4" fill="#006a60" stroke="none" stroke-width="1.8"/>
+<text x="852" y="494" font-size="18" font-weight="700" text-anchor="middle" fill="white">C</text>
+<text x="882" y="494" font-size="18" font-weight="700" text-anchor="start" fill="#102e3b">F1</text>
+<text x="1050" y="494" font-size="18" font-weight="400" text-anchor="start" fill="#102e3b">(49, 70)</text>
+<text x="1200" y="494" font-size="18" font-weight="400" text-anchor="start" fill="#102e3b">14 × 5</text>
+<rect x="837" y="516" width="30" height="30" rx="4" fill="#006a60" stroke="none" stroke-width="1.8"/>
+<text x="852" y="539" font-size="18" font-weight="700" text-anchor="middle" fill="white">D</text>
+<text x="882" y="539" font-size="18" font-weight="700" text-anchor="start" fill="#102e3b">Q1 side</text>
+<text x="1050" y="539" font-size="18" font-weight="400" text-anchor="start" fill="#102e3b">(57, 54)</text>
+<text x="1200" y="539" font-size="18" font-weight="400" text-anchor="start" fill="#102e3b">6 × 14</text>
+<rect x="837" y="561" width="30" height="30" rx="4" fill="#006a60" stroke="none" stroke-width="1.8"/>
+<text x="852" y="584" font-size="18" font-weight="700" text-anchor="middle" fill="white">E</text>
+<text x="882" y="584" font-size="18" font-weight="700" text-anchor="start" fill="#102e3b">U2</text>
+<text x="1050" y="584" font-size="18" font-weight="400" text-anchor="start" fill="#102e3b">(18, 9)</text>
+<text x="1200" y="584" font-size="18" font-weight="400" text-anchor="start" fill="#102e3b">10 × 9</text>
+<path stroke="#70939b" stroke-width="1.5" d="M837 618 L1326 618"/>
+<text x="837" y="667" font-size="24" font-weight="700" text-anchor="start" fill="#102e3b">Side view</text>
+<rect x="838" y="705" width="175" height="24" rx="0" fill="#183e47" stroke="none" stroke-width="1.8"/>
+<rect x="854" y="729" width="30" height="60" rx="0" fill="#486372" stroke="none" stroke-width="1.8"/>
+<rect x="941" y="729" width="57" height="60" rx="0" fill="#006a60" stroke="none" stroke-width="1.8"/>
+<rect x="838" y="789" width="175" height="30" rx="0" fill="#d7e3e7" stroke="#102e3b" stroke-width="1.8"/>
+<text x="1035" y="724" font-size="18" font-weight="400" text-anchor="start" fill="#102e3b">PCB underside at Z = 0</text>
+<text x="1035" y="764" font-size="18" font-weight="400" text-anchor="start" fill="#102e3b">4 gap with insulating pads</text>
+<text x="1035" y="812" font-size="18" font-weight="400" text-anchor="start" fill="#102e3b">Plate from Z = −6 to −4</text>
+<text x="837" y="875" font-size="18" font-weight="700" text-anchor="start" fill="#102e3b">Use insulating spacers and hardware.</text>
+<text x="837" y="914" font-size="18" font-weight="400" text-anchor="start" fill="#486372">Check fit and clamping force before use.</text>
+</svg>

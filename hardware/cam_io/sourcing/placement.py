@@ -104,6 +104,13 @@ def compare(ref, code, footprint, pkg, origin, pose):
                 else:
                     check(pad[2] == "smd" and {"F.Cu", "F.Paste", "F.Mask"} <= set(find(pad, "layers")),
                           f"{ref}.{n}: missing surface land, paste or mask")
+            if code == "C135409":
+                # JDT figure 2, leads Ø0.51. Retain the EasyEDA supplier hole
+                # locations but enlarge copper for hand assembly.
+                check(delta < .001 and find(pad, "size")[1:] == [2, 2]
+                      and find(pad, "drill")[1:] == [1.2] and pad[2] == "thru_hole"
+                      and set(find(pad, "layers")[1:]) == {"*.Cu", "*.Mask"},
+                      f"{ref}.{n}: A30-110 lead or ring mismatch")
             if code in ("C2564", "C48970442", "C19077410"):
                 check(delta < .001 and find(pad, "size")[1:] == [w, h],
                       f"{ref}.{n}: land differs from supplier")

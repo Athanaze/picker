@@ -10,11 +10,12 @@ WAVE = "Wave Soldering"
 SMT = "SMT Assembly"
 QUANTITIES = (2, 5)
 # JLCPCB public web quote on 13 Dec 2026, USD. See sourcing/README.md.
-BARE_LOT = Decimal("4.00") + Decimal("1.30")
+BARE_LOT = Decimal("8.00")
 FEEDER = Decimal("3.07")
 # Protect the reviewed parts, including the two independent 5.1 kΩ sink resistors.
 REVIEWED = {
     "J1": ("C5291559", SMT), "Q1": ("C2564", WAVE), "C20": ("C48970442", WAVE),
+    "F2": ("C135409", WAVE), "F3": ("C135409", WAVE),
     "D8": ("C19077410", SMT), "R54": ("C25879", SMT),
     "R1": ("C25905", SMT), "R2": ("C25905", SMT),
 }
@@ -95,7 +96,7 @@ def estimate(bom, parts, count, boards):
     lines["**Assembly and parts**"] = sum(lines.values())
     if boards not in (2, 5):
         return lines  # Only assembly and components were priced for other batch sizes.
-    lines["Fabrication of five PCBs including lead-free HASL"] = BARE_LOT
+    lines["Fabrication of five PCBs including lead-free OSP"] = BARE_LOT
     total = lines["**Assembly and parts**"] + BARE_LOT
     lines["**Manufacturing total**"] = total
     lines["**Per assembled board**"] = money(total / boards)
@@ -110,7 +111,7 @@ def report(bom, snapshot, lands):
                if parts[code]["tier"] == "Extended" and parts[code]["process"] == SMT]
     prices = [estimate(bom, parts, c, n) for n in QUANTITIES]
     lines = [
-        "# Rev B JLCPCB availability and assembly budget", "",
+        "# Rev C JLCPCB availability and assembly budget", "",
         f"Snapshot taken {snapshot['as_of']}. Checked {len(bom)} distinct codes for Economic PCBA. "
         "All met the stock threshold for both quantities. No X-ray or audit flags were set.", "",
         f"{c['Basic']} Basic, {c['Preferred']} Preferred Extended, {c['Extended']} Extended. "

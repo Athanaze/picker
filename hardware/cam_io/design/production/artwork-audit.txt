@@ -1,17 +1,23 @@
-Cam IO B  |  Independent artwork audit
-Outer package  3 files    •    Inner fabrication ZIP  8 Gerbers + 2 drill files
-Board  98 x 90 mm   |   datum lower left   |   0.10 mm outline stroke
-320 plated positions including 7 slots and 266 vias. 9 non-plated holes.
-327 SMT pad records on mask and paste.
+Cam IO C  |  Independent artwork audit
+Outer package  5 files    •    Inner fabrication ZIP  10 Gerbers + 2 drill files
+Board  98 x 96 mm   |   datum lower left   |   0.10 mm outline stroke
+357 plated positions including 7 slots and 299 vias. 9 non-plated holes.
+299 plugged Ø0.300 mm vias covered on both sides. Minimum drill to mask opening F 0.3629 mm, B 0.6358 mm.
+3 tooling holes verified at Ø1.152 mm NPTH with Ø1.448 mm front/back mask openings.
+323 SMT pad records on mask and paste.
 F legend minimum stroke 0.150 mm, minimum mask clearance 0.175 mm.
 B legend minimum stroke 0.150 mm, minimum mask clearance 0.220 mm.
+In1_Cu: 183 solid GND vias, 18 GND pads with 3–4 spokes. Minimum via / PTH drill to other copper 0.355 / 0.495 mm.
+In2_Cu: 183 solid GND vias, 18 GND pads with 3–4 spokes. Minimum via / PTH drill to other copper 0.355 / 0.495 mm.
 381 pad records on 99 nets including no-connects. Zero opens and zero shorts.
 GCT USB4145 • 16 paste lands, 4 stake slots without paste and 2 locators match. Both plug orientations checked.
 D+ → PA12, D− → PA11, separate 5.1k CC returns, VBUS → U2, ESD, BOOT and RESET copper checked.
 Reconstructed from Gerbonara 1.6.3 copper contours, drilled voids and assumed conductive PTH barrels.
-KiCad pad centres label the resulting islands. This checks plot geometry, not plating or assembly quality.
-43b2fba4842d3825990baa293df45a1c8b65f2736d4e99bcd47fe214b8de743f cam_io.kicad_pcb
-310838ada70cb2d8ae4616ecb8efc4f1964f8b18d220d87c33854eb61ffacd14 bom_jlcpcb.csv
-22daea23b0d9a368bfe6fc60c79d8729daade8a3a776937af25d9058fde5607d cpl_jlcpcb.csv
-fae26ae5e34c94171da99d442e898ac2d66565e392c90116a98e0a77216071ab cam_io_B_gerbers.zip
-91e2c062601f96798aba0bb185f13b782435ad62c99b6b83a147d980102931cb cam_io_B_JLCPCB.zip
+KiCad pad and via centres label the resulting islands. This checks plot geometry, not plating or assembly quality.
+584850babe2379a498d3e5e6fdbee8a8f7bfbd8a363bbc8eadd21deb3ccf0696 cam_io.kicad_pcb
+12f92db92c6f088d3bb8dda5686a20e55337120f786c10e664e4ac02a0b10455 bom_jlcpcb.csv
+4cfab2590f0e10e05a652a52a230f8bd1a04c673f0442cd829282e25f70fee41 cpl_jlcpcb.csv
+81db38ae303f0fd86cef7b88501b758b01878afe0b321f14f0bf116b6734b723 order-note.txt
+d8e55d89475378c97f1b75bd11d3596e640866bf51f6a5c9fd828dcbe331516b plugged-vias.png
+71dd0b43a210cd39e4da97d831d0e73f29742e96d010216fc7c58ac07226eab8 cam_io_C_gerbers.zip
+01fbb33ca46650c20e85767dba94053c3005f16c17d75c2090a4531461f22928 cam_io_C_JLCPCB.zip

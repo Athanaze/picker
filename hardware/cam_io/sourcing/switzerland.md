@@ -1,34 +1,43 @@
-# Swiss delivery budget for Rev B
+# Swiss delivery budget for Rev C
 
-**Start with two assembled boards.** The [manufacturing estimate](budget.md) includes the entire five-PCB fabrication lot. It allows for every component, including the four shell stakes on the vertical GCT USB-C connector. The first batch needs physical acceptance tests.
+**Start with two assembled boards.** The [manufacturing estimate](budget.md) is USD 64.26 for the full five-PCB fabrication lot and two complete assemblies, including the USB shell joints. With a USD 9 invoice discount and USD 13.12 freight, the sample shipment costs **USD 68.38, approximately CHF 59.71**. The first batch still needs [physical acceptance tests](../BRINGUP.md).
 
-At the sample exchange rate, **aim for USD 68.71 or less on the invoice including freight and other assessable costs**. With a USD 9 discount that leaves USD 13.03 for freight and extras. The CHF 60 planning target gives a small buffer. It cannot guarantee the import assessment or exclude separate carrier fees.
+At the sample exchange rate, keep the total assessable invoice amount **at or below USD 68.71** to stay within the CHF 60 planning target. After a USD 9 invoice discount, that leaves **USD 13.45 for freight and extras**. The example has only USD 0.33 of headroom. Without the discount, the corresponding freight allowance is USD 4.45. These are planning limits. The actual assessment depends on the invoice and customs exchange rate when the shipment enters Switzerland.
 
 ## Checkout examples
 
-The [JLCPCB calculator](https://cart.jlcpcb.com/) for Switzerland on 13 December 2026 showed Global Standard Direct Line at USD 12.68 and DHL Express at USD 18.00 for a 0.43 kg example. This was a weight comparison with bare PCBs. The assembled parcel weight, eligibility and freight depend on checkout. The calculator listed a USD 65 order limit and 1.5 kg maximum for Direct Line. The USD 64.68 manufacturing estimate leaves just USD 0.32 below that order limit before discounts. Check the offered carrier and the reviewed price.
+On 13 December 2026 the [JLCPCB calculator](https://cart.jlcpcb.com/) showed the following freight to Switzerland for different **bare board lots**. The larger lots illustrate how the price changes with weight. The examples below still budget for the five-board fabrication lot.
 
-| Assembled | Manufacturing | Invoice discount | Freight | Delivered USD | Example CHF | Import VAT screen |
-|---:|---:|---:|---:|---:|---:|---|
-| 2 | 64.68 | 9.00 | 12.68 | **68.36** | **59.69** | Within planning target |
-| 2 | 64.68 | 9.00 | 18.00 | 73.68 | 64.33 | Above threshold |
-| 2 | 64.68 | 0.00 | 12.68 | 77.36 | 67.55 | Above threshold |
-| 5 | 94.83 | 9.00 | 0.00 | 85.83 | 74.94 | Above threshold even before freight |
+| Bare boards used for freight comparison | Shown weight | Global Standard Direct Line USD | DHL Express USD |
+|---:|---:|---:|---:|
+| 5 | 0.28 kg | 9.41 | 18.00 |
+| 10 | 0.45 kg | 13.12 | 18.00 |
+| 15 | 0.61 kg | 15.60 | 25.90 |
 
-Use the [SMT coupon](https://jlcpcb.com/news/free-assembly-1-6-layer-pcb-discount-8-20-layer-pcba) only if eligible. Check that the discount reduces the goods value on the commercial invoice. A payment credit may leave the declared value unchanged. If in doubt, calculate with zero discount. Keep the accurate invoice and proof of payment. Include any other goods, delivery charges, insurance or other assessable costs. Check whether Swiss tax is already collected by the seller.
+**The assembled shipment has no confirmed freight price.** Two populated boards with tall connectors and relays plus three bare boards may need a different package. The sample Direct Line option had a USD 65 order limit and 1.5 kg maximum. The gross USD 64.26 estimate is only USD 0.74 below that order limit. Check packed weight, route eligibility, order value and all charges at assembly checkout. A change from OSP to lead-free HASL alone would raise gross manufacturing to USD 69.46 at the [sample fabrication prices](README.md#what-the-budget-covers).
+
+| Assembled | Manufacturing USD | Invoice discount USD | Freight USD | Delivered USD | Basis CHF | Calculated VAT CHF | Planning result |
+|---:|---:|---:|---:|---:|---:|---:|---|
+| 2 | 64.26 | 9.00 | 13.12 | **68.38** | **59.71** | 4.8362 | Within CHF 60 target |
+| 2 | 64.26 | 9.00 | 15.60 | 70.86 | 61.87 | 5.0116 | Marginally above CHF 5 before rounding |
+| 2 | 64.26 | 9.00 | 18.00 | 73.26 | 63.97 | 5.1813 | Above CHF 5 tax |
+| 2 | 64.26 | 0.00 | 13.12 | 77.38 | 67.56 | 5.4727 | Above CHF 5 tax |
+| 5 | 94.58 | 9.00 | 0.00 | 85.58 | 74.72 | 6.0527 | Above CHF 5 tax even before freight |
+
+Check the [JLCPCB coupon centre](https://jlcpcb.com/coupon-center) for a qualifying [USD 9 assembly coupon](https://jlcpcb.com/news/free-assembly-1-6-layer-pcb-discount-8-20-layer-pcba). The USD 13.12 shipping example needs at least USD 8.67 off the assessable invoice to reach the CHF 60 target. Count only the discount actually reflected in the goods value on the commercial invoice. A payment credit may leave the declared value unchanged. If in doubt, use the undiscounted price. Keep the accurate invoice and proof of payment. Include other goods, insurance, delivery and all assessable charges. Check whether the seller already collects Swiss tax.
 
 ## How to repeat the check
 
-[Swiss customs](https://www.bazg.admin.ch/en/receipt-of-letters-and-parcels) includes freight to the Swiss destination and uses the last trading day's selling rate before liability arises. At 8.1%, import VAT up to CHF 5 is waived. The published approximate basis is CHF 62. A conservative calculation using the unrounded tax gives CHF 61.728… before any customs rounding. Courier clearance services can have their own fees.
+[Swiss customs](https://www.bazg.admin.ch/en/receipt-of-letters-and-parcels) includes freight to the Swiss destination and uses the selling rate on the last trading day before import tax liability arises. At the standard 8.1% rate, import VAT up to CHF 5 is waived. The authority gives CHF 62 as an approximate basis. Dividing CHF 5 by 0.081 gives CHF 61.728… before customs rounding. The CHF 60 target allows a small buffer. Courier clearance services may have separate fees.
 
-The [official rate file dated 11 December 2026](https://www.backend-rates.bazg.admin.ch/api/xmldaily?d=2026-12-11&locale=en) gave **CHF 0.87315 per USD** for 12–14 December. Refresh the [customs rate](https://www.bazg.admin.ch/en/exchange-rates-sell) near import. The examples use only that rate and assume the stated price is the actual assessable amount. At that rate the mathematical freight allowance after a USD 9 invoice discount is USD 15.01 before reaching CHF 5 tax. The tighter USD 13.03 plan leaves room for small changes.
+The [official rate file dated 11 December 2026](https://www.backend-rates.bazg.admin.ch/api/xmldaily?d=2026-12-11&locale=en) gave **CHF 0.87315 per USD** for 12–14 December. Refresh the [customs selling rate](https://www.bazg.admin.ch/en/exchange-rates-sell) near import. Using only that sample rate, USD 55.26 in net goods leaves USD 15.43 for freight and extras before the unrounded VAT calculation would exceed CHF 5. The tighter USD 13.45 allowance keeps the planned basis below CHF 60.
 
-Run this from the sourcing directory with the actual invoice figures. Use the net goods amount after any invoice discount. Include all assessable USD extras in the second number. A nonzero exit status warns that the planning target has been exceeded.
+Run this in the sourcing directory with the net goods value after invoice discounts, total assessable extras including freight, and the CHF-per-USD rate. A nonzero exit status warns that the planning target has been exceeded.
 
 ```sh
-python3 swiss_budget.py 55.68 12.68 0.87315
+python3 swiss_budget.py 55.26 13.12 0.87315
 ```
 
 ## Cost decision
 
-[Rev A](https://github.com/Athanaze/picker/blob/9518f294d941deb8e86becc0e7f5d0848fe0c5f1/hardware/cam_io/sourcing/budget.md) cost an estimated USD 68.56 for two or USD 93.51 for five. The two through-hole substitutions remove USD 6.14 of feeder charges. The protected gate, assembly labour and more expensive GCT connector reduce the net saving to **USD 3.88 for two**. At five boards the new estimate is USD 1.32 higher. The cheaper vertical connector would have saved about USD 5.04 per two-board lot versus GCT but introduced an unverified fit for its data contacts. See [factory acceptance](README.md#mechanical-checks-for-factory-review).
+The [Rev B estimate](https://github.com/Athanaze/picker/blob/095784d0a68ae5972d174b280f6f81701b39deb7/hardware/cam_io/sourcing/budget.md) was USD 64.68 for two assembled boards or USD 94.83 for five. Rev C adds USD 2.70 to the five-board fabrication allowance. The two radial A30-110 branch fuses remove one USD 3.07 feeder charge, and the parts and soldering totals also change. Overall Rev C costs **USD 0.42 less for two** and USD 0.25 less for five at the recorded prices. The same vertical GCT USB-C connector remains in the BOM. Confirm [lead-free OSP, stackup and assembly details](README.md#before-payment) and recalculate before paying if any quoted price changes.

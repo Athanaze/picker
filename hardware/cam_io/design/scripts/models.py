@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build approximate, coloured STEP envelopes for the Rev B cam_io parts.
+"""Build approximate, coloured STEP envelopes for the Rev C cam_io parts.
 
 Run with python3 models.py (FreeCAD 1.1 and xvfb-run on Linux). The FreeCAD
 worker runs in a temporary profile. All positions are local to the EasyEDA
@@ -178,6 +178,14 @@ def diode(length, width, height, span, lead):
         body(foot.fuse(tab).removeSplitter())
 
 
+def radial_ptc():
+    # A30-110 fig. 2 maximum body and installed height. Simplified tinned
+    # leads at the centers of the C135409 land pattern, no bend geometry.
+    body(fillet(box(0, 0, 1.7, 7.4, 3.0, 16.8), .45), (.96, .69, .12))
+    for side in (-1, 1):
+        body(cyl(2.55*side, .60*side, -3.6, .255, 5.3))
+
+
 def chip(length, width, height, rgb):
     body(box(0, 0, .04, length - .9, width - .06, height - .08), rgb)
     for side in (-1, 1):
@@ -190,7 +198,7 @@ MODELS = {
     "C5291559": vertical_usb,
     "C19077410": lambda: diode(2.7, 1.6, 1.15, 3.7, .61),
     "C57525": lambda: chip(3.175, 1.65, .66, LIGHT),
-    "C910830": lambda: chip(3.3, 1.7, 1.6, (.25, .39, .22)),
+    "C135409": radial_ptc,
     "C12891": lambda: chip(3.2, 1.6, 1.6, (.65, .43, .26)),
     "C19077567": lambda: diode(4.55, 3.60, 2.4, 5.4, 2.0),
     "C8598": lambda: diode(2.7, 1.6, 1.18, 3.7, .55),

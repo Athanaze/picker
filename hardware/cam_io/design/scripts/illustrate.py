@@ -22,10 +22,10 @@ def save(n,scale=1):
     cairosvg.svg2png(bytestring=data,write_to=str(media/(n+'.png')),scale=scale)
 start(1800,1500)
 text(52,63,'Camera arm  /  Connector guide',43,ink,True)
-text(1744,57,'PICKER     •     REV B     /     TOP VIEW',20,teal,True,'end')
+text(1744,57,'PICKER     •     REV C     /     TOP VIEW',20,teal,True,'end')
 path([(52,93),(1744,93)],ink,3)
 # Top picture is KiCad 10 orthographic 1800 x 1650 at 0.9, centred on Edge.Cuts.
-unit=10.7; ox=900-49*unit;oy=750-45*unit
+unit=10.7; ox=900-49*unit;oy=750-42*unit
 def board(x,y):return ox+x*unit,oy+y*unit
 k=unit/14.885
 png=base64.b64encode((media/'top.png').read_bytes()).decode()
@@ -34,7 +34,7 @@ for x,lab,net in [(26.25,'J3   OUT 1','K1'),(44.25,'J4   OUT 2','K2')]:
     cx=board(x,0)[0]
     text(cx,149,lab,22,teal,True,'middle')
     text(cx,183,'GND    +12 V',19,ink,False,'middle')
-    path([(cx,202),(cx,260)],teal,3,True)
+    path([(cx,202),board(x,.8)],teal,3,True)
 text(1184,148,'J2   DC input',25,amber,True)
 text(1184,183,'Centre positive   /   12 V, 5 A',21)
 text(1184,216,'Insert with the adapter off.',20,muted)
@@ -59,7 +59,7 @@ labels(55,458,[('V','3.3 V via 220 Ω'),('G','Ground'),('S','Switch signal')],bl
 for i,s in enumerate(['Use G and S alone','for a dry contact.','','Check wire order and','plug fit before power.']):text(55,689+i*31,s,20,muted)
 text(55,944,'Status LED',22,blue,True)
 for i,s in enumerate(['Slow blink   Idle','Solid            Armed','Fast blink    Fault']):text(55,985+i*32,s,19,muted)
-path([(255,942),(307,942),(307,1260),(board(21.5,72)[0],1260),board(21.5,72)],blue,2.5,True)
+path([(255,942),(307,942),(307,1272),(board(21.5,72)[0],1272),board(21.5,72)],blue,2.5,True)
 text(1471,318,'PWM SERVOS',18,teal,True)
 for j,(name,y) in enumerate([('J5   Pan',30.4),('J6   Tilt',64.4)]):
     cy=board(0,y)[1]
@@ -79,13 +79,13 @@ text(288,1442,'Start on USB alone. Leave servos, switches and lights disconnecte
 save('guide',1.4)
 
 # Absolute board coordinates, independent of viewpoint. Show each pad and component centre.
-start(2160,2100)
+start(2160,2220)
 text(95,80,'Assembly map  /  Top side',46,ink,True)
-text(2055,70,'PICKER   •   REV B     /     98 × 90 mm',23,teal,True,'end')
-svg.append('<rect x="100" y="155" width="1960" height="1800" rx="40" fill="#e0ebe6" stroke="#466c63" stroke-width="4"/>')
+text(2055,70,'PICKER   •   REV C     /     98 × 96 mm',23,teal,True,'end')
+svg.append('<rect x="100" y="155" width="1960" height="1920" rx="40" fill="#e0ebe6" stroke="#466c63" stroke-width="4"/>')
 b=load('cam_io.kicad_pcb')
 x0,y0=find(find(b,'setup'),'aux_axis_origin')[1:]
-def conv(x,y):return (100+20*(x-x0),155+20*(y-y0+90))
+def conv(x,y):return (100+20*(x-x0),155+20*(y-y0+96))
 for fp in findall(b,'footprint'):
     a=find(fp,'at');x,y=conv(*a[1:3]);theta=a[3] if len(a)>3 else 0
     r=find(fp,'property')[2]
@@ -103,6 +103,6 @@ for fp in findall(b,'footprint'):
     if r[0]=='J' or r[0]=='K' or r in ['U1','Q1','L1','L2','C20']:size=23
     if r[0]=='H':size=12
     text(x,y+size*.32,r,size,ink,True,'middle',-90 if theta%180 else 0)
-text(100,2024,'Orange indicates pin 1 or A1. Match the reference, pin pattern and polarity against the placement preview.',25,ink)
-text(100,2062,'The map shows pad locations and references. Use the STEP file for nominal body envelopes.',21,muted)
+text(100,2144,'Orange indicates pin 1 or A1. Match the reference, pin pattern and polarity against the placement preview.',25,ink)
+text(100,2182,'The map shows pad locations and references. Use the STEP file for nominal body envelopes.',21,muted)
 save('references',1.25)

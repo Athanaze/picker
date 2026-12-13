@@ -122,7 +122,7 @@ def check_design():
         expect(f"Q{2+i}", "C20526", f"RB{n} GND COIL{n}")
         expect(f"D{6+i}", "C8598", f"VIN COIL{n}")
         expect(f"K{n}", "C93716", f"OUT{n} COIL{n} AUX{n} VIN")
-        expect(f"F{2+i}", "C910830", f"VIN AUX{n}")
+        expect(f"F{2+i}", "C135409", f"VIN AUX{n}")
         expect(f"R{26+i*2}", "10k", f"{rail} PWR{n}")
         expect(f"R{27+i*2}", "2k2", f"PWR{n} GND")
         expect(f"Q{4+i}", "C20526", "PWR1 LINK SENSE_N" if not i else "PWR2 GND LINK")

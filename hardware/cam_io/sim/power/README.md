@@ -1,12 +1,14 @@
-# Camera arm power and I/O verification
+# Camera arm power and I/O verification · Rev C
 
-**Prototype limits pending bench measurements.** Insert the centre-positive barrel plug with its supply switched off. Use regulated 12 V with current limiting, a 5 A ceiling and short leads. Keep the two servo supply pins separate. USB powers the logic and shares ground with the 12 V circuit. A PC ground, a mounting screw or a shield must never be the intended motor return.
+**Switch off and discharge the 12 V supply before inserting or removing the centre-positive barrel plug.** Check [plug fit and polarity](../../sourcing/README.md#connector-and-harness-checks) before [first power-up](../../BRINGUP.md#2-controlled-12-v-tests). Use regulated 12 V with current limiting, a 5 A ceiling and short leads. Keep the two servo supply pins separate. USB powers the logic and shares ground with the 12 V circuit. Disconnecting USB or updating firmware leaves both 6 V rails powered while 12 V is present. A PC ground, a mounting screw or a shield must never be the intended motor return.
 
 The photographed red servos have S2000ML and 27 kgf·cm markings. A [matching retail listing](https://planet-rc.ch/sp-860010-11-surpass-brushless-hvservo-20kg-s2000ml-27kg-0-2sec-en/) gives 4.8–7.4 V. Use this range as a provisional check. The precise part revision, stall and braking currents, input impedance, allowable signal levels and travel limits need confirmation on the actual pair. Torque at 6 V may be substantially lower than the advertised maximum.
 
 ## Loading to test
 
-**Use the [board-level heat study](../thermal/README.md) for test planning.** Begin with no load. At room temperature in open air with accessories off, step to 0.25 A then 0.50 A per output using electronic loads. Require stable temperatures and regulation before each increase. Use measured RMS current for conduction loss. No continuous rating or allowable peak duration has been demonstrated.
+**Rev C has no verified continuous current rating or peak duration.** The [board-level heat study](../thermal/README.md) treats 1.5 A RMS on each servo rail plus two 0.5 A accessories at 40 °C ambient as a validation target. Cooling, mated plug resistance and duty cycle need measurement in the intended installation.
+
+Start unloaded in open air at room temperature with the accessories off. Apply a **0.25 A electronic load** to one servo rail at a time, then both. Confirm stable temperature and regulation at each step before repeating at 0.50 A. Log RMS current for conduction losses and capture startup peaks and braking voltage separately. Keep the servos disconnected during these tests.
 
 The table below describes **electrical stress cases**. The jack and supply have a 5 A ceiling. F1's derated continuous allowance is 3.75 A at 25 °C local air, falling to 3.0 A at 70 °C. The power stages, plugs and cables can impose lower limits. Never use intentional stalls for acceptance testing.
 
@@ -17,11 +19,11 @@ The table below describes **electrical stress cases**. The jack and supply have 
 | 3 A | Off | 3.91 A | 4.33 A |
 | 3 A | 0.5 A | **5.04 A, outside budget** | **5.51 A, outside budget** |
 
-[Calculation](budget.py) and [results](budget.json) use 6.278 V at both outputs, 85% efficiency, a 30 mA reserve, 11 mΩ for F1, 30 mΩ for warm Q1, 10 mΩ for board copper and two 360 Ω coils when lights are on. The cable resistance is for the pair of wires. The calculation solves for the input current including voltage drop. The Q1 resistance is an estimate of 1.5 times its specified maximum at room temperature. At 4.70 A the board allowance is 47 mV. The [copper check](#heat-and-copper) verifies this allowance against both regulator inputs. Jack and contact resistance, adapter response and component tolerances can further reduce available margin.
+[Calculation](budget.py) and [results](budget.json) use 6.278 V at both outputs, 85% efficiency, a 30 mA reserve, 11 mΩ for F1, 30 mΩ for warm Q1, 10 mΩ for board copper and two 360 Ω coils when lights are on. The cable resistance is for the pair of wires. The calculation solves for the input current including voltage drop. The Q1 resistance is an estimate of 1.5 times its specified maximum at room temperature. At 4.70 A the board allowance is 47 mV. The [copper check](#heat-and-copper) verifies this allowance against both regulator inputs. The table excludes contact resistance and adapter dynamics. The [thermal calculation](../thermal/thermal.py) includes 15 mΩ for a warmer F1 and a 50 or 100 mΩ mated jack loop. Its predicted input current can therefore be higher.
 
 ## Servo converter
 
-Each [TPS54302](https://www.ti.com/lit/ds/symlink/tps54302.pdf) is fed independently from protected VIN. Its EN pin uses the internal bias. The 100 nF bootstrap capacitor connects BOOT to SW. The 100 kΩ and 11 kΩ divider gives 6.014 V at 596 mV reference. Simultaneous opposing 1% resistor errors and the 581–611 mV reference range give 5.758–6.278 V before layout and load errors.
+Each [TPS54302](https://www.ti.com/lit/ds/symlink/tps54302.pdf) is fed independently from protected VIN. Each EN pin uses the internal bias and connects only to an isolated, masked copper area through a via. In the [Rev C layout](../../design/scripts/layout.py) the switch node runs on the back with four vias at each end of the main path. Ground vias connect the local returns to both internal planes. The 100 nF bootstrap capacitor connects BOOT to SW. The 100 kΩ and 11 kΩ divider gives 6.014 V at 596 mV reference. Simultaneous opposing 1% resistor errors and the 581–611 mV reference range give 5.758–6.278 V before layout and load errors.
 
 - [Samsung CL31A226KAHNNNE characterization](https://www.components-store.kr/datasheets/54/CL31A226KAHNNNE.pdf) indicates typical capacitance loss of roughly a third at 6 V and two thirds at 12 V. Two nominal 22 µF input parts and three 22 µF output parts per converter are modeled as 15 µF and 43 µF. The reduced values of 10 and 30 µF test additional margin. Verify actual biased capacitance if substituting parts.
 - TI equations 14 and 16 give a no-feedforward crossover estimate of 19.7 kHz at 43 µF and an 81 pF feedforward estimate. The fitted 68 pF corresponds to about 36 µF and places a zero at 23.4 kHz. An effective capacitance above 22.1 µF is needed for the 40 kHz criterion at the low voltage corner. Actual phase margin requires a bench measurement.
@@ -50,7 +52,7 @@ These are the highest RMS currents over nine capacitance and inductance pairs pe
 
 The [supplemental high-input runs](extra/README.md) vary solver settings, switch-node capacitance and pulse duration. All use the same 38 mΩ and 10 nH C20 model.
 
-[Dual converter netlist](dual.cir) and [measurements](dual.json) use two instances of TI's [SLVMBL9A unencrypted PSpice model](https://www.ti.com/lit/zip/SLVMBL9). Each step rises to 3 A over 10 µs, holds 225 µs, then falls over 10 µs. Two 24 Ω accessory loads and both 400 Ω coils remain energized as a stress test. The linear source can exceed the real adapter rating. The separate conservative budget above governs operation.
+[Dual converter netlist](dual.cir) and [measurements](dual.json) use two instances of TI's [SLVMBL9A unencrypted PSpice model](https://www.ti.com/lit/zip/SLVMBL9). Each step rises to 3 A over 10 µs, holds 225 µs, then falls over 10 µs. Two 24 Ω accessory loads and both 400 Ω coils remain energized as a stress test. This deck omits relay contact resistance and F2/F3 heating and trip dynamics. The linear source can exceed the real adapter rating. The separate conservative budget above governs operation.
 
 | Case | Source, loop resistance | L, effective input / output C | Initial current per channel | Servo lead | Delay of second step |
 | --- | --- | --- | --- | --- | --- |
@@ -72,25 +74,33 @@ TI's library uses a 600 mV internal reference in steady-state mode. It omits tem
 
 The [solver record](cold/results.json) preserves the two timestep failures at 2.912 and 0.701 ms and an interrupted alternate Gear run. No partial trace was accepted. This probe is separate from the 70 regression cases. **Capture both rails starting together on the real adapter.** The single-rail deck omits the adapter limit, Q1 turn-on and the other regulator.
 
+The [simultaneous cold-start test](cold_pair/README.md) adds both discharged converters, the shared cable, J2, F1, Q1, clamps and C20. A 2 ms ramp to 12 V with two 12 Ω loads and both relays off reached 5.4 V on each rail after 5.964 ms. Both averaged 6.039 V over the last 0.5 ms, with a 6.083 V peak over the run. The modeled supply current peaked at 1.295 A. These are results for matched resistors and converters. Three individual end-of-run point requests could not be interpolated. The [solver record](cold_pair/results.json) distinguishes interval values from failed or interrupted attempts. Verify the real adapter, actual servo loads and current limiting on the bench.
+
 A separate [fault run](fault.cir) with [measured results](fault.json) adds a 100 mΩ shunt across one loaded rail. Inductor current reached 5.012 A and averaged 4.670 A over the last 100 µs of a 500 µs fault. The output averaged 0.455 V over that interval. This is an early current-limit check. It excludes initial capacitor discharge current from the inductor measurement. It covers neither the full hiccup cycle nor fault endurance. The 3 A header can see excess current until shutdown. Do not short the prototype.
 
 ### Heat and copper
 
-The [board-level analysis](../thermal/README.md) accounts for nearby heat sources, mated contacts, lead heat flow and restricted cooling. It supersedes the original sustained load guidance.
+Use the [Rev C thermal study](../thermal/README.md) to plan load tests on the [98 × 96 mm four-layer board](../../design/cam_io.kicad_pcb). It includes nearby heat sources, mated contacts, lead heat flow and restricted cooling. The optional heat spreader is a separate model case. Validate actual cooling before increasing current.
 
 For comparison, the isolated package screen in [budget.py](budget.py) assumes 40 °C ambient, 1.5 times the mean room-temperature switch resistance, 30 ns combined transitions at 510 kHz, a fixed 50 mW term and 75 mΩ winding resistance. At 1.5 A per channel the estimate is 0.42 W per IC plus 0.18 W per inductor. TI gives 57.2 °C/W for the evaluation board and 118.9 °C/W for the generic package test. Those produce junction estimates of 64 and 90 °C. At 3 A continuously the estimates rise to 108 and 182 °C. The latter exceeds TI's 125 °C recommended junction limit. Neither reference board represents this PCB. Copper losses, enclosure heating and adjacent components require a temperature survey.
 
-[DC copper model](copper.py) reads the filled KiCad polygons through [the extractor](copper_extract.py). [Results keyed by the PCB SHA-256](copper.json) use 2.03 × 10⁻⁸ Ω·m, 30 µm effective copper, 18 µm barrel plating and the file's 1.6 mm board thickness. This is a resistance estimate for warmed copper. It excludes component, solder, header and wire resistance. It also excludes inductive and skin effects.
+The [DC solver](copper.py) reads the filled KiCad polygons through the [extractor](copper_extract.py). The [results](copper.json) record the board SHA-256, stack and mesh pitches. They estimate warmed copper losses at a resistivity of 2.03 × 10⁻⁸ Ω·m (about 65 °C). Component, solder, contact and harness resistance are excluded, as are inductance, skin effect and switching ripple.
 
-For the 4.70 A input case each regulator draws 1.82 A and supplies 2.5 A. Each relay coil takes 30 mA and each accessory 0.5 A. At the converter return, 0.68 A flows from ground into each IC to close the average buck current loop. The spatial solver joins adjacent square cells by the copper sheet conductance. Plated drills link both copper layers using the drill perimeter and plating thickness. SMD current enters at the top contact area. Through-hole current enters the top annulus and can flow through barrel plating. The full 4.70 A passes from F1.2 into Q1.2 (drain) and returns through Q1.3 (source). C20 and D8 have zero-current DC probes. The extractor checks plated Q1 and C20 pin assignments and the protected gate net. The model checks terminal connectivity and rejects a nodal residual above 10 µA.
+- The [JLC04161H-7628 stack](https://jlcpcb.com/features/4-layer-pcb) has two inner ground planes. The square mesh uses 30 µm effective copper on each external layer and 15.2 µm on each internal layer. Adjacent cells on a layer share its sheet conductance.
+- Current crosses layers only through plated drills. Each barrel uses its perimeter, assumed 18 µm wall plating and successive foil centre distances of 0.2355, 1.0802 and 0.2355 mm. The [artwork audit](../../design/production/artwork-audit.txt) counts 183 solid GND via connections and 18 GND pads with thermal spokes per inner plane. Other nets retain isolated annuli. The [solder mask plugs](../fields/README.md#vias-under-j1) contribute no electrical conductance.
+- The solver distributes terminal current over a top contact area for SMT or the front annulus for through-hole parts. It rejects disconnected terminals and a maximum node current imbalance above 10 µA. The [reference tests](copper_test.py) include a known nine-square strip on each of the four layers and isolated annuli that must remain disconnected.
 
-| Grid | Total copper loss | Jack to U3 / U4 | Feedback sense to J5 / J6 |
+In this **4.70 A stress calculation** each converter draws 1.82 A and delivers 2.50 A. The remaining 0.68 A per output flows from ground into the converter to close the average current loop. Each relay coil draws 30 mA and each accessory draws 0.50 A. The input current flows from F1.2 to Q1.2 (drain) and leaves Q1.3 (source) for VIN. C20 and D8 are zero-current probes. The extractor verifies Q1 and C20 pin assignments and the protected gate net.
+
+The jack-to-regulator drop includes supply and ground copper. The feedback measurement compares voltage at the divider connections with voltage across each header’s supply and return pins. The first value in each pair is PAN, the second TILT.
+
+| Grid | Total copper loss | J2 to U3 / U4 | Feedback sense to J5 / J6 |
 | --- | ---: | ---: | ---: |
-| 125 µm | 301 mW | 35.45 / 43.42 mV | 5.49 / 5.45 mV |
-| 100 µm | 297 mW | 35.75 / 43.71 mV | 5.55 / 5.51 mV |
-| 75 µm | 300 mW | 35.99 / 43.89 mV | 5.56 / 5.41 mV |
+| 125 µm | 213.84 mW | 22.93 / 30.70 mV | 3.54 / 3.51 mV |
+| 100 µm | 214.35 mW | 22.99 / 30.75 mV | 3.60 / 3.57 mV |
+| 75 µm | 212.67 mW | 23.09 / 30.79 mV | 3.63 / 3.49 mV |
 
-The finest grid estimates 1.29 and 1.82 mV DC ground offset from the servo headers to MCU pad 23. The SW paths dissipate roughly 41 mW each. The F1-to-Q1 path accounts for 14.22 mV and 66.84 mW. The coarse-to-fine variation shows the limits of the square mesh. The distributed measurements do not predict switching ground bounce or EMC compliance.
+On the finest grid both regulator input drops stay below the **47 mV** copper allowance. Servo return pins sit 1.05 and 1.32 mV above U1 pin 23. Each SW path dissipates about 26.3 mW. From F1.2 to Q1.2 alone the estimate is 6.72 mV and 31.60 mW. Grid variation indicates numerical sensitivity. The DC results cannot predict switching ground bounce, EMC or permissible continuous loads.
 
 For Q1 at a 3.75 A reference current, 20 mΩ gives 0.281 W and the warm 30 mΩ estimate gives 0.422 W. At the latter value, applying the datasheet's 62 °C/W junction-to-ambient figure to 40 °C ambient yields roughly 66 °C. At 4.70 A the same screen gives 0.663 W and 81 °C. The higher current is a stress calculation. Confirm actual body, lead and pad temperatures and the voltage drop across the device.
 
@@ -106,7 +116,15 @@ The [entry circuit](entry.cir) uses a simplified body diode, channel conductance
 
 [Results](entry.json) for an unloaded 2 ms rise with 100 mΩ and 1 µH gave 1.25–1.30 A peak. Reversing the cold supply kept the modeled bus within 1 mV of ground. With an energized 12.6 V source, 100 ns edge, 50 mΩ and 0.5 µH, the model drew **85 A** at 38 mΩ C20 ESR and **89 A** at 15 mΩ. The latter produced 0.132 A²s, below the 2.5 A²s nominal melting integral. The fuse cannot be counted on to prevent this surge. The calculation excludes MOSFET safe operating area, contact bounce, connector arc energy and source current limiting. Gate delay still permits charging through the body diode.
 
-Connect and disconnect the barrel only with the source switched off and discharged. Do not rely on a 5 A adapter to blow a 5 A fuse. The [branch resettable fuses](https://datasheet.lcsc.com/datasheet/pdf/536516336d784fb8e1d4d3f7dabf668c.pdf) are 1 A hold, 1.8 A trip at room temperature. Their 0.3 s figure applies at 8 A, above the adapter rating. At lower current the trip can be much slower. Use small 12 V DC resistive loads of at most 0.5 A each. Check LED driver inrush before use. No mains, external voltage source or unsuppressed inductive load belongs on these outputs.
+Connect and disconnect the barrel only with the source switched off and discharged. Do not rely on a 5 A adapter to blow a 5 A fuse.
+
+### Accessory protection
+
+F2 and F3 are [JDT A30-110 resettable fuses, C135409](../../sourcing/README.md#f2-and-f3-branch-protection). The [electrical table](https://datasheet.lcsc.com/datasheet/pdf/81a79a36e22af41e043570aafb53c7c0.pdf#page=3) gives 1.10 A hold and 2.20 A trip at 25 °C in still air. The maximum 6.60 s trip time applies at 5.50 A, above the adapter rating. Lower fault currents can persist much longer. The [hold-current table](https://datasheet.lcsc.com/datasheet/pdf/81a79a36e22af41e043570aafb53c7c0.pdf#page=5) falls to 0.78 A at 60 °C and 0.62 A at 85 °C. Check local air temperature. The thermal model assumes 0.260 Ω per device (the one-hour post-reflow maximum), or 65 mW at 0.50 A.
+
+Limit each output to a **12 V DC resistive load of at most 0.50 A**. Check LED driver inrush separately. Remove power and clear any fault before allowing the fuse to cool and reconnecting. Keep mains, external voltage sources and unsuppressed inductive loads off these outputs.
+
+**Test relay pickup after warm-up.** In the [eight-case relay screen](relay_pickup/README.md) the second contact can miss pickup at the low supply corner. Confirm each output independently at the actual minimum voltage, under the measured servo and accessory load. Use short supply leads and log the mated jack drop.
 
 ### Adapter rise time
 
@@ -136,9 +154,9 @@ The two-wire arrangement uses the board pull-up and leaves the red lead unused. 
 
 ### USB logic supply
 
-The [GCT USB4145-03-0230-C](https://jlcpcb.com/partdetail/6035042-USB4145_03_0230C/C5291559) feeds VBUS to the 3.3 V logic regulator. Both CC contacts have separate 5.1 kΩ pull-downs. A6 and B6 connect to PA12 (D+), A7 and B7 to PA11 (D−). The two SBU contacts are unused. See the [USB routing analysis](../fields/results.md) and [firmware recovery procedure](../../firmware/README.md#first-installation-and-recovery).
+The [GCT USB4145-03-0230-C](https://jlcpcb.com/partdetail/6035042-USB4145_03_0230C/C5291559) feeds VBUS to the 3.3 V logic regulator. Both CC contacts have separate 5.1 kΩ pull-downs. A6 and B6 connect to PA12 (D+), A7 and B7 to PA11 (D−). The two SBU contacts are unused. See the [USB field analysis and limitations](../fields/README.md) and [firmware recovery procedure](../../firmware/README.md#first-installation-and-recovery).
 
-Check attachment in both plug orientations on the intended host. C2 is 1 µF on VBUS and C3 through C11 total 15.51 µF nominal on the regulator output. The regulator startup behavior and ceramic DC bias affect the actual input current. Capture VBUS, 3.3 V and attach current, then check enumeration and a full DFU write and readback. The [application descriptor](../../firmware/src/usb.c) requests 100 mA for the whole board including attached switch modules. Verify consumption with the intended modules fitted. The power simulations do not establish USB inrush or suspend-current compliance.
+Check attachment in both plug orientations on the intended host. C2 is 1 µF on VBUS and C3 through C11 total 15.51 µF nominal on the regulator output. The regulator startup behavior and ceramic DC bias affect the actual input current. Capture VBUS, 3.3 V and attach current, then check enumeration and a full DFU write and readback. The [application descriptor](../../firmware/src/usb.c) requests 100 mA for the whole board including attached switch modules. Verify consumption with the intended modules fitted. The [5.5 V thermal cases](../thermal/README.md#check-the-other-hot-spots) flag U2 heating at the full current budget. Measure U2, local air temperature, and actual USB current with all installed modules active. The power simulations do not establish USB inrush or suspend-current compliance.
 
 ### Control and sensing
 
@@ -165,7 +183,7 @@ curl --fail --location https://www.ti.com/lit/zip/SLVMBL9 --output /tmp/slvmbl9.
 python3 run.py --ti /tmp/slvmbl9.zip --jobs 3
 ```
 
-To update the saved results after a circuit edit, run the TI command above with `--write`, run `python3 startup.py`, and write `python3 budget.py` output to `budget.json`. Rerun the grid extraction after board edits with `--output copper.json`, then repeat the audit. The TI command also covers both durations of the supplemental high-input runs.
+To update the saved results after a circuit edit, run the TI command above with `--write`, run `python3 startup.py`, and write `python3 budget.py` output to `budget.json`. After board edits, rerun all three grid pitches below with `--output copper.json`, repeat the audit, and regenerate the [thermal analysis](../thermal/README.md#reproduce) and [USB report](../fields/README.md#repeat-after-changing-copper). The TI command also covers both durations of the supplemental high-input runs.
 
 Run `python3 cold/probe.py --ti /tmp/slvmbl9.zip --case trapezoid` for the completed single-converter start and fault. To explore every solver variant omit `--case trapezoid`. Incomplete variants produce a nonzero exit code. The original failure can also be investigated separately. In an empty temporary directory copy `start.cir`, extract `TPS54302_PSPICE_TRANS/TPS54302_TRANS.LIB` from the same archive as `model.lib`, and set `set ngbehavior=ps` in a local `.spiceinit`. Run `ngspice -b start.cir` there. A timestep failure is inconclusive for the hardware.
 
@@ -183,6 +201,6 @@ sha256sum ../../design/cam_io.kicad_pcb
 
 1. Start with no servos, switches or lights. Check assembly, polarity and resistance to ground unpowered. Confirm that the exposed Q1 tab has clearance and continuity only to FUSED, that D8’s band faces VIN and that C20’s negative marking faces GND. Exercise USB alone, including boot recovery. Confirm that relay coils and servo power stay off. Measure both supply domains with each powered alone.
 2. Use a current-limited bench supply with a slow rise. Capture VIN, Q1 gate-to-source voltage, both 6 V rails and SENSE_N through startup, shutdown and brownout. Verify default PWM low and open contacts. Reject unexplained heating, oscillation, excessive off-state current or output outside the confirmed servo range.
-3. Apply electronic loads to each channel separately and together. Use the [staged thermal tests](../thermal/README.md#first-board-validation) and check both the jack budget and component limits. Log input current, C20 ripple current, ground shift, header ripple and temperature after thermal equilibrium. Keep the junction safely below 125 °C with margin for enclosure and nearby heating. Confirm the resettable fuses, connectors and inductor are within their ratings.
+3. Start at 0.25 A with electronic loads on each channel separately and together, lights off. Use the [staged thermal tests](../thermal/README.md#first-board-validation) and check both the jack budget and component limits. Log input current, C20 ripple current, ground shift, header ripple and temperature after thermal equilibrium. Keep the junction safely below 125 °C with margin for enclosure and nearby heating. Confirm the resettable fuses, connectors and inductor are within their ratings.
 4. Test all eight switch inputs and both relay outputs with small known loads. Scope the level shifter at the cable ends. Check switch polarity, cable disconnect behavior and loss of USB control. A software stop cannot substitute for independent power isolation.
 5. Fit one unloaded servo with linkages clear, then the other. Measure startup and motion current, limit travel in software, then introduce the mechanical load gradually. Record braking overshoot and any USB resets when commanding both channels and switching the lights. Revisit the supply and energy absorption design if any margin is lost.

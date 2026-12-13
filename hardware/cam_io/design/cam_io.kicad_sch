@@ -7,9 +7,9 @@
 	(title_block
 		(title "Camera motion and lighting | STM32F072C8T6")
 		(date "2026-12-13")
-		(rev "B")
+		(rev "C")
 		(company "picker (github.com/Athanaze/picker), MIT licence")
-		(comment 1 "Top-side assembly | two copper layers")
+		(comment 1 "Top-side assembly | four copper layers")
 		(comment 2 "USB DFU | 2 x 6 V PWM servo | 8 dry contacts | 2 switched 12 V")
 	)
 	(lib_symbols
@@ -14422,7 +14422,7 @@
 				)
 			)
 		)
-		(property "Value" "PPTC 1A"
+		(property "Value" "PPTC 1.1A"
 			(at 678.18 186.309 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -14432,7 +14432,7 @@
 				)
 			)
 		)
-		(property "Footprint" "cam_io:PPTC_1206"
+		(property "Footprint" "cam_io:PPTC_A30_110_P5.1"
 			(at 678.18 190.5 0)
 			(hide yes)
 			(show_name no)
@@ -14465,7 +14465,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C910830"
+		(property "LCSC" "C135409"
 			(at 678.18 190.5 0)
 			(hide yes)
 			(show_name no)
@@ -14476,7 +14476,7 @@
 				)
 			)
 		)
-		(property "MPN" "BSMD1206-100-24V"
+		(property "MPN" "A30-110"
 			(at 678.18 190.5 0)
 			(hide yes)
 			(show_name no)
@@ -17931,7 +17931,7 @@
 				)
 			)
 		)
-		(property "Value" "PPTC 1A"
+		(property "Value" "PPTC 1.1A"
 			(at 678.18 267.589 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -17941,7 +17941,7 @@
 				)
 			)
 		)
-		(property "Footprint" "cam_io:PPTC_1206"
+		(property "Footprint" "cam_io:PPTC_A30_110_P5.1"
 			(at 678.18 271.78 0)
 			(hide yes)
 			(show_name no)
@@ -17974,7 +17974,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C910830"
+		(property "LCSC" "C135409"
 			(at 678.18 271.78 0)
 			(hide yes)
 			(show_name no)
@@ -17985,7 +17985,7 @@
 				)
 			)
 		)
-		(property "MPN" "BSMD1206-100-24V"
+		(property "MPN" "A30-110"
 			(at 678.18 271.78 0)
 			(hide yes)
 			(show_name no)
