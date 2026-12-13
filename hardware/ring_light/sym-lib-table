@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "ring")(type "KiCad")(uri "${KIPRJMOD}/parts/ring.kicad_sym")(options "")(descr "Project-local symbols"))
+)

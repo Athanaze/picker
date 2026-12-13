@@ -6,7 +6,7 @@
 
 ## Camera arm USB controller
 
-**[Rev E2 · assembly BOM 3](hardware/cam_io/rev_e/README.md)** · [JLCPCB upload kit](hardware/cam_io/rev_e/JLCPCB/README.md) · [Renders and pin map](hardware/cam_io/rev_e/media/README.md) · [Schematic](hardware/cam_io/rev_e/design/production/schematic.pdf) · [Costs](hardware/cam_io/rev_e/sourcing/budget.md)
+**[Rev E2 · assembly BOM 3](hardware/cam_io/rev_e/README.md)** · [JLCPCB upload kit](hardware/cam_io/rev_e/JLCPCB/README.md) · [Renders and pin map](hardware/cam_io/rev_e/media/README.md) · [Schematic](hardware/cam_io/rev_e/design/production/schematic.pdf) · [Costs](hardware/cam_io/rev_e/sourcing/budget.md) · [Camera ring light](hardware/ring_light/README.md)
 
 The USB-C controller powers two S2000ML servos from independent 6.99 V converters. It reads eight optional switches and controls two switched 12 V outputs. **Fabrication is on hold** for load, braking and [thermal checks](hardware/cam_io/rev_e/sim/thermal.md) and confirmation of connector assembly.
 
