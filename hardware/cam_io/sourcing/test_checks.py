@@ -25,7 +25,13 @@ class Checks(unittest.TestCase):
         self.assertEqual((n["smt"], n["manual"], n["shell"]), (329, 45, 4))
         self.assertEqual((n["Basic"], n["Preferred"], n["Extended"]), (19, 4, 12))
         total = estimate(self.bom, self.parts, n, 2)
+        self.assertEqual(n["wave_ext"], 4)
         self.assertEqual(str(total["Extended SMT feeders"]), "24.56")
+        for boards in (2, 5):
+            lines = estimate(self.bom, self.parts, n, boards)
+            self.assertEqual(str(lines["**Manufacturing total**"] - lines["**Assembly and parts**"]), "5.30")
+            self.assertEqual(lines["**Per assembled board**"],
+                             round(lines["**Manufacturing total**"] / boards, 2))
 
     def test_block_ineligible_stock_or_substitution(self):
         for k, value in [("stock", 1), ("audit", True), ("xray", True),

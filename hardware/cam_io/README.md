@@ -89,7 +89,14 @@ Unpack [`cam_io_A_JLCPCB.zip`](design/production/cam_io_A_JLCPCB.zip) once. The 
 |:---:|:---:|
 | [![Component-side render showing U1 and the two regulator sections](media/top.png)](media/top.png) | [![KiCad underside view with printed connector and programming instructions](media/back.png)](media/back.png) |
 
-All 35 part codes met the stock threshold for JLCPCB Economic assembly in the [12 December 2026 catalogue check](sourcing/budget.md). The estimate for parts and assembly was **USD 63.26 for two boards** or **USD 88.21 for five**. Allow another USD 12.28 per batch if the through-hole feeder fees apply. Add bare boards, freight, taxes and any services selected at checkout. The quoted stock is a snapshot. Before payment confirm all 132 placements, existing tooling holes and soldering of the four short USB shell tabs in the 1.6 mm board. See the [factory review](sourcing/README.md).
+All 35 part codes were in stock for both quantities in the [13 December 2026 catalogue check](sourcing/budget.md). The [manufacturing estimate](sourcing/README.md#what-the-budget-covers) includes five lead-free PCBs, all 132 parts per assembled board, assembly and placement confirmation. Freight, taxes and coupons are separate.
+
+| Assembled boards | Manufacturing total | Per assembled board |
+|---|---:|---:|
+| 2 | USD 68.56 | USD 34.28 |
+| 5 | USD 93.51 | USD 18.70 |
+
+Before payment confirm all 132 placements, existing tooling holes and soldering of the four short USB shell tabs in the 1.6 mm board. See the [factory review](sourcing/README.md).
 
 ## What the checks establish
 

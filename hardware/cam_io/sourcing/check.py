@@ -9,6 +9,8 @@ from catalog import read_bom, PARTS, PADS, ROOT
 WAVE = "Wave Soldering"
 SMT = "SMT Assembly"
 QUANTITIES = (2, 5)
+# JLCPCB public web quote on 13 Dec 2026, USD. See sourcing/README.md.
+BARE_LOT = Decimal("4.00") + Decimal("1.30")
 
 
 def money(value):
@@ -71,8 +73,12 @@ def estimate(bom, parts, count, boards):
         "Confirm placement": money(.45),
     }
     lines["**Assembly and parts**"] = sum(lines.values())
-    lines["Additional reserve if Extended THT billed as feeders"] = money(count["wave_ext"] * 3.07)
-    lines["**Assembly and parts including reserve**"] = sum(list(lines.values())[-2:])
+    if boards not in (2, 5):
+        return lines  # Only assembly and components were priced for other batch sizes.
+    lines["Fabrication of five PCBs including lead-free HASL"] = BARE_LOT
+    total = lines["**Assembly and parts**"] + BARE_LOT
+    lines["**Manufacturing total**"] = total
+    lines["**Per assembled board**"] = money(total / boards)
     return lines
 
 
@@ -90,9 +96,11 @@ def report(bom, snapshot, lands):
         f"Allow for {c['smt']} surface joints, {c['manual']} hand-soldered joints "
         f"and {c['shell']} USB shield tabs per board.", "",
         "## Estimated total for the batch in USD", "",
-        "Bare boards, shipping, import charges and taxes are excluded. "
-        "See [pricing assumptions](README.md) before comparing to checkout.", "",
-        "| Item | 2 boards | 5 boards |", "|---|---:|---:|",
+        "Both options include five bare PCBs. Select two or five for full top-side assembly. "
+        "The unit cost divides the whole manufacturing bill by the number assembled. "
+        "Shipping, import charges, taxes and coupons are excluded. "
+        "See [pricing assumptions](README.md#what-the-budget-covers) before comparing to checkout.", "",
+        "| Item | 2 assembled | 5 assembled |", "|---|---:|---:|",
         *[f"| {k} | {v:.2f} | {prices[1][k]:.2f} |" for k, v in prices[0].items()],
         "", "## Component details", "",
         "Quantities in the last two columns include allowances for minimums and loss. "
