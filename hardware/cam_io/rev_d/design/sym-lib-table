@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "cam_io")(type "KiCad")(uri "${KIPRJMOD}/lib/cam_io.kicad_sym")(options "")(descr "Project-local symbols"))
+)

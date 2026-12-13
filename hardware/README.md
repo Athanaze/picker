@@ -4,6 +4,8 @@ Complete electronics, multiphysics simulations, 3D-printable PETG / 3K carbon-fi
 
 ## Camera arm · Rev C USB controller
 
+The [Rev D cost prototype](cam_io/rev_d/README.md) has the same mounting holes and servo connections. It uses a different USB-C footprint, WCH firmware and [USB updater](cam_io/rev_d/update/README.md). Check the [factory review](cam_io/rev_d/sourcing/README.md) before choosing a revision.
+
 The [50 cm arm](mechanical/cam_arm_hyperboloid/README.md) uses one red S2000ML at the base for pan and another at the yoke for pitch. The 98 × 96 mm [Rev C PCB](cam_io/README.md) supplies a separate 6 V rail and a 50 Hz PWM signal to each servo. The Linux host sends commands through a vertical USB-C socket. Leave room above the PCB for the cable and insulate the live metal tab of Q1. Eight switches and two light outputs are optional.
 
 <table>

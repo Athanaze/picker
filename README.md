@@ -6,6 +6,10 @@
 
 ## Camera arm USB controller
 
+**[Rev D cost prototype and renders](hardware/cam_io/rev_d/README.md)** · [Ranked costs](hardware/cam_io/rev_d/sourcing/budget.md) · [WCH USB updates](hardware/cam_io/rev_d/update/README.md)
+
+Rev D uses a $0.54 WCH MCU and a $0.23 vertical USB-C receptacle. Two assembled boards are estimated at $57.42 before shipping. Confirm all four USB shell joints with JLCPCB before ordering. The STM32 instructions below are for Rev C.
+
 [**Rev C board guide**](hardware/cam_io/README.md) · [All renders](hardware/cam_io/media/README.md) · [Schematic](hardware/cam_io/design/production/schematic.pdf) · [JLCPCB files](hardware/cam_io/README.md#order-and-cost) · [First power-up](hardware/cam_io/BRINGUP.md) · [First flash](hardware/cam_io/firmware/README.md#first-installation-and-recovery) · [Remote updates](hardware/cam_io/firmware/README.md#unattended-updates)
 
 <table>

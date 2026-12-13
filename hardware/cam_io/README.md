@@ -1,5 +1,9 @@
 # Camera arm USB controller · Rev C
 
+**[Rev D cost prototype and renders](rev_d/README.md)** · [Ranked costs](rev_d/sourcing/budget.md) · [WCH programming](rev_d/update/README.md)
+
+The newer design saves an estimated $6.84 for two assembled boards. JLCPCB still needs to confirm soldering of the shorter USB shell stakes. The STM32 files, renders and instructions below apply only to Rev C.
+
 The [50 cm camera arm](../mechanical/cam_arm_hyperboloid/README.md) has two red S2000ML servos. This 98 × 96 mm board lets a Linux computer control pan, tilt and two lights over USB-C. The STM32F072 generates the servo pulses and monitors up to eight end switches.
 
 [**Full render gallery**](media/README.md) · [Wiring](#what-plugs-in) · [USB setup](firmware/README.md) · [Ordering](#order-and-cost) · [Bench checklist](BRINGUP.md) · [Verification](#what-the-checks-establish)

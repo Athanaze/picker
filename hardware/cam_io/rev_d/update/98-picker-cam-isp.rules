@@ -1,0 +1,3 @@
+# WCH ROM ISP VID/PID pairs are shared by several chips. Trusted operators only.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="4348", ATTR{idProduct}=="55e0", GROUP="plugdev", MODE="0660"
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1a86", ATTR{idProduct}=="55e0", GROUP="plugdev", MODE="0660"
