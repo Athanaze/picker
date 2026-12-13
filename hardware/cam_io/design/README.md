@@ -80,7 +80,7 @@ bash scripts/verify.sh
 
 ### Release checks for every revision
 
-The quick check above reruns ERC, DRC, schematic parity, supplier, Gerber, STEP and firmware checks. It verifies saved field, power and thermal results against the PCB. It also verifies the via drawing, spreader fit, thermal tables and relay pickup calculations. Set `FREECAD_LIB` and `FREECAD_PYTHON` for other FreeCAD installations.
+The quick check above reruns ERC, DRC, schematic parity, supplier, Gerber, STEP and firmware checks. It verifies saved field, power and thermal results against the PCB. It also verifies the via drawing, spreader fit, thermal tables and relay pickup calculations. The [30 °C cooling study](../sim/thermal/board-cooling.md) checks actual copper area, alternative foil thicknesses, both exposed faces and the optional backing plate. The assembly kit retains the original Rev C copper and solder mask. Set `FREECAD_LIB` and `FREECAD_PYTHON` for other FreeCAD installations.
 
 Before a release, rerun the actual solvers. From this design directory, with the environment above active and the [TI SLVMBL9A model archive](https://www.ti.com/lit/zip/SLVMBL9) saved locally, use the following command.
 

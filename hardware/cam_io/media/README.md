@@ -64,6 +64,10 @@ The inner ground planes connect to 183 ground vias each. Insets show a terminal,
 
 ### Thermal comparison
 
+[![Effect of rear fill, heavier copper and airflow at 30 °C](../sim/thermal/cooling-30.svg)](../sim/thermal/board-cooling.md)
+
+The [30 °C installation study](../sim/thermal/board-cooling.md) compares bare Rev C with alternatives. The original 40 °C stress maps follow.
+
 [![Temperature map of the same controller with two cooling assumptions](../sim/thermal/heat.png)](../sim/thermal/README.md)
 
 [![Restricted airflow comparison at the same power](../sim/thermal/restricted.png)](../sim/thermal/restricted.png)

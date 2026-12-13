@@ -6,7 +6,7 @@ The photographed red servos have S2000ML and 27 kgf·cm markings. A [matching re
 
 ## Loading to test
 
-**Rev C has no verified continuous current rating or peak duration.** The [board-level heat study](../thermal/README.md) treats 1.5 A RMS on each servo rail plus two 0.5 A accessories at 40 °C ambient as a validation target. Cooling, mated plug resistance and duty cycle need measurement in the intended installation.
+**Rev C has no verified continuous current rating or peak duration.** The [installation study](../thermal/board-cooling.md) uses 30 °C local air, 1.5 A steady on each servo rail and two 0.5 A accessories. The [40 °C cases](../thermal/README.md) add a hotter stress condition. Cooling, mated plug resistance and duty cycle need measurement in the intended installation.
 
 Start unloaded in open air at room temperature with the accessories off. Apply a **0.25 A electronic load** to one servo rail at a time, then both. Confirm stable temperature and regulation at each step before repeating at 0.50 A. Log RMS current for conduction losses and capture startup peaks and braking voltage separately. Keep the servos disconnected during these tests.
 

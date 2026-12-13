@@ -8,7 +8,7 @@ The [50 cm camera arm](../mechanical/cam_arm_hyperboloid/README.md) has two red 
 |:---:|:---:|
 | [![Component side from the USB-C edge with BOOT and RESET in front](media/assembled.png)](media/assembled.png) | [![Opposite edge showing the DC jack, green terminals and blue relays](media/ports.png)](media/ports.png) |
 
-**Rev C is ready for prototype review.** The [redesign](design/README.md#why-rev-c-changed) clears all 134 component bodies from the board edge and reduces the modeled peak regulator temperature by about 23 °C in open air. Allow 6 mm of extra space at the power connector edge. Provide airflow across both faces. [Restricted cooling still fails](sim/thermal/README.md) at the 1.5 A per servo test point with both lights on.
+**Rev C is ready for prototype review.** The [redesign](design/README.md#why-rev-c-changed) clears all 134 component bodies from the board edge and reduces the modeled peak regulator temperature by about 23 °C in open air. Allow 6 mm of extra space at the power connector edge. For [30 °C air at the board](sim/thermal/board-cooling.md), mount it on insulating spacers with open airflow across both faces. Blocking cooling on both sides can put the regulators above their recommended limit at 1.5 A per servo with both lights on.
 
 The renders show the proposed assembly. Confirm [factory setup](sourcing/README.md) before payment and use the [first-board checklist](BRINGUP.md) before connecting any servo. **Insulate the exposed Q1 tab. It carries fused input voltage. Turn the adapter off before inserting or removing the barrel plug.**
 
@@ -67,19 +67,18 @@ The [Linux Python API and CLI](firmware/README.md#central-computer) control both
 
 ## Power limits to verify
 
-**There is no verified continuous servo current rating yet.** The regulator’s 3 A part rating does not establish a board rating. The [thermal analysis](sim/thermal/README.md) tests 40 °C ambient, two 1.5 A servo loads and two 0.5 A accessory loads. The two columns below use identical electrical loads. The [TPS54302](https://www.ti.com/lit/ds/symlink/tps54302.pdf#page=4) recommended junction limit is 125 °C.
+**Use the four-layer PCB as the first heat spreader.** Copper covers [96.3% of the usable underside](sim/thermal/board-cooling.md#what-the-board-already-does) and 98.5% below each converter. Leave the rear solder mask intact and the space beneath the board open. An ideal continuous rear sheet changes the modeled peak by less than 1 °C. Start without the [optional 51 g aluminium plate](cooling/README.md).
 
-| Open-air assumption | Restricted cooling |
-|:---:|:---:|
-| [![Open air, bare PCB and with optional plate](sim/thermal/heat.png)](sim/thermal/heat.png) | [![Restricted cooling, bare PCB and with optional plate](sim/thermal/restricted.png)](sim/thermal/restricted.png) |
-| Bare board **113–115 °C**. With plate **108 °C**. | Bare board **137–140 °C**. With plate **131 °C**. |
+At **30 °C local air**, each servo draws 1.5 A continuously in this test and each light draws 0.5 A. The component loss model gives **103–105 °C** inside the hotter regulator with both faces open and **127–130 °C** with both faces restricted. The [TPS54302](https://www.ti.com/lit/ds/symlink/tps54302.pdf#page=4) recommended junction limit is 125 °C.
 
-**Plan for moving air.** Doubling the assumed surface heat transfer from 10 to 20 W/(m²·K) drops the bare board estimate to 99–101 °C. At [90% conversion efficiency](sim/thermal/cases.md), the hotter regulator reaches **136.5 °C in open air** or **120.8 °C with stronger airflow**. The latter leaves only 4.2 °C below the limit. Measure losses, mated jack drop and component temperatures. The [optional insulated spreader](cooling/README.md) adds about 51 g of aluminium, takes 6 mm below the PCB and can warm other parts. Leave it off the first open-air test.
+[![Cooling options and estimated regulator junction temperatures at 30 °C](sim/thermal/cooling-30.svg)](sim/thermal/board-cooling.md)
+
+**There is no verified continuous servo current rating yet.** At the high output voltage tolerance and 90% conversion efficiency, even the open board reaches an estimated **126.5–129.6 °C**. At nominal voltage and the same efficiency, the estimate is **123–126 °C**. Doubling the assumed surface heat transfer reduces the equal-pin estimate to **111 °C**. Check actual losses and temperatures with the final mounting and cable routing. See the [30 °C load and mounting tables](sim/thermal/temperatures-30.md) and [40 °C stress-test heat maps](sim/thermal/README.md).
 
 | Test | Start here | What to verify |
 |---|---|---|
 | First power-up | No servos or accessories, then 0.25 A and 0.50 A dummy loads per channel at room temperature | Check the [scope and temperature checklist](BRINGUP.md#2-controlled-12-v-tests) before increasing either load. |
-| Sustained use | Measure RMS current, conversion efficiency, braking and local temperature | At 1 A per servo with accessories, restricted cooling gives 104 °C at the hotter converter but local hot spots at the relays and 3.3 V regulator still need checks. F1 allows 3.75 A at 25 °C local air and 3 A at 70 °C. |
+| Sustained use | Measure RMS current, conversion efficiency, braking and local temperature | At 1 A per servo with accessories and both faces open to 30 °C air, the hotter converter is estimated at 76 °C or 94 °C at 90% efficiency. Check the relays and 3.3 V regulator too. F1 allows 3.75 A at 25 °C local air and 3 A at 70 °C. |
 | Peaks | Keep the total input below 5 A, including accessories | The [electrical stress tests](sim/power/README.md#loading-to-test) establish no safe peak duration. A 3 A demand on each servo with both lights on can require over 5.5 A at the jack. |
 
 The S2000ML stall current and braking energy are unknown. There is no dedicated braking clamp. Measure both rails during cold startup, load changes and braking. A [ripple sweep](sim/power/README.md#c20-ripple-sensitivity) found short intervals above C20's continuous current rating. Keep loaded motion on hold until the hardware checks pass.
@@ -130,7 +129,7 @@ All four copper layers use the **same component-side orientation**. Orange trace
 | [Parts and placement](sourcing/README.md) | 374 schematic pin assignments and 134 component placements checked against explicit expectations and supplier pad geometry. The assembler still needs to confirm its own rotations. |
 | [Fabrication artwork](design/production/artwork-audit.txt) | Reopened the archive and reconstructed 99 nets from copper and drill files, including unused pads. Zero opens or shorts. Seven plated slots and nine non-plated holes. Both J1 orientations traced through the copper to the MCU. |
 | [STEP fit](design/production/fit.txt) | 134 placements matched with no intersections. Minimum body-to-edge clearance 2.690 mm. Nominal straight barrel plug, terminal wire and screwdriver paths clear. Check the actual adapter and enclosure. |
-| [Heat map and loss model](sim/thermal/README.md) | 36 steady-state cases, three grid pitches and two heat-sharing assumptions. Several cases exceed the recommended junction temperature. |
+| [Heat map and loss model](sim/thermal/README.md) | [63 solves at 30 °C](sim/thermal/board-cooling.md), including 10 grid refinements, plus the original 36 cases and two grid checks. Several cases exceed the recommended junction temperature. |
 | [Power and signals](sim/power/README.md) | The two TI models reached 5.359–6.284 V at the servo ends across the completed load tests. The [high-input case](sim/power/extra/README.md) required alternate solver settings. The [simultaneous cold start](sim/power/cold_pair/README.md) with two 12 Ω loads gave 6.039 V mean on both outputs over the final 0.5 ms. Three exact-endpoint readings were unavailable. Confirm with the actual adapter and servos. The live-insertion model drew up to 89 A. The [adapter ramp sweep](sim/power/README.md#adapter-rise-time) also shows why cold startup needs a bench capture. |
 | [Hot relay restart](sim/power/relay_pickup/README.md) | Eight supply, contact and load cases. Low input voltage, high contact resistance and a warm winding can prevent the second output switching on. Test after heat soak with the [bench helper](sim/power/relay_pickup/README.md#run-both-restart-sequences). |
 | [DC copper](sim/power/copper.json) | At 4.70 A modeled input, the fine grid gave 23 and 31 mV drop to the two converters. External cables and component losses are additional. |

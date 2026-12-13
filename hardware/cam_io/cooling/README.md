@@ -6,7 +6,7 @@ This accessory adds a separate aluminium heat spreader below the camera PCB usin
 
 [Plate DXF](plate.dxf) · [Plate STEP](plate.step) · [Plate, spacers and installed pads STEP](spreader.step) · [Fit report](fit.txt) · [PCB STEP](../design/production/cam_io.step)
 
-**Prefer airflow for the first prototype.** At 1.5 A per servo and with both accessories on, the plate lowers the [open-air junction estimate](../sim/thermal/README.md) from about 113–115 °C to 108 °C. With restricted cooling it still reaches about 131 °C, above the recommended regulator limit. Some parts get warmer with a plate. Recheck local temperatures and relay restart after installation.
+**Prefer airflow for the first prototype.** Use the [30 °C installation comparison](../sim/thermal/board-cooling.md) before adding mass to the robot. At the hotter 40 °C stress point with 1.5 A per servo and with both accessories on, the plate lowers the [open-air junction estimate](../sim/thermal/README.md) from about 113–115 °C to 108 °C. With restricted cooling it still reaches about 131 °C, above the recommended regulator limit. Some parts get warmer with a plate. Recheck local temperatures and relay restart after installation.
 
 ## Construction
 

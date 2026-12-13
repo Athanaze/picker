@@ -22,6 +22,9 @@ grep -Fq "$(sha256sum cam_io.kicad_pcb | cut -d ' ' -f1)" ../sim/fields/results.
 }
 python3 ../sim/thermal/thermal.py --audit
 python3 ../sim/thermal/sensitivity.py
+python3 ../sim/thermal/coverage.py --audit
+python3 ../sim/thermal/board_cooling.py --audit
+python3 ../sim/thermal/cooling_chart.py
 python3 ../sim/power/relay_pickup/screen.py --check
 python3 scripts/check_cold.py
 python3 ../sim/power/cold_pair/probe.py --audit

@@ -9,7 +9,7 @@ Run the full simulation regression and then design/scripts/verify.sh.
 Supply the TI TPS54302 archive locally. run.py verifies the library SHA-256.
 uv can install pinned Python dependencies. Set UV_OFFLINE=1 for a warm cache.
 Overrides: KICAD_PYTHON, OPENEMS_PYTHON, COPPER_PYTHON, SPICE_JOBS (3),
-           EM_JOBS (4), EM_THREADS (2 per job).
+           EM_JOBS (4), EM_THREADS (2 per job), THERMAL_JOBS (2 or 3 per study).
 EOF
 }
 if [[ ${1:-} == -h || ${1:-} == --help ]]; then
@@ -23,6 +23,7 @@ fi
 archive=$(realpath -- "$1")
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
 export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+unset THERMAL_CACHE  # Always recalculate each layout in a new qualification.
 unset PYTHONOPTIMIZE  # Some solvers check their results with Python assertions.
 # Resolve relative paths before moving to scratch. Preserve venv symlinks.
 resolve_interpreter() {
@@ -105,7 +106,7 @@ echo 'Solving copper at all three pitches and auditing the new measurements'
 python3 run.py --audit
 
 echo 'Solving board thermal and USB field models'
-(cd ../thermal && uv run thermal.py)
+(cd ../thermal && uv run thermal.py && uv run coverage.py && uv run board_cooling.py)
 (cd ../fields && uv run analyze.py)
 
 echo 'Solving four openEMS harnesses and their ngspice responses'
@@ -150,7 +151,8 @@ from_power = {p.relative_to(root) for sub in ("power", "power/extra")
               for p in (root / "sim" / sub).glob("*.json")}
 cold = Path("sim/power/cold/results.json")
 pair = Path("sim/power/cold_pair/results.json")
-outputs = from_power | {cold, pair, Path("sim/harness/results.json"), Path("sim/thermal/results.json")}
+board_heat = {Path("sim/thermal/results.json"), Path("sim/thermal/board_cooling.json")}
+outputs = from_power | board_heat | {cold, pair, Path("sim/harness/results.json"), Path("sim/thermal/coverage.json")}
 actual = set(Path("sim").rglob("*.json"))
 if actual != outputs:
     raise SystemExit(f"Unexpected or missing simulation outputs: {sorted(actual ^ outputs)}")
@@ -165,7 +167,7 @@ for path in sorted(outputs):
     atol = 1e-12
     if path.name == "copper.json":
         atol = .000101  # One least-significant digit in the grid residuals (µA).
-    if path.parent.name == "thermal":
+    if path in board_heat:
         atol = 1e-5
         # A rounding difference in an upstream solver changes the input digest.
         # Verify both digests separately. Their numerical data are compared above.

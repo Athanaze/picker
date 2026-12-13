@@ -112,7 +112,12 @@ def losses(i, lights, ambient, h, jack, floor, *, usb55):
     return total, vin, parts, allocations
 
 
-def raster(data, pitch):
+def raster(data, pitch, *, outer_um=30., inner_um=15.2, ideal_rear=False):
+    # For thermal comparisons only. Drill walls and interlayer paths are held fixed.
+    if min(outer_um, inner_um) <= 0:
+        raise ValueError("Invalid copper thickness")
+    outer = outer_um / 1e6
+    inner = inner_um / 1e6
     board = shp.Polygon(data["edge"])
     x0, y0, x1, y1 = board.bounds
     if not np.allclose([x1-x0,y1-y0,data["thickness"]], [98,96,1.6]):
@@ -172,9 +177,12 @@ def raster(data, pitch):
             valid[:,-1] = False
         for side, face in enumerate(labels):
             same = (face>0) & (face==np.roll(face,-1,ax))
+            # Idealized upper limit on lateral connectivity only. The holes stay open.
+            if side == 3 and ideal_rear:
+                same = valid
             starts.append(idx[valid] + side*n)
             ends.append(np.roll(idx,-1,ax)[valid] + side*n)
-            weights.append(base[side] + same[valid]*(385*(30e-6 if side in (0,3) else 15.2e-6)))
+            weights.append(base[side] + same[valid]*(385*(outer if side in (0,3) else inner)))
     for j, sep in enumerate((.2104,1.065,.2104)):
         starts.append(np.arange(n,dtype=np.int32) + j*n)
         ends.append(np.arange(n,dtype=np.int32) + (j+1)*n)
@@ -234,26 +242,30 @@ def backing(lap, mask, pitch, h):
     return sp.block_diag([lap,plate],format="csr")+extra, boundary
 
 
-def solve(data, pitch, names):
-    lap, mask, pads, plated = raster(data, pitch)
+def solve(data, pitch, names, *, scenarios=None, rear_h=None, **geometry):
+    cases = CASES if scenarios is None else scenarios
+    lap, mask, pads, plated = raster(data, pitch, **geometry)
     n = lap.shape[0] // 4
     case_results = {}
     fields = {}
     print(f"{pitch} mm, {4*n} nodes, {plated} plated holes", flush=True)
-    for h,attached in sorted({(CASES[k][3],"plate" in k) for k in names}):
+    for h,attached in sorted({(cases[k][3],"plate" in k) for k in names}):
         if attached:
+            if rear_h is not None:
+                raise ValueError("No independent rear air boundary with a plate")
             system, boundary = backing(lap,mask,pitch,h)
         else:
             system = lap
             boundary = np.zeros(4*n)
-            boundary[:n] = boundary[-n:] = h*(pitch*1e-3)**2
+            boundary[:n] = h*(pitch*1e-3)**2
+            boundary[-n:] = (h if rear_h is None else rear_h)*(pitch*1e-3)**2
         matrix = system + sp.diags(boundary,format="csr")
         solver = pyamg.ruge_stuben_solver(matrix, max_coarse=50)
         for name in names:
-            i, lights, ambient, cooling, jack, floor = CASES[name]
+            i, lights, ambient, cooling, jack, floor = cases[name]
             if h != cooling or attached != ("plate" in name):
                 continue
-            amps, vin, parts, allocations = losses(*CASES[name],usb55=name.endswith("_usb55"))
+            amps, vin, parts, allocations = losses(*cases[name],usb55=name.endswith("_usb55"))
             rhs = np.zeros(matrix.shape[0])
             def heat(p, wat):
                 nodes = pads[p]

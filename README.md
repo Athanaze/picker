@@ -23,7 +23,7 @@
   </tr>
 </table>
 
-The STM32F072 controls two S2000ML servos and two 12 V lighting outputs. It can also monitor eight end switches. After the first installation, the robot computer can update the firmware through the same USB cable without pressing BOOT or RESET. **Rev C is a prototype awaiting bench tests.** The vertical USB-C port takes a cable from above. Keep the live metal tab on the IRF4905 isolated from the chassis. The [heat analysis](hardware/cam_io/sim/thermal/README.md) shows why this prototype needs air circulation. See the [Swiss order estimate](hardware/cam_io/sourcing/switzerland.md). See the [simulation results and open tests](hardware/cam_io/README.md#what-the-checks-establish) before connecting the arm.
+The STM32F072 controls two S2000ML servos and two 12 V lighting outputs. It can also monitor eight end switches. After the first installation, the robot computer can update the firmware through the same USB cable without pressing BOOT or RESET. **Rev C is a prototype awaiting bench tests.** The vertical USB-C port takes a cable from above. Keep the live metal tab on the IRF4905 isolated from the chassis. The PCB spreads heat through all four copper layers. The [30 °C cooling study](hardware/cam_io/sim/thermal/board-cooling.md) shows why both faces need room for air to circulate. See the [Swiss order estimate](hardware/cam_io/sourcing/switzerland.md). See the [simulation results and open tests](hardware/cam_io/README.md#what-the-checks-establish) before connecting the arm.
 
 ---
 

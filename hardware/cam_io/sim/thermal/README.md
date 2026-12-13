@@ -1,8 +1,10 @@
 # Camera controller heat analysis · Rev C
 
+**The robot’s expected maximum ambient is 30 °C.** See the [board cooling comparison](board-cooling.md) for the mounting decision, copper measurements, 30 °C estimates and the cost of heavier foil. The 40 °C cases below remain an additional stress test.
+
 **Provide air circulation across both PCB faces.** Rev C brings the 1.5 A per axis test below the [TPS54302 recommended 125 °C junction limit](https://www.ti.com/lit/ds/symlink/tps54302.pdf#page=4) under the open-air loss assumptions. Neither the bare board nor the optional plate passes at that load with restricted cooling. No continuous current or peak duration is qualified yet.
 
-[All 36 cases](cases.md) · [Numerical results and mesh checks](results.json) · [Insulated plate drawings](../../cooling/README.md) · [First-board measurements](#first-board-validation)
+[Original 36 thermal cases](cases.md) · [Numerical results and mesh checks](results.json) · [Insulated plate drawings](../../cooling/README.md) · [First-board measurements](#first-board-validation)
 
 ## What changes the result
 
@@ -71,6 +73,9 @@ uv run thermal.py
 python3 sensitivity.py --write
 python3 thermal.py --audit
 python3 sensitivity.py
+uv run coverage.py
+uv run board_cooling.py
+python3 cooling_chart.py --write
 ```
 
-The full run regenerates both maps and the JSON. The second command writes the [case table](cases.md). The quick audit verifies source and board digests, case coverage, energy balance, ambient shift and refinement checks. Passing the regression means the calculation reproduced its warnings. It does not authorize a production order.
+The full run regenerates both maps and the JSON. The second command writes the [case table](cases.md). The last three commands rebuild the layer coverage report, the 30 °C comparisons and the summary chart. The quick audit verifies source and board digests, case coverage, energy balance, ambient shift and refinement checks. Passing the regression means the calculation reproduced its warnings. It does not authorize a production order.

@@ -1,0 +1,141 @@
+{
+  "sha256": {
+    "design/cam_io.kicad_pcb": "584850babe2379a498d3e5e6fdbee8a8f7bfbd8a363bbc8eadd21deb3ccf0696",
+    "cooling/spreader.py": "2bb0f38ad5b8d562929497289248b9a4e6c14f26afc43ad4fd2aca1c9d9ae976",
+    "sim/thermal/extract.py": "317c4add0b3efb88b5cbc311b2e583f605773a25270b80dee4bc66e17a6bfc41",
+    "sim/fields/extract.py": "36974b4f776238b1d1e01d634fd417568b6882d9fc5dfcf5b4428e1dde56f68a",
+    "sim/thermal/coverage.py": "57ad06cf950579c32f5189ce3f972365ffda502f249d9069c8c8bf7c9724cf60"
+  },
+  "plated": 357,
+  "holes_including_slots": 366,
+  "rectangles_lower_left_mm": {
+    "U3 / L1": [
+      65,
+      55,
+      90,
+      75
+    ],
+    "U4 / L2": [
+      65,
+      21,
+      90,
+      41
+    ]
+  },
+  "regions": {
+    "board": {
+      "outline_mm2": 9404.557173,
+      "after_drilling_mm2": 9278.389511,
+      "layers": {
+        "F.Cu": {
+          "copper_mm2": 8380.511114,
+          "copper_pct_outline": 89.11117,
+          "copper_pct_after_drilling": 90.32291,
+          "ground_mm2": 7345.503547,
+          "ground_pct_outline": 78.10579,
+          "ground_pct_after_drilling": 79.16787
+        },
+        "In1.Cu": {
+          "copper_mm2": 8982.435603,
+          "copper_pct_outline": 95.51152,
+          "copper_pct_after_drilling": 96.81029,
+          "ground_mm2": 8876.207456,
+          "ground_pct_outline": 94.38198,
+          "ground_pct_after_drilling": 95.66539
+        },
+        "In2.Cu": {
+          "copper_mm2": 8982.435603,
+          "copper_pct_outline": 95.51152,
+          "copper_pct_after_drilling": 96.81029,
+          "ground_mm2": 8876.207456,
+          "ground_pct_outline": 94.38198,
+          "ground_pct_after_drilling": 95.66539
+        },
+        "B.Cu": {
+          "copper_mm2": 8935.459135,
+          "copper_pct_outline": 95.01201,
+          "copper_pct_after_drilling": 96.30399,
+          "ground_mm2": 8640.36826,
+          "ground_pct_outline": 91.87427,
+          "ground_pct_after_drilling": 93.12358
+        }
+      }
+    },
+    "U3 / L1": {
+      "outline_mm2": 500.0,
+      "after_drilling_mm2": 496.892043,
+      "layers": {
+        "F.Cu": {
+          "copper_mm2": 469.181601,
+          "copper_pct_outline": 93.83632,
+          "copper_pct_after_drilling": 94.42325,
+          "ground_mm2": 330.465618,
+          "ground_pct_outline": 66.09312,
+          "ground_pct_after_drilling": 66.50652
+        },
+        "In1.Cu": {
+          "copper_mm2": 489.505806,
+          "copper_pct_outline": 97.90116,
+          "copper_pct_after_drilling": 98.51351,
+          "ground_mm2": 486.552552,
+          "ground_pct_outline": 97.31051,
+          "ground_pct_after_drilling": 97.91917
+        },
+        "In2.Cu": {
+          "copper_mm2": 489.505806,
+          "copper_pct_outline": 97.90116,
+          "copper_pct_after_drilling": 98.51351,
+          "ground_mm2": 486.552552,
+          "ground_pct_outline": 97.31051,
+          "ground_pct_after_drilling": 97.91917
+        },
+        "B.Cu": {
+          "copper_mm2": 489.549698,
+          "copper_pct_outline": 97.90994,
+          "copper_pct_after_drilling": 98.52235,
+          "ground_mm2": 456.370224,
+          "ground_pct_outline": 91.27404,
+          "ground_pct_after_drilling": 91.84494
+        }
+      }
+    },
+    "U4 / L2": {
+      "outline_mm2": 500.0,
+      "after_drilling_mm2": 496.962679,
+      "layers": {
+        "F.Cu": {
+          "copper_mm2": 468.71111,
+          "copper_pct_outline": 93.74222,
+          "copper_pct_after_drilling": 94.31515,
+          "ground_mm2": 327.568369,
+          "ground_pct_outline": 65.51367,
+          "ground_pct_after_drilling": 65.91408
+        },
+        "In1.Cu": {
+          "copper_mm2": 489.576441,
+          "copper_pct_outline": 97.91529,
+          "copper_pct_after_drilling": 98.51372,
+          "ground_mm2": 486.623187,
+          "ground_pct_outline": 97.32464,
+          "ground_pct_after_drilling": 97.91946
+        },
+        "In2.Cu": {
+          "copper_mm2": 489.576441,
+          "copper_pct_outline": 97.91529,
+          "copper_pct_after_drilling": 98.51372,
+          "ground_mm2": 486.623187,
+          "ground_pct_outline": 97.32464,
+          "ground_pct_after_drilling": 97.91946
+        },
+        "B.Cu": {
+          "copper_mm2": 489.620334,
+          "copper_pct_outline": 97.92407,
+          "copper_pct_after_drilling": 98.52256,
+          "ground_mm2": 456.440859,
+          "ground_pct_outline": 91.28817,
+          "ground_pct_after_drilling": 91.8461
+        }
+      }
+    }
+  }
+}

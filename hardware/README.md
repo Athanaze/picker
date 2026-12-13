@@ -28,7 +28,7 @@ The [50 cm arm](mechanical/cam_arm_hyperboloid/README.md) uses one red S2000ML a
 | Check the first board | [Power-up procedure](cam_io/BRINGUP.md) · [USB flash and recovery](cam_io/firmware/README.md#first-installation-and-recovery) · [Bench tests](cam_io/firmware/README.md#bench-checks) |
 | Update over USB or SSH | [One-command updates](cam_io/firmware/README.md#unattended-updates) · [SSH installer](cam_io/firmware/update-remote.sh) · [Recovery](cam_io/firmware/README.md#interrupted-updates) |
 | Control it from Linux | [Python API](cam_io/firmware/README.md#central-computer) · [USB protocol](cam_io/firmware/README.md#wire-protocol-cam1) · [CLI](cam_io/host/cam_io.py) |
-| Review the models | [Thermal limits](cam_io/sim/thermal/README.md) · [Optional spreader](cam_io/cooling/README.md) · [Power budget](cam_io/sim/power/README.md) · [USB fields](cam_io/sim/fields/results.md) · [Switch harness coupling](cam_io/sim/harness/results.md) |
+| Review the models | [Mounting at 30 °C](cam_io/sim/thermal/board-cooling.md) · [Thermal stress tests](cam_io/sim/thermal/README.md) · [Optional spreader](cam_io/cooling/README.md) · [Power budget](cam_io/sim/power/README.md) · [USB fields](cam_io/sim/fields/results.md) · [Switch harness coupling](cam_io/sim/harness/results.md) |
 
 **Prototype awaiting bench tests.** Start with USB alone. Connect or remove the barrel plug only with the adapter switched off. The [measured switch cable](cam_io/BRINGUP.md#measured-switch-cable) needs a different pin order from the servo leads.
 

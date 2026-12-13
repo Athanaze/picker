@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="964" viewBox="0 0 1240 964">
+<title>Rev C cooling options at 30 °C ambient</title>
+<desc>Estimated regulator junction temperatures. Adding rear copper has little effect. Both surfaces need to reject heat.</desc>
+<rect width="1240" height="964" fill="white"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="36" y="56" font-size="37" font-weight="700" fill="#132d48" text-anchor="start">How much does more copper help?</text>
+<text x="37" y="98" font-size="23" font-weight="400" fill="#475e73" text-anchor="start">Rev C   /   30 °C local air   /   1.5 A per servo   /   two 0.5 A accessories</text>
+<text x="37" y="150" font-size="22" font-weight="700" fill="#132d48" text-anchor="start">Hotter regulator junction estimate (°C)</text>
+<text x="1202" y="149" font-size="20" font-weight="700" fill="#a43129" text-anchor="end">125 °C recommended maximum</text>
+<path d="M36 167 L1204 167" stroke="#ccdae4" stroke-width="2"/>
+<text x="37" y="201" font-size="18" font-weight="700" fill="#475e73" text-anchor="start">Cooling option</text>
+<text x="1041" y="201" font-size="18" font-weight="700" fill="#006f64" text-anchor="middle">Model</text>
+<text x="1152" y="201" font-size="18" font-weight="700" fill="#b44b19" text-anchor="middle">At 90%</text>
+<rect x="23" y="217" width="1192" height="52" rx="6" fill="#e7f7f3"/>
+<rect x="726.176" y="217" width="238.824" height="624" fill="#fff1ed"/>
+<text x="419.118" y="201" font-size="16" font-weight="400" fill="#475e73" text-anchor="middle">80</text>
+<path d="M419.118 217 L419.118 841" stroke="#d9e1e8" stroke-width="1"/>
+<text x="487.353" y="201" font-size="16" font-weight="400" fill="#475e73" text-anchor="middle">90</text>
+<path d="M487.353 217 L487.353 841" stroke="#d9e1e8" stroke-width="1"/>
+<text x="555.588" y="201" font-size="16" font-weight="400" fill="#475e73" text-anchor="middle">100</text>
+<path d="M555.588 217 L555.588 841" stroke="#d9e1e8" stroke-width="1"/>
+<text x="623.824" y="201" font-size="16" font-weight="400" fill="#475e73" text-anchor="middle">110</text>
+<path d="M623.824 217 L623.824 841" stroke="#d9e1e8" stroke-width="1"/>
+<text x="726.176" y="201" font-size="16" font-weight="700" fill="#a43129" text-anchor="middle">125</text>
+<path d="M726.176 217 L726.176 841" stroke="#a43129" stroke-width="2"/>
+<text x="828.529" y="201" font-size="16" font-weight="400" fill="#475e73" text-anchor="middle">140</text>
+<path d="M828.529 217 L828.529 841" stroke="#d9e1e8" stroke-width="1"/>
+<text x="896.765" y="201" font-size="16" font-weight="400" fill="#475e73" text-anchor="middle">150</text>
+<path d="M896.765 217 L896.765 841" stroke="#d9e1e8" stroke-width="1"/>
+<text x="965" y="201" font-size="16" font-weight="400" fill="#475e73" text-anchor="middle">160</text>
+<path d="M965 217 L965 841" stroke="#d9e1e8" stroke-width="1"/>
+<text x="37" y="250" font-size="20" font-weight="700" fill="#132d48" text-anchor="start">Rev C, both faces open</text>
+<path d="M572.927 243 L736.348 243" stroke="#8ca5b3" stroke-width="4"/>
+<circle cx="572.927" cy="243" r="7.6" fill="#006f64"/>
+<rect x="729.348" y="236" width="14" height="14" fill="#b44b19"/>
+<text x="1041" y="250" font-size="21" font-weight="700" fill="#006f64" text-anchor="middle">102.5</text>
+<text x="1152" y="250" font-size="21" font-weight="700" fill="#b44b19" text-anchor="middle">126.5</text>
+<path d="M36 269 L1204 269" stroke="#dbe2e9" stroke-width="1"/>
+<text x="37" y="302" font-size="20" font-weight="400" fill="#132d48" text-anchor="start">Rear ground plane model</text>
+<path d="M573.364 295 L736.881 295" stroke="#8ca5b3" stroke-width="4"/>
+<circle cx="573.364" cy="295" r="7.6" fill="#006f64"/>
+<rect x="729.881" y="288" width="14" height="14" fill="#b44b19"/>
+<text x="1041" y="302" font-size="21" font-weight="700" fill="#006f64" text-anchor="middle">102.6</text>
+<text x="1152" y="302" font-size="21" font-weight="700" fill="#b44b19" text-anchor="middle">126.6</text>
+<path d="M36 321 L1204 321" stroke="#dbe2e9" stroke-width="1"/>
+<text x="37" y="354" font-size="20" font-weight="400" fill="#132d48" text-anchor="start">Ideal continuous underside</text>
+<path d="M569.901 347 L731.833 347" stroke="#8ca5b3" stroke-width="4"/>
+<circle cx="569.901" cy="347" r="7.6" fill="#006f64"/>
+<rect x="724.833" y="340" width="14" height="14" fill="#b44b19"/>
+<text x="1041" y="354" font-size="21" font-weight="700" fill="#006f64" text-anchor="middle">102.1</text>
+<text x="1152" y="354" font-size="21" font-weight="700" fill="#b44b19" text-anchor="middle">125.8</text>
+<path d="M36 373 L1204 373" stroke="#dbe2e9" stroke-width="1"/>
+<text x="37" y="406" font-size="20" font-weight="400" fill="#132d48" text-anchor="start">Twice the inner copper</text>
+<path d="M554.292 399 L709.669 399" stroke="#8ca5b3" stroke-width="4"/>
+<circle cx="554.292" cy="399" r="7.6" fill="#006f64"/>
+<rect x="702.669" y="392" width="14" height="14" fill="#b44b19"/>
+<text x="1041" y="406" font-size="21" font-weight="700" fill="#006f64" text-anchor="middle">99.8</text>
+<text x="1152" y="406" font-size="21" font-weight="700" fill="#b44b19" text-anchor="middle">122.6</text>
+<path d="M36 425 L1204 425" stroke="#dbe2e9" stroke-width="1"/>
+<text x="37" y="458" font-size="20" font-weight="400" fill="#132d48" text-anchor="start">Twice the outer copper</text>
+<path d="M543.253 451 L694.666 451" stroke="#8ca5b3" stroke-width="4"/>
+<circle cx="543.253" cy="451" r="7.6" fill="#006f64"/>
+<rect x="687.666" y="444" width="14" height="14" fill="#b44b19"/>
+<text x="1041" y="458" font-size="21" font-weight="700" fill="#006f64" text-anchor="middle">98.2</text>
+<text x="1152" y="458" font-size="21" font-weight="700" fill="#b44b19" text-anchor="middle">120.4</text>
+<path d="M36 477 L1204 477" stroke="#dbe2e9" stroke-width="1"/>
+<text x="37" y="510" font-size="20" font-weight="400" fill="#132d48" text-anchor="start">Optional insulated plate</text>
+<path d="M539.925 503 L692.885 503" stroke="#8ca5b3" stroke-width="4"/>
+<circle cx="539.925" cy="503" r="7.6" fill="#006f64"/>
+<rect x="685.885" y="496" width="14" height="14" fill="#b44b19"/>
+<text x="1041" y="510" font-size="21" font-weight="700" fill="#006f64" text-anchor="middle">97.7</text>
+<text x="1152" y="510" font-size="21" font-weight="700" fill="#b44b19" text-anchor="middle">120.1</text>
+<path d="M36 529 L1204 529" stroke="#dbe2e9" stroke-width="1"/>
+<text x="37" y="562" font-size="20" font-weight="400" fill="#132d48" text-anchor="start">Reduced cooling below</text>
+<path d="M629.223 555 L801.472 555" stroke="#8ca5b3" stroke-width="4"/>
+<circle cx="629.223" cy="555" r="7.6" fill="#006f64"/>
+<rect x="794.472" y="548" width="14" height="14" fill="#b44b19"/>
+<text x="1041" y="562" font-size="21" font-weight="700" fill="#006f64" text-anchor="middle">110.8</text>
+<text x="1152" y="562" font-size="21" font-weight="700" fill="#b44b19" text-anchor="middle">136.0</text>
+<path d="M36 581 L1204 581" stroke="#dbe2e9" stroke-width="1"/>
+<text x="37" y="614" font-size="20" font-weight="400" fill="#132d48" text-anchor="start">Insulated underside</text>
+<path d="M740.926 607 L930.079 607" stroke="#8ca5b3" stroke-width="4"/>
+<circle cx="740.926" cy="607" r="7.6" fill="#006f64"/>
+<rect x="923.079" y="600" width="14" height="14" fill="#b44b19"/>
+<text x="1041" y="614" font-size="21" font-weight="700" fill="#006f64" text-anchor="middle">127.2</text>
+<text x="1152" y="614" font-size="21" font-weight="700" fill="#b44b19" text-anchor="middle">154.9</text>
+<path d="M36 633 L1204 633" stroke="#dbe2e9" stroke-width="1"/>
+<text x="37" y="666" font-size="20" font-weight="400" fill="#132d48" text-anchor="start">Both faces restricted, h = 5</text>
+<path d="M742.242 659 L931.909 659" stroke="#8ca5b3" stroke-width="4"/>
+<circle cx="742.242" cy="659" r="7.6" fill="#006f64"/>
+<rect x="924.909" y="652" width="14" height="14" fill="#b44b19"/>
+<text x="1041" y="666" font-size="21" font-weight="700" fill="#006f64" text-anchor="middle">127.4</text>
+<text x="1152" y="666" font-size="21" font-weight="700" fill="#b44b19" text-anchor="middle">155.2</text>
+<path d="M36 685 L1204 685" stroke="#dbe2e9" stroke-width="1"/>
+<text x="37" y="718" font-size="20" font-weight="400" fill="#132d48" text-anchor="start">More airflow, h = 12</text>
+<path d="M543.426 711 L701.984 711" stroke="#8ca5b3" stroke-width="4"/>
+<circle cx="543.426" cy="711" r="7.6" fill="#006f64"/>
+<rect x="694.984" y="704" width="14" height="14" fill="#b44b19"/>
+<text x="1041" y="718" font-size="21" font-weight="700" fill="#006f64" text-anchor="middle">98.2</text>
+<text x="1152" y="718" font-size="21" font-weight="700" fill="#b44b19" text-anchor="middle">121.5</text>
+<path d="M36 737 L1204 737" stroke="#dbe2e9" stroke-width="1"/>
+<text x="37" y="770" font-size="20" font-weight="400" fill="#132d48" text-anchor="start">More airflow, h = 15</text>
+<path d="M513.125 763 L666.514 763" stroke="#8ca5b3" stroke-width="4"/>
+<circle cx="513.125" cy="763" r="7.6" fill="#006f64"/>
+<rect x="659.514" y="756" width="14" height="14" fill="#b44b19"/>
+<text x="1041" y="770" font-size="21" font-weight="700" fill="#006f64" text-anchor="middle">93.8</text>
+<text x="1152" y="770" font-size="21" font-weight="700" fill="#b44b19" text-anchor="middle">116.3</text>
+<path d="M36 789 L1204 789" stroke="#dbe2e9" stroke-width="1"/>
+<text x="37" y="822" font-size="20" font-weight="400" fill="#132d48" text-anchor="start">More airflow, h = 20</text>
+<path d="M481.574 815 L629.311 815" stroke="#8ca5b3" stroke-width="4"/>
+<circle cx="481.574" cy="815" r="7.6" fill="#006f64"/>
+<rect x="622.311" y="808" width="14" height="14" fill="#b44b19"/>
+<text x="1041" y="822" font-size="21" font-weight="700" fill="#006f64" text-anchor="middle">89.2</text>
+<text x="1152" y="822" font-size="21" font-weight="700" fill="#b44b19" text-anchor="middle">110.8</text>
+<path d="M36 841 L1204 841" stroke="#dbe2e9" stroke-width="1"/>
+<text x="37" y="884" font-size="19" font-weight="700" fill="#006f64" text-anchor="start">●  Component loss model</text>
+<text x="365" y="884" font-size="19" font-weight="700" fill="#b44b19" text-anchor="start">■  90% efficiency at the upper output tolerance (6.278 V)</text>
+<text x="37" y="921" font-size="18" font-weight="400" fill="#475e73" text-anchor="start">Surface heat transfer h in W/(m²·K). Open faces use h = 10. Copper changes are thermal studies only.</text>
+</g></svg>
