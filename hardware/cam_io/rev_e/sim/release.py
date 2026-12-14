@@ -1,11 +1,24 @@
 """Check the Rev E3 filter against KiCad, the assembly BOM and the passive ngspice deck."""
 import csv
+from dataclasses import replace
 import math
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 import xml.etree.ElementTree as ET
+
+from phase import Case, HIGH, LIMIT, LOW, NOM, UPPER_CAP
+
+# Same divider throughout. Treat 5 A as a simulated overload on one rail.
+LOW_STATIC = .591 * (1 + 21300 * .9975 / (2000 * 1.0025))
+CASES = {
+    "Nominal": NOM,
+    "High static": HIGH,
+    "Low bus": LOW,
+    "Upper capacitance": Case(LOW_STATIC, 12., 500e3, 3.76e-6, UPPER_CAP, 2.),
+    "Overload": replace(HIGH, load=5.),
+}
 
 HERE = Path(__file__).resolve().parent
 DESIGN = HERE.parent / "design"
@@ -65,15 +78,19 @@ def run():
           "Check standalone deck against the high-static case")
     rows = notes.split("## Load release")[1].splitlines()
     rows = [l for l in rows if l.startswith("| ")][1:]
-    initial = [6.99, 7.1273605, 7.3516526, 7.4, 7.5455965]
     with tempfile.TemporaryDirectory() as tmp:
         deck = Path(tmp) / "release.cir"
-        for i, (start, line) in enumerate(zip(initial, rows, strict=True)):
-            name, *values = line.strip("| ").split(" | ")
-            ref, vin, uH, uF, peak, spice, usec = [float(v.split()[0]) for v in values]
-            expected = (12.6, 5.64, 42) if i else (12, 4.7, 60)
-            check(abs(ref-start) < .00051 and (vin, uH, uF) == expected, f"Changed inputs in {name}")
-            params = f".param v0={start} vin={vin} lval={uH}u cval={uF}u freq=500k load=3"
+        for name, line in zip(CASES, rows, strict=True):
+            case = CASES[name]
+            label, *values = line.strip("| ").split(" | ")
+            v0, vin, khz, load, uH, uF, peak, spice, usec = [float(v.split()[0]) for v in values]
+            inputs = (vin, khz, load, uH, uF)
+            expected = (case.vin, case.freq/1e3, case.load, case.inductance*1e6, case.cap*1e6)
+            check(label == name and abs(v0-case.target) < .00051
+                  and all(math.isclose(a, b) for a, b in zip(inputs, expected, strict=True)),
+                  f"Changed inputs in {name}")
+            params = (f".param v0={case.target:.7f} vin={vin:g} lval={uH:g}u "
+                      f"cval={uF:g}u freq={khz:g}k load={load:g}")
             deck.write_text(re.sub(r"^\.param v0=.*$", params, source, flags=re.M))
             result = subprocess.run(["ngspice", "-b", str(deck)], cwd=tmp,
                                     capture_output=True, text=True, check=True)
@@ -82,12 +99,14 @@ def run():
                 return float(re.search(rf"^{key}\s*=\s*(\S+)", result.stdout, re.M)[1])
             v = measured("v_free")
             t = measured("t_zero") * 1e6
-            ipk = 3 + start*(1-start/vin)/uH
-            bound = math.sqrt(start**2 + uH/uF*ipk**2)
+            ripple = case.target * (1 - case.target/vin) / (case.inductance * case.freq)
+            ipk = case.load + ripple/2
+            bound = math.sqrt(case.target**2 + case.inductance/case.cap*ipk**2)
             check(abs(v-spice) < .001 and abs(t-usec) < .001 and abs(bound-peak) < .001,
                   f"Check documented result for {name}")
-            check((v < 7.4) == (i < 2), f"Revisit voltage limit for {name}")
-            print(f"{name}   {v:.4f} V   {t:.4f} µs   {0.5*uF*(7.4**2-v**2):+.2f} µJ to ceiling")
+            check(abs(v-case.peak(1., 0.)) < .002, f"Revisit turn-off agreement for {name}")
+            check((v > LIMIT) == (name == "Overload"), f"Revisit voltage limit for {name}")
+            print(f"{name}   {v:.4f} V   {t:.4f} µs   {0.5*uF*(LIMIT**2-v**2):+.2f} µJ to ceiling")
 
 
 if __name__ == "__main__":

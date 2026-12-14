@@ -1,16 +1,17 @@
-Optional insulated spreader | Component-side coordinates, mm.
-134 STEP components matched to the placement file. Four M3 hole positions verified.
+Camera controller Rev E3 | Optional insulated plate | Component-side coordinates, mm.
+Pad C sits between the F1 leads. Pad E clears the J1 shell land.
+141 STEP components matched to the placement file. Four M3 hole positions verified.
 Plate 98 × 96 × 2, R2 corners, Ø3.4 bores. Insulating spacers Ø6 × 4 with Ø3.4 bores.
-Plate clearance to lowest modeled lead 1.601 at J2.
-58 below-board solids and 67 hole/pad boxes screened in XY.
-U3 / L1: installed 25 × 20 at (65,55), nearest lead J5 3.180, nearest land/hole J5.1 2.700.
-U4 / L2: installed 25 × 20 at (65,21), nearest lead J6 3.180, nearest land/hole J6.1 2.700.
-F1: installed 14 × 5 at (49,70), nearest lead Q1 2.205, nearest land/hole Q1.1 1.610.
-Q1 side: installed 6 × 14 at (57,54), nearest lead Q1 3.400, nearest land/hole Q1.1 2.400.
-U2: installed 10 × 9 at (18,9), nearest lead J1 2.870, nearest land/hole J1.SH 2.470.
-1395 pair checks. No intersections above 0.00001 mm³.
+Plate clearance to lowest modeled lead 2.001 at F2.
+58 below-board solids and 71 hole/pad boxes screened in XY.
+Pad A (U3 / L1) installed 25 × 20 at (65,55), nearest lead F1 2.180, nearest land/hole F1.2 1.500.
+Pad B (U4 / L2) installed 25 × 20 at (65,21), nearest lead J6 3.170, nearest land/hole J6.1 2.650.
+Pad C (F1) installed 14 × 5 at (59,77), nearest lead F1 2.880, nearest land/hole J2.1 2.150.
+Pad D (Q1 side) installed 6 × 14 at (57,54), nearest lead Q1 3.400, nearest land/hole Q1.1 2.400.
+Pad E (U2) installed 10 × 9 at (18,10), nearest lead J13 13.180, nearest land/hole J1.SH 1.718.
+1465 pair checks. No intersections above 0.00001 mm³.
 Installed pad footprint 1244 mm². Each 10 kPa pressure adds 12.44 N total.
 Nominal dimensions only. Inspect actual leads, solder, insulation, compression, bulge and board deflection.
-584850babe2379a498d3e5e6fdbee8a8f7bfbd8a363bbc8eadd21deb3ccf0696  cam_io.kicad_pcb
-bea0c0f0e2de44d8352f365fc8ec696753b8a87c00231a7229930ea817ba8eda  production/cam_io.step
-4cfab2590f0e10e05a652a52a230f8bd1a04c673f0442cd829282e25f70fee41  production/cpl_jlcpcb.csv
+f09d4291324adbd3fa094bd0ee2570b5c486748c5b95fb36e7151584d78871d7  cam_io.kicad_pcb
+ae2e2ce97e1f4276e24117e974ce36e1d006372b1b0f0f9f1147b3a3227d8c36  production/cam_io.step
+093a3b24e79b49da2c61fc9e8d1722d25821ae1c0c544a8a73dfdd243c4458be  production/cpl_jlcpcb.csv

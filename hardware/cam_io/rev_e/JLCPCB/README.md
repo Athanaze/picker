@@ -1,6 +1,6 @@
 # JLCPCB upload kit · Camera arm Rev E3
 
-**[Download the three uploads](Rev-E3-BOM4-UNPACK-FIRST.zip)** · [Factory checklist](START-HERE.txt) · [Placement drawing](../media/references.png) · [Board guide](../README.md) · [Costs](../sourcing/budget.md)
+**[Download the three uploads](Rev-E3-BOM4-UNPACK-FIRST.zip)** · [Factory checklist](START-HERE.txt) · [Placement drawing](../media/E3-references.png) · [Board guide](../README.md) · [Costs](../sourcing/budget.md)
 
 **[Hold fabrication pending these checks](../PREORDER.md).** The kit contains the files for a factory review. Check motor current, braking voltage and [temperature](../sim/thermal.md#both-servos-at-3-a-with-the-lights-off) first. Get written confirmation on J1, J5/J6 and U3/U4 before approving production. No order or factory acceptance is recorded.
 
@@ -43,7 +43,7 @@ Paste [PCB-remarks.txt](PCB-remarks.txt) into the PCB remarks and attach [plugge
 Choose **Economic PCBA, top side, lead-free**. Include through-hole assembly. **Set PCB quantity to 5 and PCBA quantity to 2.** This leaves three boards bare. Keep one complete per-board BOM and CPL. Never multiply the references by the batch size. Request **placement confirmation** separately from production file confirmation. Give the assembler [PCBA-remarks.txt](PCBA-remarks.txt). Keep all three references with the quote.
 
 - [ ] Verify **120 SMT + 21 through-hole** placements and all 38 exact part numbers against the [parts list](../sourcing/budget.md). Check stock, feeder charges, any X-ray fee and shipping. Stop if parts are skipped, substituted or rotated unexpectedly.
-- [ ] Check SMT orientation in 2D and through-hole parts in 3D per the [assembly terms](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service). Use this [reference drawing](../media/references.png) with the barrel jack at the top. The factory rotations already account for supplier footprints.
+- [ ] Check SMT orientation in 2D and through-hole parts in 3D per the [assembly terms](https://jlcpcb.com/help/article/terms-and-conditions-of-jlcpcb-assembly-service). Use this [reference drawing](../media/E3-references.png) with the barrel jack at the top. The factory rotations already account for supplier footprints.
 - [ ] Confirm C45/C46 at J5 and C47/C48 at J6. Each servo output has six 22 µF MLCCs. All twenty C12891 parts on the board must be fitted.
 - [ ] J1 A1 sits at upper left. Confirm **16 USB-C contacts plus four recessed shell joints**. The 1.35 mm stakes end inside the 1.6 mm board. The artwork includes relief spokes on all four layers. Confirm soldering, seating and inspection. Check both unplated USB locators.
 - [ ] U1, U3 and U4 have pin 1 at lower left. Verify the converter input lands, split paste on pads 6 and 9 and thermal copper. Confirm polarity at D8 (stripe towards the bottom), C20/C60 (positive right) and the input protection.
@@ -51,7 +51,7 @@ Choose **Economic PCBA, top side, lead-free**. Include through-hole assembly. **
 - [ ] Check both relays, terminal blocks, fuses, jack and ten headers. Confirm the J5/J6 finished bore and solder fill. Confirm factory boot access on U1, fit and fill at J3/J4 and K1/K2, and solder mask at U3/U4. Inspect the [engineering notes](../sourcing/README.md#fabrication-details).
 - [ ] Release only after the [load qualification](../README.md#qualification-sequence) and factory review. Archive the approved proofs with the final order.
 
-[![Reference locations for all 141 parts](../media/references.png)](../media/references.png)
+[![Reference locations for all 141 parts](../media/E3-references.png)](../media/E3-references.png)
 
 ## Integrity
 

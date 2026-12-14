@@ -4,18 +4,18 @@
 
 During [load-release testing](rev_e/sim/phase.md), trigger repeatedly at different switching phases and check both ends of each servo lead. Verify the actual switching frequency at low input voltage and the largest reverse-energy pulse. Disconnect power if the verified limits are exceeded. Keep both servos off the mechanism until the actual braking, cooling and load tests pass.
 
-[Upload kit](rev_e/JLCPCB/README.md) · [Connector key](rev_e/media/guide.png) · [Placement drawing](rev_e/media/references.png) · [USB installation](rev_e/update/README.md) · [Measurement procedure](rev_e/sim/README.md#recording-real-motion)
+[Upload kit](rev_e/JLCPCB/README.md) · [Connector key](rev_e/media/E3-guide.png) · [Placement drawing](rev_e/media/E3-references.png) · [USB installation](rev_e/update/README.md) · [Measurement procedure](rev_e/sim/README.md#recording-real-motion)
 
 **Fabrication is on hold.** Resolve the [pre-order qualification](rev_e/README.md#qualification-sequence) and [factory review](rev_e/JLCPCB/README.md#assembly-and-approval) before commissioning a board. Record the approved plots, actual parts, board photographs, device identifiers and measurements per unit.
 
 ## Inspection and isolated USB
 
-- [ ] With both supplies removed, check the [component positions](rev_e/media/references.png), polarities, solder bridges, screw terminals and all four recessed USB-C stakes. Verify the jack and mating plug fit. Insulate Q1’s exposed live tab and support both faces clear of obstructions.
+- [ ] With both supplies removed, check the [component positions](rev_e/media/E3-references.png), polarities, solder bridges, screw terminals and all four recessed USB-C stakes. Verify the jack and mating plug fit. Insulate Q1’s exposed live tab and support both faces clear of obstructions.
 - [ ] Check for shorts and unexpected continuity among USB VBUS, 3.3 V, 12 V, the two servo rails and ground. The boards share a ground return. Never connect either servo directly to 12 V.
 - [ ] Leave J2, motors and accessories disconnected. Follow the [WCH USB installer](rev_e/update/README.md#first-installation-on-an-isolated-board) with a data cable. Verify both plug orientations, idle outputs, two paired updates without pressing BOOT and manual recovery.
 - [ ] Check [USB-only behavior](rev_e/firmware/README.md#usb-only) including a switch press, broken cable, host disconnect, command timeout and reset. Confirm a power-good fault inhibits motion.
 
-[![Connector guide](rev_e/media/guide.png)](rev_e/media/guide.png)
+[![Connector guide](rev_e/media/E3-guide.png)](rev_e/media/E3-guide.png)
 
 ## USB-only input test
 
@@ -37,7 +37,7 @@ Follow the press and release prompts. Repeat with `--switch 2` through `--switch
 
 Continuity tests on the sample match a changeover switch with white as common. The drawing shows the two-wire connection for S1. Repeat the checks on each additional cable with all power disconnected.
 
-[![Normally closed two-wire connection on S1 with a separate insulated red lead](rev_e/media/switch.svg)](rev_e/media/switch.svg)
+[![Normally closed two-wire connection on S1 with a separate insulated red lead](rev_e/media/E3-switch.svg)](rev_e/media/E3-switch.svg)
 
 | Pair | Released | Pressed |
 |---|---|---|

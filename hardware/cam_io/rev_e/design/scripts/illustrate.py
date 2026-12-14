@@ -112,7 +112,7 @@ class Drawing:
     def save(self, name, scale, check):
         raw = ("".join(self.svg)+"</svg>").encode()
         png = cairosvg.svg2png(bytestring=raw, scale=scale)
-        target = MEDIA / (name+".png")
+        target = MEDIA / ("E3-"+name+".png")
         if check:
             require(target.read_bytes() == png, f"Stale {name} or different Cairo font stack")
         else:
@@ -128,7 +128,7 @@ def guide(centres, check):
     path([(52,108),(1848,108)], INK, 3)
     # The KiCad orthographic render has transparent padding. Derive the board
     # scale and centre from the opaque PCB, ignoring the soft shadow.
-    top = MEDIA / "top.png"
+    top = MEDIA / "E3-top.png"
     with Image.open(top) as img:
         left, up, right, bottom = img.getchannel("A").point(lambda p: 255 if p >= 192 else 0).getbbox()
         require(abs((right-left)/(bottom-up) - W/H) < .003, "Use component-side orthographic view")

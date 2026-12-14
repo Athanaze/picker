@@ -8,13 +8,13 @@ The [Rev E3 controller](cam_io/rev_e/README.md) drives the [50 cm camera arm](me
 
 | Power and relay connectors | Mechanism |
 |:---:|:---:|
-| [![Power edge of Rev E3](cam_io/rev_e/media/ports.png)](cam_io/rev_e/media/README.md) | [![Pan and tilt arm](mechanical/cam_arm_hyperboloid/media/hyper_arm_hero.png)](mechanical/cam_arm_hyperboloid/README.md) |
+| [![Power edge of Rev E3](cam_io/rev_e/media/E3-ports.png)](cam_io/rev_e/media/README.md) | [![Pan and tilt arm](mechanical/cam_arm_hyperboloid/media/hyper_arm_hero.png)](mechanical/cam_arm_hyperboloid/README.md) |
 
 | Task | Files |
 |---|---|
 | Prepare JLCPCB review | [Upload kit and settings](cam_io/rev_e/JLCPCB/README.md) · [Costs](cam_io/rev_e/sourcing/budget.md) |
 | Inspect the PCB | [Renders](cam_io/rev_e/media/README.md) · [Schematic](cam_io/rev_e/design/production/schematic.pdf) · [KiCad](cam_io/rev_e/design/cam_io.kicad_pro) · [STEP](cam_io/rev_e/design/production/cam_io.step) |
-| Wire and test | [Connector guide](cam_io/rev_e/media/guide.png) · [Switch cable](cam_io/BRINGUP.md#measured-switch-cable) · [Bench checklist](cam_io/BRINGUP.md) |
+| Wire and test | [Connector guide](cam_io/rev_e/media/E3-guide.png) · [Switch cable](cam_io/BRINGUP.md#measured-switch-cable) · [Bench checklist](cam_io/BRINGUP.md) |
 | Program and control | [WCH firmware](cam_io/rev_e/firmware/README.md) · [USB installer](cam_io/rev_e/update/README.md) · [Host API](cam_io/firmware/README.md) |
 
 ## Camera ring light
@@ -176,14 +176,22 @@ hardware/
   README.md                 this hardware overview
   SHOPPING_LIST.md          remaining parts to buy (GH1.25 cables, no-melt supplies, optional upgrades) & FSR400B guide
   THIRD_PARTY.md            third-party KiCad, CAD & test-vector licence inventory
-  cam_io/                   Rev E3 CH32X035 USB camera controller
-    media/                  renders, wiring diagrams and placement map
-    design/production/      JLCPCB kit, schematic PDF, STEP and artwork audit
-    firmware/               MCU source, tests, USB installer and release binary
-    host/                   Linux Python controller and udev rule
-    sourcing/               component checks, placement review and assembly estimate
-    sim/                    power, USB fields and openEMS harness simulations
-    BRINGUP.md              order checks, first power-up and unloaded tests
+  cam_io/                   Rev E3 camera controller, assembly BOM 4
+    BRINGUP.md              inspection, USB installation and bench tests
+    host/                   Linux client, bench utilities and udev rule
+    cooling/                optional plate, pad locations and mechanical fit
+    rev_e/
+      PREORDER.md           test results and open qualification items
+      media/                E3 renders, switch wiring, connector and placement maps
+      design/               KiCad project, local footprints and design scripts
+        production/         schematic PDF, STEP model, plots and artwork audit
+      JLCPCB/               three-file upload kit, factory remarks and settings
+      sourcing/             part numbers, placement checks and manufacturing estimate
+      firmware/             CH32X035G8R6 application, build instructions and tests
+      update/               WCH USB installation, pairing and remote updates
+      fields/               USB routing and 2D field analysis
+      entry/                12 V input protection and transient models
+      sim/                  servo, relay, interface and temperature studies
   fsr_usb_stm32g431/        Rev-B2 STM32G431CBT6 4-tier sensor PCB:
     BRINGUP_AND_ORDER_CHECKLIST.md  one-stop JLCPCB order, 6-point check & Day-1 bench bring-up guide
     bringup_check.py        turnkey DFU flasher, rail/sensor POST self-tester & kitchen-scale calibrator

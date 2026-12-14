@@ -87,7 +87,7 @@ def report(dc,heat):
            '### Combined loads at 30 °C','',
            'Each row applies the same DC load to both channels. On adds two 0.5 A lamps and both relay coils. '
            'The first pair of input currents compares 6.99 V nominal and 7.13 V adverse. '
-           'The second pair holds the hypothetical full target at 7.40 V. '
+           'The second pair models a sustained 7.40 V stress condition at the provisional servo ceiling. '
            'Tj is the hotter converter estimate at the adverse supply and *h* = 10 W/(m²·K). '
            'Bold flags demand above 5 A or a junction estimate above 150 °C. '
            'Rows beyond a limit extend the model to reveal overload. They are unavailable as operating points.','',

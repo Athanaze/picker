@@ -2,7 +2,7 @@
 
 [Manufacturing costs](../rev_e/sourcing/budget.md) · [Editable workbook](../rev_e/sourcing/Rev-E3-costs-BOM-4.xlsx) · [Delivery scenarios](../rev_e/sourcing/README.md#switzerland)
 
-For five PCBs and two fully assembled prototypes, the estimate is **USD 67.36** before freight. The 1.38 kg quote applies to five assembled boards. Use the carrier quote for the final order.
+For five PCBs and two fully assembled prototypes, the estimate is **USD 67.36** before freight. Use the carrier quote for the final order.
 
 At the [11 December 2026 customs rate](https://www.backend-rates.bazg.admin.ch/api/xmldaily?d=2026-12-11&locale=en) of CHF 0.87315 per USD, the goods alone reach CHF 58.82. Only USD 1.35 remains for freight and extras under the CHF 60 planning target. If a USD 9 discount appears on the commercial invoice, USD 58.36 converts to CHF 50.96 and leaves USD 10.35. Verify the actual invoice and whether taxes and [clearance fees](https://ebilling.dhl.com/gpp/web/faq/ch/) are prepaid.
 

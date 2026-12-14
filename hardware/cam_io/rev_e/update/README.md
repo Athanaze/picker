@@ -6,7 +6,7 @@ Once the board and USB host are paired, run `./update-remote.sh pi@picker-pi` fr
 
 ## One-time setup
 
-On the **development computer**, use a trusted checkout and the [build tools](../firmware/README.md#build-and-test). Run the following in `hardware/cam_io/rev_e/update/`. The updater expects the local `../firmware/build/cam_io_d.bin` and `SHA256SUMS`. Rebuild after each firmware change.
+On the **development computer**, use a trusted checkout and the [build tools](../firmware/README.md#build-and-test). Run the following in `hardware/cam_io/rev_e/update/`. The updater reads the application image and `SHA256SUMS` directly from `../firmware/build/`. Rebuild after each firmware change.
 
 ```sh
 make -C ../firmware check check-pins
@@ -58,7 +58,7 @@ Disconnect any other WCH devices in loader mode before programming. If SSH drops
 
 ## What is checked
 
-- [flash.py](flash.py) checks the SHA-256, size, RISC-V jump, image marker `CAMD-X035G8R` and USB device descriptor before asking the [CAM1 client](../../host/cam_io.py) to send STOP, confirm idle, then request the WCH USB loader with the CAM1 `DFU` command. The client takes an advisory serial lock. The installer checks the product string, application VID/PID and USB device revision `0200`.
+- [flash.py](flash.py) checks the SHA-256, size, RISC-V jump, CH32X035G8R6 image marker and USB device descriptor before asking the [CAM1 client](../../host/cam_io.py) to send STOP, confirm idle, then request the WCH USB loader with the CAM1 `DFU` command. The client takes an advisory serial lock. The installer checks the product string, application VID/PID and USB device revision `0200`.
 - The bootloader must appear on the same Linux USB port as the application. The updater rejects ambiguous loaders, claims a single bulk interface, checks chip ID `0x235b`, ROM version, protection, UID checksum, pairing and key response before erasing. There is no option-byte write or unlock command.
 - ISP commands program application flash in blocks of up to 56 bytes, followed by an independent ROM verify pass over the full padded image. The ROM returns comparison results. There is no separate raw flash readback. The same port and application UID must return with zero faults, armed state, PWM widths and relays.
 - The [WCH reference manual](https://www.wch-ic.com/downloads/CH32X035RM_PDF.html) covers the application UID and flash controller. Protocol references include [wchisp's chip table](https://github.com/ch32-rs/wchisp/blob/f51b1ce729d1b3e85e3756ce41c1fb29f1a39dd8/devices/0x23-CH32X03x.yaml), [packet definitions](https://github.com/ch32-rs/wchisp/blob/f51b1ce729d1b3e85e3756ce41c1fb29f1a39dd8/src/protocol.rs), [flash logic](https://github.com/ch32-rs/wchisp/blob/f51b1ce729d1b3e85e3756ce41c1fb29f1a39dd8/src/flashing.rs) and [Stefan Wagner's chprog](https://github.com/wagiminator/MCU-Flash-Tools/blob/9cfb79800a91610165e7ea5b6c64f8ab384e6b94/chprog.py). This updater uses PyUSB directly so the same claimed device is used for identification, erase, programming and verification.

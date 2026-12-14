@@ -22,7 +22,7 @@ C20 and C60 are shared input bulk storage. They cannot absorb energy at a servo 
 
 ## Current and heat limits
 
-J2 carries up to **5 A total**. At 12 V this gives 60 W before cable, contact, protection and conversion losses. Even 90% conversion with no upstream drops would need 3.88 A at the jack for two 6.99 V, 3 A loads. Add 1 A of lights, about 67 mA for two 360 Ω coils at 12 V and 30 mA of overhead and the result is 4.98 A with almost no margin. Allowing for cable and board drop pushes that case over the limit. Two 7.4 V, 3 A loads need 4.11 A before auxiliaries at the same efficiency. See the [shared power and thermal screens](README.md) for simultaneous cases. The input fuse cannot regulate the jack current. Use a current-limited source and enforce the shared budget.
+J2 carries up to **5 A total**. At 12 V this gives 60 W before cable, contact, protection and conversion losses. Even 90% conversion with no upstream drops would need 3.88 A at the jack for two 6.99 V, 3 A loads. Add 1 A of lights, about 67 mA for two 360 Ω coils at 12 V and 30 mA of overhead and the result is 4.98 A with almost no margin. Allowing for cable and board drop pushes that case over the limit. See the [shared power and thermal screens](README.md) for simultaneous cases. The input fuse cannot regulate the jack current. Use a current-limited source and enforce the shared budget.
 
 The [TI data sheet, §§5.3–5.5, 6.3.2 and 6.3.6](https://www.ti.com/lit/ds/symlink/tps56837h.pdf) gives an 8 A IC rating. With 10 kΩ on MODE, the low-side **valley** trip has 6 / 7.2 / 8.5 A minimum / typical / maximum values. Add half the inductor ripple to estimate the average current at this trip. The separate high-side **peak** trip spans 12.75–17.25 A. These limits can exceed connector, cable and supply ratings by a large margin. A short on one rail can also collapse the common input. Neither rail has a programmed 3 A cutoff.
 
@@ -32,13 +32,13 @@ For [Cjiang FXL1050-4R7-M, C5359261](https://jlcpcb.com/partdetail/6172037-FXL10
 
 R30 and R38 use the [Yageo 21.3 kΩ](https://jlcpcb.com/partdetail/YAGEO-RT0402BRD0721K3L/C852635) upper resistor. R31 and R39 use the [Vishay 2.00 kΩ](https://jlcpcb.com/partdetail/VishayIntertech-TNPW04022K00BEED/C844262) lower resistor. Both specify 0.1% and 25 ppm/°C. At 0.609 V, each lower resistor dissipates less than 0.187 mW even with a −0.25% resistance shift. The [TNPW0402 data sheet](https://www.vishay.com/docs/28758/tnpw_e3.pdf) lists 63 mW at 70 °C in standard mode.
 
-For each resistor let `e = 0.001 + |ΔT| × TCR`. Evaluate `V = VFB × (1 + Rtop/Rbottom)` with opposite resistance deviations and VFB at the corresponding extreme. TI specifies 0.591–0.609 V over junction temperature in a 5 V continuous conduction test. Applying that interval to these targets is a screening assumption. The bounds omit ground offset, FB bias, ageing, switching ripple and light-load behaviour.
+For each resistor let `e = 0.001 + |ΔT| × TCR`. Evaluate `V = VFB × (1 + Rtop/Rbottom)` with opposite resistance deviations and VFB at the corresponding extreme. TI specifies 0.591–0.609 V over junction temperature in a 5 V continuous conduction test. Applying that interval to the 6.99 V target is a screening assumption. The bounds omit ground offset, FB bias, ageing, switching ripple and light-load behaviour.
 
-| Divider | Nominal | With resistor tolerance at 25 °C | With ±60 °C resistor drift from 25 °C |
+| Divider condition | VFB | Minimum rail | Maximum rail |
 |---|---:|---:|---:|
-| **21.3 kΩ / 2 kΩ fitted** | **6.990 V** | 6.873–7.108 V | 6.854–7.127 V |
-| [22 kΩ](https://jlcpcb.com/partdetail/YAGEO-RT0402BRE0722KL/C853140) / 2 kΩ, 50 ppm/°C top, rejected | 7.200 V | 7.079–7.321 V | 7.050–7.352 V |
-| [34 kΩ](https://jlcpcb.com/partdetail/YAGEO-RT0402BRD0734KL/C852733) / [3 kΩ](https://jlcpcb.com/partdetail/YAGEO-RT0402BRD073KL/C281777), stress calculation only | 7.400 V | 7.276–7.525 V | 7.256–7.546 V |
+| Nominal | 0.600 V | 6.990 V | 6.990 V |
+| 0.1% tolerance at 25 °C | 0.591–0.609 V | 6.873 V | 7.108 V |
+| 0.1% tolerance and ±60 °C drift from 25 °C | 0.591–0.609 V | 6.854 V | 7.127 V |
 
 The 60 °C delta represents components up to 85 °C even at a 30 °C room temperature. EN may float per TI Table 4-1. Both converters can start together. SS exceeds TI's 22 nF minimum. With 6 µA typical, `100 nF × 0.6 V / 6 µA ≈ 10 ms` for the reference ramp. Input capacitor inrush occurs independently. The [100 nF X7R BOOT capacitor](https://jlcpcb.com/partdetail/YAGEO-CC0603KRX7R9BB104/C14663) exceeds TI's 10 V minimum voltage rating.
 
@@ -59,7 +59,7 @@ The installed [Samsung CL31A226KAHNNNE, C12891](https://jlcpcb.com/partdetail/13
 | 12 V | Input | 32 µF | 23 µF |
 | 12.6 V | Input | 31 µF | 22 µF |
 
-The six-part output bank falls between the typical and maximum reference banks on both 7 V and 9 V graphs. At 7 V the reference is roughly 36–40 µF typical and 90–100 µF maximum. An eight-part Samsung bank could already reach 105 µF on the 2016 curve before including servo capacitance.
+The six-part output bank falls between the typical and maximum reference banks on both 7 V and 9 V graphs. At 7 V the reference is roughly 36–40 µF typical and 90–100 µF maximum.
 
 Use **60 µF nominal and 42–102 µF for sensitivity** per output. The lower estimate at 7.4 V is about 58 × 0.90 × 0.85 ≈ 44 µF. Use 42 µF to allow for graph reading and part variation. At 6.85 V, about 80 × 1.10 × 1.15 ≈ 101 µF rounds up to 102 µF. The high case may exceed the reference and the 42 µF low case has little reserve. The internal loop cannot be qualified from these graphs. Measure the installed bank and actual servo load, including its capacitance, and check loop response before full-load use. TI requires careful feedforward tuning above the reference maximum.
 
@@ -77,28 +77,30 @@ Use TI equations 7–13 with `D ≈ Vout/Vin`, `ΔI = Vout(1−D)/(L f)`, `Ipk =
 
 500 kHz is typical. TI §6.3.12 allows frequency reduction beyond 62% duty and Eco mode skips pulses at light load. 400 kHz is a sensitivity case. At 12 V the input bank RMS estimate is `Iout √(D(1−D)) ≈ 1.48 A`, about 0.37 A per part for equal sharing. Output RMS is `ΔI/√12 ≈ 0.36 A` per bank, about 0.06 A per part. Both are below the lowest 500 kHz data points in Samsung graph 6 when shared equally. Measure hot spots because pad geometry affects sharing. At 16 µF input and 500 kHz, TI's input ripple estimate `Iout/(4 f Cin)` gives 94 mV p-p before parasitics and interaction between channels.
 
-The [150 pF X7R](https://jlcpcb.com/partdetail/1946-0603B151K500NT/C1594) across Rtop follows TI's optional starting value. For the fitted divider, `fz = 1/(2π Rtop Cff)` is 49.8 kHz and `fp = 1/(2π (Rtop || Rbottom) Cff)` is 580 kHz. TI's 30 kΩ / 2.15 kΩ divider gives 35.4 and 529 kHz. The 34 kΩ / 3 kΩ stress divider gives 31.2 and 385 kHz. Cff tolerance, bias and the different divider shift the phase boost. The internal D-CAP3 zero and complete loop gain are unavailable from these passive values. No phase margin has been established. Use [TI's feedforward tuning method](https://www.ti.com/lit/an/slva289c/slva289c.pdf) with measured crossover before changing Cff.
+The [150 pF X7R](https://jlcpcb.com/partdetail/1946-0603B151K500NT/C1594) across Rtop follows TI's optional starting value. For the fitted divider, `fz = 1/(2π Rtop Cff)` is 49.8 kHz and `fp = 1/(2π (Rtop || Rbottom) Cff)` is 580 kHz. TI's 30 kΩ / 2.15 kΩ divider gives 35.4 and 529 kHz. Cff tolerance, bias and the different divider shift the phase boost. The internal D-CAP3 zero and complete loop gain are unavailable from these passive values. No phase margin has been established. Use [TI's feedforward tuning method](https://www.ti.com/lit/an/slva289c/slva289c.pdf) with measured crossover before changing Cff.
 
 ## Load release at peak inductor current
 
 **Timing matters.** This section starts with the high-side switch already off. The [last-pulse sweep](phase.md) also checks earlier release times and finds higher peaks, including values above the provisional 7.4 V ceiling.
 
-Assume that at the peak of a 3 A load cycle, the load disappears, the high-side switch turns off and the inductor discharges into the local bank. Equating magnetic and capacitor energy gives `Vpeak = √(V0² + L Ipk² / C)`. A separate ngspice 47 simulation below includes nominal low-side resistance, 25 °C maximum winding resistance and an illustrative 1 mΩ capacitor-bank ESR. Both calculations end with the first zero of inductor current.
+When the high-side switch turns off, assume the load disappears and the inductor discharges into its local bank. With peak current `Ipk = Iload + ΔI/2`, equating magnetic and capacitor energy gives `Vpeak = √(V0² + L Ipk² / C)`. The ngspice 47 deck below includes nominal low-side resistance, the 25 °C maximum winding resistance and illustrative 1 mΩ capacitor-bank ESR. The modeled freewheel interval ends at the first zero of inductor current.
 
-| Case | V0 | VIN | L | C | Lossless peak | ngspice peak | First zero |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Fitted nominal | 6.990 V | 12 V | 4.7 µH | 60 µF | 7.063 V | 7.063 V | 2.403 µs |
-| Fitted high static | 7.127 V | 12.6 V | 5.64 µH | 42 µF | 7.245 V | 7.244 V | 2.761 µs |
-| Rejected 22 kΩ high static | 7.352 V | 12.6 V | 5.64 µH | 42 µF | 7.465 V | 7.465 V | 2.675 µs |
-| 7.4 V nominal stress | 7.400 V | 12.6 V | 5.64 µH | 42 µF | 7.513 V | 7.512 V | 2.657 µs |
-| 7.4 V high static stress | 7.546 V | 12.6 V | 5.64 µH | 42 µF | 7.656 V | 7.655 V | 2.603 µs |
+| Case | V0 | Local VIN | Frequency | Load | L | C | Lossless peak | ngspice peak | First zero |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Nominal | 6.990 V | 12 V | 500 kHz | 3 A | 4.7 µH | 60 µF | 7.063 V | 7.063 V | 2.403 µs |
+| High static | 7.127 V | 12.6 V | 500 kHz | 3 A | 5.64 µH | 42 µF | 7.245 V | 7.244 V | 2.761 µs |
+| Low bus | 7.127 V | 9.9 V | 400 kHz | 3 A | 5.64 µH | 42 µF | 7.238 V | 7.237 V | 2.681 µs |
+| Upper capacitance | 6.854 V | 12 V | 500 kHz | 2 A | 3.76 µH | 102 µF | 6.875 V | 6.874 V | 1.515 µs |
+| Overload | 7.127 V | 12.6 V | 500 kHz | 5 A | 5.64 µH | 42 µF | 7.412 V | 7.408 V | 4.239 µs |
 
-**The fitted high-static case leaves about 48 µJ** to 7.4 V under this timing assumption. Release at the beginning of that same pulse reduces it to [23.5 µJ](phase.md). Neither estimate includes servo braking, further switch pulses, harness ringing or servo capacitance.
+**The 5 A overload is simulation only. Do not apply it to a servo header.** A single converter could reach this current below its specified valley trip. That exceeds the 4 A male contact rating, and releasing it can exceed the provisional 7.4 V ceiling even at turn-off.
 
-Save this as `release.cir` and run `ngspice -b release.cir`. Change the first parameter line to reproduce the rows above. For the other high-static starts use 7.3516526 and 7.5455965 V. Ignore the waveform after the first current zero, where the assumed conduction path ceases to apply.
+At 12.6 V input, the 3 A high-static case leaves about 48 µJ to 7.4 V. Release at the beginning of that same pulse reduces it to [23.5 µJ](phase.md). On the 9.9 V bus at 400 kHz the earlier release leaves only [10.9 µJ](phase.md#how-little-braking-energy-fits). These estimates exclude servo braking, further switch pulses, harness ringing and servo capacitance.
+
+Run `python3 release.py` here to verify the fitted banks and all five cases. The script compares each peak with [phase.py](phase.py) at turn-off to within 2 mV. The timing model includes switching ripple and a 3 mA residual load. To run the high-static case separately, save the deck as `release.cir` and run `ngspice -b release.cir`. The high and low starting voltages before rounding are 7.1273605 V and 6.8537577 V. Ignore the waveform after the first current zero.
 
 ```spice
-* First freewheel interval after 3 A release at peak inductor current
+* First freewheel interval after release at peak inductor current
 .param v0=7.1273605 vin=12.6 lval=5.64u cval=42u freq=500k load=3
 .param peak='load + v0*(1-v0/vin)/(2*lval*freq)'
 Vfree sw 0 0
@@ -107,9 +109,9 @@ Lcoil a b {lval} IC={peak}
 Rw b rail 14m
 Resr rail c 1m
 Cout c 0 {cval} IC={v0}
-.tran 2n 4u uic
+.tran 2n 6u uic
 .meas tran t_zero when i(Lcoil)=0 fall=1
-.meas tran v_free max v(rail) from=2n to=4u
+.meas tran v_free max v(rail) from=2n to=6u
 .end
 ```
 

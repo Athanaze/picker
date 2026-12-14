@@ -1,8 +1,8 @@
 # Rev E3 controller · order decision
 
-**Request factory review before paying. Keep loaded operation on hold.** This is a two-assembly engineering prototype, Rev E3, BOM 4. The 6.99 V servo supplies have more margin for abrupt load changes. The USB shell is easier to heat during soldering. We have no physical measurements of a finished unit.
+**Hold payment pending factory review and servo measurements.** The prototype order covers two assembled boards and three bare boards. Use Rev E3, assembly BOM 4, with 141 placements per assembly.
 
-If the order must work at full power without a possible respin, wait for the servo measurements below. A prototype order buys the hardware needed to test USB, PWM, relay operation and actual board temperature. No offline check can establish those results.
+The checks below cover design files, simulation and emulated USB sessions. Initial programming, button-free updates, PWM, relay operation and temperature still require tests on the actual hardware.
 
 [Factory questions](JLCPCB/PCBA-remarks.txt) · [Order settings](JLCPCB/README.md) · [Pulse study](sim/phase.md) · [USB installer](update/README.md) · [First unit](../BRINGUP.md)
 
@@ -12,7 +12,7 @@ If the order must work at full power without a possible respin, wait for the ser
 2. **Confirm finished holes, pin insertion and solder fill.** [JLCPCB's general hole tolerance](https://jlcpcb.com/capabilities/pcb-capabilities) of −0.08/+0.13 mm gives 0.97–1.18 mm on the 1.05 mm J5/J6 holes. The project's [servo header fit range](sourcing/README.md) ends at 1.07 mm. Also confirm K1/K2, J2, J3/J4 and the formed leads of F1. The nominal STEP fit cannot resolve plating or pin tolerances. Check U3/U4 split paste, mask registration and nearby ink-plugged vias. Keep all 141 exact parts.
 3. **Characterize the two S2000ML servos.** Use a protected test fixture with adequate current measurement and a way to handle returned energy. Measure start, hold, fast release, reversal and braking at the plug, first unloaded and then at representative load. Record peak and RMS current, fall time, voltage and returned energy. The [servo listing](https://planet-rc.ch/sp-860010-11-surpass-brushless-hvservo-20kg-s2000ml-27kg-0-2sec-en/) gives operating voltages, leaving short transients, input current and returned energy unspecified. Obtain actual limits or leave margin. Apply [electrical and thermal checks](sim/README.md) and the [capture procedure](sim/README.md#recording-real-motion) to those measurements. The 7 A fuse and firmware cannot enforce 5 A.
 
-## Power changes and remaining limits
+## Power delivery and remaining limits
 
 **Each output has six 22 µF capacitors.** C45/C46 sit beside L1 and C47/C48 beside L2. The parts are identical to the four at the feedback end of each output. The nominal total is 132 µF per rail. The [bias study](sim/filter.md#capacitance-under-bias) uses 42–102 µF effective. Adding more without measuring the loop and the servo input capacitance risks exceeding the [TI filter recommendations](https://www.ti.com/lit/ds/symlink/tps56837h.pdf#page=18).
 
@@ -28,7 +28,7 @@ A [sweep of 21,816 load releases](sim/phase.md) varied the bus voltage, inductan
 
 **Braking remains unqualified.** In the worst 3 A sweep case the remaining energy is only 10.9 µJ, about 100 mA returned for 15 µs. This excludes cable ringing and motor regeneration. The converter cannot reliably sink braking energy. Its protection threshold is above 7.4 V. An ordinary TVS diode cannot hold this tight window. Use [synchronized voltage and current measurements](sim/README.md#recording-real-motion) to size a sink if needed. A larger adapter cannot absorb this energy on the isolated servo rails.
 
-**Copper and cooling.** Both outer faces now share the protected supply trunk from Q1 to the bulk capacitors and the local power path into each servo header. Added vias tie the faces together and connect the jack and header returns to the two inner ground planes. The [fine-grid 5 A comparison](sim/thermal.md#dc-copper-stress) predicts 239 mW total copper loss and 5.1 mV between feedback and each loaded header. These numbers exclude connector contact loss. At 30 °C ambient, sustained high current can still overheat the contacts. Leave room for airflow on both faces, measure the mating crimps and the barrel plug and reduce sustained demand if temperatures climb. Monitor the converters even when the 5 A input budget is respected.
+**Copper and cooling.** Both outer faces share the protected supply trunk from Q1 to the bulk capacitors and the local power path into each servo header. Stitching vias tie the faces together and connect the jack and header returns to the two inner ground planes. The [fine-grid 5 A comparison](sim/thermal.md#dc-copper-stress) predicts 239 mW total copper loss and 5.1 mV between feedback and each loaded header. These numbers exclude connector contact loss. At 30 °C ambient, sustained high current can still overheat the contacts. Leave room for airflow on both faces, measure the mating crimps and the barrel plug and reduce sustained demand if temperatures climb. Monitor the converters even when the 5 A input budget is respected.
 
 | Thermal sensitivity at 30 °C, two continuous 3 A loads, lights off | J2 pad | Hotter J5/J6 pad | Hotter converter junction estimate |
 |---|---:|---:|---:|
@@ -45,7 +45,7 @@ The [thermal model](sim/thermal.md#both-servos-at-3-a-with-the-lights-off) uses 
 | [Upload contents](design/production/artwork-audit.txt) | Matching ZIP, BOM and CPL. Zero ERC/DRC violations. Checked 82,621 drill pairs including slots and the mask clearance of 336 plugged vias. Reconstructed 90 nets, no open or short. Both USB-C orientations route correctly. Plating, solder quality and cable behaviour remain physical checks. |
 | [Mechanical](design/production/fit.txt) | No nominal collisions across 141 parts. A Ø4 mm insulated tool path reaches BOOT with the assumed USB grip fitted. Ten 4.2 × 9 mm straight socket envelopes clear surrounding components together. Actual cables, crimp ratings and retention need a sample. |
 | [USB and installation](firmware/tests/loopback.py) | Ran the production Python updater against a simulated ROM. Booted the decoded bytes in RV32 emulation. The Linux client exchanged packets with TinyUSB through a pseudo-terminal. First pairing, two updates, failed verification without reboot and paired recovery passed. Discovery, ROM replies and peripheral timing are synthetic. |
-| [Interrupted connections](firmware/tests/test.c) | Fixed a stale status reply after a terminal closed with an outstanding transmission. Fixed a separate race accepting an ISP acknowledgement at the timeout boundary. The new tests cover late and lost acknowledgements, link loss, reconnect and successful handover. |
+| [Interrupted connections](firmware/tests/test.c) | The tests cover outstanding replies on terminal close, late and lost ISP acknowledgements, link loss, reconnect and successful handover. |
 | [Inputs and outputs](firmware/tests/execute.py) | 256 input patterns × 256 enabled NC trip masks in the native fixture. On RV32, checked all 256 patterns, all eight individual NC trips, four relay masks, two PWM registers, loss of power-good, loss of DTR and 350 ms timeout. A register value does not prove a contact switched or a servo accepted a pulse. |
 | [Relay and power](sim/relay.md) | Pin orientation and driver models checked. Hot pickup, contact opening, capacitor bias, adapter foldback, motor lead voltage and temperatures still require measurements. |
 

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/"sourcing"))
 from via_map import PRODUCTION, ZIP, drills
 
-OUT = ROOT/"media/mounting.svg"
+OUT = ROOT/"media/E3-mounting.svg"
 
 
 def drawing():

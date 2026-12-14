@@ -2,16 +2,12 @@
 
 Both estimates allow $8.00 for five bare PCBs, pending a new quote. The prototype order populates two and leaves three bare. Each per-board figure includes its share of the entire order. Freight, taxes, discounts and unquoted services are excluded.
 
-## Savings at the same assembly quantity
+## Order options in USD
 
-All prices are USD. The comparison uses the 13 December 2026 five-assembly checkout and a two-assembly projection from the same checkout. Both new totals are estimates.
-
-| Assembled | Reference lot | New lot | Reference each | New each | Saved each | Saved per lot |
-|---:|---:|---:|---:|---:|---:|---:|
-| 2 | 72.60 | 67.36 | 36.30 | **33.68** | **2.62** | 5.24 |
-| 5 | 106.57 | 101.58 | 21.31 | **20.32** | **1.00** | 4.99 |
-
-Savings per board use the lot difference before rounding.
+| Assembled | Bare spares | Estimated lot | Per assembled board |
+|---:|---:|---:|---:|
+| 2 | 3 | 67.36 | **33.68** |
+| 5 | 0 | 101.58 | **20.32** |
 
 ## Factory and component costs in USD
 
@@ -21,7 +17,7 @@ Snapshot taken 2026-12-13T13:51:17+00:00. Checked 38 distinct codes for Economic
 
 **6 feeder charges per order** at USD 3.09 each apply to U1, J1, U3/U4, L1/L2, R30/R38, R31/R39. The 9 Extended through-hole types incur no feeder fee.
 
-SMT assembly scales with 319/313 joints and manual assembly with 62/60, including the USB shell. Both also scale with the number assembled. See [pricing assumptions](README.md#what-the-budget-covers).
+Assembly fees scale with the fitted joint counts and the number of boards assembled. See [pricing assumptions](README.md#what-the-budget-covers).
 
 | Item | 2 assembled · estimate | 5 assembled · estimate |
 |---|---:|---:|

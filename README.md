@@ -12,7 +12,7 @@ The USB-C controller powers two S2000ML servos from independent 6.99 V converter
 
 | Component side | Wiring and orientation |
 |:---:|:---:|
-| [![Rev E3 assembled board](hardware/cam_io/rev_e/media/assembled.png)](hardware/cam_io/rev_e/media/assembled.png) | [![Rev E3 port map](hardware/cam_io/rev_e/media/guide.png)](hardware/cam_io/rev_e/media/guide.png) |
+| [![Rev E3 assembled board](hardware/cam_io/rev_e/media/E3-assembled.png)](hardware/cam_io/rev_e/media/E3-assembled.png) | [![Rev E3 port map](hardware/cam_io/rev_e/media/E3-guide.png)](hardware/cam_io/rev_e/media/E3-guide.png) |
 
 ---
 

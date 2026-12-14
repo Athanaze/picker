@@ -7,7 +7,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from catalog import read_bom, BOM, PARTS, PADS
-from check import audit, quantities, estimate, part_cost, purchase, money, BASELINE
+from check import audit, quantities, estimate, part_cost, purchase, money
 from placement import compare, verify, find, findall, load, DESIGN, read_cpl, ALIASES
 from holes import verify_holes, track_gap
 from pins import function_checks
@@ -57,9 +57,9 @@ class Checks(unittest.TestCase):
         total = estimate(self.bom, self.parts, n, 2)
         self.assertEqual(n["wave_ext"], 9)
         self.assertEqual(str(total["Extended SMT feeders"]), "18.54")
-        for boards, smt, manual, nitrogen, lot, each, saving in [
-            (2, "1.15", "2.06", "0.36", "67.36", "33.68", "2.62"),
-            (5, "2.87", "5.15", "0.91", "101.58", "20.32", "1.00"),
+        for boards, smt, manual, nitrogen, lot, each in [
+            (2, "1.15", "2.06", "0.36", "67.36", "33.68"),
+            (5, "2.87", "5.15", "0.91", "101.58", "20.32"),
         ]:
             with self.subTest(boards=boards):
                 lines = estimate(self.bom, self.parts, n, boards)
@@ -71,7 +71,7 @@ class Checks(unittest.TestCase):
                     self.assertEqual(lines[key], Decimal(amount))
                 self.assertEqual(lines["**Manufacturing total**"] - lines["**Assembly and parts**"],
                                  Decimal("8.00"))
-                self.assertEqual(money((BASELINE[boards] - Decimal(lot)) / boards), Decimal(saving))
+                self.assertEqual(money(Decimal(lot) / boards), Decimal(each))
 
     def test_catalogue_estimates(self):
         # Exact sums, before rounding. Revisit these checks on a price refresh.

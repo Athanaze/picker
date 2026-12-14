@@ -4,18 +4,18 @@
 
 [**Pre-order checks and remaining risks**](PREORDER.md) · [**JLCPCB upload kit and instructions**](JLCPCB/README.md) · [Renders and drawings](media/README.md) · [Wiring](#wiring) · [Bring-up](../BRINGUP.md) · [USB updates](update/README.md)
 
-**Hold payment pending factory review and servo measurements.** Each S2000ML has a 6.99 V supply and buffered PWM. The two converters share a 12 V, 5 A input. Added capacitors limit the modeled 3 A release peak to 7.365 V over the main sweep. A larger pulse or motor braking can still raise it above 7.4 V. At a sustained 3 A per servo, 95% efficiency and 30 °C ambient, [one modeled case](PREORDER.md#power-changes-and-remaining-limits) reaches 83.6 °C at a header pad, above the 80 °C screening threshold.
+**Hold payment pending factory review and servo measurements.** Each S2000ML has a 6.99 V supply and buffered PWM. The two converters share a 12 V, 5 A input. The [3 A load-release sweep](sim/phase.md) peaks at 7.365 V for 400–500 kHz. A larger pulse or motor braking can still raise it above 7.4 V. At a sustained 3 A per servo, 95% efficiency and 30 °C ambient, [one modeled case](PREORDER.md#power-delivery-and-remaining-limits) reaches 83.6 °C at a header pad, above the 80 °C screening threshold.
 
-The board has six output capacitors per axis, a second copper path from the protected input, and copper on both faces between each converter and its servo plug. The USB-C shell uses thermal reliefs on all four layers to make the anchors easier to solder. The factory still needs to confirm the recessed joints.
+Each axis has six output capacitors. Copper on both faces carries current along the protected supply trunk and from each converter to its servo plug. The USB-C shell uses thermal reliefs on all four layers to make the anchors easier to solder. The factory still needs to confirm the recessed joints.
 
 | USB-C and BOOT | Barrel jack and switched outputs |
 |:---:|:---:|
-| [![USB edge and pan and tilt converters](media/assembled.png)](media/assembled.png) | [![12 V power entry, relays and screw terminals](media/ports.png)](media/ports.png) |
+| [![USB edge and pan and tilt converters](media/E3-assembled.png)](media/E3-assembled.png) | [![12 V power entry, relays and screw terminals](media/E3-ports.png)](media/E3-ports.png) |
 
 | What to review | Current files |
 |---|---|
-| Electrical and mechanical design | [Schematic PDF](design/production/schematic.pdf) · [KiCad project](design/cam_io.kicad_pro) · [PCB](design/cam_io.kicad_pcb) · [STEP](design/production/cam_io.step) · [A4 template](media/mounting.svg) |
-| Assembly and cost | [Upload ZIP](JLCPCB/Rev-E3-BOM4-UNPACK-FIRST.zip) · [Part placements](media/references.png) · [Factory checks](sourcing/README.md) · [Ranked parts](sourcing/budget.md) · [Excel calculator](sourcing/Rev-E3-costs-BOM-4.xlsx) |
+| Electrical and mechanical design | [Schematic PDF](design/production/schematic.pdf) · [KiCad project](design/cam_io.kicad_pro) · [PCB](design/cam_io.kicad_pcb) · [STEP](design/production/cam_io.step) · [A4 template](media/E3-mounting.svg) |
+| Assembly and cost | [Upload ZIP](JLCPCB/Rev-E3-BOM4-UNPACK-FIRST.zip) · [Part placements](media/E3-references.png) · [Factory checks](sourcing/README.md) · [Ranked parts](sourcing/budget.md) · [Excel calculator](sourcing/Rev-E3-costs-BOM-4.xlsx) |
 | Analysis | [Supply budget](sim/README.md) · [Heat at 30 °C](sim/thermal.md) · [Input protection](entry/README.md) · [Servo regulation](sim/filter.md) · [PWM and switches](sim/interfaces.md) · [USB fields](fields/README.md) |
 | Control | [WCH firmware](firmware/README.md) · [USB installation and recovery](update/README.md) · [Python API and CAM1 commands](../firmware/README.md) |
 
@@ -46,9 +46,9 @@ J1  USB-C → 3.3 V → CH32X035 → two buffered PWM signals → J5 and J6
 
 ## Wiring
 
-[![Port locations and pin order](media/guide.png)](media/guide.png)
+[![Port locations and pin order](media/E3-guide.png)](media/E3-guide.png)
 
-Use the [component view](media/top.png) with J2 at the top. The PCB is 98 × 96 mm with four M3 positions. Check the [A4 mounting template](media/mounting.svg) at actual size. Leave both faces open to airflow. Insulate Q1’s live tab and secure cables independently.
+Use the [component view](media/E3-top.png) with J2 at the top. The PCB is 98 × 96 mm with four M3 positions. Check the [A4 mounting template](media/E3-mounting.svg) at actual size. Leave both faces open to airflow. Insulate Q1’s live tab and secure cables independently.
 
 | Port | Connection |
 |---|---|
@@ -69,7 +69,7 @@ First installation uses BOOT while attaching USB. Routine updates are designed t
 1. **Before ordering**, determine the real peak, duration, RMS current and returned energy of each servo with its actual lead on a protected, instrumented test fixture. Start unloaded within the verified voltage range. Support the arm independently and keep clear of its travel. Record startup, simultaneous reversals, loaded holding and braking. Do not force a stall. Resolve [fabrication, price and connector questions](sourcing/README.md) and re-evaluate the budget against those measurements.
 2. **On a first article**, inspect polarity, rail isolation, orientation, recessed USB shell joints and connector solder fill. Start with USB only. Test both cable orientations, two remote updates, BOOT recovery, trips on all eight disconnected and pressed switches, host timeout, relays off and PWM disabled at reset.
 3. **Use electronic loads before motors.** Bring up J2 with a current-limited source and open accessory outputs. Check converter startup, PG, unloaded voltage, ripple, both load steps and releases, USB backfeed and power sequencing. Follow the [loop and load procedure](sim/filter.md#before-connecting-the-servos). Stop before any source, contact or component limit is reached.
-4. **Test one servo, then both** only after the previous checks pass. Scope the voltage and PWM at each servo plug. Log input current and temperature at 30 °C ambient until stable for the real duty cycle. Include the jack, fuse, MOSFET, power ICs, inductors, ceramics, headers, female contacts and cables. Treat any overshoot above verified limits, sag, loss of control, unexpected movement, thermal limit, USB reset or shutdown as a failed test. Revisit the input and cooling or add a measured-energy clamp before retrying.
+4. **Test one servo, then both** after the unloaded tests pass. Scope the voltage and PWM at each servo plug. Log input current and temperature at 30 °C ambient until stable for the real duty cycle. Include the jack, fuse, MOSFET, power ICs, inductors, ceramics, headers, female contacts and cables. Treat any overshoot above verified limits, sag, loss of control, unexpected movement, thermal limit, USB reset or shutdown as a failed test. Revisit the input and cooling or add a measured-energy clamp before retrying.
 5. **Add lights last** within the measured reserve. The [optional camera ring](../../ring_light/README.md) uses a single output. Read the [combined power results](../../ring_light/power.md) before connecting it. Verify hot relay pickup and lamp inrush. If the adapter or board cannot support the combined case, leave J3/J4 unloaded. A separate light supply requires its own switching arrangement.
 
 ## Evidence and cost
@@ -78,14 +78,12 @@ First installation uses BOOT while attaching USB. Routine updates are designed t
 
 **Cost per populated board in USD** · [Components and fees](sourcing/budget.md) · [Calculator](sourcing/Rev-E3-costs-BOM-4.xlsx)
 
-| Five PCBs fabricated | Prior unit cost | E3 unit estimate | Saving per unit | E3 total |
-|---|---:|---:|---:|---:|
-| Five assembled | $21.31 | **$20.32** | $1.00 | $101.58 |
-| Two assembled, three bare | $36.30 | **$33.68** | $2.62 | $67.36 |
+| Five PCBs fabricated | Estimated order | Per assembled board |
+|---|---:|---:|
+| Two assembled, three bare | $67.36 | **$33.68** |
+| Five assembled | $101.58 | **$20.32** |
 
-The two-assembly order is the prototype plan. The five-assembly baseline comes from the $106.57 checkout. The two-assembly baseline and both new totals are projections. Savings use unrounded batch totals. [Freight, tax and discounts](sourcing/README.md#switzerland) are separate.
-
-The [new input layout](entry/README.md) replaces an SMT fuse with a wave-soldered axial part, removing one $3.09 feeder charge and the five-piece purchase minimum. Two [G3F relays](sim/relay.md) lower the parts bill. Both 8 A converters retain the 21.3 kΩ and 2.00 kΩ precision feedback resistors. The four extra output capacitors use an existing Basic part. The USB-C connector, MCU, four copper layers and output headers retain their existing specifications. Requote **all three files together**. Check the 7 A fuse, new relay orientation and soldering process before authorizing fabrication.
+The prototype plan is two assembled boards and three bare spares. Both estimates include five boards and exclude [freight, taxes and discounts](sourcing/README.md#switzerland). Quote all three [upload files](JLCPCB/README.md) together. Confirm [F1 lead forming](entry/README.md), [K1/K2 orientation](sim/relay.md), and USB-C shell soldering before authorizing assembly.
 
 ## Reproduce
 

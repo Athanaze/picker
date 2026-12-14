@@ -163,13 +163,13 @@ Use one power and control arrangement at a time. **Never connect an external UBE
 
 **Hold fabrication and full-load use.** The [Rev E3 controller](../../cam_io/rev_e/README.md) targets **6.99 V** on each independent servo rail. The torque figures above are mechanical sizing assumptions. Available torque, simultaneous current, braking voltage and temperature still require measurements with these servos.
 
-| Arm connection | Port | Pins from top to bottom in the [connector guide](../../cam_io/rev_e/media/guide.png) |
+| Arm connection | Port | Pins from top to bottom in the [connector guide](../../cam_io/rev_e/media/E3-guide.png) |
 |---|---|---|
 | Base pan servo | J5 · PAN | GND, +6.99 V, buffered PWM |
 | Yoke pitch servo | J6 · TILT | GND, +6.99 V, buffered PWM |
-| Optional switches | J7–J14 · S1–S8 | Resistor-fed 3.3 V, GND, signal. [Two-wire example](../../cam_io/rev_e/media/switch.svg) |
+| Optional switches | J7–J14 · S1–S8 | Resistor-fed 3.3 V, GND, signal. [Two-wire example](../../cam_io/rev_e/media/E3-switch.svg) |
 
-Verify each plug and wire against the [component view](../../cam_io/rev_e/media/top.png). Supply J2 with protected 12 V DC, center positive, **5 A maximum total**. Switch the source off before connecting or removing the barrel plug. Never connect a servo directly to 12 V. Leave both accessory outputs unloaded for motor tests.
+Verify each plug and wire against the [component view](../../cam_io/rev_e/media/E3-top.png). Supply J2 with protected 12 V DC, center positive, **5 A maximum total**. Switch the source off before connecting or removing the barrel plug. Never connect a servo directly to 12 V. Leave both accessory outputs unloaded for motor tests.
 
 Connect J1 to the Linux computer for [USB programming](../../cam_io/rev_e/update/README.md) and [CAM1 commands](../../cam_io/firmware/README.md#central-computer). The camera itself needs its own power and data connection. Complete [bench qualification](../../cam_io/BRINGUP.md) and establish travel limits for each axis before attaching the arm. A software stop can leave the servo supplies energized.
 

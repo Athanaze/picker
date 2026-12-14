@@ -56,4 +56,4 @@ The solver checks reciprocity, positive energy, a parallel-plate capacitor and a
 
 ## Bench checks
 
-Start with actuator power disconnected. Check USB enumeration, sustained data transfer, ISP programming, readback and recovery in both cable orientations. Inspect D+/D− using a suitable differential probe, especially during attach and reset. Once the power stage has been qualified, repeat data transfers with relay switching and servo motion. This electrostatic screen does not establish USB compliance, an eye diagram, emissions, ESD or electromagnetic immunity.
+Start with actuator power disconnected. Check USB enumeration, sustained data transfer, ISP programming, ROM verification and recovery in both cable orientations. Inspect D+/D− using a suitable differential probe, especially during attach and reset. Once the power stage has been qualified, repeat data transfers with relay switching and servo motion. This electrostatic screen does not establish USB compliance, an eye diagram, emissions, ESD or electromagnetic immunity.

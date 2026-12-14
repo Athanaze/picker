@@ -2,7 +2,7 @@
 
 **This is a bench prototype.** Two 3 A servo loads and two 0.5 A lights exceed the 5 A input rating even at nominal 12 V and assumed 95% efficiency. The 8 A regulator rating on each channel cannot establish the current available from the complete system. The actual servo stall current, duty cycle, wiring and plug temperatures still require measurement.
 
-The fitted 21.3 kΩ and 2.00 kΩ dividers target 6.99 V at each feedback point. We use 7.13 V as a high-side scenario for the bench board, rounded up from 7.127 V with 60 °C resistor temperature rise. See the [divider and load-release checks](filter.md#setpoint-startup-and-supervision). This extrapolates the [TI feedback limits at 5 V in continuous conduction](https://www.ti.com/lit/ds/symlink/tps56837h.pdf#page=5). It excludes transients. The 7.40 V columns evaluate a hypothetical higher setting. At a 7.40 V servo limit, a 7.40 V setpoint has no headroom for tolerance, output ripple or load release.
+The fitted 21.3 kΩ and 2.00 kΩ dividers target 6.99 V at each feedback point. We use 7.13 V as a high-side scenario for the bench board, rounded up from 7.127 V with 60 °C resistor temperature rise. See the [divider and load-release checks](filter.md#setpoint-startup-and-supervision). This extrapolates the [TI feedback limits at 5 V in continuous conduction](https://www.ti.com/lit/ds/symlink/tps56837h.pdf#page=5). It excludes transients. The 7.40 V columns model sustained stress at the provisional servo ceiling. The installed divider targets 6.99 V.
 
 <!-- begin figures -->
 
@@ -10,7 +10,7 @@ KiCad 10.0.6, board SHA-256 `f09d4291324adbd3fa094bd0ee2570b5c486748c5b95fb36e71
 
 ### Combined loads at 30 °C
 
-Each row applies the same DC load to both channels. On adds two 0.5 A lamps and both relay coils. The first pair of input currents compares 6.99 V nominal and 7.13 V adverse. The second pair holds the hypothetical full target at 7.40 V. Tj is the hotter converter estimate at the adverse supply and *h* = 10 W/(m²·K). Bold flags demand above 5 A or a junction estimate above 150 °C. Rows beyond a limit extend the model to reveal overload. They are unavailable as operating points.
+Each row applies the same DC load to both channels. On adds two 0.5 A lamps and both relay coils. The first pair of input currents compares 6.99 V nominal and 7.13 V adverse. The second pair models a sustained 7.40 V stress condition at the provisional servo ceiling. Tj is the hotter converter estimate at the adverse supply and *h* = 10 W/(m²·K). Bold flags demand above 5 A or a junction estimate above 150 °C. Rows beyond a limit extend the model to reveal overload. They are unavailable as operating points.
 
 | Each servo | Lights | Efficiency | Bench A | Adverse A | Bench Tj °C | 7.40 V A | Adverse A | 7.40 V Tj °C |
 |---:|---|---:|---:|---:|---:|---:|---:|---:|

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Optional insulated spreader below the camera PCB. Run with FreeCAD's Python."""
+"""Check the optional insulated plate against the Rev E3 PCB in FreeCAD."""
 import argparse
 import csv
 import hashlib
@@ -19,9 +19,9 @@ MOUNTS = [(15,4), (94,4), (15,86), (94,86)]
 PADS = {
     "U3 / L1": (65,55,90,75),
     "U4 / L2": (65,21,90,41),
-    "F1": (49,70,63,75),
+    "F1": (59,77,73,82),  # Between the axial fuse leads, clear of J2.
     "Q1 side": (57,54,63,68),
-    "U2": (18,9,28,18),
+    "U2": (18,10,28,19),  # Clear of the J1 shell land at (29.1, 7.75).
 }
 GAP = 4.0
 THICK = 2.0
@@ -45,6 +45,7 @@ def board_pads(design):
     sys.path.insert(0, str(design/'scripts'))
     from sexp import load, find, findall
     board = load(design/'cam_io.kicad_pcb')
+    validate(find(find(board,'title_block'),'rev')[1]=='E3','Expected the Rev E3 camera PCB')
     ox,oy = find(find(board,'setup'),'aux_axis_origin')[1:]
     lands, mounts = [], []
     for fp in findall(board,'footprint'):
@@ -116,7 +117,8 @@ def check(design):
     board,parts = models(design)
     lands = board_pads(design)
     pieces = hardware()
-    log = ['Optional insulated spreader | Component-side coordinates, mm.',
+    log = ['Camera controller Rev E3 | Optional insulated plate | Component-side coordinates, mm.',
+           'Pad C sits between the F1 leads. Pad E clears the J1 shell land.',
            f'{len(parts)} STEP components matched to the placement file. Four M3 hole positions verified.',
            'Plate 98 × 96 × 2, R2 corners, Ø3.4 bores. Insulating spacers Ø6 × 4 with Ø3.4 bores.']
     closest = min((GAP+obj.BoundBox.ZMin,r) for r,obj in parts.items())
@@ -132,13 +134,13 @@ def check(design):
                 leads.append((ref,(b.XMin,b.YMin,b.XMax,b.YMax)))
     validate(leads,'No protruding STEP leads')
     log.append(f'{len(leads)} below-board solids and {len(lands)} hole/pad boxes screened in XY.')
-    for name,rect in PADS.items():
+    for letter,(name,rect) in zip('ABCDE',PADS.items(),strict=True):
         x0,y0,x1,y1 = rect
         validate(0<x0<x1<W and 0<y0<y1<H,f'{name} exceeds the outline')
         gap,ref = min((clearance(rect,bb),r) for r,bb in leads)
         land,tag = min((clearance(rect,bb),r) for r,bb in lands)
         validate(min(gap,land)>=1., f'{name}: check spaces to {ref}, {tag}')
-        log.append(f'{name}: installed {x1-x0} × {y1-y0} at ({x0},{y0}), '
+        log.append(f'Pad {letter} ({name}) installed {x1-x0} × {y1-y0} at ({x0},{y0}), '
                    f'nearest lead {ref} {gap:.3f}, nearest land/hole {tag} {land:.3f}.')
     checks=list(combinations(pieces.items(),2))
     for item in pieces.items():
@@ -181,6 +183,9 @@ def layout_svg():
     ink, teal, slate = '#102e3b', '#006a60', '#486372'
     lines = ['<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="954" '
              'viewBox="0 0 1380 954" font-family="DejaVu Sans,sans-serif">',
+             '<title>Rev E3 camera controller optional plate and insulating pad positions</title>',
+             '<desc>Component-side view in millimetres. The USB-C edge is at the bottom. '
+             'Pad C clears both fuse leads and pad E clears the USB-C shell.</desc>',
              '<rect width="1380" height="954" fill="#f7faf9"/>']
     def label(x,y,s,n=18,col=ink,w=400,anc='start'):
         lines.append(f'<text x="{x}" y="{y}" font-size="{n}" font-weight="{w}" '
@@ -190,7 +195,7 @@ def layout_svg():
     def rect(x,y,a,b,fill,r=0,stroke='none'):
         lines.append(f'<rect x="{x}" y="{y}" width="{a}" height="{b}" rx="{r}" '
                      f'fill="{fill}" stroke="{stroke}" stroke-width="1.8"/>')
-    label(54,58,'Camera controller  /  Optional heat spreader',34,ink,700)
+    label(54,58,'Rev E3 camera controller  /  Optional plate',34,ink,700)
     label(1326,54,'MECHANICAL ACCESSORY    /    mm',17,teal,700,'end')
     rule(54,85,1326,85)
     def xy(x,y):
@@ -211,15 +216,15 @@ def layout_svg():
     label(431,139,'98',19,ink,700,'middle')
     rule(82,162,42,162);rule(82,834,42,834);rule(56,162,56,476);rule(56,520,56,834)
     label(56,505,'96',19,ink,700,'middle')
-    label(88,876,'(0, 0)    USB-C edge',18,slate,700)
-    label(774,876,'Barrel jack faces up the page',18,slate,400,'end')
-    label(88,916,'Looking through the PCB from above. Keep this orientation when placing pads.',17)
+    label(88,876,'(0, 0)    J1 USB-C edge',18,slate,700)
+    label(774,876,'J2 barrel jack faces up the page',18,slate,400,'end')
+    label(88,916,'Look through the PCB from the component side. Keep this orientation.',17)
     label(837,148,'Aluminium plate',24,ink,700)
     label(837,186,'2 thick    /    R2 corners    /    4 × Ø3.4 through')
     label(837,219,'Hole centres from lower left',18,slate)
     label(837,251,'(15, 4)    (94, 4)    (15, 86)    (94, 86)',18,ink,700)
     rule(837,277,1326,277)
-    label(837,321,'Installed pad envelopes',24,ink,700)
+    label(837,321,'Pad positions after installation',24,ink,700)
     for x,t in [(882,'Zone'),(1050,'Lower left'),(1200,'W × H')]:
         label(x,360,t,17,slate,700)
     for i,(name,(x0,y0,x1,y1)) in enumerate(PADS.items()):
@@ -231,15 +236,16 @@ def layout_svg():
         label(1200,y,f'{x1-x0} × {y1-y0}')
     rule(837,618,1326,618)
     label(837,667,'Side view',24,ink,700)
+    label(1326,665,'Schematic only',17,slate,400,'end')
     rect(838,705,175,24,'#183e47')
     rect(854,729,30,60,slate)
     rect(941,729,57,60,teal)
     rect(838,789,175,30,'#d7e3e7',0,ink)
     label(1035,724,'PCB underside at Z = 0')
-    label(1035,764,'4 gap with insulating pads')
+    label(1035,764,'4 mm gap with insulating pads')
     label(1035,812,'Plate from Z = −6 to −4')
-    label(837,875,'Use insulating spacers and hardware.',18,ink,700)
-    label(837,914,'Check fit and clamping force before use.',18,slate)
+    label(837,875,'Insulating spacers    Ø6 × 4    /    Ø3.4 bore',18,ink,700)
+    label(837,914,'Use insulating hardware. Check clamping force.',18,slate)
     lines.append('</svg>')
     return '\n'.join(lines)+'\n'
 
@@ -258,7 +264,7 @@ def verify_step(path, pieces):
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('--design',type=Path,default=HERE.parent/'design')
+    cli.add_argument('--design',type=Path,default=HERE.parent/'rev_e'/'design')
     cli.add_argument('--output',type=Path,default=HERE)
     cli.add_argument('--check',action='store_true')
     opt=cli.parse_args()

@@ -14,8 +14,8 @@ from gerbonara.utils import MM
 
 ROOT = Path(__file__).resolve().parents[2]
 ARCHIVE = ROOT / "design/production/cam_io_E3_gerbers.zip"
-OUTPUT = ROOT / "media/copper.png"
-PLANES = ROOT / "media/planes.png"
+OUTPUT = ROOT / "media/E3-copper.png"
+PLANES = ROOT / "media/E3-planes.png"
 LAND = "#63919a"
 INK, MUTED, PAPER, FR4 = "#112c3b", "#465e68", "#f7f7f4", "#edf1f1"
 GROUND, POWER, SERVO, SW, OTHER, LOGIC, DRILL = (

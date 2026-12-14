@@ -1,4 +1,4 @@
-"""Tie the four KiCad renders to the board, models, parts and render settings."""
+"""Verify the E3 gallery against its board, models, schematic and fabrication archive."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -17,7 +17,17 @@ def manifest():
     if len(models) != 141:
         raise ValueError("Check every placement for a relative 3D model reference")
     sources += [DESIGN / f for f in sorted(set(models))]
-    sources += [ROOT / "media" / (name + ".png") for name in ("top", "back", "assembled", "ports")]
+    sources += [DESIGN / "cam_io.kicad_sch", DESIGN / "production/schematic.pdf",
+                DESIGN / "production/cam_io.step", DESIGN / "production/cam_io_E3_gerbers.zip"]
+    sources += [DESIGN / "scripts" / name for name in ("template.py", "illustrate.py", "copper_preview.py")]
+    gallery = ROOT / "media"
+    images = {gallery / f"E3-{name}.png" for name in
+              ("top", "back", "assembled", "ports", "guide", "references", "copper", "planes")}
+    images |= {gallery / "E3-mounting.svg", gallery / "E3-switch.svg"}
+    actual = {p for p in gallery.iterdir() if p.suffix.lower() in (".svg", ".png", ".jpg", ".webp", ".jpeg")}
+    if actual != images:
+        raise SystemExit(f"Unexpected or missing gallery files: {sorted(actual ^ images)}")
+    sources += sorted(images)
     return "".join(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.relative_to(ROOT)}\n"
                    for f in sources)
 

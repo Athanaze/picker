@@ -14,7 +14,7 @@ make check-pins
 python3 -BI ../update/flash.py --check-image
 ```
 
-* `make` builds `build/cam_io_d.bin` and `build/SHA256SUMS`. The installer expects that exact filename and the binary marker `CAMD-X035G8R`. The shared freestanding runtime and controller build with a local startup file, linker script and polled USBFS controller driver. [fetch.py](fetch.py) downloads the pinned TinyUSB source archive, checks SHA-256 before extracting, and keeps it in the ignored build directory. Preserve [third-party notices](THIRD_PARTY.txt) with redistributed binaries.
+* `make` builds the CH32X035G8R6 application and its SHA-256 manifest under `build/`. The [USB installer](../update/README.md) reads both files directly. Keep them together with their generated filenames. The shared freestanding runtime and controller build with a local startup file, linker script and polled USBFS controller driver. [fetch.py](fetch.py) downloads the pinned TinyUSB source archive, checks SHA-256 before extracting, and keeps it in the ignored build directory. Preserve [third-party notices](THIRD_PARTY.txt) with redistributed binaries.
 * `make check` also runs the existing controller suite, checks the image header and USB descriptor, and runs the application, CDC stack and device driver together under AddressSanitizer and UndefinedBehaviorSanitizer. The fixture supplies synthetic register events and packets. It checks enumeration and UID, the eight GPIO inputs, both PWM registers, relays, loss of power, timeout, suspend, reset, DTR loss, missed samples and acknowledged versus unacknowledged ISP requests.
 * `make check-pins` requires KiCad CLI. It exports the current schematic and compares all 28 MCU pins with the fixture's expected package mapping.
 * For a separate test of the **compiled image** use [Unicorn](https://www.unicorn-engine.org/) in a disposable Python environment.
@@ -32,7 +32,7 @@ This runs the linked RV32 code from reset through USB configuration, motion comm
 
 ## Interrupted USB sessions
 
-Closing a terminal with an unread IN reply could previously leave stale data in endpoint 3, even though the outputs had shut down. The firmware now disarms and reinitializes the USB stack after a 100 ms detach when it must discard an outstanding transfer. A lost session or expired 100 ms ISP request takes priority over a simultaneous acknowledgement. After a disconnect, discover the same UID again and read fresh status before explicitly configuring and arming. Do not replay motion. Check this behaviour on real USB hardware. A normal close with no reply pending keeps the USB device attached.
+If a terminal closes with a reply pending on endpoint 3, the firmware disarms, detaches for 100 ms and reinitializes the USB stack to discard the outstanding transfer. A lost session or expired 100 ms ISP request takes priority over a simultaneous acknowledgement. After a disconnect, discover the same UID again and read fresh status before explicitly configuring and arming. Do not replay motion. Check this behaviour on real USB hardware. A normal close with no reply pending keeps the USB device attached.
 
 ## Board connections
 
