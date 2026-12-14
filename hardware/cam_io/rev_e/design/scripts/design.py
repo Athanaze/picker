@@ -1,10 +1,10 @@
-"""Camera controller, Rev E3. Sheet coordinates in 100 mil units, local labels per terminal."""
+"""Camera controller, Rev E4. Sheet coordinates in 100 mil units, local labels per terminal."""
 from pathlib import Path
 import csv,json,collections
 G=2.54
 C=[]; WIRES=[]; LABELS=[]; POWER=[]; PWR_FLAGS=[]; FRAMES=[]; TEXTS=[]
 mpn=json.loads(Path(__file__).with_name('mpn.json').read_text())
-P={49118551:'QSOP-28_WCH_P0.635mm',22464422:'USB_C_HRO_TYPE-C-31-D-06A_Vertical',
+P={49118551:'QSOP-28_WCH_P0.635mm',5187472:'USB_C_SHOUHAN_TYPE-C-16P-QTWT',
    318884:'SW_Push_1P1T_XKB_TS-1187A',5446:'SOT-23-3',20526:'SOT-23-3',7420376:'SOT-23-6',
    2297:'LED_0805_2012Metric',53151897:'JST_GH_SM02B-GHS-TB_1x02_P1.25mm_Horizontal_JLC',
    5155559:'DC005H',474892:'KF350',49257:'Servo_254',587036:'Molex_22284030',771743:'Relay_G3F_M',48970442:'RYHG_D6.3_P2.5',5359261:'L_FXL1050',
@@ -30,10 +30,10 @@ def frame(t,x,y,x1,y1,subtitle):
     TEXTS.append(((x+1,y+3),subtitle,1.3))
 frame('01     USB  /  ROM recovery and control',6,11,110,90,'USB FS   •   VBUS only feeds logic   •   hold BOOT during USB connection for ISP')
 part('U1',65,33,'X035',49118551,'NC USB_DM USB_DP NC NC +3V3 GND NC PAN TILT NC NC LIM1 LIM2 LIM3 LIM4 LIM5 LIM6 LIM7 NC LIM8 REL1 REL2 LED NC NC SENSE_N NC')
-part('J1',19,28,'USB_C_16P',22464422,
-     dict(A1='GND', A4='VBUS', A5='CC1', A6='USB_DP', A7='USB_DM', A8='NC', A9='VBUS', A12='GND',
-          B1='GND', B4='VBUS', B5='CC2', B6='USB_DP', B7='USB_DM', B8='NC', B9='VBUS', B12='GND',
-          SH='GND'),'USB-C vertical')
+part('J1',19,28,'USB_C_16P',5187472,
+     dict(A1B12='GND', A4B9='VBUS', A5='CC1', A6='USB_DP', A7='USB_DM', A8='NC',
+          B1A12='GND', B4A9='VBUS', B5='CC2', B6='USB_DP', B7='USB_DM', B8='NC',
+          SH='GND'),'USB-C side entry')
 part('D1',41,25,'SRV05-4',7420376,'USB_DM GND NC NC +3V3 USB_DP')
 r(1,41,36,'5k1','CC1');r(2,41,42,'5k1','CC2')
 part('U2',29,53,'XC6206PxxxMR',5446,'GND +3V3 VBUS')

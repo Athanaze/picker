@@ -13,9 +13,9 @@ from gerbonara import ExcellonFile, GerberFile
 from gerbonara.utils import MM
 
 ROOT = Path(__file__).resolve().parents[2]
-ARCHIVE = ROOT / "design/production/cam_io_E3_gerbers.zip"
-OUTPUT = ROOT / "media/E3-copper.png"
-PLANES = ROOT / "media/E3-planes.png"
+ARCHIVE = ROOT / "design/production/cam_io_E4_gerbers.zip"
+OUTPUT = ROOT / "media/E4-copper.png"
+PLANES = ROOT / "media/E4-planes.png"
 LAND = "#63919a"
 INK, MUTED, PAPER, FR4 = "#112c3b", "#465e68", "#f7f7f4", "#edf1f1"
 GROUND, POWER, SERVO, SW, OTHER, LOGIC, DRILL = (
@@ -72,7 +72,7 @@ def copper(source, inner):
         raise ValueError("Mismatch between regions and metadata")
     if not {"VIN", "GND", "PAN7", "TILT7"} <= nets:
         raise ValueError("Power nets missing from plot")
-    if inner and (region_nets != ["/GND"] or len(ground_pads) != 20):
+    if inner and (region_nets != ["/GND"] or len(ground_pads) != 16):
         raise ValueError("Review ground plane details and through-hole pads")
     return "".join(result + ground_pads)
 
@@ -135,7 +135,7 @@ def draw(z, width, inner=False):
         f'width="1600" height="{height}" viewBox="0 0 1600 {height}">',
         f'<rect width="1600" height="{height}" fill="{PAPER}"/>',
         label(45, 55, title, 35, weight=700),
-        label(1554, 51, "REV E3     /     98 × 96 mm     /     4 LAYERS     /     1.6 mm FR-4", 21, MUTED, 600, "end"),
+        label(1554, 51, "REV E4     /     98 × 96 mm     /     4 LAYERS     /     1.6 mm FR-4", 21, MUTED, 600, "end"),
         '<path d="M45 76 H1555" stroke="#bac9c9" stroke-width="1.5"/>',
     ]
     weight = "0.5 oz" if inner else "1 oz"
@@ -175,8 +175,8 @@ def draw(z, width, inner=False):
         # Coordinates are millimetres from the lower-left plotting origin.
         svg += detail("L2",45,(42.5,85.75),46,"J4 ground pad",
                       ["Four thermal spokes", "join the terminal", "to the plane."])
-        svg += detail("L3",565,(34.08,7.75),67,"J1 shell stake",
-                      ["Three thermal spokes", "connect this USB-C", "slot to ground."])
+        svg += detail("L2",565,(31.5,7.7),28,"J1 data pair",
+                      ["Solid ground under", "both USB traces.", "No data vias."])
         svg += detail("L2",1085,(70.12,67.25),35,"U3 converter",
                       ["Ground vias connect", "directly. VIN vias clear", "the ground plane."])
     svg.append("</svg>")

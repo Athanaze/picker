@@ -14,6 +14,44 @@ def ring(shape):
     return [mm(shape.CPoint(i)) for i in range(shape.PointCount())]
 
 
+def check_receptacle(fp):
+    """Check the physical landing order on the component side, opening down."""
+    if not fp or fp.GetFPIDAsString() != "cam_io:USB_C_SHOUHAN_TYPE-C-16P-QTWT":
+        raise ValueError("J1 must use the C5187472 side-entry footprint")
+    # C5187472 has 12 lands for the 16 contacts. Each outer power land
+    # serves two pins. Check by physical order, independently of the symbol.
+    contacts = []
+    shields = []
+    for pad in fp.Pads():
+        if pad.GetAttribute() == pcb.PAD_ATTRIB_NPTH:
+            continue
+        if pad.GetAttribute() != pcb.PAD_ATTRIB_SMD or not pad.IsOnLayer(pcb.F_Cu):
+            raise ValueError("J1 requires front SMT lands for both contacts and shield")
+        delta = mm(pad.GetPosition() - fp.GetPosition())
+        net = pad.GetNetname().lstrip("/")
+        if abs(delta[0]) > 4:
+            shields.append(net)
+        else:
+            contacts.append((delta[0], delta[1], pad.GetNumber(),
+                             "NC" if net.startswith("unconnected-") else net))
+    if shields != ["GND"] * 4:
+        raise ValueError(f"J1 requires four grounded shield feet, found {shields}")
+    contacts.sort()
+    expected = ["GND", "VBUS", "NC", "CC1", "USB_DM", "USB_DP",
+                "USB_DM", "USB_DP", "NC", "CC2", "VBUS", "GND"]
+    if [net for x, y, pin, net in contacts] != expected:
+        raise ValueError(f"J1 contact order disagrees with C5187472: {contacts}")
+    names = "A1B12 A4B9 B8 A5 B7 A6 A7 B6 A8 B5 B4A9 B1A12".split()
+    if [pin for x, y, pin, net in contacts] != names:
+        raise ValueError("Check USB pin labels before calculating orientation-specific skew")
+    xs = [-3.2, -2.4, -1.75, -1.25, -.75, -.25, .25, .75, 1.25, 1.75, 2.4, 3.2]
+    for (x, y, pin, net), nominal in zip(contacts, xs):
+        # The outer four lands are shortened next to the two locator holes.
+        row_y = -2.335 if abs(nominal) > 2 else -2.31
+        if abs(x-nominal) > .005 or abs(y-row_y) > .005:
+            raise ValueError(f"J1.{pin} outside the intended contact row")
+
+
 def check_usb_pins(board):
     """Review the named pad nets and pull values, independent of USB geometry."""
     expected = {
@@ -23,9 +61,8 @@ def check_usb_pins(board):
         "SW1": ("BOOT", {"1": "+3V3", "2": "BOOT"}),
         "U1": ("CH32X035G8R6", {"2": "USB_DM", "3": "USB_DP", "6": "+3V3", "7": "GND"}),
         "D1": ("SRV05-4", {"1": "USB_DM", "2": "GND", "5": "+3V3", "6": "USB_DP"}),
-        "J1": ("USB-C vertical", {"A5": "CC1", "B5": "CC2", "SH": "GND",
-                                   "A6": "USB_DP", "B6": "USB_DP", "A7": "USB_DM", "B7": "USB_DM"}),
     }
+    check_receptacle(board.FindFootprintByReference("J1"))
     for ref, (value, pins) in expected.items():
         fp = board.FindFootprintByReference(ref)
         if not fp or fp.GetValue() != value:
@@ -53,7 +90,7 @@ def extract(path):
         raise ValueError("Changed copper or dielectric stack. Revisit the field model.")
     board = pcb.LoadBoard(str(path))
     if board.GetCopperLayerCount() != 4:
-        raise ValueError("Rev E3 requires four copper layers and two internal references")
+        raise ValueError("Rev E4 requires four copper layers and two internal references")
     layers = {pcb.F_Cu:'F', pcb.In1_Cu:'I1', pcb.In2_Cu:'I2', pcb.B_Cu:'B'}
     check_usb_pins(board)
     tracks = board.Tracks()

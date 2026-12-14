@@ -1,4 +1,4 @@
-"""Rev E3 wiring and placement drawings from the KiCad board, assembly CSVs and top render."""
+"""Rev E4 wiring and placement drawings from the KiCad board, assembly CSVs and top render."""
 import argparse
 import base64
 import csv
@@ -38,7 +38,7 @@ def rotate(x, y, deg):
 
 def read_board():
     board = load(DESIGN / "cam_io.kicad_pcb")
-    require(find(find(board, "title_block"), "rev")[1] == "E3", "Review board revision")
+    require(find(find(board, "title_block"), "rev")[1] == "E4", "Review board revision")
     x0, y0 = find(find(board, "setup"), "aux_axis_origin")[1:]
     edges = [find(l, "start")[1:3] for l in findall(board, "gr_line")
              if find(l, "layer")[1] == "Edge.Cuts"]
@@ -73,7 +73,7 @@ def read_board():
             dx, dy = rotate(*find(pad, "at")[1:3], theta)
             terminals[ref].append((x+dx, y+dy, find(pad, "net")[1].removeprefix("/")))
     require(terminals.keys() == cpl.keys(), "Placement data differ from PCB")
-    require(codes["J1"] == "C22464422" and codes["D8"] == "C22395569" and
+    require(codes["J1"] == "C5187472" and codes["D8"] == "C22395569" and
             codes["F1"] == "C178931" and codes["K1"] == codes["K2"] == "C771743" and
             codes["R30"] == codes["R38"] == "C852635" and
             codes["R31"] == codes["R39"] == "C844262", "Review assembly BOM")
@@ -112,7 +112,7 @@ class Drawing:
     def save(self, name, scale, check):
         raw = ("".join(self.svg)+"</svg>").encode()
         png = cairosvg.svg2png(bytestring=raw, scale=scale)
-        target = MEDIA / ("E3-"+name+".png")
+        target = MEDIA / ("E4-"+name+".png")
         if check:
             require(target.read_bytes() == png, f"Stale {name} or different Cairo font stack")
         else:
@@ -124,17 +124,22 @@ def guide(centres, check):
     g = Drawing(1900, 1630)
     text, path = g.text, g.line
     text(52, 73, "Camera arm   /   Connector guide", 45, INK, True)
-    text(1846, 67, "REV E3    •    ASSEMBLY BOM 4    /    TOP VIEW", 22, GREEN, True, "end")
+    text(1846, 67, "REV E4    •    ASSEMBLY BOM 5    /    TOP VIEW", 22, GREEN, True, "end")
     path([(52,108),(1848,108)], INK, 3)
     # The KiCad orthographic render has transparent padding. Derive the board
     # scale and centre from the opaque PCB, ignoring the soft shadow.
-    top = MEDIA / "E3-top.png"
+    top = MEDIA / "E4-top.png"
     with Image.open(top) as img:
         left, up, right, bottom = img.getchannel("A").point(lambda p: 255 if p >= 192 else 0).getbbox()
-        require(abs((right-left)/(bottom-up) - W/H) < .003, "Use component-side orthographic view")
+        # J1 extends 0.84 mm past the USB edge. Sample the board away
+        # from J1 to distinguish its edge from the projected connector.
+        alpha = img.getchannel("A").point(lambda p: 255 if p >= 192 else 0)
+        edge = alpha.crop(((left+right)//2,0,right,bottom)).getbbox()[3]
+        require(abs((right-left)/(edge-up) - W/H) < .003, "Use component-side orthographic view")
+        require(abs((bottom-edge)*W/(right-left) - .84) < .1, "Review USB overhang")
         unit = 10.8
         x0, y0 = 950 - W*unit/2, 272
-        sx, sy = W*unit/(right-left), H*unit/(bottom-up)
+        sx, sy = W*unit/(right-left), H*unit/(edge-up)
         png = base64.b64encode(top.read_bytes()).decode()
         g.svg.append(f'<image x="{x0-left*sx}" y="{y0-up*sy}" width="{img.width*sx}" '
                      f'height="{img.height*sy}" preserveAspectRatio="none" xlink:href="data:image/png;base64,{png}"/>')
@@ -198,7 +203,7 @@ def guide(centres, check):
         else:
             path(stub+[(px,py+16)], BLUE, 2.5, True)
         text(cx, 1408, label, 22, BLUE, True, "middle")
-    text(1056, 1362, "USB programming", 25, INK, True)
+    text(1056, 1362, "USB programming   /   Side entry", 25, INK, True)
     text(1056, 1401, "For first install or recovery, hold BOOT while connecting USB.", 22, MUTED)
     text(1056, 1437, "Routine updates use the paired host and a working application.", 22, MUTED)
     path([(52,1490),(1848,1490)], INK, 2)
@@ -212,7 +217,7 @@ def references(fps, centres, check):
     """Locate parts using KiCad lands and local pad angles, never the CPL feeder correction."""
     g = Drawing(2160, 2260)
     g.text(94, 79, "Assembly map   /   Component side", 46, INK, True)
-    g.text(2060, 70, "REV E3    •    ASSEMBLY BOM 4    /    98 × 96 mm", 22, GREEN, True, "end")
+    g.text(2060, 70, "REV E4    •    ASSEMBLY BOM 5    /    98 × 96 mm", 22, GREEN, True, "end")
     g.text(97, 126, "141 placements     /     120 surface mount     /     21 through-hole", 24, MUTED)
     orange = "#ec7e25"
     g.svg.append(f'<rect x="1495" y="104" width="28" height="21" rx="4" fill="{orange}"/>')
@@ -259,7 +264,7 @@ def references(fps, centres, check):
             x,y,*rot = find(pad,"at")[1:]
             w,h = find(pad,"size")[1:]
             relative = (rot[0] if rot else 0)-theta
-            col = orange if oriented and pad[1] in ("1", "A1") else "#99b9b4"
+            col = orange if oriented and pad[1] in ("1", "A1B12") else "#99b9b4"
             g.svg.append(f'<g transform="translate({x} {y}) rotate({-relative})">')
             if pad[2] != "np_thru_hole":
                 radius = min(w,h)/2 if pad[3] in ("circle","oval") else 0
@@ -329,10 +334,75 @@ def references(fps, centres, check):
     g.save("references", 1.5, check)
 
 
+
+def port_detail(fp, pose, check):
+    """Show the actual J1 pads and alignment drills relative to the finished edge."""
+    x, y, angle = pose
+    require(math.dist((x, y, angle), (31.5, 91.8, 0)) < .001, "Check USB connector position")
+    unit, cx, cy = 55, 448, 342
+    edge, lip = cy + unit*(H-y), cy + unit*5.04
+    require(abs((lip-edge)/unit-.84) < .001, "Check USB connector projection")
+    svg = [f"""<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="740" viewBox="0 0 1440 740">
+<title>Rev E4 USB-C solder and panel clearance at J1</title>
+<desc>Top view of J1. One row of twelve pads, four shell feet and two locating holes. Cable enters from below.</desc>
+<rect width="1440" height="740" fill="{PAGE}"/>
+<g font-family="DejaVu Sans, sans-serif" fill="{INK}">
+<text x="48" y="64" font-size="36" font-weight="bold">J1   /   USB-C assembly</text>
+<text x="1392" y="60" font-size="21" font-weight="bold" fill="{GREEN}" text-anchor="end">REV E4    •    BOM 5    /    TOP VIEW</text>
+<path d="M48 94 H1392" stroke="{INK}" stroke-width="3"/>
+<rect x="48" y="127" width="800" height="{edge-127:.2f}" fill="#dfefed"/>
+<path d="M48 {edge:.2f} H848" stroke="{GREEN}" stroke-width="3"/>
+<path d="M{cx-4.47*unit:.2f} {lip:.2f} v{-7.35*unit:.2f} h{8.94*unit:.2f} v{7.35*unit:.2f}" fill="none" stroke="{INK}" stroke-width="2.5" stroke-dasharray="9 7"/>
+<path d="M{cx-4.47*unit:.2f} {lip:.2f} h{8.94*unit:.2f}" stroke="{INK}" stroke-width="8"/>
+<text x="68" y="{edge-15:.2f}" font-size="18" font-weight="bold" fill="{GREEN}">PCB edge</text>
+<text x="{cx}" y="404" text-anchor="middle" font-size="24" font-weight="bold">SHOU HAN   /   C5187472</text>
+<text x="{cx}" y="440" text-anchor="middle" font-size="22">TYPE-C 16P QTWT</text>
+<path d="M448 678 V638 M435 651 L448 638 L461 651" fill="none" stroke="{INK}" stroke-width="4"/>
+<text x="448" y="712" font-weight="bold" font-size="21" text-anchor="middle">Plug enters here</text>
+<path d="M702 {lip:.2f} H829 M764 {edge:.2f} V{lip:.2f} M756 {edge+9:.2f} l8 -9 l8 9 M756 {lip-9:.2f} l8 9 l8 -9" fill="none" stroke="{AMBER}" stroke-width="2.4"/>
+<text x="765" y="646" font-size="21" text-anchor="middle" font-weight="bold" fill="{AMBER}">0.84 mm</text>
+"""]
+    counts = [0, 0, 0]
+    for p in findall(fp, "pad"):
+        dx, dy = find(p, "at")[1:3]
+        w, h = find(p,"size")[1:3]
+        a,b = cx+unit*dx, cy+unit*dy
+        if p[2] == "np_thru_hole":
+            counts[2] += 1
+            svg.append(f'<circle cx="{a:.2f}" cy="{b:.2f}" r="{unit*w/2:.2f}" fill="white" stroke="{BLUE}" stroke-width="3"/>')
+        else:
+            require(p[2] == "smd" and "F.Paste" in find(p,"layers"), "J1 stencil")
+            shell = p[1] == "SH"
+            counts[int(shell)] += 1
+            color = AMBER if shell else GREEN
+            r = min(w,h)*unit*find(p,"roundrect_rratio")[1]
+            svg.append(f'<rect x="{a-w*unit/2:.2f}" y="{b-h*unit/2:.2f}" width="{w*unit:.2f}" height="{h*unit:.2f}" rx="{r:.2f}" fill="{color}"/>')
+    require(counts==[12,4,2], "J1 contacts, feet or holes")
+    for i, (color, title, lines) in enumerate([
+        (GREEN,"12 contact pads",["One row faces the MCU. The outer","pads share power and ground pins."]),
+        (AMBER,"4 shield feet",["All four feet take solder paste on","top and connect to ground."]),
+        (BLUE,"2 guide holes",["The plastic posts sit in Ø0.70 mm","unplated holes. Leave them open."]),
+        (INK,"Panel clearance",["Pre-route the lower edge from X 22","to 41 mm. Keep tabs and rails clear."])
+    ]):
+        top = 167 + i*141
+        svg.append(f'<rect x="896" y="{top-23}" width="22" height="22" rx="4" fill="{color}"/>')
+        svg.append(f'<text x="935" y="{top}" font-size="27" font-weight="bold" fill="{color}">{title}</text>')
+        for j, line in enumerate(lines):
+            svg.append(f'<text x="935" y="{top+40+32*j}" font-size="22">{line}</text>')
+    svg.append("</g></svg>\n")
+    dest = MEDIA / "E4-usb.svg"
+    result = "\n".join(svg)
+    if check:
+        require(dest.read_text() == result, "Refresh the J1 graphic")
+    else:
+        dest.write_text(result)
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--check", action="store_true", help="Compare the PNG files without writing.")
     options = cli.parse_args()
     footprints, poses = read_board()
+    port_detail(footprints["J1"], poses["J1"], options.check)
     guide(poses, options.check)
     references(footprints, poses, options.check)

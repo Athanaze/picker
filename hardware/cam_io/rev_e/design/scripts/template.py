@@ -1,4 +1,4 @@
-"""Rev E3 paper fit check from released drill and placement coordinates."""
+"""Rev E4 paper fit check from released drill and placement coordinates."""
 import argparse
 import csv
 from pathlib import Path
@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/"sourcing"))
 from via_map import PRODUCTION, ZIP, drills
 
-OUT = ROOT/"media/E3-mounting.svg"
+OUT = ROOT/"media/E4-mounting.svg"
 
 
 def drawing():
@@ -22,26 +22,32 @@ def drawing():
               for r in csv.DictReader(f)}
     if abs(at["J2"][0]+2.40-54.70)>.001 or abs(at["J2"][1]-10.625-4.08)>.001:
         raise ValueError("Recheck jack position")
+    if at["J1"] != (31.5,91.8):
+        raise ValueError("Recheck USB-C placement and grip")
     # One SVG unit is one mm on paper. Hole and board outlines use stroke centres.
     s = ['''<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
-<title>Camera controller Rev E3 mounting template, A4 actual size</title>
+<title>Camera controller Rev E4 mounting template, A4 actual size</title>
 <rect width="210" height="297" fill="white"/>
 <g font-family="DejaVu Sans,sans-serif" fill="#132d48">
 <text x="18" y="23" font-size="7.2" font-weight="bold">Camera controller   /   Mounting template</text>
-<text x="18" y="33" font-size="3.8">PICKER    •    REV E3    /    Component side    /    All dimensions in mm</text>
-<path d="M18 39H192" stroke="#136958" stroke-width=".45"/>
-<g transform="translate(56 74)" font-size="3" text-anchor="middle">
+<text x="18" y="30" font-size="3.8">PICKER    •    REV E4    /    Component side    /    All dimensions in mm</text>
+<path d="M18 33H192" stroke="#136958" stroke-width=".45"/>
+<g transform="translate(56 58)" font-size="3" text-anchor="middle">
 <rect width="98" height="96" rx="2" fill="white" stroke="#132d48" stroke-width=".25"/>
 <path d="M49.2 4.08V-20.92H60.2V4.08Z" fill="#fce8d9" stroke="#aa4d15" stroke-width=".25"/>
-<text x="54.7" y="-24" fill="#924015">Ø11 plug</text>
+<text x="72" y="-14" fill="#924015">Ø11 plug</text>
 <path d="M54.7 -20.92V13" stroke="#aa4d15" stroke-width=".18" stroke-dasharray="2 1"/>
 <text x="54.7" y="16">J2</text>
-<path d="M0 100V107M98 100V107M0 104H98M103 0H110M103 96H110M107 0V96" fill="none" stroke="#132d48" stroke-width=".18"/>
-<text x="49" y="102.6">98</text><text transform="translate(105.5 48) rotate(-90)">96</text>
-<text x="49" y="40" font-size="4.5" font-weight="bold">Camera IO   /   Rev E3</text>
+<rect x="24.5" y="96.84" width="14" height="25" fill="#daf2e8" stroke="#136958" stroke-width=".25"/>
+<path d="M27.03 91V96.84H35.97V91" fill="none" stroke="#136958" stroke-width=".2"/>
+<text x="41" y="108" text-anchor="start" fill="#136958">USB-C grip   /   14 × 25</text>
+<text x="41" y="113" text-anchor="start" fill="#136958">Allow room for the cable bend.</text>
+<path d="M0 124V131M98 124V131M0 128H98M103 0H110M103 96H110M107 0V96" fill="none" stroke="#132d48" stroke-width=".18"/>
+<text x="49" y="126.6">98</text><text transform="translate(105.5 48) rotate(-90)">96</text>
+<text x="49" y="40" font-size="4.5" font-weight="bold">Camera IO   /   Rev E4</text>
 <text x="49" y="48">4 × Ø3.2   •   M3 mounts</text>
 <text x="49" y="54">79 horizontal   ×   82 vertical</text>
-<text x="49" y="65" font-size="2.8" fill="#136958">USB-C cable enters from above</text>
+<text x="49" y="65" font-size="2.8" fill="#136958">USB-C exits the lower edge beside BOOT</text>
 <text x="49" y="70" font-size="2.8" fill="#136958">Keep Q1 insulated and allow for airflow.</text>''']
     for x,y in bores:
         s.append(f'<g transform="translate({x} {96-y})" fill="none" stroke="#132d48" stroke-width=".18">'
@@ -61,7 +67,7 @@ def drawing():
                  f'<text x="{x+(-6 if i<7 else 6)}" y="{y+1}">J{i}</text>')
     s.append('''</g>
 <g font-size="3.7">
-<text x="18" y="194" font-size="4.6" font-weight="bold">Check print scale first</text>
+<text x="18" y="197" font-size="4.6" font-weight="bold">Check print scale first</text>
 <text x="18" y="203">Print on A4 at actual size (100%). Turn off “fit to page” and page headers.</text>
 <text x="18" y="210">Measure the line below and the 98 × 96 outline before transferring hole centres.</text>
 <path d="M18 217V223M118 217V223M18 220H118" fill="none" stroke="#132d48" stroke-width=".3"/>
@@ -69,7 +75,7 @@ def drawing():
 <text x="18" y="237" font-size="4.6" font-weight="bold">Fit on the robot</text>
 <text x="18" y="246">Measure from the lower left. Hole centres are at X = 15 and 94, Y = 4 and 86.</text>
 <text x="18" y="253">Cut along the 98 × 96 mm outline. Use the four crosshairs for the M3 mounts.</text>
-<text x="18" y="260">The coloured paths show straight wires and a nominal DC plug. Allow extra</text>
+<text x="18" y="260">The coloured paths show wires and nominal DC and USB plugs. Allow extra</text>
 <text x="18" y="267">space for strain relief. Dots show placement references only. For actual body</text>
 <text x="18" y="274">envelopes and connector heights, use the STEP assembly.</text>
 </g></g></svg>

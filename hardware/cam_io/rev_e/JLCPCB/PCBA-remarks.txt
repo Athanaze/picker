@@ -1,6 +1,6 @@
 Confirm before production. Fit all 141 parts incl. 21 through-hole. No substitutions or skipped joints. Stop and contact us if infeasible.
 
-J1 HRO C22464422. Solder all 16 SMT pins and four 1.35 mm shell stakes recessed in 1.20 x 0.60 mm plated slots on 1.6 mm PCB. Confirm seating, soldering method, fill and inspection of all four stakes. Use the thermal reliefs, no shell paste.
+J1 SHOU HAN C5187472. Confirm edge exception and cost. Mouth overhangs bottom by 0.84 mm at X31.5. Pre-route edge X22-41. No tab, rail or cutter under J1. Check both locators and reflow 12 contact pads + 4 shell feet. Inspect all 16 joints.
 U1 CH32X035G8R6. Keep factory USB loader and option bytes intact. No firmware or protection changes.
 U3/U4 TI RPA0010A. Confirm pin 1, VIN fingers, split paste 6/9, 1:1 mask, plugged via clearance, bridge inspection and X-ray cost.
 J5/J6 C587036. Confirm finished bores 0.97-1.07 mm or request fit review.

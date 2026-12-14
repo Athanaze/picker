@@ -7,11 +7,11 @@ from placement import check, DESIGN, findall, find
 
 
 def input_checks(nets):
-    """HRO TYPE-C-31-D-06A uses two unconnected SBU contacts. Four shell stakes share SH."""
+    """SHOU HAN TYPE-C 16P QTWT shares paired power contacts and four shell feet."""
     for ref, expected in {
-        "J1": {"A1": "GND", "A4": "VBUS", "A5": "CC1", "A6": "USB_DP", "A7": "USB_DM",
-               "A8": "NC", "A9": "VBUS", "A12": "GND", "B1": "GND", "B4": "VBUS", "B5": "CC2",
-               "B6": "USB_DP", "B7": "USB_DM", "B8": "NC", "B9": "VBUS", "B12": "GND", "SH": "GND"},
+        "J1": {"A1B12": "GND", "A4B9": "VBUS", "B8": "NC", "A5": "CC1",
+               "B7": "USB_DM", "A6": "USB_DP", "A7": "USB_DM", "B6": "USB_DP",
+               "A8": "NC", "B5": "CC2", "B4A9": "VBUS", "B1A12": "GND", "SH": "GND"},
         "R1": {"1": "CC1", "2": "GND"},
         "R2": {"1": "CC2", "2": "GND"},
         "Q1": {"1": "GATE", "2": "FUSED", "3": "VIN"},

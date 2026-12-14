@@ -1,21 +1,25 @@
-# Camera arm USB controller · Rev E3
+# Camera arm USB controller · Rev E4
 
-**Assembly BOM 4 · 98 × 96 mm · four layers · 141 parts**
+**Assembly BOM 5 · 98 × 96 mm · four layers · 141 parts**
 
 [**Pre-order checks and remaining risks**](PREORDER.md) · [**JLCPCB upload kit and instructions**](JLCPCB/README.md) · [Renders and drawings](media/README.md) · [Wiring](#wiring) · [Bring-up](../BRINGUP.md) · [USB updates](update/README.md)
 
 **Hold payment pending factory review and servo measurements.** Each S2000ML has a 6.99 V supply and buffered PWM. The two converters share a 12 V, 5 A input. The [3 A load-release sweep](sim/phase.md) peaks at 7.365 V for 400–500 kHz. A larger pulse or motor braking can still raise it above 7.4 V. At a sustained 3 A per servo, 95% efficiency and 30 °C ambient, [one modeled case](PREORDER.md#power-delivery-and-remaining-limits) reaches 83.6 °C at a header pad, above the 80 °C screening threshold.
 
-Each axis has six output capacitors. Copper on both faces carries current along the protected supply trunk and from each converter to its servo plug. The USB-C shell uses thermal reliefs on all four layers to make the anchors easier to solder. The factory still needs to confirm the recessed joints.
+Each axis has six output capacitors. Copper on both faces carries current along the protected supply trunk and from each converter to its servo plug. The [SHOU HAN USB-C socket](https://jlcpcb.com/partdetail/SHOUHAN-TYPE_C_16PQTWT/C5187472) takes the cable through the bottom edge beside BOOT. The 12 contact pads and four metal feet use the same top-side reflow pass. Its two plastic locating posts need no solder.
+
+**Leave space at the USB edge.** The [fit check](design/production/fit.txt) covers a straight 14 × 9 × 25 mm grip. Leave extra room for the cable bend and secure the lead to the chassis so movement cannot lever the socket off the board. The factory must approve the 0.84 mm overhang and pre-route this edge before placing J1. See the [panel instructions](JLCPCB/README.md#assembly-and-approval).
+
+[![J1 front-side solder pads, alignment holes and edge opening](media/E4-usb.svg)](media/E4-usb.svg)
 
 | USB-C and BOOT | Barrel jack and switched outputs |
 |:---:|:---:|
-| [![USB edge and pan and tilt converters](media/E3-assembled.png)](media/E3-assembled.png) | [![12 V power entry, relays and screw terminals](media/E3-ports.png)](media/E3-ports.png) |
+| [![USB edge and pan and tilt converters](media/E4-assembled.png)](media/E4-assembled.png) | [![12 V power entry, relays and screw terminals](media/E4-ports.png)](media/E4-ports.png) |
 
 | What to review | Current files |
 |---|---|
-| Electrical and mechanical design | [Schematic PDF](design/production/schematic.pdf) · [KiCad project](design/cam_io.kicad_pro) · [PCB](design/cam_io.kicad_pcb) · [STEP](design/production/cam_io.step) · [A4 template](media/E3-mounting.svg) |
-| Assembly and cost | [Upload ZIP](JLCPCB/Rev-E3-BOM4-UNPACK-FIRST.zip) · [Part placements](media/E3-references.png) · [Factory checks](sourcing/README.md) · [Ranked parts](sourcing/budget.md) · [Excel calculator](sourcing/Rev-E3-costs-BOM-4.xlsx) |
+| Electrical and mechanical design | [Schematic PDF](design/production/schematic.pdf) · [KiCad project](design/cam_io.kicad_pro) · [PCB](design/cam_io.kicad_pcb) · [STEP](design/production/cam_io.step) · [A4 template](media/E4-mounting.svg) |
+| Assembly and cost | [Upload ZIP](JLCPCB/Rev-E4-BOM5-UNPACK-FIRST.zip) · [Part placements](media/E4-references.png) · [Factory checks](sourcing/README.md) · [Ranked parts](sourcing/budget.md) · [Excel calculator](sourcing/Rev-E4-costs-BOM-5.xlsx) |
 | Analysis | [Supply budget](sim/README.md) · [Heat at 30 °C](sim/thermal.md) · [Input protection](entry/README.md) · [Servo regulation](sim/filter.md) · [PWM and switches](sim/interfaces.md) · [USB fields](fields/README.md) |
 | Control | [WCH firmware](firmware/README.md) · [USB installation and recovery](update/README.md) · [Python API and CAM1 commands](../firmware/README.md) |
 
@@ -46,13 +50,13 @@ J1  USB-C → 3.3 V → CH32X035 → two buffered PWM signals → J5 and J6
 
 ## Wiring
 
-[![Port locations and pin order](media/E3-guide.png)](media/E3-guide.png)
+[![Port locations and pin order](media/E4-guide.png)](media/E4-guide.png)
 
-Use the [component view](media/E3-top.png) with J2 at the top. The PCB is 98 × 96 mm with four M3 positions. Check the [A4 mounting template](media/E3-mounting.svg) at actual size. Leave both faces open to airflow. Insulate Q1’s live tab and secure cables independently.
+Use the [component view](media/E4-top.png) with J2 at the top. The PCB is 98 × 96 mm with four M3 positions. Check the [A4 mounting template](media/E4-mounting.svg) at actual size. Leave both faces open to airflow. Insulate Q1’s live tab and secure cables independently.
 
 | Port | Connection |
 |---|---|
-| J1 | Vertical USB-C for data, logic power and updates. Removing USB can leave both motor supplies live. |
+| J1 | Side-entry USB-C for data, logic power and updates. Removing USB can leave both motor supplies live. |
 | J2 | Regulated, protected 12 V DC, 5.5 × 2.1 mm center positive. The board is marked 5 A maximum. Turn the source off before inserting or removing the plug. The 7 A fuse will not reliably clear a fault from a 5 A supply. [Entry checks](entry/README.md). |
 | J3, J4 | Green screw terminals. From the component side, left ground and right switched positive. Normally open, powered outputs up to 0.5 A each for resistive 12 V loads within the total budget. No mains or external power feed. |
 | J5, J6 | Pan and tilt. Top to bottom GND, local +6.99 V, PWM. Verify the actual cable order. Never parallel outputs or connect another regulator to either rail. |
@@ -67,7 +71,7 @@ First installation uses BOOT while attaching USB. Routine updates are designed t
 ## Qualification sequence
 
 1. **Before ordering**, determine the real peak, duration, RMS current and returned energy of each servo with its actual lead on a protected, instrumented test fixture. Start unloaded within the verified voltage range. Support the arm independently and keep clear of its travel. Record startup, simultaneous reversals, loaded holding and braking. Do not force a stall. Resolve [fabrication, price and connector questions](sourcing/README.md) and re-evaluate the budget against those measurements.
-2. **On a first article**, inspect polarity, rail isolation, orientation, recessed USB shell joints and connector solder fill. Start with USB only. Test both cable orientations, two remote updates, BOOT recovery, trips on all eight disconnected and pressed switches, host timeout, relays off and PWM disabled at reset.
+2. **On a first article**, inspect polarity, rail isolation, orientation, USB shell feet and connector solder fill. Start with USB only. Test both cable orientations, two remote updates, BOOT recovery, trips on all eight disconnected and pressed switches, host timeout, relays off and PWM disabled at reset.
 3. **Use electronic loads before motors.** Bring up J2 with a current-limited source and open accessory outputs. Check converter startup, PG, unloaded voltage, ripple, both load steps and releases, USB backfeed and power sequencing. Follow the [loop and load procedure](sim/filter.md#before-connecting-the-servos). Stop before any source, contact or component limit is reached.
 4. **Test one servo, then both** after the unloaded tests pass. Scope the voltage and PWM at each servo plug. Log input current and temperature at 30 °C ambient until stable for the real duty cycle. Include the jack, fuse, MOSFET, power ICs, inductors, ceramics, headers, female contacts and cables. Treat any overshoot above verified limits, sag, loss of control, unexpected movement, thermal limit, USB reset or shutdown as a failed test. Revisit the input and cooling or add a measured-energy clamp before retrying.
 5. **Add lights last** within the measured reserve. The [optional camera ring](../../ring_light/README.md) uses a single output. Read the [combined power results](../../ring_light/power.md) before connecting it. Verify hot relay pickup and lamp inrush. If the adapter or board cannot support the combined case, leave J3/J4 unloaded. A separate light supply requires its own switching arrangement.
@@ -76,14 +80,14 @@ First installation uses BOOT while attaching USB. Routine updates are designed t
 
 [ERC](design/erc.txt) and [DRC](design/drc.txt) report zero violations with no waivers. The [artwork reconstruction](design/production/artwork-audit.txt) found no opens or shorts across 90 nets. The [placement checks](sourcing/README.md) reconcile 141 parts and 376 unique schematic pins. [Nominal fit](design/production/fit.txt) found zero collisions. [USB cross sections](fields/README.md) and the [power simulations](sim/README.md) document the limits of these predictions. The [thermal study](sim/thermal.md) identifies combinations that exceed temperature limits even below the 5 A input ceiling.
 
-**Cost per populated board in USD** · [Components and fees](sourcing/budget.md) · [Calculator](sourcing/Rev-E3-costs-BOM-4.xlsx)
+**Cost per populated board in USD** · [Components and fees](sourcing/budget.md) · [Calculator](sourcing/Rev-E4-costs-BOM-5.xlsx)
 
 | Five PCBs fabricated | Estimated order | Per assembled board |
 |---|---:|---:|
-| Two assembled, three bare | $67.36 | **$33.68** |
-| Five assembled | $101.58 | **$20.32** |
+| Two assembled, three bare | $67.11 | **$33.56** |
+| Five assembled | $100.50 | **$20.10** |
 
-The prototype plan is two assembled boards and three bare spares. Both estimates include five boards and exclude [freight, taxes and discounts](sourcing/README.md#switzerland). Quote all three [upload files](JLCPCB/README.md) together. Confirm [F1 lead forming](entry/README.md), [K1/K2 orientation](sim/relay.md), and USB-C shell soldering before authorizing assembly.
+The prototype plan is two assembled boards and three bare spares. Both estimates include five boards and exclude [freight, taxes and discounts](sourcing/README.md#switzerland). Quote all three [upload files](JLCPCB/README.md) together. Confirm [F1 lead forming](entry/README.md), [K1/K2 orientation](sim/relay.md), and USB-C panel clearance before authorizing assembly.
 
 ## Reproduce
 

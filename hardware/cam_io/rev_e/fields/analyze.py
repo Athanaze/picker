@@ -46,50 +46,52 @@ def overlaps(segments):
     return sorted(pairs,key=lambda p:-p[0])
 
 
+def distances(graph, start):
+    """Dijkstra distances from one pad centre, in mm."""
+    todo = [(0., start)]
+    done = {}
+    while todo:
+        distance, node = heapq.heappop(todo)
+        if node in done:
+            continue
+        done[node] = distance
+        for other, step in graph[node].items():
+            if other not in done:
+                heapq.heappush(todo, (distance + step, other))
+    return done
+
+
 def lengths(g):
-    """Shortest paths between pad centres, with independent layer graphs."""
-    result = {}
+    """Trace both orientations to U1 and measure the shorting links at J1."""
+    if g['rear_usb'] or g['signal_vias']:
+        raise ValueError("Rev E4 USB data must stay on F.Cu from both contact pairs to U1")
+    result, links = {}, {}
     for name, pin, suffix in (("USB_DP", "3", "6"), ("USB_DM", "2", "7")):
         pads = {(ref, num): tuple(xy) for net, ref, num, xy in g["pads"] if net == name}
         expected = {("J1", side+suffix) for side in "AB"} | {("U1", pin)}
         if not expected <= pads.keys():
             raise ValueError(f"{name} does not reach the expected U1 and J1 pins")
-        vias = [tuple(xy) for net, xy in g["signal_vias"] if net == name]
         graph = defaultdict(dict)
-        for layer, key in (("F", "usb"), ("B", "rear_usb")):
-            lines = [LineString((a, b)) for net, a, b, _ in g[key] if net == name]
-            anchors = vias + (list(pads.values()) if layer == "F" else [])
-            # A contact centre or a via may lie inside a continuous segment.
-            # Node same-layer intersections only, then split at those centres.
-            for seg in segments_of(unary_union(lines)):
-                for a, b in zip(seg.coords, list(seg.coords)[1:]):
-                    line = LineString((a, b))
-                    points = {a, b} | {q for q in anchors if line.distance(Point(q)) < 1e-8}
-                    points = sorted(points, key=lambda q: math.dist(a, q))
-                    for x, y in zip(points, points[1:]):
-                        u, v = (layer, x), (layer, y)
-                        graph[u][v] = graph[v][u] = math.dist(x, y)
-        for via in vias:
-            a, b = ("F", via), ("B", via)
-            if a not in graph or b not in graph:
-                raise ValueError(f"{name} via {via} missing front or rear segment")
-            graph[a][b] = graph[b][a] = g["thickness"]
-        todo = [(0., ("F", pads["U1", pin]), 0, 0.)]
-        done = {}
-        while todo:
-            d, node, barrels, rear = heapq.heappop(todo)
-            if node in done:
-                continue
-            done[node] = d, barrels, rear
-            for other, delta in graph[node].items():
-                heapq.heappush(todo, (d+delta, other, barrels+(node[0] != other[0]),
-                                      rear+(delta if node[0] == other[0] == "B" else 0)))
+        lines = [LineString((a, b)) for net, a, b, _ in g["usb"] if net == name]
+        # Split same-layer intersections and pad centres inside a segment.
+        for seg in segments_of(unary_union(lines)):
+            for a, b in zip(seg.coords, list(seg.coords)[1:]):
+                line = LineString((a, b))
+                points = {a, b} | {q for q in pads.values() if line.distance(Point(q)) < 1e-8}
+                points = sorted(points, key=lambda q: math.dist(a, q))
+                for x, y in zip(points, points[1:]):
+                    graph[x][y] = graph[y][x] = math.dist(x, y)
+        done = distances(graph, pads["U1", pin])
         for (ref, num), pos in pads.items():
-            if ("F", pos) not in done:
+            if pos not in done:
                 raise ValueError(f"No centre-line route to {ref}.{num}")
             if ref == "J1":
-                result[num] = done["F", pos]
-    return result
+                result[num] = done[pos]
+        a, b = (pads["J1", side + suffix] for side in "AB")
+        links[suffix] = distances(graph, a)[b]
+        if links[suffix] > 3.5:
+            raise ValueError(f"J1 A{suffix} to B{suffix} exceeds the 3.5 mm shorting trace guideline")
+    return result, links
 
 
 def merge_copper(g):
@@ -173,7 +175,7 @@ def figure(mesh, runs, path):
     X,Y,u,label,_ = mesh
     fig,(ax,trend) = plt.subplots(2,1,figsize=(8,5.25),height_ratios=(2,1),layout='constrained')
     fig.get_layout_engine().set(h_pad=.13)
-    ax.set_title('USB pair · differential excitation of 1 V',loc='left',fontweight='bold')
+    ax.set_title('Rev E4 USB pair with 1 V differential excitation',loc='left',fontweight='bold')
     im=ax.pcolormesh(X,Y,u,cmap='RdBu_r',shading='gouraud',vmin=-.5,vmax=.5,rasterized=True)
     ax.contour(X,Y,u,levels=np.linspace(-.45,.45,19),colors='#263755',alpha=.65,linewidths=.55)
     for i,text in ((1,'D+'),(2,'D−')):
@@ -208,15 +210,13 @@ def run(board,output):
     assert abs(g['thickness']-1.6)<.001
     copper = merge_copper(g)
     pairs = overlaps(g['usb'])
-    route = lengths(g)
+    route, links = lengths(g)
     length,start,t,n,pitch,w_p,w_m = pairs[0]
     end = start+t*length
     print(f'Parallel {length:.3f} mm at {pitch:.4f} pitch from {start} to {end}',flush=True)
     traces = unary_union([LineString([a,b]).buffer(w/2) for _,a,b,w in g['usb']])
     missing = traces.difference(copper['I1','GND'])
     plane_coverage = 100*traces.intersection(copper['I1','GND']).area/traces.area
-    rear = unary_union([LineString([a,b]).buffer(w/2) for _,a,b,w in g["rear_usb"]])
-    rear_coverage = 100*rear.intersection(copper["I2","GND"]).area/rear.area if rear.area else None
     runs = []
     for span,origin,axis,normal,pitch_s,wp,wm in pairs:
         sections = []
@@ -277,7 +277,7 @@ def run(board,output):
     with (output/'results.md').open('w') as out:
         def row(s=''):
             print(s,file=out)
-        row('# Rev E3 USB field results')
+        row('# Rev E4 USB field results')
         row()
         row(f'KiCad {g["kicad"]} extracted `{board.name}` with SHA-256 `{g["sha256"]}`. '
             f'{"In-memory refill." if g["refill"] else "Saved zone fills used."}')
@@ -292,10 +292,9 @@ def run(board,output):
             row(f'Uncovered trace area {missing.area:.4f} mm² lies inside the box '
                 f'({x0:.3f}, {y0:.3f}) to ({x1:.3f}, {y1:.3f}) mm.')
             row()
-        if rear_coverage is not None:
-            row(f'In2.Cu ground covers {rear_coverage:.2f}% of the rear USB trace area in projection. '
-                'The rear branch and its via transitions are outside the cross-section solve.')
-            row()
+        row('All four USB data contacts route to U1 on F.Cu. There are no signal vias or rear data tracks. '
+            'The 12 front contact lands and four grounded shell feet follow the C5187472 pin order.')
+        row()
         impedances=[s[3]['Z'] for s in samples]
         row(f'**{np.mean(impedances):.1f} Ω mean on the longest overlap** across {len(samples)} regular sections of 9 attempted. '
             f'The representative section at {dist:.3f} mm gives {fine["Z"]:.2f} Ω on the fine mesh, '
@@ -322,22 +321,25 @@ def run(board,output):
         row()
         row('## Plug orientation and route lengths')
         row()
-        row('The shortest centre-line routes from J1 to U1 include the full board thickness at each layer '
-            'change. The count of barrels on a route excludes branches that touch the route without changing '
-            'layers. The delay per millimetre from the representative section gives only a scale for skew.')
+        row(f'The shorting traces between duplicate receptacle contacts measure '
+            f'**{links["6"]:.3f} mm from A6 to B6** and **{links["7"]:.3f} mm from A7 to B7**. '
+            'Both are within the [3.5 mm guidance](README.md#plug-orientation-and-timing).')
         row()
-        row('| J1 to U1 | Front (mm) | Rear (mm) | Via barrels | Total (mm) |')
-        row('| --- | ---: | ---: | ---: | ---: |')
+        row('Lengths follow the shortest track centre lines from each J1 pad centre to the U1 pad centre. '
+            'The delay per millimetre from the representative section gives only a scale for skew.')
+        row()
+        row('| J1 to U1 | Net | Length on F.Cu (mm) |')
+        row('| --- | --- | ---: |')
         for contact in sorted(route):
-            total, barrels, back = route[contact]
-            row(f'| {contact} to pin {3 if contact.endswith("6") else 2} | '
-                f'{total-back-barrels*g["thickness"]:.3f} | {back:.3f} | {barrels} | {total:.3f} |')
+            total = route[contact]
+            pin, signal = (3, 'D+') if contact.endswith('6') else (2, 'D−')
+            row(f'| {contact} to pin {pin} | {signal} | {total:.3f} |')
         row()
         row('| J1 contacts | D+ (mm) | D− (mm) | Absolute difference (mm) | Estimated skew (ps) |')
         row('| --- | ---: | ---: | ---: | ---: |')
         skews = []
         for side in 'AB':
-            dp,dm = route[side+'6'][0],route[side+'7'][0]
+            dp,dm = route[side+'6'],route[side+'7']
             difference=abs(dp-dm)
             skews.append(difference*fine["ps_mm"])
             row(f'| {side}6 / {side}7 | {dp:.3f} | {dm:.3f} | {difference:.3f} | '
@@ -346,7 +348,7 @@ def run(board,output):
         bit_ps = 1e12/12e6
         row(f'One 12 Mbit/s bit lasts {bit_ps/1000:.2f} ns. The larger skew estimate, {max(skews):.1f} ps, '
             f'is {max(skews)/bit_ps:.3%} of that time. This comparison gives scale only. Edge speed, '
-            'reflections, via transitions, solder joints and actual cable propagation require separate checks.')
+            'reflections, solder joints and actual cable propagation require separate checks.')
         row()
         row('The PCB pad-net check found independent 5.1 kΩ CC resistors, both plug orientations wired '
             'to the expected U1 and D1 pins, and SW1 connecting 3.3 V through R3 (4.7 kΩ) to PC17/D+. '

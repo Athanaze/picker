@@ -12,8 +12,8 @@ python3 scripts/view_manifest.py
 python3 scripts/docs.py
 python3 scripts/illustrate.py --check
 python3 scripts/copper_preview.py --output "$scratch/copper.png" --planes "$scratch/planes.png"
-cmp "$scratch/copper.png" ../media/E3-copper.png
-cmp "$scratch/planes.png" ../media/E3-planes.png
+cmp "$scratch/copper.png" ../media/E4-copper.png
+cmp "$scratch/planes.png" ../media/E4-planes.png
 kicad-cli sch erc --severity-all --exit-code-violations -o "$scratch/erc" cam_io.kicad_sch
 kicad-cli pcb drc --all-track-errors --schematic-parity --severity-all --exit-code-violations --refill-zones -o "$scratch/drc" cam_io.kicad_pcb
 (cd ../sourcing && python3 check.py --schematic && python3 via_map.py && python3 -m unittest test_checks)
@@ -23,7 +23,7 @@ PYTHONPATH="${FREECAD_LIB:-/usr/lib/freecad/lib}" "${FREECAD_PYTHON:-/usr/bin/py
 diff -u production/fit.txt "$scratch/fit"
 PYTHONPATH="${FREECAD_LIB:-/usr/lib/freecad/lib}" "${FREECAD_PYTHON:-/usr/bin/python3}" ../../cooling/spreader.py --check
 grep -Fq "$(sha256sum cam_io.kicad_pcb | cut -d ' ' -f1)" ../fields/results.md || {
-    echo 'Stale Rev E3 USB field report' >&2
+    echo 'Stale Rev E4 USB field report' >&2
     exit 1
 }
 python3 ../sim/audit.py

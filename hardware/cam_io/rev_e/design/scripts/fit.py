@@ -47,16 +47,17 @@ board = max(items, key=lambda obj:obj.BoundBox.XLength)
 items.remove(board)
 assert abs(board.BoundBox.XLength-98) < .001 and abs(board.BoundBox.YLength-96) < .001
 parts = placements(items)
-print('KiCad STEP • nominal component envelopes. Units mm.')
+print('Rev E4 KiCad STEP • nominal component envelopes. Units mm.')
 print('Board',board.BoundBox)
 print('Assembly',s.BoundBox)
-# JLCPCB assembly terms §2.3. All fitted components must clear the outline.
+# The side-entry USB mouth requires a specific edge clearance review.
+# Keep the assembly margin check on every other component.
 margins = sorted((edge_margin(item.BoundBox,board.BoundBox), ref)
-                 for ref,item in parts.items())
+                 for ref,item in parts.items() if ref!='J1')
 print(f'{len(margins)} component envelopes checked against 2.50 mm body-to-edge clearance.')
 print(f'Minimum clearance {margins[0][0]:.3f} mm at {margins[0][1]}.')
 for gap, ref in margins:
-    if ref in ('J1','J2','J3','J4'):
+    if ref in ('J2','J3','J4'):
         print(f'{ref} inset {gap:.3f} mm.')
     if gap < 2.50 - 1e-6:
         raise ValueError(f'{ref} is only {gap:.3f} mm from the board edge')
@@ -73,14 +74,51 @@ def approach(label, shape, mating=None):
             raise ValueError(f'{label} interferes with {ref}')
     paths[label] = shape
 
-# Assumed straight plug strain relief above the socket. Check seated connector
-# in the vendor drawing separately, as the model is only a mechanical envelope.
-j1 = parts["J1"].Placement.Base
-approach("J1 grip",Part.makeBox(14,9,25,V(j1.x-7,j1.y-4.5,j1.z+6.81)))
-print("J1 vertical 14 × 9 mm overmould clears from 6.81 mm above PCB.")
-if parts["J1"].common(board).Volume > 1e-5:
-    raise ValueError("J1 collides with PCB")
-print("J1 nominal four shell stakes and two locators seat in the PCB.")
+# SHOU HAN C5187472. The USB-C mouth must face the lower edge. With
+# the part on the opposite edge or inset, the overmould could foul the PCB.
+socket=parts['J1']
+j1=socket.Placement.Base
+mouth=j1.y-5.04
+projection=board.BoundBox.YMin-mouth
+if abs(socket.BoundBox.YMin-mouth)>.001 or abs(projection-.84)>.001:
+    raise ValueError(f'J1 mouth location or projection changed ({projection:.3f} mm)')
+print(f'J1 projects {projection:.3f} mm at the lower edge. Confirm panel clearance and assembly with the factory.')
+if socket.common(board).Volume>1e-5:
+    raise ValueError('J1 collides with PCB')
+# Only the two plastic posts may enter the board. The four solder feet
+# must finish at the component surface, with no metal stakes or slots.
+slab=Part.makeBox(14,9,.2,V(j1.x-7,j1.y-5,j1.z-.45))
+posts=socket.common(slab)
+if len(posts.Solids)!=2:
+    raise ValueError('Expected exactly two J1 locator posts')
+for sign,post in zip((-1,1),sorted(posts.Solids,key=lambda p:p.BoundBox.Center.x),strict=True):
+    bb=post.BoundBox
+    if math.dist([bb.Center.x,bb.Center.y,bb.XLength,bb.YLength],
+                 [j1.x+sign*2.89,j1.y+1.24,.50,.50])>.001:
+        raise ValueError('Unexpected J1 locator geometry')
+radial=posts.distToShape(board)[0]
+if abs(radial-.10)>.002:
+    raise ValueError(f'Check J1 locator seats ({radial:.3f} mm)')
+print(f'J1 two Ø0.50 mm posts enter Ø0.70 mm NPTH. Minimum nominal radial clearance {radial:.3f} mm.')
+
+# USB-IF Type-C compliance document Rev 2.1b, table B-2. Check the full
+# nominal plug length to the lip, then a grip flush with the lip, which
+# keeps the overmould closer to the board than a partially inserted plug.
+# The hollow plug only tests mechanical access around the simplified tongue.
+def usb_profile(width,height,length,start=0):
+    radius=height/2
+    offset=(width-height)/2
+    section=Part.makeBox(2*offset,length,height,
+                         V(j1.x-offset,mouth+start,j1.z+1.58-radius))
+    for side in (-1,1):
+        section=section.fuse(Part.makeCylinder(radius,length,
+            V(j1.x+side*offset,mouth+start,j1.z+1.58),V(0,1,0)))
+    return section.removeSplitter()
+
+shell=usb_profile(8.25,2.40,6.65).cut(usb_profile(7.85,2.00,6.67,-.01))
+approach('J1 plug shell',shell)
+approach('J1 grip',Part.makeBox(14,25,9,V(j1.x-7,mouth-25,j1.z+1.58-4.5)))
+print('J1 horizontal 8.25 × 2.40 × 6.65 mm plug shell and assumed 14 × 9 × 25 mm grip clear.')
 # Access to BOOT matters while the USB grip is in place. A narrow blunt
 # insulating tool can reach the switch even if a fingertip cannot.
 sw = parts['SW1'].Placement.Base

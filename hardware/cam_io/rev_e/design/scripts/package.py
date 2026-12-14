@@ -6,7 +6,7 @@ from pathlib import Path
 import gerbonara as gn
 from gerbonara import graphic_objects as go
 from gerbonara import graphic_primitives as gp
-from shapely.geometry import Polygon,Point,LineString
+from shapely.geometry import Polygon,Point,LineString,box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 from sexp import find,findall,load
@@ -19,9 +19,9 @@ board=Path('cam_io.kicad_pcb')
 foils=['F_Cu','In1_Cu','In2_Cu','B_Cu']
 layers=foils+['F_Paste','F_Mask','B_Mask','F_Silkscreen','B_Silkscreen','Edge_Cuts']
 files=[prod/'gerbers'/('cam_io-'+l+'.gbr') for l in layers]+[prod/'gerbers'/('cam_io-'+l+'.drl') for l in ['PTH','NPTH']]
-fab=prod/'cam_io_E3_gerbers.zip'
+fab=prod/'cam_io_E4_gerbers.zip'
 review=Path('../JLCPCB')
-kit=review/'Rev-E3-BOM4-UNPACK-FIRST.zip'
+kit=review/'Rev-E4-BOM5-UNPACK-FIRST.zip'
 csvs=[prod/(p+'_jlcpcb.csv') for p in ('bom','cpl')]
 
 uploads = {"Gerbers.zip": fab, "BOM.csv": csvs[0], "CPL.csv": csvs[1]}
@@ -191,36 +191,16 @@ def check_drill_spacing(plated,bare):
     return ('Minimum drill wall gaps (mm)   '
             + ', '.join(f'{k} {v:.4f}' for k,v in sorted(minima.items())) + '.')
 
-def check_shell_relief(slot, stack):
-    """Measure copper crossing the relief around one J1 slot on each Gerber."""
-    # The 0.25 mm annulus ends where the 0.24 mm relief starts. Clip just
-    # inside both limits to avoid polygon rounding at the pad and the pour.
-    band=slot.buffer(.48).difference(slot.buffer(.26))
-    sections=[slot.buffer(r).boundary for r in (.27,.37,.47)]
-    for name,foil in zip(foils,stack,strict=True):
-        detail=('J1 shell relief',name,slot.bounds)
-        assert foil.covers(slot.buffer(.249)),detail
-        pieces=foil.intersection(band)
-        # A nearby trace can enter the outer edge of the band. Count only
-        # copper reaching the pad side, then check each bridge spans the gap.
-        spokes=[p for p in getattr(pieces,'geoms',[pieces]) if p.intersects(sections[0])]
-        minimum=3 if name in ('In1_Cu','In2_Cu') else 2
-        assert minimum<=len(spokes)<=4,(*detail,len(spokes))
-        for spoke in spokes:
-            widths=[spoke.intersection(cut).length for cut in sections]
-            # A curved cut across a nominal 0.35 mm spoke measures up to 0.356 mm.
-            assert all(.34<w<.37 for w in widths),(*detail,widths)
+def usb_artwork(d,pads,islands,paste,mask,plated,bare,top):
+    """Check SHOU HAN C5187472 p. 1 against the archived copper, mask and stencil.
 
-def usb_artwork(d, pads, islands, paste, plated, bare, stack):
-    """Probe finished Gerber islands at the HRO TYPE-C-31-D-06A drawing's contact centres.
-
-    Take the part and position from the packaged CSVs. Check dimensional
-    tolerances against the exported artwork, independent of the KiCad pad names.
+    The single row combines both VBUS pairs and both ground pairs. D+/D−
+    must each reach the correct MCU pin from both sides of the plug.
     """
     with (d/csvs[0].name).open() as f:
         parts = {ref: row['LCSC Part #'] for row in csv.DictReader(f)
                  for ref in row['Designator'].split(',')}
-    assert parts['J1']=='C22464422' and parts['R1']==parts['R2']=='C25905'
+    assert parts['J1']=='C5187472' and parts['R1']==parts['R2']=='C25905'
     assert parts['U1']=='C49118551' and parts['R3']=='C25900'
     with (d/csvs[1].name).open() as f:
         j1 = next(row for row in csv.DictReader(f) if row['Designator']=='J1')
@@ -234,34 +214,57 @@ def usb_artwork(d, pads, islands, paste, plated, bare, stack):
         x0,y0,x1,y1=poly.bounds
         assert math.dist((pt.x,pt.y),poly.centroid.coords[0])<.002,(pt,poly.bounds)
         assert math.dist((x1-x0,y1-y0),(width,height))<.002,(pt,poly.bounds)
-    # Pins listed as viewed from the mating face with A1 at upper left.
-    pattern = [(1,-2.75),(4,-1.25),(5,-.75),(6,-.25),
-               (7,.25),(8,.75),(9,1.25),(12,2.75)]
-    endpoints = {1:'U1.7',4:'U2.3',6:'U1.3',7:'U1.2',9:'U2.3',12:'U1.7'}
-    for row,sign,cc in [('A',1,'R1.1'),('B',-1,'R2.1')]:
-        for num,dx in pattern:
-            pt=Point(x+sign*dx,y+sign*.865)
-            dimension(probe(paste.geoms,pt),pt,.30,.87)
-            actual=probe(islands,pt)
-            assert actual.contains(pads[f'J1.{row}{num}'])
-            target=cc if num==5 else endpoints.get(num)
-            if target:
-                assert actual.contains(pads[target]),(pt,target)
-            else:
-                assert num==8 and sum(actual.contains(p) for p in pads.values())==1
+    assert math.dist((x,y),(31.50,4.20))<.001,(x,y)
+    area=box(x-6.10,0,x+6.10,y+2.91)
+    assert len(paste.intersection(area).geoms)==16,'Unexpected J1 stencil apertures'
+    assert len(mask.intersection(area).geoms)==18,'Unexpected J1 mask openings'
+    def surface(pt,width,height):
+        # The sixteen 1:1 rounded stencil apertures must be distinct and
+        # entirely backed by exposed copper. Do not infer paste from KiCad.
+        stencil=probe(paste.geoms,pt)
+        opening=probe(mask.geoms,pt)
+        for face in (stencil,opening):
+            dimension(face,pt,width,height)
+            assert face.area>.985*width*height,(pt,face.area)
+        core=stencil.buffer(-.001)
+        actual=probe(islands,pt)
+        assert top.covers(core) and opening.covers(core) and actual.covers(core),pt
+        assert all(stencil.distance(h)>.15 for h in plated+bare),pt
+        return actual
+
+    # Component view with the socket facing down the page. The four
+    # outboard signal lands each receive two tails on the actual part.
+    pattern=[('A1B12',-3.20,'U1.7'),('A4B9',-2.40,'U2.3'),
+             ('B8',-1.75,None),('A5',-1.25,'R1.1'),
+             ('B7',-.75,'U1.2'),('A6',-.25,'U1.3'),
+             ('A7',.25,'U1.2'),('B6',.75,'U1.3'),
+             ('A8',1.25,None),('B5',1.75,'R2.1'),
+             ('B4A9',2.40,'U2.3'),('B1A12',3.20,'U1.7')]
+    for pin,dx,target in pattern:
+        # Keep the rear edge of the wider lands fixed. Trim 0.05 mm
+        # beside the enlarged locator holes for nominal 0.22 mm clearance.
+        outer=abs(dx)>2
+        pt=Point(x+dx,y+(2.335 if outer else 2.31))
+        actual=surface(pt,.60 if outer else .30,1.05 if outer else 1.10)
+        assert pads['J1.'+pin].distance(pt)<.001,pin
+        if target:
+            assert actual.contains(pads[target]),(pin,target)
+        else:
+            assert sum(actual.contains(p) for p in pads.values())==1,pin
+    assert not probe(islands,pads['R1.1']).contains(pads['R2.1'])
     for a,b in [('R1.2','U1.7'),('R2.2','U1.7'),('D1.1','U1.2'),('D1.6','U1.3'),
                 ('U2.2','U1.6'),('R3.1','SW1.2'),('R3.2','U1.3'),
                 ('SW1.1','U2.2')]:
         assert probe(islands,pads[a]).contains(pads[b]),(a,b)
-    for side,hole in [(-1,.50),(1,.50)]:
-        center=Point(x+side*3.75,y)
-        dimension(probe(bare,center),center,hole,hole)
-        for end in [-1,1]:
-            stake=Point(x+side*2.4,y+end*2.15)
-            slot=probe(plated,stake)
-            dimension(slot,stake,1.2,.6)
-            check_shell_relief(slot,stack)
-            assert not paste.intersects(stake.buffer(.65))
+    # Verify all four shell feet independently, even though they share
+    # one schematic pin. Only the two locating holes should be unplated.
+    for side in (-1,1):
+        peg=Point(x+side*2.89,y+1.24)
+        dimension(probe(bare,peg),peg,.70,.70)
+        for dy,height in ((1.89,1.20),(-2.31,1.50)):
+            pt=Point(x+side*5.20,y+dy)
+            actual=surface(pt,1.70,height)
+            assert actual.contains(pads['U1.7']),('J1 shell ground',pt)
 
 def check_tooling(bare, mask, rear, paste, top, bottom):
     """Read JLC tooling drill sizes and mask relief from the actual archive."""
@@ -324,8 +327,9 @@ def check_plane(d, layer_name, islands, plated, identity, hole_islands):
             if net_of_pad[i]!=net:
                 closest[kind]=min(closest[kind],hole.distance(pads[i]))
     assert closest['via']>=.199 and closest['PTH']>=.299,(layer_name,closest)
+    count=str(min(spokes)) if min(spokes)==max(spokes) else f"{min(spokes)}–{max(spokes)}"
     return (f"{layer_name}: {solids} solid GND vias, {len(spokes)} GND pads with "
-            f"{min(spokes)}–{max(spokes)} spokes. Minimum via / PTH drill to other copper "
+            f"{count} spokes. Minimum via / PTH drill to other copper "
             f"{closest['via']:.3f} / {closest['PTH']:.3f} mm.")
 
 def inspect(d):
@@ -342,9 +346,9 @@ def inspect(d):
     pth=drill_primitives(d,'PTH');npth=drill_primitives(d,'NPTH')
     spacing=check_drill_spacing(pth,npth)
     plated=[shape(p) for p in pth];bare=[shape(p) for p in npth]
-    assert len(bare)==9 and len(plated)==len(findall(b,'via'))+62
+    assert len(bare)==9 and len(plated)==len(findall(b,'via'))+58
     plug_report = plugged_vias(findall(b,'via'),plated,{'F':mask,'B':rear},x0,y0)
-    assert sum(abs(g.bounds[2]-g.bounds[0]-g.bounds[3]+g.bounds[1])>.01 for g in plated)==7
+    assert sum(abs(g.bounds[2]-g.bounds[0]-g.bounds[3]+g.bounds[1])>.01 for g in plated)==3
     assert all(sheet.distance(g)>.199 for g in bare for sheet in stack)
     check_tooling(bare,mask,rear,paste,stack[0],stack[-1])
     all_holes=unary_union(plated+bare)
@@ -438,20 +442,20 @@ def inspect(d):
     for hole in plated:
         hit=next(i for i in tree.query(hole.buffer(.003),predicate='intersects') if i<n)
         joined[root(hit)].append(hole)
-    usb_artwork(d,contacts,[unary_union(g) for g in joined.values()],paste,plated,bare,stack)
-    print('Cam IO E3  |  Independent artwork audit')
+    usb_artwork(d,contacts,[unary_union(g) for g in joined.values()],paste,mask,plated,bare,stack[0])
+    print('Cam IO E4  |  Independent artwork audit')
     print('Order kit   Gerbers.zip, BOM.csv, CPL.csv. Factory references kept separately.')
     print('Fabrication ZIP   10 Gerbers + 2 drill files. Assembly   BOM + CPL CSV.')
     print('Board  98 x 96 mm   |   datum lower left   |   0.10 mm outline stroke')
-    print(f'{len(plated)} plated positions including 7 slots and {len(plated)-62} vias. {len(bare)} non-plated holes.')
+    print(f'{len(plated)} plated positions including 3 slots and {len(plated)-58} vias. {len(bare)} non-plated holes.')
     print(spacing)
     print(plug_report)
     print('3 tooling holes verified at Ø1.152 mm NPTH with Ø1.448 mm front/back mask openings.')
     print(f'{smt} SMT pad records on mask and paste.')
     for result in legends+planes: print(result)
     print(f'{len(ss)} pad records on {len(nets)} nets including no-connects. Zero opens and zero shorts.')
-    print('HRO TYPE-C-31-D-06A • 16 paste lands, 4 stake slots without paste and 2 locators match. Both plug orientations checked.')
-    print('J1 shell • all four slots have 0.25 mm nominal annular copper and 0.35 mm thermal spokes on every layer.')
+    print('SHOU HAN C5187472 • 16 contacts on 12 signal and power lands. Both plug orientations checked.')
+    print('J1 • all four SMT shell feet grounded. 16 matching copper, mask and paste positions. Two Ø0.70 mm unplated locators.')
     print('D+ → PC17, D− → PC16, separate 5.1k CC returns, VBUS → U2, ESD, BOOT copper checked.')
     print('Reconstructed from Gerbonara 1.6.3 copper contours, drilled voids and assumed conductive PTH barrels.')
     print('KiCad pad and via centres label the resulting islands. This checks plot geometry, not plating or assembly quality.')

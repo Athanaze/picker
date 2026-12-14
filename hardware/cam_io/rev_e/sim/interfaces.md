@@ -1,4 +1,4 @@
-# Rev E3 signal checks
+# Rev E4 signal checks
 
 **Measure the actual servo input before loading the arm.** PA0 and PA1 drive two cascaded transistors per axis. Motor current comes from the [separate buck converters](filter.md). Each signal high comes through a 1.5 kΩ / 3.3 kΩ divider, then 220 Ω in series with the lead. At the 6.99 V target the open-circuit high is 4.81 V and the effective source impedance is about 1.25 kΩ. Receiver loading matters.
 
@@ -36,6 +36,6 @@ Ten [power-order cases](../../sim/power/modes.cir) at 6.99 and 7.40 V keep PWM b
 
 ## Repeat
 
-Run `python3 sim/interfaces.py` from Rev E3 using KiCad CLI 10 and ngspice 47. The script exports the schematic to a temporary netlist, runs the [28-pin fixture](../firmware/tests/netlist.py), checks assembly codes and pin connections for both axes and eight switches, and checks key firmware settings. It modifies the [shared signal deck](../../sim/power/signals.cir) in memory, then compares 56 signal runs and ten power-order runs with saved results. Use `python3 sim/interfaces.py --write` to refresh after reviewing changes.
+Run `python3 sim/interfaces.py` from Rev E4 using KiCad CLI 10 and ngspice 47. The script exports the schematic to a temporary netlist, runs the [28-pin fixture](../firmware/tests/netlist.py), checks assembly codes and pin connections for both axes and eight switches, and checks key firmware settings. It modifies the [shared signal deck](../../sim/power/signals.cir) in memory, then compares 56 signal runs and ten power-order runs with saved results. Use `python3 sim/interfaces.py --write` to refresh after reviewing changes.
 
 These are generic transistor, contact and diode models. They omit motor noise, wiring ground shift, MCU reset transients, ESD events and receiver-specific maximum ratings. Confirm levels against servo ground at the far end of the actual cable during motion and braking.

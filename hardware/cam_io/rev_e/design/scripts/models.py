@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build approximate, coloured STEP envelopes for the Rev E3 components.
+"""Build approximate, coloured STEP envelopes for the Rev E4 components.
 
 Run with python3 models.py (FreeCAD 1.1 and xvfb-run on Linux). The FreeCAD
 worker runs in a temporary profile. All positions are local to each KiCad
@@ -42,39 +42,42 @@ def body(shape, rgb=METAL):
     obj.ViewObject.ShapeColor = rgb
 
 
-def hro():
-    """HRO TYPE-C-31-D-06A, 2024-05-09 drawing. A1 at the upper left."""
-    def oval(width, depth, bottom, height):
-        radius = depth / 2
-        center = (width - depth) / 2
-        shape = box(0, 0, bottom, center * 2, depth, height)
-        for x in (-center, center):
-            shape = shape.fuse(cyl(x, 0, bottom, radius, height))
-        return shape.removeSplitter()
+def qtwt():
+    """SHOU HAN TYPE-C 16P QTWT, drawing p. 1. Mouth along board +Y."""
+    # The 8.94 × 7.35 × 3.16 shell reaches local Y +5.04. Cut a
+    # 8.34 × 2.56 opening and leave the pad row clear under the rear.
+    def profile(width, height, rear, depth):
+        radius=(height/2)
+        offset=(width-height)/2
+        section=box(0,rear+depth/2,1.58-radius,2*offset,depth,height)
+        for x in (-offset,offset):
+            section=section.fuse(Part.makeCylinder(radius,depth,V(x,-rear,1.58),V(0,-1,0)))
+        return section.removeSplitter()
 
-    # Shell wall 0.30, opening 8.34 × 2.56, mating face 6.80 above the PCB.
-    # Show the installed connector, after removal of the pick-and-place cap.
-    shell = oval(8.94, 3.16, .75, 6.05).cut(oval(8.34, 2.56, .70, 6.15))
-    for x in (-2.40, 2.40):
-        for sign in (-1, 1):
-            stake = box(x, sign * 2.15, -1.35, .70, .30, 1.58)
-            bridge = box(x, sign * 1.79, .23, .70, 1.02, .30)
-            neck = box(x, sign * 1.43, .53, .70, .30, .22)
-            shell = shell.fuse(neck).fuse(bridge).fuse(stake)
+    shell=profile(8.94,3.16,-2.31,7.35).cut(profile(8.34,2.56,-2.36,7.45))
+    shell=shell.cut(box(0,-1.64,-.10,7.6,1.92,.49))
+    for sign in (-1,1):
+        # Folded shell feet lie on top copper. Only the moulded pegs
+        # enter the board. Use the larger 11.74 mm overall tab span.
+        for y,depth in ((-1.89,.9),(2.31,1.2)):
+            foot=box(sign*5.02,y,0,1.70,depth,.30)
+            neck=box(sign*4.32,y,.30,.30,depth,1.28)
+            shell=shell.fuse(foot).fuse(neck)
     body(shell.removeSplitter())
-    base = box(0, 0, .24, 8.05, 2.46, .51)
-    for x in (-3.75, 3.75):
-        base = base.fuse(box(x, 0, .24, .72, 3.60, .51))
-        base = base.fuse(cyl(x, 0, -.50, .20, .74))
-    body(base.removeSplitter(), BLACK)
-    body(oval(8.30, 2.52, .75, .94), BLACK)
-    body(fillet(box(0, 0, 1.69, 6.69, .61, 4.39), .08), BLACK)
-    for sign in (-1, 1):
-        for x in (-2.75, -1.25, -.75, -.25, .25, .75, 1.25, 2.75):
-            tail = box(x, sign * .865, 0, .20, .50, .15)
-            bend = box(x, sign * .69, .15, .20, .15, .09)
-            body(tail.fuse(bend).removeSplitter())
-            body(box(x, sign * .335, 1.69, .20, .06, 4.08), GOLD)
+    mould=box(0,-2.04,.30,7.54,.52,2.56)
+    mould=mould.fuse(box(0,-1.38,.18,7.4,1.32,.12))
+    for x in (-2.89,2.89):
+        mould=mould.fuse(cyl(x,-1.24,-.60,.25,.78))
+    body(mould.cut(shell).removeSplitter(),BLACK)
+    body(fillet(box(0,1.22,1.28,6.69,6,.60),.08),BLACK)
+    for sign in (-1,1):
+        for x in (.25,.75,1.25,1.75,2.275,2.525,3.075,3.325):
+            # The outer pairs of tails share four wider solder lands.
+            tail=box(sign*x,-2.30,0,.20,.62,.13)
+            neck=box(sign*x,-2.18,.13,.20,.13,.17)
+            body(tail.fuse(neck).removeSplitter())
+        for x in (-2.75,-1.25,-.75,-.25,.25,.75,1.25,2.75):
+            body(box(x,1.20,1.88 if sign>0 else 1.23,.20,5.65,.05),GOLD)
 
 
 def qsop28():
@@ -205,7 +208,7 @@ def choke():
     body(resin, core)
 
 
-MODELS = {"C22464422": hro, "C49118551": qsop28, "C5155559": barrel_7a,
+MODELS = {"C5187472": qtwt, "C49118551": qsop28, "C5155559": barrel_7a,
           "C178931": fuse_251, "C771743": steipu_g3f, "C587036": molex_4030,
           "C22445513": converter, "C5359261": choke}
 
@@ -231,7 +234,7 @@ def build(folder, selected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("codes", nargs="*", help="only replace these models, e.g. C22464422")
+    parser.add_argument("codes", nargs="*", help="only replace these models, e.g. C5187472")
     selected = parser.parse_args().codes or list(MODELS)
     if not set(selected) <= MODELS.keys():
         parser.error("unknown model code")

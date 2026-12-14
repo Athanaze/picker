@@ -1,9 +1,9 @@
 Designator,Mid X,Mid Y,Layer,Rotation
-J1,31.5000mm,5.6000mm,Top,0
+J1,31.5000mm,4.2000mm,Top,0
 U1,34.6750mm,22.5000mm,Top,0
 D1,31.5000mm,11.4000mm,Top,270
 R1,25.3000mm,8.2000mm,Top,180
-R2,38.0000mm,3.6000mm,Top,0
+R2,38.0000mm,8.2000mm,Top,0
 U2,22.6000mm,12.0000mm,Top,180
 C2,25.2000mm,12.0000mm,Top,270
 C3,19.8000mm,11.1000mm,Top,90

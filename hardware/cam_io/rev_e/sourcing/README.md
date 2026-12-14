@@ -1,23 +1,23 @@
-# Factory review and cost · Rev E3
+# Factory review and cost · Rev E4
 
-**Estimated cost per assembled board is $33.68 for two prototypes or $20.32 for five.** Both figures include fabrication of five PCBs. Shipping and import charges are extra.
+**Estimated cost per assembled board is $33.56 for two prototypes or $20.10 for five.** Both figures include fabrication of five PCBs. Shipping and import charges are extra.
 
 **Hold fabrication.** The 38 [catalog codes](catalog.json) passed stock, process and Economic PCBA checks at the recorded time. Confirm the new price, lead forming, connector assembly and [qualification plan](../README.md#qualification-sequence). Servo current, braking, converter and connector temperatures still require measurements.
 
-[Costs ranked for two assemblies](budget.md#cost-by-component-for-two-assemblies) · [Excel calculator](Rev-E3-costs-BOM-4.xlsx) · [Upload kit and checklist](../JLCPCB/README.md) · [Art and drill checks](../design/production/artwork-audit.txt) · [Power testing](../README.md#qualification-sequence)
+[Costs ranked for two assemblies](budget.md#cost-by-component-for-two-assemblies) · [Excel calculator](Rev-E4-costs-BOM-5.xlsx) · [Upload kit and checklist](../JLCPCB/README.md) · [Art and drill checks](../design/production/artwork-audit.txt) · [Power testing](../README.md#qualification-sequence)
 
-## Assembly BOM 4
+## Assembly BOM 5
 
 The prototype order fabricates five boards and populates two. The [itemized budget](budget.md) uses 38 part numbers and 141 placements per assembled board.
 
 | Assembled | Bare boards | Parts and assembly | Fabrication | Estimated order | Each assembled |
 |---:|---:|---:|---:|---:|---:|
-| 2 | 3 | $59.36 | $8.00 | **$67.36** | **$33.68** |
-| 5 | 0 | $93.58 | $8.00 | **$101.58** | **$20.32** |
+| 2 | 3 | $59.11 | $8.00 | **$67.11** | **$33.56** |
+| 5 | 0 | $92.50 | $8.00 | **$100.50** | **$20.10** |
 
-* **Population.** Each board has 120 surface-mount and 21 through-hole parts. Count 319 surface joints and 62 through-hole joints, including all four USB shell stakes.
-* **Servo banks.** Each axis uses four C12891 input capacitors and six C12891 output capacitors. Order all 20 per board. Check the [placement map](../media/E3-references.png) for the two groups around each inductor.
-* **Allowances.** Two prototypes use 282 parts and the estimate bills 329, with $22.0904 for fitted components and $1.7638 for minimums and loss. Five assemblies use 705 parts and the estimate bills 742.
+* **Population.** Each board has 120 surface-mount and 21 through-hole parts. The 319 surface joints include 12 USB contact lands and four shell feet. The 58 through-hole joints are separate.
+* **Servo banks.** Each axis uses four C12891 input capacitors and six C12891 output capacitors. Order all 20 per board. Check the [placement map](../media/E4-references.png) for the two groups around each inductor.
+* **Allowances.** Two prototypes use 282 parts and the estimate bills 332, with $21.7650 for fitted components and $1.9660 for minimums and loss. Five assemblies use 705 parts and the estimate bills 743.
 
 ### Fuse and relay inspection
 
@@ -47,14 +47,16 @@ Each relay uses four 2.20 mm lands and 1.40 mm plated holes. Confirm lead fit, f
 * **L1 and L2.** The FXL1050 drawing specifies 4.1 mm square pads at ±4.75 mm. The supplier library uses smaller pads farther apart. See the [converter notes](../sim/filter.md).
 * **J2.** Verify the DC-005H-D020 center contact is 1 and sleeve contacts 2 and 3 return to ground. Confirm fit, contact resistance, polarity and current capability of the specific plug.
 * **J5 and J6.** Verify 1.70 mm lands and 1.05 mm finished plated holes against Molex SD-42375-001. The drawing recommends 1.02 ±0.05 mm. The [factory standard tolerance](https://jlcpcb.com/capabilities/pcb-capabilities) allows a larger maximum. Require review of fit and solder fill before production. A 4 A header does not qualify the female crimps or cable.
-* **Drilling.** Of 398 plated positions, plug only the [336 vias](plugged-vias.png). Leave all 62 component holes including seven slots, plus the nine unplated holes, open.
+* **Drilling.** Of 400 plated positions, plug only the [342 vias](plugged-vias.png). Leave all 58 component holes including three slots at J2, plus the nine unplated holes, open.
 * **Geometry.** [Hole checks](holes.py) found 0.250 mm minimum annulus, 0.421 mm minimum hole clearance to an unrelated trace and a 0.200 mm mask bridge. [FreeCAD](../design/production/fit.txt) found no nominal collisions. Check physical cable retention, keying, strain relief and polarity.
 
 ## USB-C connector
 
-The HRO TYPE-C-31-D-06A has two rows of USB 2.0 contacts, an upright socket, four metal anchors and a [dimensioned drawing](https://datasheet.lcsc.com/datasheet/pdf/72623e6cda424318df1be1921e450779.pdf). Use C22464422 only. The ground connection on each shell stake uses 0.35 mm spokes across a 0.24 mm isolation gap to reduce heat flow during soldering. The [Gerber audit](../design/production/artwork-audit.txt) checks the actual annulus and spokes on each of the four layers. The 1.35 ±0.15 mm tabs still end inside the nominal 1.6 mm board. Confirm all four shell joints separately from the contact rows.
+**Get written approval from JLCPCB before paying.** The mouth of J1 projects 0.84 mm beyond the lower edge, which conflicts with the general assembly edge clearance rule. Ask JLCPCB to pre-route the edge and leave space for the connector throughout assembly and separation. No tab, rail or depaneling cutter may pass under J1. Confirm that Economic assembly accepts this layout and review the panel plan. Hold the order if the factory cannot accommodate it.
 
-**J1 needs explicit assembly review.** Its 1.35 mm stakes end about 0.25 mm inside a nominal 1.60 mm board. The pad centers follow the HRO drawing. Slots are lengthened from 0.95 to 1.20 mm for the 2:1 plated-slot minimum. Width is 0.60 mm and the lands are 1.70 × 1.10 mm. No stencil paste is assigned to the slots. Confirm solder fill, inspection and retention on **all four** through-hole joints in addition to the 16 SMT contacts. Ask the assembler to confirm both 0.50 mm unplated locator holes and seating tolerances. The [placement check](placement.py) uses the connector drawing for the final contact centres and dimensions. A [mechanical fit check](../design/production/fit.txt) cannot establish retention or solder quality.
+Use the side-entry [SHOU HAN TYPE-C 16P QTWT, C5187472](https://jlcpcb.com/partdetail/SHOUHAN-TYPE_C_16PQTWT/C5187472). The [drawing](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2209291730_SHOU-HAN-TYPE-C-16P-QTWT_C5187472.pdf) shows a single solder row with shared power and ground lands. Verify a top-side position of 31.50 × 4.20 mm from the lower left, rotation 0°, opening toward the edge. In the assembly preview, check all 12 contact lands and four grounded surface-mount shell feet for registration and paste. Check both plug orientations for USB enumeration, programming and communication on receipt. Provide cable strain relief.
+
+The [placement check](placement.py) verifies 0.30 × 1.10 mm inner lands. The four outer lands are 0.60 × 1.05 mm, shortened by 0.05 mm on the locator side to maintain at least 0.22 mm of nominal copper clearance to the holes. The two Ø0.70 mm unplated locator holes are 5.78 mm apart. Confirm the actual peg fit and seating with JLCPCB. At a 0.60 mm maximum peg diameter and 0.62 mm minimum hole diameter, just 0.02 mm of diametral clearance remains before position tolerances. The [mechanical fit check](../design/production/fit.txt) uses nominal dimensions. Verify all four shell joints and retention on the delivered boards.
 
 ## Before payment
 
@@ -62,7 +64,7 @@ Use the [upload sequence and review checklist](../JLCPCB/README.md). The checkli
 
 ## What the budget covers
 
-The [estimate](check.py) uses JLCPCB Economic unit prices, feeder charges and assembly rates recorded on 13 December 2026. Both quantities need a fresh quote. Basic parts are charged at fitted count. Other components are billed at the larger of the supplier minimum and the fitted count plus the loss allowance.
+The [estimate](check.py) uses JLCPCB Economic unit prices, feeder charges and assembly rates recorded on 13 December 2026, with J1 pricing and stock checked on 14 December. Both quantities need a fresh quote. Basic parts are charged at fitted count. Other components are billed at the larger of the supplier minimum and the fitted count plus the loss allowance.
 
 Six distinct Extended SMT codes incur the recorded $3.09 per feeder. The nine Extended through-hole types have no feeder fee in this estimate. The [public fee schedule](https://jlcpcb.com/help/article/pcb-assembly-price) can differ from the checkout. Confirm that JLCPCB classifies F1, K1 and K2 as Wave Soldering and includes their assembly.
 
@@ -70,18 +72,18 @@ Six distinct Extended SMT codes incur the recorded $3.09 per feeder. The nine Ex
 |---|---|
 | Fixed per batch | $8.00 fabrication, $8.24 setup, $1.55 stencil, $3.61 hand-soldering labor |
 | SMT | $2.82 per 1,565 joints × 319 joints per board × assembled quantity |
-| Manual | $4.98 per 300 joints × 62 joints per board × assembled quantity, including four USB shell joints |
+| Manual | $4.98 per 300 joints × 58 joints per board × assembled quantity |
 | Nitrogen | $0.91 × assembled quantity/5 |
 
 Round each fee once after scaling.
 
-No separate shell-joint, inspection or placement confirmation fee was visible. Keep the [review steps](../JLCPCB/README.md#assembly-and-approval). Recheck all fees, stock, shipping and the final invoice before ordering.
+The estimate excludes any extra fee for edge routing, inspection or placement confirmation. Keep the [review steps](../JLCPCB/README.md#assembly-and-approval). Recheck all fees, stock, shipping and the final invoice before ordering.
 
 ### Switzerland
 
-The [workbook](Rev-E3-costs-BOM-4.xlsx) keeps freight and discounts separate. Obtain shipping for the actual lot of two assembled and three bare boards.
+The [workbook](Rev-E4-costs-BOM-5.xlsx) keeps freight and discounts separate. Obtain shipping for the actual lot of two assembled and three bare boards.
 
-At the [sample exchange rate](../../sourcing/switzerland.md) of CHF 0.87315 per USD, $67.36 leaves **$1.35** for freight and other assessable costs under the CHF 60 planning target. If a $9 discount appears in full on the commercial invoice, $58.36 of goods leaves **$10.35**. Recheck freight, the [applicable exchange rate](https://www.bazg.admin.ch/en/exchange-rates-sell), [import VAT](https://www.bazg.admin.ch/en/receipt-of-letters-and-parcels) and any carrier fees before payment.
+At the [sample exchange rate](../../sourcing/switzerland.md) of CHF 0.87315 per USD, $67.11 leaves **$1.60** for freight and other assessable costs under the CHF 60 planning target. If a $9 discount appears in full on the commercial invoice, $58.11 of goods leaves **$10.60**. Recheck freight, the [applicable exchange rate](https://www.bazg.admin.ch/en/exchange-rates-sell), [import VAT](https://www.bazg.admin.ch/en/receipt-of-letters-and-parcels) and any carrier fees before payment.
 
 ## Repeat
 

@@ -1,4 +1,4 @@
-# K1 and K2 on Rev E3
+# K1 and K2 on Rev E4
 
 **Keep both light outputs unloaded during motor qualification.** A hot relay can miss a command even below the shared 5 A ceiling. The controller has no contact feedback. Limit J3 and J4 to 0.5 A each at 12 V DC with resistive loads and stay within the [combined power and heat limits](README.md).
 

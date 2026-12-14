@@ -2,7 +2,7 @@
 # requires-python = ">=3.12,<3.14"
 # dependencies = ["numpy==2.5.5","scipy==1.18.1","shapely==2.2.0","pyamg==5.4.1"]
 # ///
-"""Rev E3 fixed-load screens, using the project's shared four-layer sheet solvers."""
+"""Rev E4 fixed-load screens, using the project's shared four-layer sheet solvers."""
 import hashlib
 import json
 import os

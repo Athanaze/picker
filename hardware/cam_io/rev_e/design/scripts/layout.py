@@ -31,35 +31,31 @@ for lay in ['F.Cu','B.Cu']:zone('GND',[(0,-RIM),(W,-RIM),(W,H),(0,H)],lay,0)
 for lay in ("In1.Cu","In2.Cu"):
     B.zone('/GND',lay,[at(0,-RIM),at(W,-RIM),at(W,H),at(0,H)],clearance=.245,
            min_thickness=.18,thermal_gap=.24,thermal_bridge=.35)
-# HRO TYPE-C-31-D-06A. Positive port-local Y points into the board.
-p('J1',31.5,84.4)
+# Side-entry J1 faces the bottom edge. Mouth projects 0.84 mm.
+p('J1',31.5,85.8)
 p('U1',34.675,67.5,90)
 p('D1',31.5,78.6)
-p('R1',25.3,81.8,180);p('R2',38,86.4)
+p('R1',25.3,81.8,180);p('R2',38,81.8)
 p('U2',22.6,78);p('C2',25.2,78,270);p('C3',19.8,78.9,90)
 p('SW1',43,83)
 p('R3',32.35,71.73,180)
 p('R4',24.8,72,180);p('D2',21.5,72)
-def port(net,w,*pts,back=False):
-    t(net,w,*[(31.5+x,84.4-y) for x,y in pts],back=back)
-def pv(net,x,y):
-    v(net,31.5+x,84.4-y)
-# Tie opposing D+ contacts on top. D- crosses on the back, surrounded by returns.
-port('USB_DP',.18,(.25,-.865),(.25,-.25),(-.25,.25),(-.25,1.85),(.25,2.35),(.25,3.30))
-port('USB_DM',.18,(-.25,-.865),(-.25,-2.0))
-port('USB_DM',.18,(.25,.865),(.25,1.45),(.72,1.92))
-for x,y in [(-.25,-2),(.72,1.92),(-.41,2.68)]:pv('USB_DM',x,y)
-port('USB_DM',.18,(-.25,-2),(-.25,-1.33),(.72,-.36),(.72,1.92),(-.04,2.68),(-.41,2.68),back=True)
-port('USB_DM',.18,(-.41,2.68),(-.25,2.84),(-.25,3.30))
-port('CC1',.18,(-.75,.865),(-.75,1.5),(-1,1.75),(-1,2.93),(-1.37,3.30),(-5.01,3.30),(-5.71,2.60))
-port('CC2',.18,(.75,-.865),(.75,-2.72),(1.30,-3.27),(4.74,-3.27),(6.01,-2))
-for side in (-1,1):
-    x=side*1.25
-    port('VBUS',.2,(x,.865),(x,.34),(x+side*.34,0),(x,-.34),(x,-.865))
-    port('VBUS',.2,(x+side*.34,0),(side*2.02,0))
-    pv('VBUS',side*2.02,0)
-port('VBUS',.25,(2.02,0),(2.02,-.53),(1.15,-1.4),(1.15,-2.44),(.59,-3),(-1.06,-3),(-1.25,-2.81),(-1.25,-.77),(-2.02,0),(-2.70,0),(-3.16,.46),(-3.16,.8),(-4.98,2.62),(-4.98,3.45),(-5.4,3.87),(-5.4,6.88),back=True)
-pv('VBUS',-5.4,6.88)
+# Tie A7 to B7 on the MCU side of the row and A6 to B6 under the
+# receptacle. Both top-layer traces face a continuous L2 return plane.
+t('USB_DM',.18,pad('J1','A7'),(31.75,82.66),(31.53,82.44),(30.75,82.44))
+t('USB_DP',.18,pad('J1','A6'),(31.25,84.32),(31.47,84.54),(32.25,84.54))
+t('USB_DM',.18,pad('J1','B7'),(30.75,82.44),(30.75,81.9),(31.25,81.4),(31.25,81.10))
+t('USB_DP',.18,(32.25,84.54),pad('J1','B6'),(32.25,81.9),(31.75,81.4),(31.75,81.10))
+for side,net,cc,r,supply in [(-1,'CC1','A5','R1','A4B9'),(1,'CC2','B5','R2','B4A9')]:
+    x=pad('J1',cc)[0]
+    rx,ry=pad(r,1)
+    t(net,.18,pad('J1',cc),(x,81.92),(x+side*.62,81.3),(rx-side*.50,81.3),(rx,ry))
+    x=31.5+side*2.40
+    t('VBUS',.25,pad('J1',supply),(x,82.3))
+    v('VBUS',x,82.3)
+    gv((31.5+side*3.53,82.30),(31.5+side*5.2,85.23),(31.5+side*5.2,86.65))
+t('VBUS',.25,(33.9,82.3),(29.1,82.3),(26.1,79.30),(26.1,77.52),back=True)
+v('VBUS',26.1,77.52)
 t('VBUS',.25,(26.1,77.52),pad('C2',1))
 for side,net,pin,esd in [(-1,'USB_DM',2,1),(1,'USB_DP',3,6)]:
     x=31.5+side*.25
@@ -226,7 +222,7 @@ p('R21',42.7,70)
 def line(x,y,u,v,w=.15,back=False):
     B.line(at(x,y),at(u,v),'B.SilkS' if back else 'F.SilkS',w)
 txt('PICKER',37.9,44,size=2.35)
-txt('CAMERA   /   E3',38,48.3,size=1.45)
+txt('CAMERA   /   E4',38,48.3,size=1.45)
 line(27,41,45,41,.3);line(27,51.2,49,51.2,.3)
 txt('CH32X035',38,53.75)
 txt('USB-C',31,89,back=True)
@@ -269,7 +265,7 @@ txt('X035',40.7,61.3)
 txt('USB ISP',69.8,81.2,size=1.4)
 txt('HOLD BOOT',69.8,84.2);txt('PLUG USB',69.8,86.7)
 line(60.8,79,60.8,88,.3)
-txt('PICKER   /   CAMERA ARM     E3',51,40.8,size=2.35,back=True)
+txt('PICKER   /   CAMERA ARM     E4',51,40.8,size=2.35,back=True)
 line(24,46.5,78,46.5,.25,True)
 for j,lab in enumerate(['S1 - S8     V = 3V3 VIA 220R','G = GND     S = SIGNAL','DRY SWITCH ACROSS G AND S','','PAN / TILT     7V SERVOS','OUT1 / OUT2     12V DC ONLY','0.5A EACH   /   NO MAINS','','CONNECT BEFORE POWER ON','12V   5A   /   CENTRE POSITIVE']):
     if lab:txt(lab,51,50+j*3.2,size=1.28,back=True)
@@ -286,7 +282,7 @@ gv((23.58,46.1),(23.58,48.45),(21.28,67.2))
 if '--route' in sys.argv:
     import router
     router.route(B,X,Y,W,H,fanouts)
-B.write('cam_io.kicad_pcb',S(':title_block',S(':title','Picker • Camera arm USB controller'),S(':company','Athanaze / picker'),S(':rev','E3'),S(':date','2026-12-14')),aux_origin=(X,Y+H))
+B.write('cam_io.kicad_pcb',S(':title_block',S(':title','Picker • Camera arm USB controller'),S(':company','Athanaze / picker'),S(':rev','E4'),S(':date','2026-12-14')),aux_origin=(X,Y+H))
 with open('production/cpl_jlcpcb.csv','w',newline='') as f:
     out=csv.writer(f,lineterminator='\n')
     out.writerow(['Designator','Mid X','Mid Y','Layer','Rotation'])

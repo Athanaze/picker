@@ -9,13 +9,13 @@ sys.path.insert(0, str(DESIGN / "scripts"))
 from sexp import find, findall, load
 
 # Supplier and KiCad pin numbers differ on the LED. The switch has two
-# internally connected legs per contact. J1 has four shell tabs on SH.
+# internally connected legs per contact. J1 has four shell feet on SH.
 ALIASES = {
     # STEIPU supplier NO, low winding, COM and high winding.
     "C771743": {"3": ["1"], "5": ["2"], "1": ["3"], "2": ["4"]},
     "C2297": {"1": ["2"], "2": ["1"]},
     "C318884": {"1": ["1"], "2": ["1"], "3": ["2"], "4": ["2"]},
-    "C22464422": {"EP": ["SH"]},
+    "C5187472": {"0": ["SH"]},
 }
 # See README. Project limits on library-to-library pad-centre deltas, in mm.
 LIMITS = {"C22445513": .401, "C5359261": .428, "C20526": .139}
@@ -91,21 +91,24 @@ def verify_land(ref, code, n, pad, pose, board_pose):
 
 
 def usb_land(pin, x, y):
-    # HRO TYPE-C-31-D-06A drawing, viewed from the component side.
+    # SHOU HAN TYPE-C 16P QTWT, component side with mouth toward +Y.
     if pin == "SH":
-        return (2.4 if x > 0 else -2.4, 2.15 if y > 0 else -2.15), (1.7, 1.1), (1.2, .6)
-    side, index = pin[0], int(pin[1:])
-    col = {1: -2.75, 4: -1.25, 5: -.75, 6: -.25, 7: .25, 8: .75, 9: 1.25, 12: 2.75}
-    check(side in "AB" and index in col, f"J1: unknown contact {pin}")
-    pos = (col[index], -.865) if side == "A" else (-col[index], .865)
-    return pos, (.30, .87), None
+        return (5.20 if x > 0 else -5.20, 2.31 if y > 0 else -1.89), (1.70, 1.50 if y > 0 else 1.20)
+    col = dict(zip("A1B12 A4B9 B8 A5 B7 A6 A7 B6 A8 B5 B4A9 B1A12".split(),
+                   (-3.20, -2.40, -1.75, -1.25, -.75, -.25, .25, .75, 1.25, 1.75, 2.40, 3.20),
+                   strict=True))
+    check(pin in col, f"J1: unknown contact {pin}")
+    # Shorten the four outer lands 0.05 mm on the peg side only.
+    if abs(col[pin]) > 2:
+        return (col[pin], -2.335), (.60, 1.05)
+    return (col[pin], -2.31), (.30, 1.10)
 
 
 def usb_locators(footprint):
     holes = [p for p in findall(footprint, "pad") if p[2] == "np_thru_hole"]
     check(len(holes) == 2, "J1: expected two locators")
-    for x, d in ((-3.75, .50), (3.75, .50)):
-        hole = next((p for p in holes if find(p, "at")[1:3] == [x, 0]), None)
+    for x, d in ((-2.89, .70), (2.89, .70)):
+        hole = next((p for p in holes if find(p, "at")[1:3] == [x, -1.24]), None)
         check(hole and hole[3] == "circle" and find(hole, "drill")[1:] == [d]
               and find(hole, "size")[1:] == [d, d] and not find(hole, "net"),
               f"J1: wrong locator at x={x}")
@@ -161,18 +164,19 @@ def compare(ref, code, footprint, pkg, origin, pose):
             # The supplier's original drawing takes precedence over library rounding.
             if code in LANDS:
                 verify_land(ref, code, n, pad, pose, board_pose)
-            if code == "C22464422":
-                pos, size, usb_drill = usb_land(n, x, y)
+            if code == "C5187472":
+                pos, size = usb_land(n, x, y)
                 check(dist(project(*pose, *pos), project(*board_pose, *find(pad, "at")[1:3])) < .001,
-                      f"{ref}.{n}: HRO contact centre")
-                check(tuple(find(pad, "size")[1:]) == size, f"{ref}.{n}: wrong copper land")
+                      f"{ref}.{n}: SHOU HAN contact centre")
+                check(tuple(find(pad, "size")[1:]) == size and len(find(pad, "at")) == 3,
+                      f"{ref}.{n}: wrong copper land")
+                check(pad[2] == "smd" and set(find(pad, "layers")[1:]) == {"F.Cu", "F.Mask", "F.Paste"}
+                      and not find(pad, "drill")
+                      and not any(find(obj, key) for obj in (pad, footprint)
+                                  for key in ("solder_paste_margin", "solder_paste_margin_ratio")),
+                      f"{ref}.{n}: missing surface land, paste or mask")
                 if n == "SH":
-                    check(pad[2:4] == ["thru_hole", "oval"]
-                          and not any(layer.endswith(".Paste") for layer in find(pad, "layers")[1:]),
-                          f"{ref}: wrong shell geometry or paste")
-                else:
-                    check(pad[2] == "smd" and {"F.Cu", "F.Paste", "F.Mask"} <= set(find(pad, "layers")),
-                          f"{ref}.{n}: missing surface land, paste or mask")
+                    check(find(pad, "net") == ["net", "/GND"], f"{ref}: shell foot must be grounded")
             if code == "C135409":
                 # JDT figure 2, leads Ø0.51. Retain the EasyEDA supplier hole
                 # locations but enlarge copper for hand assembly.
@@ -192,11 +196,10 @@ def compare(ref, code, footprint, pkg, origin, pose):
                     spec = JACK_SLOTS[n]
                 elif code == "C587036":
                     spec = (1.05, 1.05)
-                elif code == "C22464422":
-                    spec = usb_drill
                 check(dist(spec, actual) < .001, f"{ref}.{n}: wrong drill {actual}")
     check(not remaining, f"{ref}: extra pins")
-    if code == "C22464422":
+    if code == "C5187472":
+        check(pose == (31.50, 4.20, 0), "J1: mouth offset from board edge")
         usb_locators(footprint)
     return worst
 

@@ -1,4 +1,4 @@
-"""Rev E3 symbols and footprints, adapted from the hand controller and manufacturer drawings."""
+"""Rev E4 symbols and footprints, adapted from the hand controller and manufacturer drawings."""
 from pathlib import Path
 import math,sexp,design
 from sexp import S,Sym,find,findall
@@ -55,9 +55,9 @@ block('Buck','U',[(8,'VIN'),(1,'EN'),(10,'MODE'),(5,'SS'),(3,'AGND'),(9,'PGND')]
       [(7,'BOOT'),(6,'SW'),(2,'FB'),(4,'PG')],5,{8:'power_in',9:'power_in',3:'power_in',2:'input',4:'open_collector',6:'power_out'})
 block('PMOS_GDS','Q',[(2,'D/TAB')],[(3,'S'),(1,'G')],3)
 block('USB_C_16P','J',
-      [('A1','GND'),('A4','VBUS'),('A5','CC1'),('A6','D+'),('A7','D−'),('A8','SBU1'),('A9','VBUS'),('A12','GND'),('SH','SHELL')],
-      [('B1','GND'),('B4','VBUS'),('B5','CC2'),('B6','D+'),('B7','D−'),('B8','SBU2'),('B9','VBUS'),('B12','GND')],
-      pin_length=2)
+      [('A1B12','GND'),('A4B9','VBUS'),('A5','CC1'),('A6','D+'),('A7','D−'),('A8','SBU1'),('SH','SHELL')],
+      [('B1A12','GND'),('B4A9','VBUS'),('B5','CC2'),('B6','D+'),('B7','D−'),('B8','SBU2')],
+      pin_length=3)
 block('Zener','D',[(1,'K')],[(2,'A')],1.5)
 block('Relay','K',[(4,'COIL+'),(2,'COIL-')],[(3,'COM'),(1,'NO')])
 block('Terminal','J',[(1,'+12V'),(2,'GND')],[],2)
@@ -89,7 +89,7 @@ def line(x,y,u,v,layer='F.SilkS',thick=.15):
     return S(':fp_line',S(':start',x,y),S(':end',u,v),S(':stroke',S(':width',thick),S(':type',':default')),S(':layer',layer))
 def new(code,body,lands,marks=()):
     name=design.P[code] if code else 'M3'
-    # Mixed USB receptacle has SMT contacts, plated stakes and NPTH locators.
+    # Non-plated locating holes do not count as through-hole solder joints.
     hole=any(len(p)>5 and p[0]!='' for p in lands)
     fp=S(':footprint',name,S(':version',20260206),S(':generator','cam_io'),S(':layer','F.Cu'))
     for n,val,y,lay in [('Reference','REF**',body[1]-1.5,'F.SilkS'),('Value',name,body[3]+1.5,'F.Fab')]:
@@ -110,10 +110,6 @@ def new(code,body,lands,marks=()):
             dr=S(':drill',p[5]) if len(p)==6 else S(':drill',':oval',*p[5:])
             shape=':oval' if len(p)==7 else ':rect' if n==1 else ':oval' if w!=h else ':circle'
             fp.append(S(':pad',str(n),':thru_hole' if n!='' else ':np_thru_hole',shape,S(':at',x,y),S(':size',w,h),dr,S(':layers','*.Cu','*.Mask')))
-            # J1's shell stakes stop inside the board. Limit heat loss to
-            # the outer pours and retain the same spokes as the inner planes.
-            if code==22464422 and n=='SH':
-                fp[-1].extend([S(':zone_connect',1),S(':thermal_gap',.24),S(':thermal_bridge_width',.35)])
         else:
             fp.append(S(':pad',str(n),':smd',':roundrect',S(':at',x,y),S(':size',w,h),S(':layers','F.Cu','F.Paste','F.Mask'),S(':roundrect_rratio',.12)))
     box(x1-.25,y1-.25,x2+.25,y2+.25,'F.CrtYd',.05)
@@ -121,7 +117,7 @@ def new(code,body,lands,marks=()):
     if code:
         # D8 uses the same SOD-123 envelope and stripe position as the original 12 V zener.
         envelope = 19077410 if code == 22395569 else code
-        fp.append(S(':model','${KIPRJMOD}/'+('' if code in (49118551,22464422,22445513,5359261,178931,771743,5155559,587036) else '../../design/')+'lib/3dmodels/C%d.step'%envelope,S(':offset',S(':xyz',0,0,0)),S(':scale',S(':xyz',1,1,1)),S(':rotate',S(':xyz',0,0,0))))
+        fp.append(S(':model','${KIPRJMOD}/'+('' if code in (49118551,5187472,22445513,5359261,178931,771743,5155559,587036) else '../../design/')+'lib/3dmodels/C%d.step'%envelope,S(':offset',S(':xyz',0,0,0)),S(':scale',S(':xyz',1,1,1)),S(':rotate',S(':xyz',0,0,0))))
     else:
         fp.append(S(':fp_circle',S(':center',0,0),S(':end',3.1,0),S(':stroke',S(':width',.15),S(':type',':default')),S(':fill',':no'),S(':layer','F.SilkS')))
     if code==22445513:ti_rpa(fp)
@@ -171,15 +167,17 @@ new(49118551,(-1.95,-4.95,1.95,4.95),
     [(i,-s*2.57,s*(j-7.5)*.635,1.64,.3556) for s in (1,-1)
         for j in range(1,15) for i in [j if s==1 else j+14]],
     [(-3.4,-4.78,-2.5,-4.78),(-1.95,-5.12,1.95,-5.12),(-1.95,5.12,1.95,5.12)])
-# HRO TYPE-C-31-D-06A drawing, top view. Nominal 0.95 slot length increased
-# to 1.20 to meet the 2:1 rule. Retain 0.25 annular copper on every side.
-usb_row=[('1',-2.75),('4',-1.25),('5',-.75),('6',-.25),('7',.25),('8',.75),('9',1.25),('12',2.75)]
-usb_pads=[(row+n,sign*x,-sign*.865,.30,.87)
-          for row,sign in [('A',1),('B',-1)] for n,x in usb_row]
-usb_pads.extend(('SH',x,y,1.70,1.10,1.20,.60) for x in (-2.4,2.4) for y in (-2.15,2.15))
-usb_pads.extend(('',x,0,.50,.50,.50) for x in (-3.75,3.75))
-new(22464422,(-4.47,-1.80,4.47,1.80),usb_pads,
-    [(-4.62,-1.9,-4.62,1.9),(4.62,-1.9,4.62,1.9),(-4.3,-2.35,-3.65,-2.35)])
+# SHOU HAN TYPE-C 16P QTWT, component side, opening at +Y. The paired
+# power contacts terminate on shared lands. Each shell foot receives paste.
+usb_row=['A1B12','A4B9','B8','A5','B7','A6','A7','B6','A8','B5','B4A9','B1A12']
+# Widen each locator bore for the peg tolerance and pull the edge of the
+# adjacent four lands back by 0.05 mm to retain 0.22 mm to the drill.
+usb_pads=[(n,x,-2.335,.60,1.05) if abs(x)>2 else (n,x,-2.31,.30,1.10)
+          for n,x in zip(usb_row,(-3.2,-2.4,-1.75,-1.25,-.75,-.25,.25,.75,1.25,1.75,2.4,3.2),strict=True)]
+usb_pads.extend(('SH',x,y,1.70,h) for x in (-5.20,5.20) for y,h in [(-1.89,1.20),(2.31,1.50)])
+usb_pads.extend(('',x,-1.24,.70,.70,.70) for x in (-2.89,2.89))
+new(5187472,(-4.47,-2.31,4.47,5.04),usb_pads,
+    [(-4.67,-.9,-4.67,1.15),(4.67,-.9,4.67,1.15),(-4.35,-3.15,-3.65,-3.15)])
 # Infineon IRF4905PbF p.8, pin 1 gate, pin 2 and exposed tab drain, pin 3 source.
 new(2564,(-1.85,-5.27,3.2,5.27),[(n,0,(n-2)*2.54,2.5,2,1.3) for n in (1,2,3)],
     [(-1.95,-5.37,3.3,-5.37),(-1.95,5.37,3.3,5.37),(-1.95,-5.37,-1.95,5.37),

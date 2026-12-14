@@ -1,4 +1,4 @@
-# Camera arm Rev E3 USB installation and updates
+# Camera arm Rev E4 USB installation and updates
 
 Once the board and USB host are paired, run `./update-remote.sh pi@picker-pi` from `hardware/cam_io/rev_e/update/`. Substitute the SSH destination for the computer connected by USB. The installer stops the outputs, switches a running CH32X035G8R6 into its factory USB ISP loader, programs and verifies the image, and checks that the application returns idle. No button or external programmer is involved in this path.
 

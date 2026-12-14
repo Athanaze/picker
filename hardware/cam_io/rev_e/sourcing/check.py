@@ -14,7 +14,7 @@ BARE_LOT = Decimal("8.00")
 FEEDER = Decimal("3.09")
 QUOTED_ASSEMBLIES = 5
 FIXED = {"Setup": "8.24", "Stencil": "1.55", "Hand-soldering labor": "3.61"}
-# Lot-level calibration for the manufacturing rates, including J1 shell joints.
+# Lot-level calibration for the manufacturing rates.
 QUOTED_SMT = 1565
 QUOTED_MANUAL = 300
 VARIABLE = {"SMT assembly": "2.82", "Manual assembly": "4.98", "Nitrogen reflow": "0.91"}
@@ -33,7 +33,7 @@ REVIEWED = {
     "R35": ("C25867", SMT), "R43": ("C25867", SMT),
     "R36": ("C25890", SMT), "R44": ("C25890", SMT),
     "U1": ("C49118551", SMT), "R3": ("C25900", SMT),
-    "J1": ("C22464422", SMT), "Q1": ("C2564", WAVE), "C20": ("C48970442", WAVE),
+    "J1": ("C5187472", SMT), "Q1": ("C2564", WAVE), "C20": ("C48970442", WAVE),
     "F2": ("C135409", WAVE), "F3": ("C135409", WAVE),
     "D8": ("C22395569", SMT), "R54": ("C25879", SMT),
     "R1": ("C25905", SMT), "R2": ("C25905", SMT),
@@ -71,12 +71,16 @@ def audit(bom, parts, lands):
             raise ValueError(f"{code}: update assembly assumptions")
         if item["tier"] not in ("Basic", "Preferred", "Extended"):
             raise ValueError(f"{code}: unknown fee tier")
-        # Among the SMT parts only the USB shell has through-hole solder joints.
+        # Every surface-mount joint, including the USB shell, receives solder paste.
         expected = list(range(len(lands[code]["pads"]))) if item["process"] == WAVE else []
-        if code == "C22464422":
-            expected = [i for i, p in enumerate(lands[code]["pads"]) if p[0] == "EP"]
-            if len(expected) != 4 or len(lands[code]["pads"]) != 20:
-                raise ValueError("J1: expected 16 contacts and four shell stakes")
+        if code == "C5187472":
+            if (item["brand"], item["mpn"], row["footprint"], lands[code]["name"]) != (
+                    "SHOU HAN", "TYPE-C 16P QTWT", "USB_C_SHOUHAN_TYPE-C-16P-QTWT",
+                    "USB-TYPE-C-SMD_TYPE-C-16P-QTWT"):
+                raise ValueError("J1: unreviewed connector or footprint")
+            contacts = "A1B12 A4B9 B8 A5 B7 A6 A7 B6 A8 B5 B4A9 B1A12".split()
+            if Counter(p[0] for p in lands[code]["pads"]) != Counter(contacts + ["0"]*4):
+                raise ValueError("J1: expected 12 contacts and four SMT shell feet")
         if sorted(d[0] for d in lands[code].get("drills", [])) != expected:
             raise ValueError(f"{code}: drills disagree with assembly process")
         if item["stock"] < purchase(item, len(row["refs"]) * max(QUANTITIES)):
@@ -94,9 +98,7 @@ def quantities(bom, parts, lands):
             counts["manual"] += n * joints
             counts["wave_ext"] += int(item["tier"] == "Extended")
         else:
-            drilled = len(pkg.get("drills", []))
-            counts["smt"] += n * (joints - drilled)
-            counts["shell"] += n * drilled
+            counts["smt"] += n * joints
     return counts
 
 
@@ -112,7 +114,7 @@ def estimate(bom, parts, count, boards):
     # Compute each fee from the exact lot rate before rounding to cents.
     scale = {
         "SMT assembly": Decimal(count["smt"]) / QUOTED_SMT,
-        "Manual assembly": Decimal(count["manual"] + count["shell"]) / QUOTED_MANUAL,
+        "Manual assembly": Decimal(count["manual"]) / QUOTED_MANUAL,
         "Nitrogen reflow": Decimal(1) / QUOTED_ASSEMBLIES,
     }
     lines = {
@@ -137,8 +139,10 @@ def report(bom, snapshot, lands):
     feeders = ["/".join(row["refs"]) for code, row in bom.items()
                if parts[code]["tier"] == "Extended" and parts[code]["process"] == SMT]
     prices = [estimate(bom, parts, c, n) for n in QUANTITIES]
+    dates = Counter(snapshot.get("part_as_of", {}).get(k, snapshot["as_of"])[:10] for k in bom)
+    stamps = ", ".join(f"{n} on {day}" for day, n in sorted(dates.items()))
     lines = [
-        "# Rev E3 manufacturing estimate for JLCPCB assembly BOM 4", "",
+        "# Rev E4 manufacturing estimate for JLCPCB assembly BOM 5", "",
         f"Both estimates allow ${BARE_LOT:.2f} for five bare PCBs, pending a new quote. "
         "The prototype order populates two and leaves three bare. "
         "Each per-board figure includes its share of the entire order. "
@@ -152,12 +156,12 @@ def report(bom, snapshot, lands):
         lines.append(f"| {qty} | {5-qty} | {total:.2f} | **{money(total/qty):.2f}** |")
     lines += ["",
         "## Factory and component costs in USD", "",
-        f"Snapshot taken {snapshot['as_of']}. Checked {len(bom)} distinct codes for Economic PCBA. "
+        f"Checked {len(bom)} distinct codes for Economic PCBA, {stamps}. "
         "All met the stock threshold for both quantities. No X-ray or audit flags were set.", "",
         f"{c['Basic']} Basic, {c['Preferred']} Preferred Extended, {c['Extended']} Extended. "
         f"Each board has {c[SMT]} SMT parts and {c[WAVE]} through-hole parts. "
-        f"Per board there are {c['smt']} surface joints including 16 USB contacts, "
-        f"{c['manual']} through-hole component joints and {c['shell']} USB shell joints. "
+        f"Each board has {c['smt']} surface joints including 12 USB contact lands and four shell feet, "
+        f"plus {c['manual']} through-hole joints. "
         "The two unplated locator holes are excluded.", "",
         f"**{len(feeders)} feeder charges per order** at USD {FEEDER} each apply to "
         f"{', '.join(feeders)}. The {c['wave_ext']} Extended through-hole types incur no feeder fee.", "",

@@ -6,7 +6,7 @@
 #
 # Provided symlinks:
 #   /dev/picker-hand-pcb        -> Rev-B2 STM32G431 hand sensor PCB (USB CDC-ACM 0483:5740)
-#   /dev/picker-cam-io-<UID>   -> Rev E3 CH32X035G8R6 camera controller, one symlink per MCU
+#   /dev/picker-cam-io-<UID>   -> Rev E4 CH32X035G8R6 camera controller, one symlink per MCU
 #   /dev/picker-so101           -> SO-101 Follower arm Feetech STS3215 USB-UART adapter
 #   /dev/picker-so101-leader    -> SO-101 passive Leader arm Feetech USB-UART adapter (optional)
 #   /dev/picker-hand-servos     -> Amazing Hand Feetech SCS0009 USB-UART adapter
@@ -34,7 +34,7 @@ SUBSYSTEM=="tty", ATTRS{idVendor}=="2e8a", ATTRS{idProduct}=="000a", ATTRS{produ
 SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="fe0c", ATTRS{product}=="FSR Hand Sensor", \
   SYMLINK+="picker-hand-pcb", GROUP="dialout", MODE="0660", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"
 
-# Rev E3 CH32X035G8R6 camera application. Use the silicon ID even if the tty changes.
+# Rev E4 CH32X035G8R6 camera application. Use the silicon ID even if the tty changes.
 # USB updates also require hardware/cam_io/rev_e/update/98-picker-cam-isp.rules.
 SUBSYSTEM=="tty", KERNEL=="ttyACM*", ATTRS{idVendor}=="cafe", ATTRS{idProduct}=="4001", ATTRS{product}=="Picker Cam IO", \
   SYMLINK+="picker-cam-io-%s{serial}", GROUP="dialout", MODE="0660", TAG+="uaccess", ENV{ID_MM_DEVICE_IGNORE}="1"

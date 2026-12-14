@@ -32,12 +32,12 @@ class Checks(unittest.TestCase):
         fx = Decimal("0.87315")
         counts = quantities(self.bom, self.parts, self.lands)
         quote = estimate(self.bom, self.parts, counts, 2)["**Manufacturing total**"]
-        self.assertEqual(screen(quote, Decimal(0), fx)[2], Decimal("1.35"))
+        self.assertEqual(screen(quote, Decimal(0), fx)[2], Decimal("1.60"))
         goods = quote - Decimal("9.00")
         basis, tax, budget = screen(goods, Decimal("13.12"), fx)
-        self.assertEqual(round(basis, 2), Decimal("62.41"))
+        self.assertEqual(round(basis, 2), Decimal("62.19"))
         self.assertGreater(tax, 5)
-        self.assertEqual(budget, Decimal("10.35"))
+        self.assertEqual(budget, Decimal("10.60"))
         self.assertLessEqual(screen(goods, budget, fx)[0], 60)
         self.assertGreater(screen(goods, budget + Decimal(".01"), fx)[0], 60)
         self.assertGreater(screen(goods, Decimal("18"), fx)[1], 5)
@@ -48,18 +48,18 @@ class Checks(unittest.TestCase):
     def test_assembly_counts(self):
         audit(self.bom, self.parts, self.lands)
         n = quantities(self.bom, self.parts, self.lands)
-        self.assertEqual((n["smt"], n["manual"], n["shell"]), (319, 58, 4))
+        self.assertEqual((n["smt"], n["manual"]), (319, 58))
         self.assertEqual((n["SMT Assembly"], n["Wave Soldering"]), (120, 21))
         self.assertEqual((n["Basic"], n["Preferred"], n["Extended"]), (20, 3, 15))
-        usb = self.lands["C22464422"]
-        self.assertEqual(len(usb["drills"]), 4)
-        self.assertEqual(sum(p[0] == "EP" for p in usb["pads"]), 4)
+        usb = self.lands["C5187472"]
+        self.assertFalse(usb.get("drills"))
+        self.assertEqual(sum(p[0] == "0" for p in usb["pads"]), 4)
         total = estimate(self.bom, self.parts, n, 2)
         self.assertEqual(n["wave_ext"], 9)
         self.assertEqual(str(total["Extended SMT feeders"]), "18.54")
         for boards, smt, manual, nitrogen, lot, each in [
-            (2, "1.15", "2.06", "0.36", "67.36", "33.68"),
-            (5, "2.87", "5.15", "0.91", "101.58", "20.32"),
+            (2, "1.15", "1.93", "0.36", "67.11", "33.56"),
+            (5, "2.87", "4.81", "0.91", "100.50", "20.10"),
         ]:
             with self.subTest(boards=boards):
                 lines = estimate(self.bom, self.parts, n, boards)
@@ -75,18 +75,20 @@ class Checks(unittest.TestCase):
 
     def test_catalogue_estimates(self):
         # Exact sums, before rounding. Revisit these checks on a price refresh.
-        for n, expected, count in [(5, "52.7125", 742), (2, "23.8542", 329)]:
+        for n, expected, count in [(5, "51.9664", 743), (2, "23.7310", 332)]:
             parts = sum(part_cost(row, self.parts[k], n) for k, row in self.bom.items())
             self.assertEqual(parts, Decimal(expected))
             self.assertEqual(sum(purchase(self.parts[k], len(r["refs"]) * n)
                                  for k, r in self.bom.items()), count)
         for code, fitted, billed in [
+            ("C5187472", 2, 5), ("C5187472", 5, 6),
             ("C12891", 100, 100), ("C852635", 10, 20), ("C844262", 10, 12),
             ("C22395569", 2, 15), ("C178931", 2, 2), ("C7420376", 6, 10),
             ("C178931", 0, 0), ("C771743", 4, 4), ("C771743", 10, 10),
         ]:
             self.assertEqual(purchase(self.parts[code], fitted), billed)
         for code, two, five in [
+            ("C5187472", "0.3370", "0.4044"),
             ("C178931", "0.3282", "0.8205"), ("C771743", "1.7840", "3.5450"),
         ]:
             for qty, amount in [(2, two), (5, five)]:
@@ -103,7 +105,7 @@ class Checks(unittest.TestCase):
                 altered["C49118551"][k] = value
                 audit(self.bom, altered, self.lands)
 
-    def test_assembly_bom_3(self):
+    def test_supplier_pads(self):
         # Keep the supplier patterns, approved order codes and full MPNs paired.
         for code, mpn, refs, x, width, height in [
             ("C178931", "0251007.NRT1L", ["F1"], 6., 2., 2.),
@@ -116,8 +118,13 @@ class Checks(unittest.TestCase):
                 self.assertCountEqual(self.lands[code]["pads"], [
                     ["1", -x, 0., width, height], ["2", x, 0., width, height]])
 
-    def test_reject_power_substitutions(self):
+    def test_reject_substitutions(self):
+        altered = copy.deepcopy(self.bom)
+        altered["C5187472"]["footprint"] = "USB_C_GENERIC"
+        with self.assertRaisesRegex(ValueError, "J1: unreviewed"):
+            audit(altered, self.parts, self.lands)
         for ref, code in [
+            ("J1", "C5187472"),
             ("R31", "C844262"), ("R39", "C844262"), ("D8", "C22395569"),
             ("F1", "C178931"), ("K1", "C771743"), ("K2", "C771743"),
             ("U3", "C22445513"), ("U4", "C22445513"),
@@ -132,7 +139,7 @@ class Checks(unittest.TestCase):
 
     def test_factory_process_and_joints(self):
         for code, wrong, ref in [
-            ("C22464422", "Wave Soldering", "J1"),
+            ("C5187472", "Wave Soldering", "J1"),
             ("C178931", "SMT Assembly", "F1"), ("C771743", "SMT Assembly", "K1"),
         ]:
             with self.subTest(code=code), self.assertRaisesRegex(ValueError, ref):
@@ -140,9 +147,13 @@ class Checks(unittest.TestCase):
                 altered[code]["process"] = wrong
                 audit(self.bom, altered, self.lands)
         missing = copy.deepcopy(self.lands)
-        missing["C22464422"]["drills"].pop()
+        missing["C5187472"]["drills"] = [[12, .50, .50]]
         with self.assertRaisesRegex(ValueError, "drills"):
             audit(self.bom, self.parts, missing)
+        omitted = copy.deepcopy(self.lands)
+        omitted["C5187472"]["pads"].pop()
+        with self.assertRaisesRegex(ValueError, "shell feet"):
+            audit(self.bom, self.parts, omitted)
 
     def test_steipu_supplier_pin_mapping(self):
         # Local pin numbers are NO, coil low, COM, coil high, in that order.
@@ -205,7 +216,7 @@ class Checks(unittest.TestCase):
         function_checks(nets)
         for ref, pin, wrong in [
             ("J1", "A5", "CC2"), ("J1", "B5", "CC1"), ("J1", "A6", "USB_DM"),
-            ("J1", "B7", "USB_DP"), ("J1", "A1", "VBUS"), ("J1", "B9", "GND"),
+            ("J1", "B7", "USB_DP"), ("J1", "A1B12", "VBUS"), ("J1", "A4B9", "GND"),
             ("J1", "SH", "VBUS"), ("J1", "A8", "GND"), ("J1", "B8", "USB_DM"), ("R2", "1", "CC1"),
             ("J2", "3", "NC"), ("U3", "8", "GND"), ("U4", "4", "SS2"),
             ("C45", "1", "VIN"), ("C46", "2", "PAN7"), ("C47", "1", "PAN7"), ("C48", "2", "TILT7"),
@@ -223,19 +234,22 @@ class Checks(unittest.TestCase):
             with self.subTest(ref=ref, pin=pin), self.assertRaisesRegex(ValueError, ref):
                 function_checks({**nets, (ref, pin): wrong})
 
-    def test_hro_land_and_locator_geometry(self):
+    def test_shou_han_land_and_locator_geometry(self):
         origin = find(find(self.board, "setup"), "aux_axis_origin")[1:3]
         pose = read_cpl(BOM.with_name("cpl_jlcpcb.csv"))["J1"]
         def review(fp):
-            compare("J1", "C22464422", fp, self.lands["C22464422"], origin, pose)
+            compare("J1", "C5187472", fp, self.lands["C5187472"], origin, pose)
         review(self.fps["J1"])
         for pin, field, bad, message in [
             ("A5", "size", [.25, 1.15], "land"),
-            ("A6", "at", [-.25, -.86], "centre"),
+            ("A6", "at", [-.25, -2.30], "centre"),
             ("B6", "layers", ["F.Cu", "F.Mask"], "paste"),
-            ("SH", "drill", ["oval", 1.1, .6], "wrong drill"),
-            ("SH", "layers", ["*.Cu", "*.Mask", "F.Paste"], "paste"),
+            ("SH", "size", [1.60, 1.2], "land"),
+            ("SH", "layers", ["F.Cu", "F.Mask"], "paste"),
+            ("SH", "net", ["/VBUS"], "grounded"),
+            ("A4B9", "size", [.60, 1.10], "land"),
             ("", "drill", [.8], "locator"),
+            ("", "at", [-2.90, -1.24], "locator"),
         ]:
             with self.subTest(pin=pin), self.assertRaisesRegex(ValueError, message):
                 fp = copy.deepcopy(self.fps["J1"])
@@ -280,15 +294,15 @@ class Checks(unittest.TestCase):
     def test_pth_constraints(self):
         verify_holes(self.board)
         kinds = [pad[2] for fp in self.fps.values() for pad in findall(fp, "pad")]
-        self.assertEqual(kinds.count("thru_hole"), 62)
+        self.assertEqual(kinds.count("thru_hole"), 58)
         self.assertEqual(kinds.count("np_thru_hole"), 9)
-        self.assertEqual(len(list(findall(self.board, "via"))), 336)
-        for field, bad, message in [("size", [1.50, 1.10], "ring"),
-                                    ("drill", ["oval", 1.1, .60], "slot length"),
-                                    ("drill", ["oval", 1.2, .45], "slot width")]:
+        self.assertEqual(len(list(findall(self.board, "via"))), 342)
+        for field, bad, message in [("size", [1.20, 4.30], "ring"),
+                                    ("drill", ["oval", 1., 1.8], "slot length"),
+                                    ("drill", ["oval", .45, 3.5], "slot width")]:
             with self.subTest(case=message), self.assertRaisesRegex(ValueError, message):
-                fp = copy.deepcopy(self.fps["J1"])
-                pad = next(p for p in findall(fp, "pad") if p[1] == "SH")
+                fp = copy.deepcopy(self.fps["J2"])
+                pad = next(p for p in findall(fp, "pad") if p[1] == "1")
                 find(pad, field)[1:] = bad
                 verify_holes([self.board[0], find(self.board, "setup"), fp, *findall(self.board, "segment")])
         # A segment crossing a slot can miss both end caps.

@@ -2882,7 +2882,7 @@
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "J"
-			(at 0 26.67 0)
+			(at 0 21.59 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2892,7 +2892,7 @@
 			)
 		)
 		(property "Value" "USB_C_16P"
-			(at 0 24.511 0)
+			(at 0 19.431 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2936,8 +2936,8 @@
 		)
 		(symbol "USB_C_16P_0_1"
 			(rectangle
-				(start -7.62 22.86)
-				(end 7.62 -22.86)
+				(start -7.62 17.78)
+				(end 7.62 -17.78)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -2949,8 +2949,8 @@
 		)
 		(symbol "USB_C_16P_1_1"
 			(pin passive line
-				(at -12.7 20.32 0)
-				(length 5.08)
+				(at -15.24 15.24 0)
+				(length 7.62)
 				(name "GND"
 					(effects
 						(font
@@ -2958,7 +2958,7 @@
 						)
 					)
 				)
-				(number "A1"
+				(number "A1B12"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2967,8 +2967,8 @@
 				)
 			)
 			(pin passive line
-				(at -12.7 15.24 0)
-				(length 5.08)
+				(at -15.24 10.16 0)
+				(length 7.62)
 				(name "VBUS"
 					(effects
 						(font
@@ -2976,7 +2976,7 @@
 						)
 					)
 				)
-				(number "A4"
+				(number "A4B9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2985,8 +2985,8 @@
 				)
 			)
 			(pin passive line
-				(at -12.7 10.16 0)
-				(length 5.08)
+				(at -15.24 5.08 0)
+				(length 7.62)
 				(name "CC1"
 					(effects
 						(font
@@ -3003,8 +3003,8 @@
 				)
 			)
 			(pin passive line
-				(at -12.7 5.08 0)
-				(length 5.08)
+				(at -15.24 0 0)
+				(length 7.62)
 				(name "D+"
 					(effects
 						(font
@@ -3021,8 +3021,8 @@
 				)
 			)
 			(pin passive line
-				(at -12.7 0 0)
-				(length 5.08)
+				(at -15.24 -5.08 0)
+				(length 7.62)
 				(name "D−"
 					(effects
 						(font
@@ -3039,8 +3039,8 @@
 				)
 			)
 			(pin passive line
-				(at -12.7 -5.08 0)
-				(length 5.08)
+				(at -15.24 -10.16 0)
+				(length 7.62)
 				(name "SBU1"
 					(effects
 						(font
@@ -3057,44 +3057,8 @@
 				)
 			)
 			(pin passive line
-				(at -12.7 -10.16 0)
-				(length 5.08)
-				(name "VBUS"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "A9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -12.7 -15.24 0)
-				(length 5.08)
-				(name "GND"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "A12"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -12.7 -20.32 0)
-				(length 5.08)
+				(at -15.24 -15.24 0)
+				(length 7.62)
 				(name "SHELL"
 					(effects
 						(font
@@ -3111,8 +3075,8 @@
 				)
 			)
 			(pin passive line
-				(at 12.7 17.78 180)
-				(length 5.08)
+				(at 15.24 12.7 180)
+				(length 7.62)
 				(name "GND"
 					(effects
 						(font
@@ -3120,7 +3084,7 @@
 						)
 					)
 				)
-				(number "B1"
+				(number "B1A12"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -3129,8 +3093,8 @@
 				)
 			)
 			(pin passive line
-				(at 12.7 12.7 180)
-				(length 5.08)
+				(at 15.24 7.62 180)
+				(length 7.62)
 				(name "VBUS"
 					(effects
 						(font
@@ -3138,7 +3102,7 @@
 						)
 					)
 				)
-				(number "B4"
+				(number "B4A9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -3147,8 +3111,8 @@
 				)
 			)
 			(pin passive line
-				(at 12.7 7.62 180)
-				(length 5.08)
+				(at 15.24 2.54 180)
+				(length 7.62)
 				(name "CC2"
 					(effects
 						(font
@@ -3165,8 +3129,8 @@
 				)
 			)
 			(pin passive line
-				(at 12.7 2.54 180)
-				(length 5.08)
+				(at 15.24 -2.54 180)
+				(length 7.62)
 				(name "D+"
 					(effects
 						(font
@@ -3183,8 +3147,8 @@
 				)
 			)
 			(pin passive line
-				(at 12.7 -2.54 180)
-				(length 5.08)
+				(at 15.24 -7.62 180)
+				(length 7.62)
 				(name "D−"
 					(effects
 						(font
@@ -3201,8 +3165,8 @@
 				)
 			)
 			(pin passive line
-				(at 12.7 -7.62 180)
-				(length 5.08)
+				(at 15.24 -12.7 180)
+				(length 7.62)
 				(name "SBU2"
 					(effects
 						(font
@@ -3211,42 +3175,6 @@
 					)
 				)
 				(number "B8"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 12.7 -12.7 180)
-				(length 5.08)
-				(name "VBUS"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "B9"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at 12.7 -17.78 180)
-				(length 5.08)
-				(name "GND"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "B12"
 					(effects
 						(font
 							(size 1.27 1.27)

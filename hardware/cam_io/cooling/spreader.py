@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the optional insulated plate against the Rev E3 PCB in FreeCAD."""
+"""Check the optional insulated plate against the Rev E4 PCB in FreeCAD."""
 import argparse
 import csv
 import hashlib
@@ -21,7 +21,7 @@ PADS = {
     "U4 / L2": (65,21,90,41),
     "F1": (59,77,73,82),  # Between the axial fuse leads, clear of J2.
     "Q1 side": (57,54,63,68),
-    "U2": (18,10,28,19),  # Clear of the J1 shell land at (29.1, 7.75).
+    "U2": (18,10,28,19),  # Keep the pad on the U2 side of the USB area.
 }
 GAP = 4.0
 THICK = 2.0
@@ -45,7 +45,7 @@ def board_pads(design):
     sys.path.insert(0, str(design/'scripts'))
     from sexp import load, find, findall
     board = load(design/'cam_io.kicad_pcb')
-    validate(find(find(board,'title_block'),'rev')[1]=='E3','Expected the Rev E3 camera PCB')
+    validate(find(find(board,'title_block'),'rev')[1]=='E4','Expected the Rev E4 camera PCB')
     ox,oy = find(find(board,'setup'),'aux_axis_origin')[1:]
     lands, mounts = [], []
     for fp in findall(board,'footprint'):
@@ -117,8 +117,8 @@ def check(design):
     board,parts = models(design)
     lands = board_pads(design)
     pieces = hardware()
-    log = ['Camera controller Rev E3 | Optional insulated plate | Component-side coordinates, mm.',
-           'Pad C sits between the F1 leads. Pad E clears the J1 shell land.',
+    log = ['Camera controller Rev E4 | Optional insulated plate | Component-side coordinates, mm.',
+           'Pad C sits between the F1 leads. Pad E sits under U2.',
            f'{len(parts)} STEP components matched to the placement file. Four M3 hole positions verified.',
            'Plate 98 × 96 × 2, R2 corners, Ø3.4 bores. Insulating spacers Ø6 × 4 with Ø3.4 bores.']
     closest = min((GAP+obj.BoundBox.ZMin,r) for r,obj in parts.items())
@@ -183,9 +183,9 @@ def layout_svg():
     ink, teal, slate = '#102e3b', '#006a60', '#486372'
     lines = ['<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="954" '
              'viewBox="0 0 1380 954" font-family="DejaVu Sans,sans-serif">',
-             '<title>Rev E3 camera controller optional plate and insulating pad positions</title>',
+             '<title>Rev E4 camera controller optional plate and insulating pad positions</title>',
              '<desc>Component-side view in millimetres. The USB-C edge is at the bottom. '
-             'Pad C clears both fuse leads and pad E clears the USB-C shell.</desc>',
+             'Pad C clears both fuse leads and pad E sits below U2.</desc>',
              '<rect width="1380" height="954" fill="#f7faf9"/>']
     def label(x,y,s,n=18,col=ink,w=400,anc='start'):
         lines.append(f'<text x="{x}" y="{y}" font-size="{n}" font-weight="{w}" '
@@ -195,7 +195,7 @@ def layout_svg():
     def rect(x,y,a,b,fill,r=0,stroke='none'):
         lines.append(f'<rect x="{x}" y="{y}" width="{a}" height="{b}" rx="{r}" '
                      f'fill="{fill}" stroke="{stroke}" stroke-width="1.8"/>')
-    label(54,58,'Rev E3 camera controller  /  Optional plate',34,ink,700)
+    label(54,58,'Rev E4 camera controller  /  Optional plate',34,ink,700)
     label(1326,54,'MECHANICAL ACCESSORY    /    mm',17,teal,700,'end')
     rule(54,85,1326,85)
     def xy(x,y):

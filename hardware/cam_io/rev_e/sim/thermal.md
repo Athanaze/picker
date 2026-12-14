@@ -1,4 +1,4 @@
-# Rev E3 power budget and board heating
+# Rev E4 power budget and board heating
 
 **This is a bench prototype.** Two 3 A servo loads and two 0.5 A lights exceed the 5 A input rating even at nominal 12 V and assumed 95% efficiency. The 8 A regulator rating on each channel cannot establish the current available from the complete system. The actual servo stall current, duty cycle, wiring and plug temperatures still require measurement.
 
@@ -6,7 +6,7 @@ The fitted 21.3 kΩ and 2.00 kΩ dividers target 6.99 V at each feedback point. 
 
 <!-- begin figures -->
 
-KiCad 10.0.6, board SHA-256 `f09d4291324adbd3fa094bd0ee2570b5c486748c5b95fb36e7151584d78871d7`. The saved copper has 398 plated holes including vias.
+KiCad 10.0.6, board SHA-256 `b9c2a5461dfcbf1c2b5cec1ccfeba5896f666e5e1c8b32ff39cf7166b6155da2`. The saved copper has 400 plated holes including vias.
 
 ### Combined loads at 30 °C
 
@@ -91,10 +91,10 @@ The first three temperature columns are junction estimates. The last two give th
 
 | Each servo | Efficiency | °C at h = 5 | °C at h = 10 | °C at h = 20 | J2 pad °C | J5/J6 pad °C |
 |---:|---:|---:|---:|---:|---:|---:|
-| 2 A | 90% | **212.3** | **169.3** | 145.2 | **97.0** | **83.6** |
+| 2 A | 90% | **212.2** | **169.3** | 145.2 | **97.0** | **83.6** |
 | 2 A | 95% | 135.9 | 104.6 | 87.4 | 83.5 | 68.9 |
 | 2.5 A | 90% | **262.5** | **207.2** | **175.9** | **120.8** | **101.7** |
-| 2.5 A | 95% | **166.1** | 125.8 | 103.4 | **102.6** | **83.0** |
+| 2.5 A | 95% | **166.1** | 125.8 | 103.4 | **102.6** | **82.9** |
 
 ### Both servos at 3 A with the lights off
 
@@ -102,7 +102,7 @@ All temperatures are in °C. For the same total power, **ideal** ties the three 
 
 | Rail | Source V | Efficiency | h | Input A | Ideal Tj | Finite Tj | Fixed Tj | Jack | F1 | Header | X5R |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 6.99 V | 12.0 | 90% | 10 | 4.220 | **205.9** | **213.0** | **314.1** | **98.4** | 101.5 | **104.3** | **114.4** |
+| 6.99 V | 12.0 | 90% | 10 | 4.220 | **205.8** | **213.0** | **314.1** | **98.4** | 101.5 | **104.3** | **114.4** |
 | 6.99 V | 12.0 | 90% | 20 | 4.220 | **178.1** | **185.2** | **285.5** | 73.5 | 75.2 | 76.4 | **87.1** |
 | 6.99 V | 12.0 | 95% | 10 | 3.982 | 118.5 | 121.7 | **166.3** | 79.9 | 78.7 | **83.6** | 80.5 |
 | 6.99 V | 12.0 | 95% | 20 | 3.982 | 100.4 | 103.5 | 147.7 | 63.0 | 61.2 | 65.3 | 62.6 |
@@ -126,11 +126,11 @@ The coefficient *h* is in W/(m²·K). At 7.40 V with the adverse supply, refinin
 | Main / local grid in mm | Total copper loss | Channel | Jack to regulator | Feedback to header | Header ground vs MCU | AGND vs PGND |
 |---:|---:|---|---:|---:|---:|---:|
 | 0.125 / 0.075 | 237.7 mW | PAN7 | 25.68 mV | 5.15 mV | 1.47 mV | 0.314 mV |
-| 0.125 / 0.075 | 237.7 mW | TILT7 | 27.25 mV | 5.10 mV | 1.77 mV | 0.316 mV |
+| 0.125 / 0.075 | 237.7 mW | TILT7 | 27.25 mV | 5.10 mV | 1.76 mV | 0.315 mV |
 | 0.100 / 0.060 | 240.8 mW | PAN7 | 25.71 mV | 5.12 mV | 1.46 mV | 0.308 mV |
-| 0.100 / 0.060 | 240.8 mW | TILT7 | 27.24 mV | 5.10 mV | 1.76 mV | 0.310 mV |
-| 0.075 / 0.050 | 238.6 mW | PAN7 | 25.82 mV | 5.11 mV | 1.48 mV | 0.298 mV |
-| 0.075 / 0.050 | 238.6 mW | TILT7 | 27.18 mV | 5.09 mV | 1.78 mV | 0.298 mV |
+| 0.100 / 0.060 | 240.8 mW | TILT7 | 27.24 mV | 5.10 mV | 1.75 mV | 0.310 mV |
+| 0.075 / 0.050 | 238.6 mW | PAN7 | 25.82 mV | 5.11 mV | 1.47 mV | 0.298 mV |
+| 0.075 / 0.050 | 238.6 mW | TILT7 | 27.18 mV | 5.09 mV | 1.77 mV | 0.298 mV |
 
 <!-- end figures -->
 

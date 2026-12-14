@@ -1,28 +1,28 @@
-Cam IO E3  |  Independent artwork audit
+Cam IO E4  |  Independent artwork audit
 Order kit   Gerbers.zip, BOM.csv, CPL.csv. Factory references kept separately.
 Fabrication ZIP   10 Gerbers + 2 drill files. Assembly   BOM + CPL CSV.
 Board  98 x 96 mm   |   datum lower left   |   0.10 mm outline stroke
-398 plated positions including 7 slots and 336 vias. 9 non-plated holes.
-Minimum drill wall gaps (mm)   NPTH–NPTH 3.2092, NPTH–PTH 4.7128, NPTH–slot 1.8427, NPTH–via 1.3300, PTH–PTH 1.2400, PTH–slot 3.7720, PTH–via 0.8350, slot–slot 3.1031, slot–via 0.9490, via–via 0.5425.
-336 plugged Ø0.300 mm vias covered on both sides. Minimum drill to mask opening F 0.3697 mm, B 0.5100 mm.
+400 plated positions including 3 slots and 342 vias. 9 non-plated holes.
+Minimum drill wall gaps (mm)   NPTH–NPTH 3.2092, NPTH–PTH 4.7128, NPTH–slot 33.1041, NPTH–via 1.8125, PTH–PTH 1.2400, PTH–slot 3.7720, PTH–via 0.8350, slot–slot 3.1031, slot–via 0.9533, via–via 0.5425.
+342 plugged Ø0.300 mm vias covered on both sides. Minimum drill to mask opening F 0.3697 mm, B 0.5100 mm.
 3 tooling holes verified at Ø1.152 mm NPTH with Ø1.448 mm front/back mask openings.
 319 SMT pad records on mask and paste.
 F legend minimum stroke 0.150 mm, minimum mask clearance 0.185 mm.
 B legend minimum stroke 0.150 mm, minimum mask clearance 0.270 mm.
-In1_Cu: 190 solid GND vias, 20 GND pads with 3–4 spokes. Minimum via / PTH drill to other copper 0.393 / 0.495 mm.
-In2_Cu: 190 solid GND vias, 20 GND pads with 3–4 spokes. Minimum via / PTH drill to other copper 0.393 / 0.495 mm.
-381 pad records on 90 nets including no-connects. Zero opens and zero shorts.
-HRO TYPE-C-31-D-06A • 16 paste lands, 4 stake slots without paste and 2 locators match. Both plug orientations checked.
-J1 shell • all four slots have 0.25 mm nominal annular copper and 0.35 mm thermal spokes on every layer.
+In1_Cu: 197 solid GND vias, 16 GND pads with 4 spokes. Minimum via / PTH drill to other copper 0.393 / 0.495 mm.
+In2_Cu: 197 solid GND vias, 16 GND pads with 4 spokes. Minimum via / PTH drill to other copper 0.393 / 0.495 mm.
+377 pad records on 90 nets including no-connects. Zero opens and zero shorts.
+SHOU HAN C5187472 • 16 contacts on 12 signal and power lands. Both plug orientations checked.
+J1 • all four SMT shell feet grounded. 16 matching copper, mask and paste positions. Two Ø0.70 mm unplated locators.
 D+ → PC17, D− → PC16, separate 5.1k CC returns, VBUS → U2, ESD, BOOT copper checked.
 Reconstructed from Gerbonara 1.6.3 copper contours, drilled voids and assumed conductive PTH barrels.
 KiCad pad and via centres label the resulting islands. This checks plot geometry, not plating or assembly quality.
-f09d4291324adbd3fa094bd0ee2570b5c486748c5b95fb36e7151584d78871d7 cam_io.kicad_pcb
-dee84a3d9a1c5765f7d041353d7cea9199b6cb3bd85a160acdcc21669d035f50 bom_jlcpcb.csv
-093a3b24e79b49da2c61fc9e8d1722d25821ae1c0c544a8a73dfdd243c4458be cpl_jlcpcb.csv
-7fa5a2142a7f8fc5df3f3832485a91eea574babac34bc32a6931d77a4d9ebd8b PCB-remarks.txt
-95fa93bdfdb6ad017235254b34e8bc52ddb2e48ac8e3e2a9527598ad36450f7b PCBA-remarks.txt
-731a6dae371e9e494ac89aa52e9985672c850dafafc9937524c46d5d2aca3b06 plugged-vias.png
-f609bff4c612f2f386a0967509fc77e8dc3d8102085c4378b4abbdc9b0bf4a5e START-HERE.txt
-767eb8ef3a4d5497ffb093d27dc28deab33aa2db53b0403100a174385facb283 cam_io_E3_gerbers.zip
-455bb085e61c89db8a2295070e28067a6789b63e7024ccbb775c3364bfd6c30b Rev-E3-BOM4-UNPACK-FIRST.zip
+b9c2a5461dfcbf1c2b5cec1ccfeba5896f666e5e1c8b32ff39cf7166b6155da2 cam_io.kicad_pcb
+4f969b5c466044ea81f3c08d704d53b439a9476c41b1a45a32284ecc09391ba5 bom_jlcpcb.csv
+9d3f1ba11b9685ccacea8ade2db566a659aa52ef3a27af552071e1f4312fad5b cpl_jlcpcb.csv
+eb56d64810e8bd5e63f2b6526ba224c89bd83f1a08da9526fb4627b0f7eceda7 PCB-remarks.txt
+80d08b6c99cfd0b552ff274451d761a23d416d5f89795c1a1d7178945a3a23eb PCBA-remarks.txt
+2e7ab78d863bd94b014fcc334d35f05b31be2ee33bfba0e13f1ee324b9473d0f plugged-vias.png
+664639db6282c21a595efc6b15a21fc5602ba42a39f76c425793f4d478a3f022 START-HERE.txt
+27ad92d48d3460acd21b48cefe08d57a19ba6f6cc32b6adfc8d3af08d3836f66 cam_io_E4_gerbers.zip
+5cef020d33e4f49bd031c3660ace54bebda3d0afd690193bee6bbce8deb30db2 Rev-E4-BOM5-UNPACK-FIRST.zip

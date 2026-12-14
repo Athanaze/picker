@@ -1,14 +1,14 @@
-KiCad STEP • nominal component envelopes. Units mm.
+Rev E4 KiCad STEP • nominal component envelopes. Units mm.
 Board BoundBox (-1.55431e-15, -1.55431e-15, 0, 98, 96, 1.5162)
-Assembly BoundBox (-1.55431e-15, -1.55431e-15, -1.9988, 98, 96, 20.8912)
-141 component envelopes checked against 2.50 mm body-to-edge clearance.
+Assembly BoundBox (-1.55431e-15, -0.84, -1.9988, 98, 96, 20.8912)
+140 component envelopes checked against 2.50 mm body-to-edge clearance.
 Minimum clearance 2.690 mm at J14.
-J1 inset 3.300 mm.
 J2 inset 4.080 mm.
 J3 inset 6.850 mm.
 J4 inset 6.850 mm.
-J1 vertical 14 × 9 mm overmould clears from 6.81 mm above PCB.
-J1 nominal four shell stakes and two locators seat in the PCB.
+J1 projects 0.840 mm at the lower edge. Confirm panel clearance and assembly with the factory.
+J1 two Ø0.50 mm posts enter Ø0.70 mm NPTH. Minimum nominal radial clearance 0.100 mm.
+J1 horizontal 8.25 × 2.40 × 6.65 mm plug shell and assumed 14 × 9 × 25 mm grip clear.
 SW1 vertical Ø4 mm tool clears the assumed J1 grip.
 J5–J14 ten straight 4.2 × 9.0 mm housings clear neighbours. Verify mating contacts separately.
 F1   2 leads, nominal minimum drill wall clearance 0.280 mm.

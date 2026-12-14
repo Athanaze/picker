@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1380" height="954" viewBox="0 0 1380 954" font-family="DejaVu Sans,sans-serif">
-<title>Rev E3 camera controller optional plate and insulating pad positions</title>
-<desc>Component-side view in millimetres. The USB-C edge is at the bottom. Pad C clears both fuse leads and pad E clears the USB-C shell.</desc>
+<title>Rev E4 camera controller optional plate and insulating pad positions</title>
+<desc>Component-side view in millimetres. The USB-C edge is at the bottom. Pad C clears both fuse leads and pad E sits below U2.</desc>
 <rect width="1380" height="954" fill="#f7faf9"/>
-<text x="54" y="58" font-size="34" font-weight="700" text-anchor="start" fill="#102e3b">Rev E3 camera controller  /  Optional plate</text>
+<text x="54" y="58" font-size="34" font-weight="700" text-anchor="start" fill="#102e3b">Rev E4 camera controller  /  Optional plate</text>
 <text x="1326" y="54" font-size="17" font-weight="700" text-anchor="end" fill="#006a60">MECHANICAL ACCESSORY    /    mm</text>
 <path stroke="#70939b" stroke-width="1.5" d="M54 85 L1326 85"/>
 <rect x="88" y="162" width="686" height="672" rx="14.0" fill="#d7e3e7" stroke="#102e3b" stroke-width="1.8"/>

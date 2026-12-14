@@ -1,4 +1,4 @@
-# Rev E3 manufacturing estimate for JLCPCB assembly BOM 4
+# Rev E4 manufacturing estimate for JLCPCB assembly BOM 5
 
 Both estimates allow $8.00 for five bare PCBs, pending a new quote. The prototype order populates two and leaves three bare. Each per-board figure includes its share of the entire order. Freight, taxes, discounts and unquoted services are excluded.
 
@@ -6,14 +6,14 @@ Both estimates allow $8.00 for five bare PCBs, pending a new quote. The prototyp
 
 | Assembled | Bare spares | Estimated lot | Per assembled board |
 |---:|---:|---:|---:|
-| 2 | 3 | 67.36 | **33.68** |
-| 5 | 0 | 101.58 | **20.32** |
+| 2 | 3 | 67.11 | **33.56** |
+| 5 | 0 | 100.50 | **20.10** |
 
 ## Factory and component costs in USD
 
-Snapshot taken 2026-12-13T13:51:17+00:00. Checked 38 distinct codes for Economic PCBA. All met the stock threshold for both quantities. No X-ray or audit flags were set.
+Checked 38 distinct codes for Economic PCBA, 37 on 2026-12-13, 1 on 2026-12-14. All met the stock threshold for both quantities. No X-ray or audit flags were set.
 
-20 Basic, 3 Preferred Extended, 15 Extended. Each board has 120 SMT parts and 21 through-hole parts. Per board there are 319 surface joints including 16 USB contacts, 58 through-hole component joints and 4 USB shell joints. The two unplated locator holes are excluded.
+20 Basic, 3 Preferred Extended, 15 Extended. Each board has 120 SMT parts and 21 through-hole parts. Each board has 319 surface joints including 12 USB contact lands and four shell feet, plus 58 through-hole joints. The two unplated locator holes are excluded.
 
 **6 feeder charges per order** at USD 3.09 each apply to U1, J1, U3/U4, L1/L2, R30/R38, R31/R39. The 9 Extended through-hole types incur no feeder fee.
 
@@ -21,18 +21,18 @@ Assembly fees scale with the fitted joint counts and the number of boards assemb
 
 | Item | 2 assembled · estimate | 5 assembled · estimate |
 |---|---:|---:|
-| Parts including allowances | 23.85 | 52.71 |
+| Parts including allowances | 23.73 | 51.97 |
 | Extended SMT feeders | 18.54 | 18.54 |
 | Setup | 8.24 | 8.24 |
 | Stencil | 1.55 | 1.55 |
 | Hand-soldering labor | 3.61 | 3.61 |
 | SMT assembly | 1.15 | 2.87 |
-| Manual assembly | 2.06 | 5.15 |
+| Manual assembly | 1.93 | 4.81 |
 | Nitrogen reflow | 0.36 | 0.91 |
-| **Assembly and parts** | 59.36 | 93.58 |
+| **Assembly and parts** | 59.11 | 92.50 |
 | Fabrication of five PCBs | 8.00 | 8.00 |
-| **Manufacturing total** | 67.36 | 101.58 |
-| **Per assembled board** | 33.68 | 20.32 |
+| **Manufacturing total** | 67.11 | 100.50 |
+| **Per assembled board** | 33.56 | 20.10 |
 
 ## Cost by component for two assemblies
 
@@ -44,7 +44,7 @@ USD per batch, sorted by cost for two assemblies. Each total includes the feeder
 | [FXL1050-4R7-M](https://jlcpcb.com/partdetail/6172037-FXL1050_4R7M/C5359261) | L1, L2 | 1.3484 | 3.09 | 4.4384 | 6.4610 |
 | [CH32X035G8R6](https://jlcpcb.com/partdetail/WCH_Jiangsu_Qin_Heng-CH32X035G8R6/C49118551) | U1 | 1.0816 | 3.09 | 4.1716 | 5.7940 |
 | [RT0402BRD0721K3L](https://jlcpcb.com/partdetail/YAGEO-RT0402BRD0721K3L/C852635) | R30, R38 | 0.4980 | 3.09 | 3.5880 | 3.5880 |
-| [TYPE-C-31-D-06A](https://jlcpcb.com/partdetail/24156551-TYPE_C_31_D06A/C22464422) | J1 | 0.4602 | 3.09 | 3.5502 | 4.2405 |
+| [TYPE-C 16P QTWT](https://jlcpcb.com/partdetail/SHOUHAN-TYPE_C_16PQTWT/C5187472) | J1 | 0.3370 | 3.09 | 3.4270 | 3.4944 |
 | [TNPW04022K00BEED](https://jlcpcb.com/partdetail/VishayIntertech-TNPW04022K00BEED/C844262) | R31, R39 | 0.2766 | 3.09 | 3.3666 | 3.6432 |
 | [CL31A226KAHNNNE](https://jlcpcb.com/partdetail/13537-CL31A226KAHNNNE/C12891) | C22, C23, C25, C26, C27, C37, C38, C39, C45, C46, C30, C31, C33, C34, C35, C41, C42, C43, C47, C48 | 2.9480 | 0.00 | 2.9480 | 7.3700 |
 | [G3F-12MV3](https://jlcpcb.com/partdetail/STEIPU-G3F12MV3/C771743) | K1, K2 | 1.7840 | 0.00 | 1.7840 | 3.5450 |
@@ -78,7 +78,7 @@ USD per batch, sorted by cost for two assemblies. Each total includes the feeder
 | [0402WGF3301TCE](https://jlcpcb.com/partdetail/26633-0402WGF3301TCE/C25890) | R36, R44 | 0.0048 | 0.00 | 0.0048 | 0.0120 |
 | [0402WGF4700TCE](https://jlcpcb.com/partdetail/25860-0402WGF4700TCE/C25117) | R22, R24 | 0.0036 | 0.00 | 0.0036 | 0.0090 |
 | [0402WGF5101TCE](https://jlcpcb.com/partdetail/26648-0402WGF5101TCE/C25905) | R1, R2 | 0.0032 | 0.00 | 0.0032 | 0.0080 |
-| **Subtotal** | | | | **42.3942** | **71.2525** |
+| **Subtotal** | | | | **42.2710** | **70.5064** |
 
 ## Component details
 
@@ -90,7 +90,7 @@ Quantities in the last two columns include allowances for minimums and loss. Cli
 | [C5359261](https://jlcpcb.com/partdetail/6172037-FXL1050_4R7M/C5359261) | `FXL1050-4R7-M` | Extended | SMT | 2 | 2,612 | 0.3371 | 4 | 10 |
 | [C49118551](https://jlcpcb.com/partdetail/WCH_Jiangsu_Qin_Heng-CH32X035G8R6/C49118551) | `CH32X035G8R6` | Extended | SMT | 1 | 974 | 0.5408 | 2 | 5 |
 | [C852635](https://jlcpcb.com/partdetail/YAGEO-RT0402BRD0721K3L/C852635) | `RT0402BRD0721K3L` | Extended | SMT | 2 | 4,692 | 0.0249 | 20 | 20 |
-| [C22464422](https://jlcpcb.com/partdetail/24156551-TYPE_C_31_D06A/C22464422) | `TYPE-C-31-D-06A` | Extended | SMT | 1 | 113 | 0.2301 | 2 | 5 |
+| [C5187472](https://jlcpcb.com/partdetail/SHOUHAN-TYPE_C_16PQTWT/C5187472) | `TYPE-C 16P QTWT` | Extended | SMT | 1 | 168,100 | 0.0674 | 5 | 6 |
 | [C844262](https://jlcpcb.com/partdetail/VishayIntertech-TNPW04022K00BEED/C844262) | `TNPW04022K00BEED` | Extended | SMT | 2 | 11,379 | 0.0461 | 6 | 12 |
 | [C12891](https://jlcpcb.com/partdetail/13537-CL31A226KAHNNNE/C12891) | `CL31A226KAHNNNE` | Basic | SMT | 20 | 2,629,254 | 0.0737 | 40 | 100 |
 | [C771743](https://jlcpcb.com/partdetail/STEIPU-G3F12MV3/C771743) | `G3F-12MV3` | Extended | Wave | 2 | 452 | 0.4460 | 4 | 10 |

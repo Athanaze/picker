@@ -1,4 +1,4 @@
-"""Render Rev E3 plugging instructions from the archived KiCad Excellon files."""
+"""Render Rev E4 plugging instructions from the archived KiCad Excellon files."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -7,7 +7,7 @@ from zipfile import ZipFile
 
 HERE = Path(__file__).resolve().parent
 PRODUCTION = HERE.parent / 'design' / 'production'
-ZIP = PRODUCTION / 'cam_io_E3_gerbers.zip'
+ZIP = PRODUCTION / 'cam_io_E4_gerbers.zip'
 OUTPUT = HERE / 'plugged-vias.svg'
 
 
@@ -47,17 +47,20 @@ def render(*, check_audit=True):
     digest = hashlib.sha256(ZIP.read_bytes()).hexdigest()
     if check_audit:
         audit = (PRODUCTION / 'artwork-audit.txt').read_text()
-        if f'{digest} {ZIP.name}' not in audit or '336 plugged Ø0.300 mm vias' not in audit:
-            raise ValueError('Rebuild and audit the Rev E3 fabrication archive first')
+        if f'{digest} {ZIP.name}' not in audit or '342 plugged Ø0.300 mm vias' not in audit:
+            raise ValueError('Rebuild and audit the Rev E4 fabrication archive first')
     with ZipFile(ZIP) as archive:
         holes = [h for name in ('PTH', 'NPTH')
                  for h in drills(archive.read(f'cam_io-{name}.drl'), name == 'PTH')]
     round_pth = sum(g == 'pth' and len(xy) == 2 for g, _, xy in holes)
     slots = sum(g == 'pth' and len(xy) == 4 for g, _, xy in holes)
-    if (len(set(holes)) != 407 or len(holes) != 407 or
-            [sum(h[0] == g for h in holes) for g in ('via', 'pth', 'npth')] != [336, 62, 9] or
-            (round_pth, slots) != (55, 7)):
-        raise ValueError('Hole count changed. Review Rev E3 map and instructions.')
+    if (len(set(holes)) != 409 or len(holes) != 409 or
+            [sum(h[0] == g for h in holes) for g in ('via', 'pth', 'npth')] != [342, 58, 9] or
+            (round_pth, slots) != (55, 3)):
+        raise ValueError('Hole count changed. Review Rev E4 map and instructions.')
+    locators = sorted(xy for group, size, xy in holes if group == 'npth' and size == .70)
+    if locators != [(28.61, 5.44), (34.39, 5.44)]:
+        raise ValueError('Check the J1 locator drills and inset.')
     # Coordinates in mm, origin at lower left. The same geometry is reused in the inset.
     marks = []
     for group, size, (x, y, *end) in holes:
@@ -69,8 +72,8 @@ def render(*, check_audit=True):
             color = '#234266' if group == 'pth' else '#acbac7'
             marks.append(f'<circle cx="{x:g}" cy="{y:g}" r="{size/2:g}" fill="{color}"/>')
     return f"""<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1536" height="1272" viewBox="0 0 1536 1272">
-<title>Cam IO Rev E3 • Solder mask plugging map</title>
-<desc>Top view. Plug the 336 red vias of 0.300 mm drill diameter only. All 62 plated component holes and slots and 9 unplated holes must stay open.</desc>
+<title>Cam IO Rev E4 • Solder mask plugging map</title>
+<desc>Top view. Plug the 342 red vias of 0.300 mm drill diameter only. All 58 plated component holes and slots and 9 unplated holes must stay open.</desc>
 <defs>
 <g id="drills">
 {chr(10).join(marks)}
@@ -81,7 +84,7 @@ def render(*, check_audit=True):
 <g font-family="DejaVu Sans, sans-serif" fill="#132d48">
 <rect width="1536" height="136" fill="#132d48"/>
 <text x="52" y="65" font-size="46" font-weight="bold" fill="white">Via plugging map</text>
-<text x="54" y="108" font-size="23" fill="#d4e3f1">Cam IO   /   Rev E3   /   Component side   /   98 × 96 mm</text>
+<text x="54" y="108" font-size="23" fill="#d4e3f1">Cam IO   /   Rev E4   /   Component side   /   98 × 96 mm</text>
 <text x="1482" y="79" font-size="26" fill="white" text-anchor="end">Fabrication reference only</text>
 <text x="546" y="179" font-size="20" text-anchor="middle">J2   •   12 V input edge</text>
 <g transform="translate(56 1160) scale(10 -10)">
@@ -93,19 +96,19 @@ def render(*, check_audit=True):
 <path d="M1070 200V1160" stroke="#ced8e1" stroke-width="2"/>
 <g font-size="22">
 <circle cx="1118" cy="224" r="10" fill="#b42318" stroke="#f45137" stroke-width="5"/>
-<text x="1145" y="233" fill="#b42318" font-size="27" font-weight="bold">Plug 336 vias</text>
+<text x="1145" y="233" fill="#b42318" font-size="27" font-weight="bold">Plug 342 vias</text>
 <text x="1104" y="276">Ø0.300 mm drill only</text>
 <text x="1104" y="310">Fill with solder mask ink.</text>
 <text x="1104" y="344">Cover both faces.</text>
 <path d="M1102 382H1498" stroke="#ced8e1" stroke-width="2"/>
 <circle cx="1118" cy="430" r="11" fill="#234266"/>
-<text x="1145" y="439" font-size="25" font-weight="bold">Keep 62 PTH open</text>
+<text x="1145" y="439" font-size="25" font-weight="bold">Keep 58 PTH open</text>
 <text x="1104" y="483">{round_pth} round holes</text>
-<text x="1104" y="517">{slots} slots, including 4 at J1</text>
+<text x="1104" y="517">{slots} slots at J2</text>
 <circle cx="1118" cy="582" r="11" fill="#acbac7"/>
 <text x="1145" y="591" font-size="25" font-weight="bold">Keep 9 NPTH open</text>
 <text x="1104" y="633">Mounting, tooling and</text>
-<text x="1104" y="667">USB locator holes</text>
+<text x="1104" y="667">Ø0.70 mm USB locator holes</text>
 <text x="1104" y="745" font-weight="bold">J1   /   Top view, enlarged</text>
 <g clip-path="url(#detail)">
 <rect x="1102" y="765" width="396" height="288" fill="#f4f7fa"/>
@@ -130,4 +133,4 @@ if __name__ == '__main__':
         OUTPUT.write_text(image, encoding='utf-8')
     elif image != OUTPUT.read_text(encoding='utf-8'):
         raise SystemExit('Stale map. Review artwork, then run via_map.py --write.')
-    print('Verified 336 vias, 62 component holes including 7 slots and 9 NPTH.')
+    print('Verified 342 vias, 58 component holes including 3 slots and 9 NPTH.')

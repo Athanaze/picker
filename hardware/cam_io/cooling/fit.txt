@@ -1,17 +1,17 @@
-Camera controller Rev E3 | Optional insulated plate | Component-side coordinates, mm.
-Pad C sits between the F1 leads. Pad E clears the J1 shell land.
+Camera controller Rev E4 | Optional insulated plate | Component-side coordinates, mm.
+Pad C sits between the F1 leads. Pad E sits under U2.
 141 STEP components matched to the placement file. Four M3 hole positions verified.
 Plate 98 × 96 × 2, R2 corners, Ø3.4 bores. Insulating spacers Ø6 × 4 with Ø3.4 bores.
 Plate clearance to lowest modeled lead 2.001 at F2.
-58 below-board solids and 71 hole/pad boxes screened in XY.
+58 below-board solids and 67 hole/pad boxes screened in XY.
 Pad A (U3 / L1) installed 25 × 20 at (65,55), nearest lead F1 2.180, nearest land/hole F1.2 1.500.
 Pad B (U4 / L2) installed 25 × 20 at (65,21), nearest lead J6 3.170, nearest land/hole J6.1 2.650.
 Pad C (F1) installed 14 × 5 at (59,77), nearest lead F1 2.880, nearest land/hole J2.1 2.150.
 Pad D (Q1 side) installed 6 × 14 at (57,54), nearest lead Q1 3.400, nearest land/hole Q1.1 2.400.
-Pad E (U2) installed 10 × 9 at (18,10), nearest lead J13 13.180, nearest land/hole J1.SH 1.718.
+Pad E (U2) installed 10 × 9 at (18,10), nearest lead J13 13.180, nearest land/hole J1. 4.218.
 1465 pair checks. No intersections above 0.00001 mm³.
 Installed pad footprint 1244 mm². Each 10 kPa pressure adds 12.44 N total.
 Nominal dimensions only. Inspect actual leads, solder, insulation, compression, bulge and board deflection.
-f09d4291324adbd3fa094bd0ee2570b5c486748c5b95fb36e7151584d78871d7  cam_io.kicad_pcb
-ae2e2ce97e1f4276e24117e974ce36e1d006372b1b0f0f9f1147b3a3227d8c36  production/cam_io.step
-093a3b24e79b49da2c61fc9e8d1722d25821ae1c0c544a8a73dfdd243c4458be  production/cpl_jlcpcb.csv
+b9c2a5461dfcbf1c2b5cec1ccfeba5896f666e5e1c8b32ff39cf7166b6155da2  cam_io.kicad_pcb
+d234d6d0589250ce6f9c72c7ef3752a1ec7f0ffc2d0dc152b963f1556c78c482  production/cam_io.step
+9d3f1ba11b9685ccacea8ade2db566a659aa52ef3a27af552071e1f4312fad5b  production/cpl_jlcpcb.csv

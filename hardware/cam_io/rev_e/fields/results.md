@@ -1,12 +1,10 @@
-# Rev E3 USB field results
+# Rev E4 USB field results
 
-KiCad 10.0.6 extracted `cam_io.kicad_pcb` with SHA-256 `f09d4291324adbd3fa094bd0ee2570b5c486748c5b95fb36e7151584d78871d7`. Saved zone fills used.
+KiCad 10.0.6 extracted `cam_io.kicad_pcb` with SHA-256 `b9c2a5461dfcbf1c2b5cec1ccfeba5896f666e5e1c8b32ff39cf7166b6155da2`. Saved zone fills used.
 
-The longest parallel F.Cu overlap runs **4.000 mm** from (116.500, 136.050) to (116.500, 132.050) mm. D+ / D− widths are 0.235 / 0.235 mm with a 0.165 mm edge gap. In1.Cu ground underlies 95.52% of the plan area of the front USB tracks, including branches.
+The longest parallel F.Cu overlap runs **4.000 mm** from (116.500, 136.050) to (116.500, 132.050) mm. D+ / D− widths are 0.235 / 0.235 mm with a 0.165 mm edge gap. In1.Cu ground underlies 100.00% of the plan area of the front USB tracks, including branches.
 
-Uncovered trace area 0.3398 mm² lies inside the box (116.000, 136.174) to (117.310, 141.490) mm.
-
-In2.Cu ground covers 60.03% of the rear USB trace area in projection. The rear branch and its via transitions are outside the cross-section solve.
+All four USB data contacts route to U1 on F.Cu. There are no signal vias or rear data tracks. The 12 front contact lands and four grounded shell feet follow the C5187472 pin order.
 
 **89.4 Ω mean on the longest overlap** across 7 regular sections of 9 attempted. The representative section at 0.800 mm gives 88.94 Ω on the fine mesh, 5.72 ps/mm and an estimated 22.9 ps one-way delay over this overlap if it were uniform. See [method and limits](README.md).
 
@@ -22,26 +20,27 @@ The solver skips stations crossing a pad or a tee. Shorter necks can have differ
 | 3.600 | (116.500, 132.000) | 0.270/0.270 | 0.230 | 9/9 | 90.0 |
 | 3.263 | (116.500, 128.333) | 0.270/0.270 | 0.365 | 5/9 | 97.0–101.8 |
 | 1.638 | (116.500, 125.070) | 0.180/0.270 | 0.410 | 0/9 | Junction |
-| 0.636 | (116.525, 137.725) | 0.180/0.180 | 0.456 | 1/9 | 123.9 |
-| 0.585 | (116.500, 138.535) | 0.180/0.180 | 0.320 | 2/9 | 117.0–117.1 |
+| 0.830 | (117.000, 138.490) | 0.180/0.180 | 0.320 | 0/9 | Junction |
 
 ## Plug orientation and route lengths
 
-The shortest centre-line routes from J1 to U1 include the full board thickness at each layer change. The count of barrels on a route excludes branches that touch the route without changing layers. The delay per millimetre from the representative section gives only a scale for skew.
+The shorting traces between duplicate receptacle contacts measure **2.971 mm from A6 to B6** and **2.971 mm from A7 to B7**. Both are within the [3.5 mm guidance](README.md#plug-orientation-and-timing).
 
-| J1 to U1 | Front (mm) | Rear (mm) | Via barrels | Total (mm) |
-| --- | ---: | ---: | ---: | ---: |
-| A6 to pin 3 | 13.741 | 0.000 | 0 | 13.741 |
-| A7 to pin 2 | 13.035 | 1.445 | 2 | 17.680 |
-| B6 to pin 3 | 15.679 | 0.000 | 0 | 15.679 |
-| B7 to pin 2 | 12.921 | 5.767 | 2 | 21.887 |
+Lengths follow the shortest track centre lines from each J1 pad centre to the U1 pad centre. The delay per millimetre from the representative section gives only a scale for skew.
+
+| J1 to U1 | Net | Length on F.Cu (mm) |
+| --- | --- | ---: |
+| A6 to pin 3 | D+ | 16.668 |
+| A7 to pin 2 | D− | 14.568 |
+| B6 to pin 3 | D+ | 13.696 |
+| B7 to pin 2 | D− | 13.696 |
 
 | J1 contacts | D+ (mm) | D− (mm) | Absolute difference (mm) | Estimated skew (ps) |
 | --- | ---: | ---: | ---: | ---: |
-| A6 / A7 | 13.741 | 17.680 | 3.939 | 22.5 |
-| B6 / B7 | 15.679 | 21.887 | 6.209 | 35.5 |
+| A6 / A7 | 16.668 | 14.568 | 2.100 | 12.0 |
+| B6 / B7 | 13.696 | 13.696 | 0.000 | 0.0 |
 
-One 12 Mbit/s bit lasts 83.33 ns. The larger skew estimate, 35.5 ps, is 0.043% of that time. This comparison gives scale only. Edge speed, reflections, via transitions, solder joints and actual cable propagation require separate checks.
+One 12 Mbit/s bit lasts 83.33 ns. The larger skew estimate, 12.0 ps, is 0.014% of that time. This comparison gives scale only. Edge speed, reflections, solder joints and actual cable propagation require separate checks.
 
 The PCB pad-net check found independent 5.1 kΩ CC resistors, both plug orientations wired to the expected U1 and D1 pins, and SW1 connecting 3.3 V through R3 (4.7 kΩ) to PC17/D+. This verifies assignments and marked values. Check startup and the ROM loader on hardware.
 
@@ -55,7 +54,7 @@ The PCB pad-net check found independent 5.1 kΩ CC resistors, both plug orientat
 | 1.600 | 87.90 | 65.01 | 18.80 | 0.169 | 0.00% |
 | 2.000 | 90.84 | 63.20 | 19.04 | 0.177 | 2.87% |
 | 2.400 | 87.90 | 65.01 | 18.80 | 0.169 | 0.00% |
-| 2.800 | 90.27 | 63.56 | 19.01 | 0.176 | 4.23% |
+| 2.800 | 90.27 | 63.56 | 19.00 | 0.176 | 4.23% |
 
 ## Copper at the representative section
 
@@ -63,12 +62,11 @@ Coordinates are transverse distances from the pair midpoint, negative toward D+.
 
 | Layer | Net | Left (mm) | Right (mm) |
 | --- | --- | ---: | ---: |
-| F.Cu | +3V3 | -5.7409 | -5.3591 |
-| F.Cu | GND | -5.1180 | -0.4880 |
+| F.Cu | GND | -6.0000 | -0.4880 |
 | F.Cu | USB_DP | -0.3175 | -0.0825 |
 | F.Cu | USB_DM | 0.0825 | 0.3175 |
 | F.Cu | GND | 0.4880 | 6.0000 |
-| In1.Cu | GND | -5.4786 | 6.0000 |
+| In1.Cu | GND | -6.0000 | 6.0000 |
 
 ## Numerical checks
 
@@ -76,9 +74,9 @@ Parallel-plate relative error 7.1e-15. The vacuum coplanar strip benchmark gives
 
 | Edge step (µm) | Nodes | Zdiff (Ω) | Effective Dk |
 | ---: | ---: | ---: | ---: |
-| 20 | 15,900 | 87.677 | 2.9375 |
-| 10 | 26,445 | 88.460 | 2.9374 |
-| 5 | 43,320 | 88.944 | 2.9399 |
+| 20 | 12,500 | 87.677 | 2.9375 |
+| 10 | 19,803 | 88.460 | 2.9374 |
+| 5 | 31,464 | 88.944 | 2.9399 |
 
 ## Sensitivities on the 10 µm mesh
 
@@ -96,5 +94,5 @@ Parallel-plate relative error 7.1e-15. The vacuum coplanar strip benchmark gives
 | Signal width −30 µm | 97.37 | +8.91 |
 | Signal width +30 µm | 79.92 | -8.54 |
 | Other nets removed | 88.46 | +0.00 |
-| Outer boundary at 9 mm | 88.46 | -0.00 |
+| Outer boundary at 9 mm | 88.46 | -0.01 |
 | All top returns removed | 92.13 | +3.67 |

@@ -1,4 +1,4 @@
-"""Check the Rev E3 filter against KiCad, the assembly BOM and the passive ngspice deck."""
+"""Check the Rev E4 filter against KiCad, the assembly BOM and the passive ngspice deck."""
 import csv
 from dataclasses import replace
 import math
