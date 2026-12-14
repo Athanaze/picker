@@ -268,8 +268,11 @@ def inspect():
     copper = [unary_union(shapes(k)) for k in ('F_Cu', 'B_Cu')]
     edge = min(foil.distance(sector.boundary) for foil in copper)
     check(edge >= .299 and all(sector.contains(foil) for foil in copper), f'Copper to profile {edge:g} mm')
-    np_gap = min(h.distance(sheet) for h in holes.values() for sheet in copper)
-    check(np_gap >= .199, f'NPTH to copper {np_gap:g} mm')
+    # Use the exported drill centres and true radii. Approximating the drill by
+    # an inscribed polygon can hide a small violation after Excellon rounding.
+    np_gap = min(h.centroid.distance(sheet) - bare[ref][1] / 2
+                 for ref, h in holes.items() for sheet in copper)
+    check(np_gap >= .200, f'NPTH to copper {np_gap:g} mm')
     drill_windows = {k:p.buffer(d/2+(.148 if d == 1.152 else 0), quad_segs=96) for k,(p,d) in bare.items()}
     stencil = {k:area for k,(area,_) in lands.items() if not k.startswith('J')}
     rear = {k:area for k,(area,_) in lands.items() if k.startswith('J')}
@@ -371,7 +374,7 @@ def inspect():
     check(copper_gap >= .126, f'Copper spacing {copper_gap:.4f} mm')
     print('40 front SMT lands matched to mask and paste. Four rear wire pads with mask only.')
     print('Nine tented vias, two M3 clearance holes and three tooling holes.')
-    print(f'Minimum copper gaps in mm. Other net {copper_gap:.3f}, profile {edge:.3f}, NPTH {np_gap:.3f}.')
+    print(f'Minimum copper gaps in mm. Other net {copper_gap:.3f}, profile {edge:.3f}, NPTH {np_gap:.5f}.')
     print(f'Minimum drill gaps in mm. Bore to bore {hole_gap:.3f}, bore to profile {edge_bore:.3f}, '
           f'via bore to mask opening {via_gap:.3f}.')
     print('17 nets and five series strings. Zero opens, shorts or floating islands assuming conductive barrels.')

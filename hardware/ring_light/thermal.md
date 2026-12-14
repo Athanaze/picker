@@ -25,8 +25,8 @@ Each of five [branches per board](analyze.py) uses its calculated current. LED h
 
 ## Checks
 
-The 0.15 and 0.1 mm grids contain 186,718 and 420,052 nodes. Refinement changed the hottest LED pad by at most 0.25 °C, the hottest resistor pad by 0.46 °C and the peak sheet by 0.47 °C across the six cases. Results above use the finer grid. The largest relative solver residual was 9.4e-09. The largest relative difference between input and rejected heat was 9.1e-11. Both checks require errors below 10⁻⁶. These checks do not bound material or airflow uncertainty.
+The 0.15 and 0.1 mm grids contain 186,718 and 420,052 nodes. Refinement changed the hottest LED pad by at most 0.25 °C, the hottest resistor pad by 0.46 °C and the peak sheet by 0.47 °C across the six cases. Results above use the finer grid. The largest relative solver residual was 8.9e-09. The largest relative difference between input and rejected heat was 8.6e-11. Both checks require errors below 10⁻⁶. These checks do not bound material or airflow uncertainty.
 
 Run `uv run thermal.py` from the ring directory. The console shows front and rear coefficients, supply, three temperatures, board power, residual and heat error. Use `uv run thermal.py --write` to refresh the table after review.
 
-Gerber ZIP SHA-256 `57c89506e187a53d1c4ee09b5d7875597f855be4de68fcf8aad663ff0edc542e`
+Gerber ZIP SHA-256 `0bed9d2bd03d2549868cf56baa63ba8f59828484aed1711176bed945cd74f7ce`

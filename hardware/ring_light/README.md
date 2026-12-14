@@ -24,7 +24,7 @@ Use the three files in [fabrication](fabrication) together in one job. The uploa
 | [BOM.csv](fabrication/BOM.csv) | 15 × [C516132](https://jlcpcb.com/partdetail/C516132) and 5 × [C17887](https://jlcpcb.com/partdetail/18575-1206W4F3000T5E/C17887) |
 | [CPL.csv](fabrication/CPL.csv) | 20 top-side placements, mm from lower left, fractional angles |
 
-Choose **1.6 mm two-layer green FR-4**, 1 oz copper, lead-free HASL, white legend, tented vias and full electrical test. Both copper layers and plated vias are used. The four back pads take wires after delivery. They have no paste or component placements. There is no through-hole assembly.
+Choose **1.6 mm two-layer green FR-4**, 1 oz copper, lead-free HASL, white legend, tented vias and full electrical test. Both copper layers and plated vias are used. The [drill and copper check](verification.txt) measures 0.29986 mm minimum clearance at the mounting holes against [JLCPCB’s 0.20 mm minimum](https://jlcpcb.com/capabilities/pcb-capabilities). The four back pads take wires after delivery. They have no paste or component placements. There is no through-hole assembly.
 
 | Top · parts fitted by JLCPCB | Rear · wire pads at both ends |
 |---|---|

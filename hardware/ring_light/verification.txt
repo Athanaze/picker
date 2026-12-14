@@ -8,11 +8,11 @@ F legend stroke ≥ 0.150 mm, mask clearance 0.253 mm, profile clearance 2.145 m
 B legend stroke ≥ 0.160 mm, mask clearance 1.074 mm, profile clearance 1.860 mm.
 40 front SMT lands matched to mask and paste. Four rear wire pads with mask only.
 Nine tented vias, two M3 clearance holes and three tooling holes.
-Minimum copper gaps in mm. Other net 0.330, profile 0.300, NPTH 0.200.
+Minimum copper gaps in mm. Other net 0.330, profile 0.300, NPTH 0.29986.
 Minimum drill gaps in mm. Bore to bore 1.500, bore to profile 2.300, via bore to mask opening 1.173.
 17 nets and five series strings. Zero opens, shorts or floating islands assuming conductive barrels.
-3a10c36625c22075316720e35f163eecfeff16529bc0c1a71166732a366ee5ee ring.kicad_pcb
-57c89506e187a53d1c4ee09b5d7875597f855be4de68fcf8aad663ff0edc542e fabrication/Gerbers.zip
+118f45ebada764fe003c8aedee7458ecefbb43b17cce243e16c3b9b6707e669f ring.kicad_pcb
+0bed9d2bd03d2549868cf56baa63ba8f59828484aed1711176bed945cd74f7ce fabrication/Gerbers.zip
 becc176b230ea922581178e862747c905ecf2913fab6a4780ce57386c90fae82 fabrication/BOM.csv
 4153b3f5b38f3411fc1b28ebcdcfb76cada5ec5b021150e75def3041afb89787 fabrication/CPL.csv
 Validated five-board estimate with the two BOM codes, 100 components and one SMT feeder fee.
