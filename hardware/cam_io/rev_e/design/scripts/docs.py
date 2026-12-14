@@ -5,7 +5,7 @@ import re
 from urllib.parse import unquote
 from xml.etree import ElementTree as ET
 
-from sexp import find, load
+from sexp import find, findall, load
 
 ROOT = Path(__file__).resolve().parents[2]
 CAMERA = ROOT.parent
@@ -50,6 +50,11 @@ def main():
     require(f"{count} parts" in (ROOT / "README.md").read_text(), "Check fitted count in board guide")
     require(f"{count} placements" in (ROOT / "JLCPCB/START-HERE.txt").read_text(),
             "Check placement count in order instructions")
+    # Shared contacts may have several physical lands on one pin.
+    pins = {(find(fp,"property")[2],p[1]) for fp in findall(board,"footprint")
+            for p in findall(fp,"pad") if p[2] != "np_thru_hole"}
+    require(f"{len(pins)} unique schematic pins" in (ROOT/"README.md").read_text(),
+            "Check pin count against the placement and netlist audit")
     managed = [CAMERA / name for name in ("README.md", "BRINGUP.md", "firmware/README.md",
                                             "sourcing/switzerland.md", "cooling/fit.txt")]
     managed += [ROOT / "README.md", ROOT / "PREORDER.md", *ROOT.glob("*/*.md"),

@@ -1,6 +1,6 @@
-# Delivery to Switzerland · Rev E4
+# Delivery to Switzerland · Rev E5
 
-[Manufacturing costs](../rev_e/sourcing/budget.md) · [Editable workbook](../rev_e/sourcing/Rev-E4-costs-BOM-5.xlsx) · [Delivery scenarios](../rev_e/sourcing/README.md#switzerland)
+[Manufacturing costs](../rev_e/sourcing/budget.md) · [Editable workbook](../rev_e/sourcing/Rev-E5-costs-BOM-5.xlsx) · [Delivery scenarios](../rev_e/sourcing/README.md#switzerland)
 
 For five PCBs and two fully assembled prototypes, the estimate is **USD 67.11** before freight. Use the carrier quote for the final order.
 

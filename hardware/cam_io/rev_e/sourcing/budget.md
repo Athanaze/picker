@@ -1,4 +1,4 @@
-# Rev E4 manufacturing estimate for JLCPCB assembly BOM 5
+# Rev E5 manufacturing estimate for JLCPCB assembly BOM 5
 
 Both estimates allow $8.00 for five bare PCBs, pending a new quote. The prototype order populates two and leaves three bare. Each per-board figure includes its share of the entire order. Freight, taxes, discounts and unquoted services are excluded.
 

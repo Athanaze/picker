@@ -53,9 +53,9 @@ PY
 
 ## Stronger supply
 
-**Keep Rev E4 at or below 5 A total.** A larger adapter can sustain a fault that would trip a smaller supply. At 6 A the [input heating model](thermal.md#would-a-6-a-supply-solve-the-problem) predicts 44% more contact heating than at 5 A for the same resistance. At the adverse 7.13 V feedback corner, 3 A per servo and both accessory loads can demand 6.07 A.
+**Keep Rev E5 at or below 5 A total.** A larger adapter can sustain a fault that would trip a smaller supply. At 6 A the [input heating model](thermal.md#would-a-6-a-supply-solve-the-problem) predicts 44% more contact heating than at 5 A for the same resistance. At the adverse 7.13 V feedback corner, 3 A per servo and both accessory loads can demand 6.07 A.
 
-At 30 °C, 6.99 V, 3 A per servo, 12 V input and 95% efficiency with lights off, the [middle cooling model](thermal.md#both-servos-at-3-a-with-the-lights-off) gives 83.6 °C on the hottest servo header pad, above the connector’s 80 °C operating limit. Doubling the assumed heat transfer coefficient brings the estimate to 65.3 °C. Even that cooling gives a converter junction estimate above 150 °C when efficiency drops to 90%. The corresponding F1 pad estimates at 95% are 78.7 °C and 61.2 °C. Verify local fuse ambient, losses and airflow in the assembled enclosure. These predictions assume steady load. Real motion duty cycle remains unknown.
+At 30 °C, 6.99 V, 3 A per servo, 12 V input and 95% efficiency with lights off, the [middle cooling model](thermal.md#both-servos-at-3-a-with-the-lights-off) gives 83.2 °C on the hottest servo header pad, above the connector’s 80 °C operating limit. Doubling the assumed heat transfer coefficient brings the estimate to 65.2 °C. Even that cooling gives a converter junction estimate above 150 °C when efficiency drops to 90%. The corresponding F1 pad estimates at 95% are 78.4 °C and 61.1 °C. Verify local fuse ambient, losses and airflow in the assembled enclosure. These predictions assume steady load. Real motion duty cycle remains unknown.
 
 ## Recording real motion
 

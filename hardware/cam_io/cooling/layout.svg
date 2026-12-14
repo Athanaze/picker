@@ -1,10 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1380" height="954" viewBox="0 0 1380 954" font-family="DejaVu Sans,sans-serif">
-<title>Rev E4 camera controller optional plate and insulating pad positions</title>
-<desc>Component-side view in millimetres. The USB-C edge is at the bottom. Pad C clears both fuse leads and pad E sits below U2.</desc>
+<title>Rev E5 camera controller optional plate and insulating pad positions</title>
+<desc>Component-side view in millimetres. The USB-C edge is at the bottom. The board extends 4 mm beyond the lower plate edge. Remove the strip at J1 before use.</desc>
 <rect width="1380" height="954" fill="#f7faf9"/>
-<text x="54" y="58" font-size="34" font-weight="700" text-anchor="start" fill="#102e3b">Rev E4 camera controller  /  Optional plate</text>
+<text x="54" y="58" font-size="34" font-weight="700" text-anchor="start" fill="#102e3b">Rev E5 camera controller  /  Optional plate</text>
 <text x="1326" y="54" font-size="17" font-weight="700" text-anchor="end" fill="#006a60">MECHANICAL ACCESSORY    /    mm</text>
 <path stroke="#70939b" stroke-width="1.5" d="M54 85 L1326 85"/>
+<path fill="#c1d8cb" stroke="#486372" stroke-width="1.8" d="M 88 817 V 848 a 14 14 0 0 0 14 14 H 242 V 850.8 H 236.4 a 8.4 8.4 0 0 1 0 -16.8 H 380.6 a 8.4 8.4 0 0 1 0 16.8 H 375 V 862 H 760 a 14 14 0 0 0 14 -14 V 817 z"/>
+<circle cx="158" cy="848" r="4.032" fill="#fff" stroke="#486372"/>
+<text x="308.5" y="856" font-size="16" font-weight="700" text-anchor="middle" fill="#006a60">J1 USB-C</text>
 <rect x="88" y="162" width="686" height="672" rx="14.0" fill="#d7e3e7" stroke="#102e3b" stroke-width="1.8"/>
 <circle cx="193" cy="806" r="21.0" fill="#486372"/>
 <circle cx="193" cy="806" r="11.9" fill="#fff"/>
@@ -42,12 +45,12 @@
 <path stroke="#70939b" stroke-width="1.5" d="M56 162 L56 476"/>
 <path stroke="#70939b" stroke-width="1.5" d="M56 520 L56 834"/>
 <text x="56" y="505" font-size="19" font-weight="700" text-anchor="middle" fill="#102e3b">96</text>
-<text x="88" y="876" font-size="18" font-weight="700" text-anchor="start" fill="#486372">(0, 0)    J1 USB-C edge</text>
-<text x="774" y="876" font-size="18" font-weight="400" text-anchor="end" fill="#486372">J2 barrel jack faces up the page</text>
-<text x="88" y="916" font-size="17" font-weight="400" text-anchor="start" fill="#102e3b">Look through the PCB from the component side. Keep this orientation.</text>
+<text x="88" y="892" font-size="18" font-weight="700" text-anchor="start" fill="#486372">Plate origin at PCB (0, 4)</text>
+<text x="774" y="892" font-size="18" font-weight="400" text-anchor="end" fill="#486372">Align the top edge with the J2 edge.</text>
+<text x="88" y="925" font-size="17" font-weight="400" text-anchor="start" fill="#102e3b">Component-side view. Measure all positions from the plate’s lower left.</text>
 <text x="837" y="148" font-size="24" font-weight="700" text-anchor="start" fill="#102e3b">Aluminium plate</text>
 <text x="837" y="186" font-size="18" font-weight="400" text-anchor="start" fill="#102e3b">2 thick    /    R2 corners    /    4 × Ø3.4 through</text>
-<text x="837" y="219" font-size="18" font-weight="400" text-anchor="start" fill="#486372">Hole centres from lower left</text>
+<text x="837" y="219" font-size="18" font-weight="400" text-anchor="start" fill="#486372">Hole centres from plate lower left</text>
 <text x="837" y="251" font-size="18" font-weight="700" text-anchor="start" fill="#102e3b">(15, 4)    (94, 4)    (15, 86)    (94, 86)</text>
 <path stroke="#70939b" stroke-width="1.5" d="M837 277 L1326 277"/>
 <text x="837" y="321" font-size="24" font-weight="700" text-anchor="start" fill="#102e3b">Pad positions after installation</text>

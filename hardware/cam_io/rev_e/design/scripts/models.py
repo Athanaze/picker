@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build approximate, coloured STEP envelopes for the Rev E4 components.
+"""Build approximate, coloured STEP envelopes for the Rev E5 components.
 
 Run with python3 models.py (FreeCAD 1.1 and xvfb-run on Linux). The FreeCAD
 worker runs in a temporary profile. All positions are local to each KiCad

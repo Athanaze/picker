@@ -78,7 +78,10 @@ def extract(path):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]/"design/scripts"))
     from sexp import find, findall, load
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    stack = find(find(load(path), "setup"), "stackup")
+    design = load(path)
+    if find(find(design, "title_block"), "rev")[1] != "E5":
+        raise ValueError("Check that the PCB and field report cover the same revision")
+    stack = find(find(design, "setup"), "stackup")
     actual = [(x[1], find(x, "thickness")[1], (find(x, "epsilon_r") or [None, None])[1])
               for x in findall(stack, "layer") if find(x, "thickness")]
     if actual != [
@@ -90,7 +93,7 @@ def extract(path):
         raise ValueError("Changed copper or dielectric stack. Revisit the field model.")
     board = pcb.LoadBoard(str(path))
     if board.GetCopperLayerCount() != 4:
-        raise ValueError("Rev E4 requires four copper layers and two internal references")
+        raise ValueError("Rev E5 requires four copper layers and two internal references")
     layers = {pcb.F_Cu:'F', pcb.In1_Cu:'I1', pcb.In2_Cu:'I2', pcb.B_Cu:'B'}
     check_usb_pins(board)
     tracks = board.Tracks()

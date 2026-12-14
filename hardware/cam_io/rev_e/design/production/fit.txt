@@ -1,14 +1,20 @@
-Rev E4 KiCad STEP • nominal component envelopes. Units mm.
-Board BoundBox (-1.55431e-15, -1.55431e-15, 0, 98, 96, 1.5162)
-Assembly BoundBox (-1.55431e-15, -0.84, -1.9988, 98, 96, 20.8912)
-140 component envelopes checked against 2.50 mm body-to-edge clearance.
-Minimum clearance 2.690 mm at J14.
+Rev E5 KiCad STEP • nominal component envelopes. Units mm.
+Board BoundBox (-1.55431e-15, -1.55431e-15, 0, 98, 100, 1.5162)
+Assembly BoundBox (-1.55431e-15, -1.55431e-15, -1.9988, 98, 100, 20.8912)
+141 component envelopes checked against 2.50 mm clearance at the outside perimeter.
+Minimum clearance 2.950 mm at C46.
+J1 inset 3.160 mm.
 J2 inset 4.080 mm.
 J3 inset 6.850 mm.
 J4 inset 6.850 mm.
-J1 projects 0.840 mm at the lower edge. Confirm panel clearance and assembly with the factory.
+J1 lip extends 0.84 mm into the internal slot. Leave the strip intact for factory assembly.
+After delivery, two 2 mm wide tool paths at X22 and X41 clear all components.
 J1 two Ø0.50 mm posts enter Ø0.70 mm NPTH. Minimum nominal radial clearance 0.100 mm.
-J1 horizontal 8.25 × 2.40 × 6.65 mm plug shell and assumed 14 × 9 × 25 mm grip clear.
+The 19 × 1.6 mm strip obstructs the assumed USB grip before removal.
+After removal, J1 horizontal 8.25 × 2.40 × 6.65 mm plug shell and assumed 14 × 9 × 25 mm grip clear.
+Nominal grip clearance to clipped board 0.840 mm, 2.50 mm to each cut.
+J1 sensitivity only. Profile ±0.20, placement and depth each ±0.15, yaw ±1°, each cut ±0.50 mm.
+Conservative outside setback 2.582 mm, grip to board 0.217 mm, side gap 1.326 mm.
 SW1 vertical Ø4 mm tool clears the assumed J1 grip.
 J5–J14 ten straight 4.2 × 9.0 mm housings clear neighbours. Verify mating contacts separately.
 F1   2 leads, nominal minimum drill wall clearance 0.280 mm.

@@ -1,4 +1,4 @@
-"""Check Rev E4 relay placement and hot pickup. No third-party Python modules."""
+"""Check Rev E5 relay placement and hot pickup. No third-party Python modules."""
 import argparse
 import csv
 import json
@@ -115,7 +115,7 @@ def report():
         values = [abs(r[field]) * 1000 for r in runs]
         return f"{min(values):.2f}–{max(values):.2f}"
     series = screen.JACK + screen.FUSE + screen.FET + screen.FOIL
-    return f"""# K1 and K2 on Rev E4
+    return f"""# K1 and K2 on Rev E5
 
 **Keep both light outputs unloaded during motor qualification.** A hot relay can miss a command even below the shared 5 A ceiling. The controller has no contact feedback. Limit J3 and J4 to 0.5 A each at 12 V DC with resistive loads and stay within the [combined power and heat limits](README.md).
 

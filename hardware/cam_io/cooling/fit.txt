@@ -1,7 +1,14 @@
-Camera controller Rev E4 | Optional insulated plate | Component-side coordinates, mm.
+Camera controller Rev E5 | Optional insulated plate | Component-side coordinates, mm.
+Align plate with the barrel-jack edge. Plate origin (0,4) on the 98 × 100 PCB.
+DXF, pad and hole positions use plate origin. STEP uses PCB origin.
 Pad C sits between the F1 leads. Pad E sits under U2.
 141 STEP components matched to the placement file. Four M3 hole positions verified.
 Plate 98 × 96 × 2, R2 corners, Ø3.4 bores. Insulating spacers Ø6 × 4 with Ø3.4 bores.
+Intact strip to plate, gap along Y 2.400, gap along Z 4.000.
+Both 2 mm tool paths clear the plate assembly by at least 1.200.
+The strip blocks the USB grip. Cut at X = 22 and 41 before plugging in USB-C.
+J1 8.25 × 2.40 × 6.65 plug clears the opened PCB by 0.465, the plate by 5.981 and the nearest pad or spacer (U2) by 4.635.
+J1 14 × 9 × 25 grip clears the opened PCB by 0.840, the plate by 2.810 and the nearest pad or spacer (Spacer 1) by 7.662.
 Plate clearance to lowest modeled lead 2.001 at F2.
 58 below-board solids and 67 hole/pad boxes screened in XY.
 Pad A (U3 / L1) installed 25 × 20 at (65,55), nearest lead F1 2.180, nearest land/hole F1.2 1.500.
@@ -12,6 +19,6 @@ Pad E (U2) installed 10 × 9 at (18,10), nearest lead J13 13.180, nearest land/h
 1465 pair checks. No intersections above 0.00001 mm³.
 Installed pad footprint 1244 mm². Each 10 kPa pressure adds 12.44 N total.
 Nominal dimensions only. Inspect actual leads, solder, insulation, compression, bulge and board deflection.
-b9c2a5461dfcbf1c2b5cec1ccfeba5896f666e5e1c8b32ff39cf7166b6155da2  cam_io.kicad_pcb
-d234d6d0589250ce6f9c72c7ef3752a1ec7f0ffc2d0dc152b963f1556c78c482  production/cam_io.step
-9d3f1ba11b9685ccacea8ade2db566a659aa52ef3a27af552071e1f4312fad5b  production/cpl_jlcpcb.csv
+b95e8f384da63d76f0a09ac0fcd65d85bb20923739c303849c8a2b431844280e  cam_io.kicad_pcb
+835fe7a403041689cb2b2e364a9cb98f6655a29bce4bda527a83b81b38d78f82  production/cam_io.step
+641f8bdcb84ff72b3a8ac3612991450843c9fad4b9ec28e33522e498b150c65c  production/cpl_jlcpcb.csv

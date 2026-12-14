@@ -1,21 +1,31 @@
-# Camera controller Rev E4 · First-board checklist
+# Camera controller Rev E5 · First-board checklist
 
-**Before applying power**, check the E4 silkscreen, C45/C46 beside the pan inductor and C47/C48 beside the tilt inductor. Confirm six 22 µF output ceramics per axis. Inspect the [single row of 12 J1 pads and four flat shell feet](rev_e/media/E4-usb.svg). Confirm the mouth faces out over the edge and the connector sits flat. The two guide holes stay free of solder. Reject missing or bridged joints. Arrange strain relief so the USB lead cannot lever the socket.
+## Open the USB port
+
+[![J1 and the two cut marks on the copper-free strip](rev_e/media/E5-usb.svg)](rev_e/media/E5-usb.svg)
+
+1. Disconnect USB, 12 V and all other wiring. Place the board on a clean support with the USB edge towards you. The slot should be open and **REMOVE** printed on the narrow strip below it. If the slot is missing, stop.
+2. Wear eye protection. Support the board close to each cut. Use a PCB nibbling tool or shears rated for 1.6 mm FR-4, with a jaw that fits the 2.4 mm slot. Cut only the strip at the two **CUT** lines, from the outer edge into the slot. The marks are 22 mm and 41 mm from the left edge in the component view. Keep the tool clear of J1. Do not bend or twist the strip off.
+3. Remove the loose piece and collect debris. Check for cracks, loose fibres and damage to J1. The gap should be 19 mm wide. A straight USB plug should seat without forcing it or touching the board. Secure the cable to the frame with slack at J1.
+
+## Inspect the assembly
+
+**Before applying power**, check the E5 silkscreen, C45/C46 beside the pan inductor and C47/C48 beside the tilt inductor. Confirm six 22 µF output ceramics per axis. Inspect the [single row of 12 J1 pads and four flat shell feet](rev_e/media/E5-usb.svg). Confirm the mouth faces the opening and the connector sits flat. The two guide holes stay free of solder. Reject missing or bridged joints. Arrange strain relief so the USB lead cannot lever the socket.
 
 During [load-release testing](rev_e/sim/phase.md), trigger repeatedly at different switching phases and check both ends of each servo lead. Verify the actual switching frequency at low input voltage and the largest reverse-energy pulse. Disconnect power if the verified limits are exceeded. Keep both servos off the mechanism until the actual braking, cooling and load tests pass.
 
-[Upload kit](rev_e/JLCPCB/README.md) · [Connector key](rev_e/media/E4-guide.png) · [Placement drawing](rev_e/media/E4-references.png) · [USB installation](rev_e/update/README.md) · [Measurement procedure](rev_e/sim/README.md#recording-real-motion)
+[Upload kit](rev_e/JLCPCB/README.md) · [Connector key](rev_e/media/E5-guide.png) · [Placement drawing](rev_e/media/E5-references.png) · [USB installation](rev_e/update/README.md) · [Measurement procedure](rev_e/sim/README.md#recording-real-motion)
 
 **Fabrication is on hold.** Resolve the [pre-order qualification](rev_e/README.md#qualification-sequence) and [factory review](rev_e/JLCPCB/README.md#assembly-and-approval) before commissioning a board. Record the approved plots, actual parts, board photographs, device identifiers and measurements per unit.
 
 ## Inspection and isolated USB
 
-- [ ] With both supplies removed, check the [component positions](rev_e/media/E4-references.png), polarities, solder bridges, screw terminals and the USB-C feet and contact row. Verify the jack and mating plug fit. Insulate Q1’s exposed live tab and support both faces clear of obstructions.
+- [ ] With both supplies removed, check the [component positions](rev_e/media/E5-references.png), polarities, solder bridges, screw terminals and the USB-C feet and contact row. Verify the jack and mating plug fit. Insulate Q1’s exposed live tab and support both faces clear of obstructions.
 - [ ] Check for shorts and unexpected continuity among USB VBUS, 3.3 V, 12 V, the two servo rails and ground. The boards share a ground return. Never connect either servo directly to 12 V.
 - [ ] Leave J2, motors and accessories disconnected. Follow the [WCH USB installer](rev_e/update/README.md#first-installation-on-an-isolated-board) with a data cable. Verify both plug orientations, idle outputs, two paired updates without pressing BOOT and manual recovery.
 - [ ] Check [USB-only behavior](rev_e/firmware/README.md#usb-only) including a switch press, broken cable, host disconnect, command timeout and reset. Confirm a power-good fault inhibits motion.
 
-[![Connector guide](rev_e/media/E4-guide.png)](rev_e/media/E4-guide.png)
+[![Connector guide](rev_e/media/E5-guide.png)](rev_e/media/E5-guide.png)
 
 ## USB-only input test
 
@@ -37,7 +47,7 @@ Follow the press and release prompts. Repeat with `--switch 2` through `--switch
 
 Continuity tests on the sample match a changeover switch with white as common. The drawing shows the two-wire connection for S1. Repeat the checks on each additional cable with all power disconnected.
 
-[![Normally closed two-wire connection on S1 with a separate insulated red lead](rev_e/media/E4-switch.svg)](rev_e/media/E4-switch.svg)
+[![Normally closed two-wire connection on S1 with a separate insulated red lead](rev_e/media/E5-switch.svg)](rev_e/media/E5-switch.svg)
 
 | Pair | Released | Pressed |
 |---|---|---|

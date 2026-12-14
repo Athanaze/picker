@@ -1,4 +1,4 @@
-"""Verify the E4 gallery against its board, models, schematic and fabrication archive."""
+"""Verify the E5 gallery against its board, models, schematic and fabrication archive."""
 import argparse
 import hashlib
 from pathlib import Path
@@ -18,12 +18,12 @@ def manifest():
         raise ValueError("Check every placement for a relative 3D model reference")
     sources += [DESIGN / f for f in sorted(set(models))]
     sources += [DESIGN / "cam_io.kicad_sch", DESIGN / "production/schematic.pdf",
-                DESIGN / "production/cam_io.step", DESIGN / "production/cam_io_E4_gerbers.zip"]
+                DESIGN / "production/cam_io.step", DESIGN / "production/cam_io_E5_gerbers.zip"]
     sources += [DESIGN / "scripts" / name for name in ("template.py", "illustrate.py", "copper_preview.py")]
     gallery = ROOT / "media"
-    images = {gallery / f"E4-{name}.png" for name in
+    images = {gallery / f"E5-{name}.png" for name in
               ("top", "back", "assembled", "ports", "guide", "references", "copper", "planes")}
-    images |= {gallery / "E4-mounting.svg", gallery / "E4-switch.svg", gallery / "E4-usb.svg"}
+    images |= {gallery / "E5-mounting.svg", gallery / "E5-switch.svg", gallery / "E5-usb.svg"}
     actual = {p for p in gallery.iterdir() if p.suffix.lower() in (".svg", ".png", ".jpg", ".webp", ".jpeg")}
     if actual != images:
         raise SystemExit(f"Unexpected or missing gallery files: {sorted(actual ^ images)}")

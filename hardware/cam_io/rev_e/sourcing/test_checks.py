@@ -6,11 +6,13 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from zipfile import ZipFile
 from catalog import read_bom, BOM, PARTS, PADS
 from check import audit, quantities, estimate, part_cost, purchase, money
 from placement import compare, verify, find, findall, load, DESIGN, read_cpl, ALIASES
 from holes import verify_holes, track_gap
 from pins import function_checks
+from via_map import ZIP, check_profile
 import sys
 sys.path.append(str(Path(__file__).resolve().parents[2] / "sourcing"))
 from swiss_budget import screen
@@ -240,6 +242,20 @@ class Checks(unittest.TestCase):
         def review(fp):
             compare("J1", "C5187472", fp, self.lands["C5187472"], origin, pose)
         review(self.fps["J1"])
+        # A simultaneous move in the CPL and KiCad source must still match the USB slot.
+        fp = copy.deepcopy(self.fps["J1"])
+        find(fp, "at")[2] += 1
+        with self.assertRaisesRegex(ValueError, "mouth offset"):
+            compare("J1", "C5187472", fp, self.lands["C5187472"], origin,
+                    (pose[0], pose[1]-1, pose[2]))
+        with ZipFile(ZIP) as archive:
+            profile = archive.read("cam_io-Edge_Cuts.gbr")
+        check_profile(profile)
+        # Move the entire opening sideways or sever the strip in the fabrication file.
+        for defect in [profile.replace(b"X21200000", b"X22200000").replace(b"X41800000", b"X42800000"),
+                       profile.replace(b"M02*", b"G01*\nX22000000Y0D02*\nX22000000Y1600000D01*\nM02*")]:
+            with self.assertRaisesRegex(ValueError, "closed .* USB slot"):
+                check_profile(defect)
         for pin, field, bad, message in [
             ("A5", "size", [.25, 1.15], "land"),
             ("A6", "at", [-.25, -2.30], "centre"),

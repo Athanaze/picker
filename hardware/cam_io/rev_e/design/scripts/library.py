@@ -1,4 +1,4 @@
-"""Rev E4 symbols and footprints, adapted from the hand controller and manufacturer drawings."""
+"""Rev E5 symbols and footprints, adapted from the hand controller and manufacturer drawings."""
 from pathlib import Path
 import math,sexp,design
 from sexp import S,Sym,find,findall

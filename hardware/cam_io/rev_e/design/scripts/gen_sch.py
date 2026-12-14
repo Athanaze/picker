@@ -283,7 +283,7 @@ for name in sorted(used_syms):
 sch = S(":kicad_sch", S(":version", 20260306), S(":generator", "eeschema"), S(":generator_version", "10.0"),
         S(":uuid", ROOT_UUID), S(":paper", "A1"),
         S(":title_block", S(":title", "Camera motion and lighting | CH32X035G8R6"),
-          S(":date", "2026-12-14"), S(":rev", "E4"), S(":company", "picker (github.com/Athanaze/picker), MIT licence"),
+          S(":date", "2026-12-14"), S(":rev", "E5"), S(":company", "picker (github.com/Athanaze/picker), MIT licence"),
           S(":comment", 1, "Top-side assembly | four copper layers"),
           S(":comment", 2, "WCH USB ISP | 2 x 6.99 V PWM servo | 8 dry contacts | 2 switched 12 V")),
         S(":lib_symbols", *libsyms), *items,

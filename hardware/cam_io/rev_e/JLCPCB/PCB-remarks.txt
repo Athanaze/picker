@@ -1,1 +1,1 @@
-Ink plug both sides of only the 342 red 0.300 mm vias in plugged-vias.png. Keep 55 round PTH, 3 plated slots and 9 NPTH open. Use 3 tooling holes. Pre-route bottom edge X22-41 for J1 overhang 0.84 mm. Send proof for approval.
+Ink plug both sides of only the 342 red 0.300 mm vias in plugged-vias.png. Keep 55 round PTH, 3 plated slots and 9 NPTH open. Use 3 tooling holes. Send proof for approval.

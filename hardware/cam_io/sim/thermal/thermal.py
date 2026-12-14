@@ -112,15 +112,17 @@ def losses(i, lights, ambient, h, jack, floor, *, usb55):
     return total, vin, parts, allocations
 
 
-def raster(data, pitch, *, outer_um=30., inner_um=15.2, ideal_rear=False):
+def raster(data, pitch, *, outer_um=30., inner_um=15.2, ideal_rear=False, board_mm=(98,96)):
     # For thermal comparisons only. Drill walls and interlayer paths are held fixed.
     if min(outer_um, inner_um) <= 0:
         raise ValueError("Invalid copper thickness")
     outer = outer_um / 1e6
     inner = inner_um / 1e6
-    board = shp.Polygon(data["edge"])
+    board = shp.Polygon(data["edge"],data.get("cutouts",[]))
+    if not board.is_valid:
+        raise ValueError("Invalid board outline or cutouts")
     x0, y0, x1, y1 = board.bounds
-    if not np.allclose([x1-x0,y1-y0,data["thickness"]], [98,96,1.6]):
+    if not np.allclose([x1-x0,y1-y0,data["thickness"]], [*board_mm,1.6]):
         raise ValueError("Recheck grid and stack for this board")
     x = np.arange(x0+pitch/2, x1, pitch)
     y = np.arange(y0+pitch/2, y1, pitch)

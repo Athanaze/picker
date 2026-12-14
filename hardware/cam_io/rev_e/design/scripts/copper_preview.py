@@ -13,9 +13,9 @@ from gerbonara import ExcellonFile, GerberFile
 from gerbonara.utils import MM
 
 ROOT = Path(__file__).resolve().parents[2]
-ARCHIVE = ROOT / "design/production/cam_io_E4_gerbers.zip"
-OUTPUT = ROOT / "media/E4-copper.png"
-PLANES = ROOT / "media/E4-planes.png"
+ARCHIVE = ROOT / "design/production/cam_io_E5_gerbers.zip"
+OUTPUT = ROOT / "media/E5-copper.png"
+PLANES = ROOT / "media/E5-planes.png"
 LAND = "#63919a"
 INK, MUTED, PAPER, FR4 = "#112c3b", "#465e68", "#f7f7f4", "#edf1f1"
 GROUND, POWER, SERVO, SW, OTHER, LOGIC, DRILL = (
@@ -110,7 +110,7 @@ def draw(z, width, inner=False):
     points = [(o.x1, o.y1) for o in edge.objects] + [(o.x2, o.y2) for o in edge.objects]
     w, h = map(max, zip(*points))
     radii = [math.hypot(o.cx, o.cy) for o in edge.objects if hasattr(o, "cx")]
-    if (w, h) != (98, 96) or radii != [2] * 4:
+    if (w, h) != (98, 100) or sorted(radii) != [1.2,1.2,2,2,2,2]:
         raise ValueError("Check the plot framing and connector labels against the new outline")
     border = "".join(shapes(o, "#6d8588") for o in edge.objects)
     drills = []
@@ -128,14 +128,14 @@ def draw(z, width, inner=False):
         title, height = "Camera controller  /  Outer copper", 960
         pair = [("F_Cu.gbr", "L1,Top", "F.Cu", "Front copper"),
                 ("B_Cu.gbr", "L4,Bot", "B.Cu", "Back copper")]
-    scale = 7.3
+    scale = 7.0
     bottom = 133 + h * scale
     svg = [
         '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
         f'width="1600" height="{height}" viewBox="0 0 1600 {height}">',
         f'<rect width="1600" height="{height}" fill="{PAPER}"/>',
         label(45, 55, title, 35, weight=700),
-        label(1554, 51, "REV E4     /     98 × 96 mm     /     4 LAYERS     /     1.6 mm FR-4", 21, MUTED, 600, "end"),
+        label(1554, 51, "REV E5     /     98 × 100 mm     /     4 LAYERS     /     1.6 mm FR-4", 21, MUTED, 600, "end"),
         '<path d="M45 76 H1555" stroke="#bac9c9" stroke-width="1.5"/>',
     ]
     weight = "0.5 oz" if inner else "1 oz"
@@ -149,8 +149,9 @@ def draw(z, width, inner=False):
             label(x,116,f"{tag}   /   {name}",25,GROUND,700),
             label(x+w*scale,116,f"{subtitle}   /   {weight}",24,INK,500,"end"),
             f'<defs><g id="{tag}">',
-            f'<rect width="{w}" height="{h}" rx="{radii[0]}" fill="{FR4}"/>',
-            copper(source, inner), *drills, border,
+            f'<rect width="{w}" height="{h}" rx="{max(radii)}" fill="{FR4}"/>',
+            copper(source, inner), *drills,
+            f'<rect x="20" y="1.6" width="23" height="2.4" rx="1.2" fill="{PAPER}"/>', border,
             '</g></defs>',
             f'<use xlink:href="#{tag}" transform="translate({x} {bottom}) scale({scale} -{scale})"/>',
         ])
@@ -173,11 +174,11 @@ def draw(z, width, inner=False):
     if inner:
         svg.append('<path d="M45 959 H1555" stroke="#bac9c9" stroke-width="1.5"/>')
         # Coordinates are millimetres from the lower-left plotting origin.
-        svg += detail("L2",45,(42.5,85.75),46,"J4 ground pad",
+        svg += detail("L2",45,(42.5,89.75),46,"J4 ground pad",
                       ["Four thermal spokes", "join the terminal", "to the plane."])
-        svg += detail("L2",565,(31.5,7.7),28,"J1 data pair",
+        svg += detail("L2",565,(31.5,11.7),28,"J1 data pair",
                       ["Solid ground under", "both USB traces.", "No data vias."])
-        svg += detail("L2",1085,(70.12,67.25),35,"U3 converter",
+        svg += detail("L2",1085,(70.12,71.25),35,"U3 converter",
                       ["Ground vias connect", "directly. VIN vias clear", "the ground plane."])
     svg.append("</svg>")
     return cairosvg.svg2png(bytestring="".join(svg).encode(), output_width=width)

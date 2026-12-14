@@ -45,7 +45,7 @@ if actual != [
 ] or find(stack, "copper_finish")[1] != "OSP":
     raise SystemExit("Expected JLC04161H-7628 with OSP. Recheck all simulation inputs.")
 title = find(load("cam_io.kicad_sch"), "title_block")
-if (find(title,"rev")[1] != "E4" or not any("four copper layers" in entry[2]
+if (find(title,"rev")[1] != "E5" or not any("four copper layers" in entry[2]
                                            for entry in findall(title,"comment"))):
     raise SystemExit("Reconcile the schematic title block with the PCB revision and stack")
 print("No ERC/DRC waivers. Project minimums and custom manufacturing rules checked.")

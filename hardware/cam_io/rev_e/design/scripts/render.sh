@@ -25,14 +25,14 @@ trap 'rm -rf "$work"' EXIT
 render_board() {
     local name=$1 w=$2 h=$3 zoom=$4
     shift 4
-    kicad-cli pcb render --quality high --width "$w" --height "$h" --zoom "$zoom" --use-board-stackup-colors --output "$work/E4-$name.png" "$@" cam_io.kicad_pcb
+    kicad-cli pcb render --quality high --width "$w" --height "$h" --zoom "$zoom" --use-board-stackup-colors --output "$work/E5-$name.png" "$@" cam_io.kicad_pcb
 }
 render_board top 1980 1840 .86 --light-side .29 --light-side-elevation 70
 render_board back 1980 1840 .86 --light-side .29 --light-side-elevation 70 --side bottom
 render_board assembled 2048 1450 .836 --rotate '-33,0,-24' --pan '0,.15,0' --light-camera .37 --light-top .54 --light-side .35 --light-side-elevation 66
 render_board ports 2048 1450 .97 --rotate '-57,0,-161' --light-camera .39 --light-top .59 --light-side .29 --light-side-elevation 65
 python3 -B scripts/template.py --write
-mv "$work"/E4-{top,back,assembled,ports}.png ../media/
+mv "$work"/E5-{top,back,assembled,ports}.png ../media/
 python3 -B scripts/illustrate.py
 python3 -B scripts/copper_preview.py
 python3 -B scripts/view_manifest.py --write

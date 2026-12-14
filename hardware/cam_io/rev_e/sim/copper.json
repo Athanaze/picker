@@ -1,5 +1,5 @@
 {
-  "sha256": "b9c2a5461dfcbf1c2b5cec1ccfeba5896f666e5e1c8b32ff39cf7166b6155da2",
+  "sha256": "b95e8f384da63d76f0a09ac0fcd65d85bb20923739c303849c8a2b431844280e",
   "kicad": "10.0.6",
   "refill": false,
   "thickness": 1.6,
@@ -146,27 +146,27 @@
         "pitch_mm": 0.075
       },
       "GND": {
-        "cells": 5858285,
+        "cells": 5855753,
         "residual_uA": 0.0,
-        "loss_mW": 19.628,
+        "loss_mW": 19.63,
         "mV": {
           "J2.2": 0.0,
-          "U1.7": 1.6937,
+          "U1.7": 1.6933,
           "C20.2": 1.3668,
-          "C60.2": 1.5089,
-          "R54.2": 1.1155,
-          "J5.1": 3.1654,
-          "J3.2": 1.3179,
-          "Q2.2": 1.3963,
-          "U3.9": 0.5948,
-          "U3.3": 0.8926,
-          "R31.2": 0.8926,
-          "J6.1": 3.4674,
+          "C60.2": 1.5088,
+          "R54.2": 1.1154,
+          "J5.1": 3.1656,
+          "J3.2": 1.3178,
+          "Q2.2": 1.3961,
+          "U3.9": 0.5949,
+          "U3.3": 0.8927,
+          "R31.2": 0.8927,
+          "J6.1": 3.4679,
           "J4.2": 1.095,
-          "Q3.2": 1.3634,
-          "U4.9": 0.9194,
-          "U4.3": 1.2173,
-          "R39.2": 1.2173
+          "Q3.2": 1.3633,
+          "U4.9": 0.9196,
+          "U4.3": 1.2176,
+          "R39.2": 1.2176
         },
         "pitch_mm": 0.075
       },
@@ -274,7 +274,7 @@
       }
     },
     "summary": {
-      "total_mW": 238.55,
+      "total_mW": 238.552,
       "jack_to_drain_mV": 13.455,
       "PAN7": {
         "jack_to_regulator_copper_mV": 25.817,
@@ -283,9 +283,9 @@
         "analog_vs_power_ground_mV": 0.298
       },
       "TILT7": {
-        "jack_to_regulator_copper_mV": 27.178,
-        "feedback_to_header_mV": 5.087,
-        "header_vs_mcu_ground_mV": 1.774,
+        "jack_to_regulator_copper_mV": 27.179,
+        "feedback_to_header_mV": 5.088,
+        "header_vs_mcu_ground_mV": 1.775,
         "analog_vs_power_ground_mV": 0.298
       }
     }
@@ -331,27 +331,27 @@
         "pitch_mm": 0.1
       },
       "GND": {
-        "cells": 3295961,
+        "cells": 3293577,
         "residual_uA": 0.0001,
-        "loss_mW": 19.495,
+        "loss_mW": 19.497,
         "mV": {
           "J2.2": 0.0,
-          "U1.7": 1.6806,
+          "U1.7": 1.6801,
           "C20.2": 1.3527,
           "C60.2": 1.4947,
           "R54.2": 1.1028,
-          "J5.1": 3.14,
-          "J3.2": 1.3044,
-          "Q2.2": 1.3826,
-          "U3.9": 0.5573,
-          "U3.3": 0.8653,
-          "R31.2": 0.8653,
-          "J6.1": 3.4351,
+          "J5.1": 3.1402,
+          "J3.2": 1.3043,
+          "Q2.2": 1.3824,
+          "U3.9": 0.5575,
+          "U3.3": 0.8655,
+          "R31.2": 0.8655,
+          "J6.1": 3.4358,
           "J4.2": 1.0815,
-          "Q3.2": 1.3489,
-          "U4.9": 0.9039,
-          "U4.3": 1.2136,
-          "R39.2": 1.2136
+          "Q3.2": 1.3487,
+          "U4.9": 0.9042,
+          "U4.3": 1.2139,
+          "R39.2": 1.2139
         },
         "pitch_mm": 0.1
       },
@@ -459,18 +459,18 @@
       }
     },
     "summary": {
-      "total_mW": 240.78,
+      "total_mW": 240.782,
       "jack_to_drain_mV": 13.582,
       "PAN7": {
         "jack_to_regulator_copper_mV": 25.715,
-        "feedback_to_header_mV": 5.124,
-        "header_vs_mcu_ground_mV": 1.459,
+        "feedback_to_header_mV": 5.125,
+        "header_vs_mcu_ground_mV": 1.46,
         "analog_vs_power_ground_mV": 0.308
       },
       "TILT7": {
-        "jack_to_regulator_copper_mV": 27.24,
+        "jack_to_regulator_copper_mV": 27.241,
         "feedback_to_header_mV": 5.102,
-        "header_vs_mcu_ground_mV": 1.754,
+        "header_vs_mcu_ground_mV": 1.756,
         "analog_vs_power_ground_mV": 0.31
       }
     }
@@ -516,27 +516,27 @@
         "pitch_mm": 0.125
       },
       "GND": {
-        "cells": 2114090,
-        "residual_uA": 0.0002,
-        "loss_mW": 19.575,
+        "cells": 2112034,
+        "residual_uA": 0.0001,
+        "loss_mW": 19.577,
         "mV": {
           "J2.2": 0.0,
-          "U1.7": 1.6831,
-          "C20.2": 1.3541,
-          "C60.2": 1.4963,
-          "R54.2": 1.1037,
-          "J5.1": 3.1514,
-          "J3.2": 1.3045,
-          "Q2.2": 1.3845,
-          "U3.9": 0.5515,
-          "U3.3": 0.8656,
-          "R31.2": 0.8656,
-          "J6.1": 3.4466,
-          "J4.2": 1.0824,
-          "Q3.2": 1.3504,
-          "U4.9": 0.9,
-          "U4.3": 1.2154,
-          "R39.2": 1.2154
+          "U1.7": 1.6826,
+          "C20.2": 1.354,
+          "C60.2": 1.4962,
+          "R54.2": 1.1036,
+          "J5.1": 3.1517,
+          "J3.2": 1.3043,
+          "Q2.2": 1.3842,
+          "U3.9": 0.5517,
+          "U3.3": 0.8657,
+          "R31.2": 0.8657,
+          "J6.1": 3.4475,
+          "J4.2": 1.0823,
+          "Q3.2": 1.3502,
+          "U4.9": 0.9003,
+          "U4.3": 1.2158,
+          "R39.2": 1.2158
         },
         "pitch_mm": 0.125
       },
@@ -644,19 +644,19 @@
       }
     },
     "summary": {
-      "total_mW": 237.722,
+      "total_mW": 237.724,
       "jack_to_drain_mV": 13.452,
       "PAN7": {
-        "jack_to_regulator_copper_mV": 25.683,
+        "jack_to_regulator_copper_mV": 25.684,
         "feedback_to_header_mV": 5.153,
-        "header_vs_mcu_ground_mV": 1.468,
+        "header_vs_mcu_ground_mV": 1.469,
         "analog_vs_power_ground_mV": 0.314
       },
       "TILT7": {
-        "jack_to_regulator_copper_mV": 27.253,
+        "jack_to_regulator_copper_mV": 27.254,
         "feedback_to_header_mV": 5.101,
-        "header_vs_mcu_ground_mV": 1.764,
-        "analog_vs_power_ground_mV": 0.315
+        "header_vs_mcu_ground_mV": 1.765,
+        "analog_vs_power_ground_mV": 0.316
       }
     }
   }

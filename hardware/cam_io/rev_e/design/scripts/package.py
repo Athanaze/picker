@@ -19,9 +19,9 @@ board=Path('cam_io.kicad_pcb')
 foils=['F_Cu','In1_Cu','In2_Cu','B_Cu']
 layers=foils+['F_Paste','F_Mask','B_Mask','F_Silkscreen','B_Silkscreen','Edge_Cuts']
 files=[prod/'gerbers'/('cam_io-'+l+'.gbr') for l in layers]+[prod/'gerbers'/('cam_io-'+l+'.drl') for l in ['PTH','NPTH']]
-fab=prod/'cam_io_E4_gerbers.zip'
+fab=prod/'cam_io_E5_gerbers.zip'
 review=Path('../JLCPCB')
-kit=review/'Rev-E4-BOM5-UNPACK-FIRST.zip'
+kit=review/'Rev-E5-BOM5-UNPACK-FIRST.zip'
 csvs=[prod/(p+'_jlcpcb.csv') for p in ('bom','cpl')]
 
 uploads = {"Gerbers.zip": fab, "BOM.csv": csvs[0], "CPL.csv": csvs[1]}
@@ -191,6 +191,52 @@ def check_drill_spacing(plated,bare):
     return ('Minimum drill wall gaps (mm)   '
             + ', '.join(f'{k} {v:.4f}' for k,v in sorted(minima.items())) + '.')
 
+def check_profile(d,stack,holes,paste):
+    """Verify both closed contours, including the direction of each milled arc."""
+    profile=layer(d,'Edge_Cuts')
+    assert 'TF.FileFunction,Profile,NP*' in (d/'cam_io-Edge_Cuts.gbr').read_text()
+    assert profile.bounding_box()==((-.05,-.05),(98.05,100.05))
+    # All arcs are listed clockwise, start, end, absolute centre. A reversed
+    # bulge would have the right endpoints but cut into the bridge or board.
+    lines=[(0,2,0,98),(2,100,96,100),(98,2,98,98),(2,0,96,0),
+           (21.2,1.6,41.8,1.6),(21.2,4,41.8,4)]
+    arcs=[(0,98,2,100,2,98),(96,100,98,98,96,98),
+          (98,2,96,0,96,2),(2,0,0,2,2,2),
+          (21.2,1.6,21.2,4,21.2,2.8),(41.8,4,41.8,1.6,41.8,2.8)]
+    for obj in profile.objects:
+        assert obj.unit==gn.utils.MM and obj.polarity_dark and obj.aperture.diameter==.1
+        start,end=(obj.x1,obj.y1),(obj.x2,obj.y2)
+        if isinstance(obj,go.Arc):
+            if not obj.clockwise:
+                start,end=end,start
+            arcs.remove(tuple(round(c,5) for c in (*start,*end,*obj.center)))
+        else:
+            assert isinstance(obj,go.Line)
+            lines.remove((*min(start,end),*max(start,end)))
+    assert not lines and not arcs,('Missing profile segments',lines,arcs)
+    axis=LineString([(21.2,2.8),(41.8,2.8)])
+    # The rectangular bridge to be removed after delivery lies wholly in
+    # the 4 mm copper-free band. Include all buried copper and plated drills.
+    bridge=box(22,0,41,1.6)
+    assert holes.distance(bridge)>.45 and holes.distance(axis)-1.2>.45
+    assert paste.distance(bridge)>0 and paste.distance(axis)>1.2
+    for side in ('F','B'):
+        marks=sorted(obj.x1 for obj in layer(d,side+'_Silkscreen').objects
+                     if isinstance(obj,go.Line) and obj.polarity_dark
+                     and obj.x1==obj.x2 and sorted((obj.y1,obj.y2))==[.38,1.22]
+                     and obj.aperture.diameter==.25)
+        assert marks==[22,41],(side,'Check USB strip cut marks',marks)
+    margins=[]
+    for name,sheet in zip(foils,stack,strict=True):
+        gap=sheet.distance(axis)-1.2
+        assert sheet.bounds[1]>=4 and gap>=.30-1e-6,(name,sheet.bounds,gap)
+        margins.append(sheet.distance(bridge))
+    return (f'Closed unplated 23.00 × 2.40 mm J1 slot in fabrication profile. '
+            f'Minimum copper clearance {min(s.distance(axis) for s in stack)-1.2:.3f} mm.\n'
+            f'All four layers clear of lower 4 mm. Removable 19.00 × 1.60 mm strip '
+            f'at X22–41 mm is {min(margins):.3f} mm from copper.\n'
+            'Cut marks verified on both faces. Remove the strip after delivery.')
+
 def usb_artwork(d,pads,islands,paste,mask,plated,bare,top):
     """Check SHOU HAN C5187472 p. 1 against the archived copper, mask and stencil.
 
@@ -214,7 +260,7 @@ def usb_artwork(d,pads,islands,paste,mask,plated,bare,top):
         x0,y0,x1,y1=poly.bounds
         assert math.dist((pt.x,pt.y),poly.centroid.coords[0])<.002,(pt,poly.bounds)
         assert math.dist((x1-x0,y1-y0),(width,height))<.002,(pt,poly.bounds)
-    assert math.dist((x,y),(31.50,4.20))<.001,(x,y)
+    assert math.dist((x,y),(31.50,8.20))<.001,(x,y)
     area=box(x-6.10,0,x+6.10,y+2.91)
     assert len(paste.intersection(area).geoms)==16,'Unexpected J1 stencil apertures'
     assert len(mask.intersection(area).geoms)==18,'Unexpected J1 mask openings'
@@ -268,7 +314,7 @@ def usb_artwork(d,pads,islands,paste,mask,plated,bare,top):
 
 def check_tooling(bare, mask, rear, paste, top, bottom):
     """Read JLC tooling drill sizes and mask relief from the actual archive."""
-    for x,y in [(3,93),(95,93),(10,2)]:
+    for x,y in [(3,97),(95,97),(10,2)]:
         centre = Point(x,y)
         for items, diameter in ((bare,1.152),(mask.geoms,1.448),(rear.geoms,1.448)):
             hits = [g for g in items if g.contains(centre)]
@@ -291,7 +337,8 @@ def check_plane(d, layer_name, islands, plated, identity, hole_islands):
     # A ground via must land on this plane itself. A return path through
     # some other layer would hide a cut plane or a detached relief here.
     main = max(islands,key=lambda i:islands[i].area)
-    assert islands[main].area > .90*98*96,layer_name
+    # The 4 mm bottom band is deliberately clear of copper on all layers.
+    assert islands[main].area > .90*98*(100-4),layer_name
     assert set(islands)==set(hole_islands),layer_name
     net_of_pad={}
     closest={'via':math.inf,'PTH':math.inf}
@@ -335,7 +382,6 @@ def check_plane(d, layer_name, islands, plated, identity, hole_islands):
 def inspect(d):
     b=load(board)
     x0,y0=find(find(b,'setup'),'aux_axis_origin')[1:]
-    assert layer(d,'Edge_Cuts').bounding_box()==((-.05,-.05),(98.05,96.05))
     assert all(layer(d,k).objects for k in layers)
     legends = [silk_audit(d,side) for side in ('F','B')]
     for name,position in zip(foils,('L1,Top','L2,Inr','L3,Inr','L4,Bot')):
@@ -352,6 +398,7 @@ def inspect(d):
     assert all(sheet.distance(g)>.199 for g in bare for sheet in stack)
     check_tooling(bare,mask,rear,paste,stack[0],stack[-1])
     all_holes=unary_union(plated+bare)
+    profile=check_profile(d,stack,all_holes,paste)
     expected=[];ss=[];smt=0
     for fp in findall(b,'footprint'):
         name=find(fp,'property')[2];a=find(fp,'at')
@@ -443,10 +490,11 @@ def inspect(d):
         hit=next(i for i in tree.query(hole.buffer(.003),predicate='intersects') if i<n)
         joined[root(hit)].append(hole)
     usb_artwork(d,contacts,[unary_union(g) for g in joined.values()],paste,mask,plated,bare,stack[0])
-    print('Cam IO E4  |  Independent artwork audit')
+    print('Cam IO E5  |  Independent artwork audit')
     print('Order kit   Gerbers.zip, BOM.csv, CPL.csv. Factory references kept separately.')
     print('Fabrication ZIP   10 Gerbers + 2 drill files. Assembly   BOM + CPL CSV.')
-    print('Board  98 x 96 mm   |   datum lower left   |   0.10 mm outline stroke')
+    print('Board  98 x 100 mm   |   datum lower left   |   0.10 mm outline stroke')
+    print(profile)
     print(f'{len(plated)} plated positions including 3 slots and {len(plated)-58} vias. {len(bare)} non-plated holes.')
     print(spacing)
     print(plug_report)

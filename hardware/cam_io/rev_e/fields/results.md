@@ -1,6 +1,6 @@
-# Rev E4 USB field results
+# Rev E5 USB field results
 
-KiCad 10.0.6 extracted `cam_io.kicad_pcb` with SHA-256 `b9c2a5461dfcbf1c2b5cec1ccfeba5896f666e5e1c8b32ff39cf7166b6155da2`. Saved zone fills used.
+KiCad 10.0.6 extracted `cam_io.kicad_pcb` with SHA-256 `b95e8f384da63d76f0a09ac0fcd65d85bb20923739c303849c8a2b431844280e`. Saved zone fills used.
 
 The longest parallel F.Cu overlap runs **4.000 mm** from (116.500, 136.050) to (116.500, 132.050) mm. D+ / D− widths are 0.235 / 0.235 mm with a 0.165 mm edge gap. In1.Cu ground underlies 100.00% of the plan area of the front USB tracks, including branches.
 

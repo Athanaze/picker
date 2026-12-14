@@ -70,7 +70,7 @@ Rotate the assembly so the power cable exits at the top. **A–E are positions i
 2. Tape the insulated feed cable to the mat with a little slack while soldering. Add permanent strain relief on the mount before removing the tape. For a detachable lead, fit one keyed XT60 pair inline with recessed contacts on the powered side.
 3. With the supply disconnected, check continuity from A to E on each rail. Make sure the rails are isolated from each other and inspect every joint for bridges. Verify the cable polarity before connecting one controller output. Never parallel the outputs.
 
-| [Rev E4 controller](../cam_io/rev_e/README.md), component side, J2 at top | Board A, rear |
+| [Rev E5 controller](../cam_io/rev_e/README.md), component side, J2 at top | Board A, rear |
 |---|---|
 | J3 **or** J4 right terminal, switched +12 V | Outer pad, marked +, pin 1 |
 | Same output, left terminal, ground | Inner pad, marked −, pin 2 |

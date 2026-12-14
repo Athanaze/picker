@@ -142,7 +142,7 @@ def report(bom, snapshot, lands):
     dates = Counter(snapshot.get("part_as_of", {}).get(k, snapshot["as_of"])[:10] for k in bom)
     stamps = ", ".join(f"{n} on {day}" for day, n in sorted(dates.items()))
     lines = [
-        "# Rev E4 manufacturing estimate for JLCPCB assembly BOM 5", "",
+        "# Rev E5 manufacturing estimate for JLCPCB assembly BOM 5", "",
         f"Both estimates allow ${BARE_LOT:.2f} for five bare PCBs, pending a new quote. "
         "The prototype order populates two and leaves three bare. "
         "Each per-board figure includes its share of the entire order. "

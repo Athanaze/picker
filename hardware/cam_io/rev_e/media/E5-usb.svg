@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="720" viewBox="0 0 1440 720">
+<title>Rev E5 USB-C opening at J1 before and after trimming</title>
+<desc>Top view. Disconnect all power. Cut only the narrow strip beneath the slot at the two printed marks, 22 and 41 mm from the left edge. Remove loose material before inserting a USB-C plug.</desc>
+<rect width="1440" height="720" fill="#f7fafb"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#132d48">
+<text x="48" y="61" font-size="36" font-weight="bold">J1   /   Open the USB-C port</text>
+<text x="1392" y="58" font-size="21" font-weight="bold" fill="#00685b" text-anchor="end">REV E5    •    BOM 5    /    TOP VIEW</text>
+<path d="M48 90 H1392" stroke="#132d48" stroke-width="3"/>
+<text x="48" y="146" font-weight="bold" font-size="27">1    Cut only at the two marks</text>
+<text x="754" y="146" font-weight="bold" font-size="27">2    Remove the strip and check the gap</text>
+<defs>
+<g id="pcb">
+<rect x="48" y="184" width="638" height="284.80" fill="#d5eae6"/>
+<rect x="91" y="372.80" width="552" height="57.6" rx="28.8" fill="#f7fafb" stroke="#6d8d8a" stroke-width="2"/>
+<path d="M48 468.80 H686" stroke="#00685b" stroke-width="3"/>
+<rect x="259.72" y="216.56" width="214.56" height="176.40" rx="5" fill="#f5fafb" stroke="#132d48" stroke-width="2.5"/>
+<path d="M259.72 392.96 h214.56" stroke="#132d48" stroke-width="8"/>
+<text x="367" y="309" text-anchor="middle" font-size="25" font-weight="bold">J1</text>
+<text x="367" y="341" text-anchor="middle" font-size="22">USB-C</text>
+</g>
+<g id="contacts">
+
+<circle cx="297.64" cy="242.24" r="8.40" fill="white" stroke="#135997" stroke-width="3"/>
+<circle cx="436.36" cy="242.24" r="8.40" fill="white" stroke="#135997" stroke-width="3"/>
+<rect x="283.00" y="203.36" width="14.40" height="25.20" rx="1.73" fill="#00685b"/>
+<rect x="302.20" y="203.36" width="14.40" height="25.20" rx="1.73" fill="#00685b"/>
+<rect x="333.40" y="203.36" width="7.20" height="26.40" rx="0.86" fill="#00685b"/>
+<rect x="357.40" y="203.36" width="7.20" height="26.40" rx="0.86" fill="#00685b"/>
+<rect x="369.40" y="203.36" width="7.20" height="26.40" rx="0.86" fill="#00685b"/>
+<rect x="393.40" y="203.36" width="7.20" height="26.40" rx="0.86" fill="#00685b"/>
+<rect x="436.60" y="203.36" width="14.40" height="25.20" rx="1.73" fill="#00685b"/>
+<rect x="417.40" y="203.36" width="14.40" height="25.20" rx="1.73" fill="#00685b"/>
+<rect x="405.40" y="203.36" width="7.20" height="26.40" rx="0.86" fill="#00685b"/>
+<rect x="381.40" y="203.36" width="7.20" height="26.40" rx="0.86" fill="#00685b"/>
+<rect x="345.40" y="203.36" width="7.20" height="26.40" rx="0.86" fill="#00685b"/>
+<rect x="321.40" y="203.36" width="7.20" height="26.40" rx="0.86" fill="#00685b"/>
+<rect x="221.80" y="212.24" width="40.80" height="28.80" rx="3.46" fill="#a34518"/>
+<rect x="221.80" y="309.44" width="40.80" height="36.00" rx="4.32" fill="#a34518"/>
+<rect x="471.40" y="212.24" width="40.80" height="28.80" rx="3.46" fill="#a34518"/>
+<rect x="471.40" y="309.44" width="40.80" height="36.00" rx="4.32" fill="#a34518"/>
+</g>
+</defs>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#pcb"/>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#contacts"/>
+<rect x="139" y="430.40" width="456" height="38.4" fill="#fbdab6"/>
+<text x="367" y="457.80" text-anchor="middle" font-size="22" font-weight="bold" fill="#8d380c">REMOVE</text>
+<path d="M139 430.40V468.80M595 430.40V468.80" stroke="#bb3b15" stroke-width="7"/>
+<g font-size="22" font-weight="bold" text-anchor="middle" fill="#9d360b">
+<text x="139" y="540">X 22</text><text x="595" y="540">X 41</text>
+</g>
+<path d="M139 478V512M595 478V512M130 488l9 -10l9 10M586 488l9 -10l9 10" stroke="#a34518" stroke-width="3" fill="none"/>
+<g transform="translate(706 0)">
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#pcb"/>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#contacts"/>
+<rect x="139" y="427.40" width="456" height="46" fill="#f7fafb"/>
+<path d="M139 430.40V468.80M595 430.40V468.80" stroke="#00685b" stroke-width="3"/>
+<rect x="199" y="396.96" width="336" height="108" rx="8" fill="#cde3f5" stroke="#135997" stroke-width="2.5"/>
+<text x="367" y="457" text-anchor="middle" font-size="22" font-weight="bold" fill="#135997">14 mm plug grip</text>
+<path d="M139 484V545M595 484V545M139 533H595" stroke="#132d48" stroke-width="2"/>
+<rect x="294" y="519" width="146" height="36" fill="#f7fafb"/>
+<text x="367" y="541" text-anchor="middle" font-size="23" font-weight="bold">19 mm</text>
+</g>
+<path d="M48 579H1392" stroke="#b6c8cc" stroke-width="2"/>
+<g font-size="22">
+<text x="48" y="631" font-weight="bold">Disconnect all power and support the PCB.</text>
+<text x="48" y="671">Use PCB shears at both lines. Avoid twisting.</text>
+<text x="754" y="631" font-weight="bold">Clear debris and inspect J1 before use.</text>
+<text x="754" y="671">Allow room for the cable bend and secure the lead.</text>
+</g>
+</g></svg>

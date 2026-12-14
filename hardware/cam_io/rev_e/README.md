@@ -1,25 +1,25 @@
-# Camera arm USB controller · Rev E4
+# Camera arm USB controller · Rev E5
 
-**Assembly BOM 5 · 98 × 96 mm · four layers · 141 parts**
+**Assembly BOM 5 · 98 × 100 mm · four layers · 141 parts**
 
 [**Pre-order checks and remaining risks**](PREORDER.md) · [**JLCPCB upload kit and instructions**](JLCPCB/README.md) · [Renders and drawings](media/README.md) · [Wiring](#wiring) · [Bring-up](../BRINGUP.md) · [USB updates](update/README.md)
 
-**Hold payment pending factory review and servo measurements.** Each S2000ML has a 6.99 V supply and buffered PWM. The two converters share a 12 V, 5 A input. The [3 A load-release sweep](sim/phase.md) peaks at 7.365 V for 400–500 kHz. A larger pulse or motor braking can still raise it above 7.4 V. At a sustained 3 A per servo, 95% efficiency and 30 °C ambient, [one modeled case](PREORDER.md#power-delivery-and-remaining-limits) reaches 83.6 °C at a header pad, above the 80 °C screening threshold.
+**Hold payment pending factory review and servo measurements.** Each S2000ML has a 6.99 V supply and buffered PWM. The two converters share a 12 V, 5 A input. The [3 A load-release sweep](sim/phase.md) peaks at 7.365 V for 400–500 kHz. A larger pulse or motor braking can still raise it above 7.4 V. At a sustained 3 A per servo, 95% efficiency and 30 °C ambient, [one modeled case](PREORDER.md#power-delivery-and-remaining-limits) reaches 83.2 °C at a header pad, above the 80 °C screening threshold.
 
 Each axis has six output capacitors. Copper on both faces carries current along the protected supply trunk and from each converter to its servo plug. The [SHOU HAN USB-C socket](https://jlcpcb.com/partdetail/SHOUHAN-TYPE_C_16PQTWT/C5187472) takes the cable through the bottom edge beside BOOT. The 12 contact pads and four metal feet use the same top-side reflow pass. Its two plastic locating posts need no solder.
 
-**Leave space at the USB edge.** The [fit check](design/production/fit.txt) covers a straight 14 × 9 × 25 mm grip. Leave extra room for the cable bend and secure the lead to the chassis so movement cannot lever the socket off the board. The factory must approve the 0.84 mm overhang and pre-route this edge before placing J1. See the [panel instructions](JLCPCB/README.md#assembly-and-approval).
+**Before first use, remove the marked strip.** J1 sits 3.16 mm inside the lower edge. The board profile includes a closed 23 × 2.4 mm slot under the socket opening and an intact 1.6 mm wide strip outside it. With both supplies disconnected, [cut at the two marks](../BRINGUP.md#open-the-usb-port). The resulting 19 mm gap accepts the [modeled 14 × 9 × 25 mm grip](design/production/fit.txt). Leave space for the cable bend and secure the lead to the chassis.
 
-[![J1 front-side solder pads, alignment holes and edge opening](media/E4-usb.svg)](media/E4-usb.svg)
+[![J1 solder pads, clearance slot and the two cuts before plugging in USB](media/E5-usb.svg)](media/E5-usb.svg)
 
 | USB-C and BOOT | Barrel jack and switched outputs |
 |:---:|:---:|
-| [![USB edge and pan and tilt converters](media/E4-assembled.png)](media/E4-assembled.png) | [![12 V power entry, relays and screw terminals](media/E4-ports.png)](media/E4-ports.png) |
+| [![USB edge and pan and tilt converters](media/E5-assembled.png)](media/E5-assembled.png) | [![12 V power entry, relays and screw terminals](media/E5-ports.png)](media/E5-ports.png) |
 
 | What to review | Current files |
 |---|---|
-| Electrical and mechanical design | [Schematic PDF](design/production/schematic.pdf) · [KiCad project](design/cam_io.kicad_pro) · [PCB](design/cam_io.kicad_pcb) · [STEP](design/production/cam_io.step) · [A4 template](media/E4-mounting.svg) |
-| Assembly and cost | [Upload ZIP](JLCPCB/Rev-E4-BOM5-UNPACK-FIRST.zip) · [Part placements](media/E4-references.png) · [Factory checks](sourcing/README.md) · [Ranked parts](sourcing/budget.md) · [Excel calculator](sourcing/Rev-E4-costs-BOM-5.xlsx) |
+| Electrical and mechanical design | [Schematic PDF](design/production/schematic.pdf) · [KiCad project](design/cam_io.kicad_pro) · [PCB](design/cam_io.kicad_pcb) · [STEP](design/production/cam_io.step) · [A4 template](media/E5-mounting.svg) |
+| Assembly and cost | [Upload ZIP](JLCPCB/Rev-E5-BOM5-UNPACK-FIRST.zip) · [Part placements](media/E5-references.png) · [Factory checks](sourcing/README.md) · [Ranked parts](sourcing/budget.md) · [Excel calculator](sourcing/Rev-E5-costs-BOM-5.xlsx) |
 | Analysis | [Supply budget](sim/README.md) · [Heat at 30 °C](sim/thermal.md) · [Input protection](entry/README.md) · [Servo regulation](sim/filter.md) · [PWM and switches](sim/interfaces.md) · [USB fields](fields/README.md) |
 | Control | [WCH firmware](firmware/README.md) · [USB installation and recovery](update/README.md) · [Python API and CAM1 commands](../firmware/README.md) |
 
@@ -50,9 +50,9 @@ J1  USB-C → 3.3 V → CH32X035 → two buffered PWM signals → J5 and J6
 
 ## Wiring
 
-[![Port locations and pin order](media/E4-guide.png)](media/E4-guide.png)
+[![Port locations and pin order](media/E5-guide.png)](media/E5-guide.png)
 
-Use the [component view](media/E4-top.png) with J2 at the top. The PCB is 98 × 96 mm with four M3 positions. Check the [A4 mounting template](media/E4-mounting.svg) at actual size. Leave both faces open to airflow. Insulate Q1’s live tab and secure cables independently.
+Use the [component view](media/E5-top.png) with J2 at the top. The PCB is 98 × 100 mm with four M3 positions. Check the [A4 mounting template](media/E5-mounting.svg) at actual size. Leave both faces open to airflow. Insulate Q1’s live tab and secure cables independently.
 
 | Port | Connection |
 |---|---|
@@ -78,16 +78,16 @@ First installation uses BOOT while attaching USB. Routine updates are designed t
 
 ## Evidence and cost
 
-[ERC](design/erc.txt) and [DRC](design/drc.txt) report zero violations with no waivers. The [artwork reconstruction](design/production/artwork-audit.txt) found no opens or shorts across 90 nets. The [placement checks](sourcing/README.md) reconcile 141 parts and 376 unique schematic pins. [Nominal fit](design/production/fit.txt) found zero collisions. [USB cross sections](fields/README.md) and the [power simulations](sim/README.md) document the limits of these predictions. The [thermal study](sim/thermal.md) identifies combinations that exceed temperature limits even below the 5 A input ceiling.
+[ERC](design/erc.txt) and [DRC](design/drc.txt) report zero violations with no waivers. The [artwork reconstruction](design/production/artwork-audit.txt) found no opens or shorts across 90 nets. The [placement checks](sourcing/README.md) reconcile 141 parts and 372 unique schematic pins. [Nominal fit](design/production/fit.txt) found zero collisions. [USB cross sections](fields/README.md) and the [power simulations](sim/README.md) document the limits of these predictions. The [thermal study](sim/thermal.md) identifies combinations that exceed temperature limits even below the 5 A input ceiling.
 
-**Cost per populated board in USD** · [Components and fees](sourcing/budget.md) · [Calculator](sourcing/Rev-E4-costs-BOM-5.xlsx)
+**Cost per populated board in USD** · [Components and fees](sourcing/budget.md) · [Calculator](sourcing/Rev-E5-costs-BOM-5.xlsx)
 
 | Five PCBs fabricated | Estimated order | Per assembled board |
 |---|---:|---:|
 | Two assembled, three bare | $67.11 | **$33.56** |
 | Five assembled | $100.50 | **$20.10** |
 
-The prototype plan is two assembled boards and three bare spares. Both estimates include five boards and exclude [freight, taxes and discounts](sourcing/README.md#switzerland). Quote all three [upload files](JLCPCB/README.md) together. Confirm [F1 lead forming](entry/README.md), [K1/K2 orientation](sim/relay.md), and USB-C panel clearance before authorizing assembly.
+The prototype plan is two assembled boards and three bare spares. Both estimates include five boards and exclude [freight, taxes and discounts](sourcing/README.md#switzerland). Quote all three [upload files](JLCPCB/README.md) together. Confirm [F1 lead forming](entry/README.md), [K1/K2 orientation](sim/relay.md), and the closed slot in the board preview before authorizing assembly.
 
 ## Reproduce
 

@@ -1,5 +1,5 @@
 ** Drc report for cam_io.kicad_pcb **
-** Created on 2026-12-14T19:30:36 **
+** Created on 2026-12-14T19:40:58 **
 ** Report includes: Errors, Warnings, Exclusions **
 
 ** Found 0 DRC violations **

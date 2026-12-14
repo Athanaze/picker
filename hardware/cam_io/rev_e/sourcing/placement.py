@@ -199,7 +199,7 @@ def compare(ref, code, footprint, pkg, origin, pose):
                 check(dist(spec, actual) < .001, f"{ref}.{n}: wrong drill {actual}")
     check(not remaining, f"{ref}: extra pins")
     if code == "C5187472":
-        check(pose == (31.50, 4.20, 0), "J1: mouth offset from board edge")
+        check(pose == (31.50, 8.20, 0), "J1: mouth offset from board edge")
         usb_locators(footprint)
     return worst
 

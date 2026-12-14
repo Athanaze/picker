@@ -1,6 +1,6 @@
-# Camera arm Rev E4 firmware
+# Camera arm Rev E5 firmware
 
-The [Rev E4 board](../README.md) uses a **WCH CH32X035G8R6**. Its TIM2 channels feed the two PWM buffers at J5 and J6. The Linux host sends [CAM1 commands](../../firmware/README.md#wire-protocol-cam1) over USB CDC. The [controller](../../firmware/src/controller.c) applies the pulse limits, interlocks and command timeout. Use the [USB installer](../update/README.md) to program the board.
+The [Rev E5 board](../README.md) uses a **WCH CH32X035G8R6**. Its TIM2 channels feed the two PWM buffers at J5 and J6. The Linux host sends [CAM1 commands](../../firmware/README.md#wire-protocol-cam1) over USB CDC. The [controller](../../firmware/src/controller.c) applies the pulse limits, interlocks and command timeout. Use the [USB installer](../update/README.md) to program the board.
 
 **Prototype under review.** Host tests and emulation exercise the firmware. USB programming, physical signals, timing and fault handling still require an assembled board. Follow the [qualification sequence](../README.md#qualification-sequence) before applying power to an arm.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the optional insulated plate against the Rev E4 PCB in FreeCAD."""
+"""Check the optional insulated plate against the Rev E5 PCB in FreeCAD."""
 import argparse
 import csv
 import hashlib
@@ -13,6 +13,8 @@ import Part
 
 HERE = Path(__file__).resolve().parent
 V = FreeCAD.Vector
+# MOUNTS and PADS are local to the plate's lower left. The plate aligns with
+# the barrel-jack edge. STEP and CPL use the PCB's lower-left origin.
 # All XY coordinates in mm looking through the board from the component side.
 # Z=0 at the PCB underside, facing the plate. Rectangles are INSTALLED envelopes.
 MOUNTS = [(15,4), (94,4), (15,86), (94,86)]
@@ -29,6 +31,8 @@ BORE = 3.4
 SPACER_OD = 6.0
 ROUND = 2.0
 W, H = 98, 96
+PLATE_Y = 4
+BOARD_H = H + PLATE_Y
 
 
 def validate(ok, message):
@@ -45,7 +49,7 @@ def board_pads(design):
     sys.path.insert(0, str(design/'scripts'))
     from sexp import load, find, findall
     board = load(design/'cam_io.kicad_pcb')
-    validate(find(find(board,'title_block'),'rev')[1]=='E4','Expected the Rev E4 camera PCB')
+    validate(find(find(board,'title_block'),'rev')[1]=='E5','Expected the Rev E5 camera PCB')
     ox,oy = find(find(board,'setup'),'aux_axis_origin')[1:]
     lands, mounts = [], []
     for fp in findall(board,'footprint'):
@@ -59,7 +63,7 @@ def board_pads(design):
             at = find(pad,'at')
             a,b = at[1:3]
             dx,dy = {0:(a,b),90:(b,-a),180:(-a,-b),270:(-b,a)}[rot]
-            x,y = loc[1]+dx-ox, oy-loc[2]-dy
+            x,y = loc[1]+dx-ox, oy-loc[2]-dy-PLATE_Y
             if pad[2]=='np_thru_hole' and find(pad,'drill')[1]==3.2:
                 mounts.append((x,y))
             w,h = find(pad,'size')[1:]
@@ -78,7 +82,7 @@ def models(design):
     board = max(children,key=lambda x:x.BoundBox.XLength)
     children.remove(board)
     b = board.BoundBox
-    validate(math.dist([b.XMin,b.YMin,b.ZMin,b.XMax,b.YMax],[0,0,0,W,H])<.001,
+    validate(math.dist([b.XMin,b.YMin,b.ZMin,b.XMax,b.YMax],[0,0,0,W,BOARD_H])<.001,
              'Check STEP output origin or board dimensions')
     with (design/'production/cpl_jlcpcb.csv').open() as f:
         refs = {row['Designator']:(float(row['Mid X'][:-2]),float(row['Mid Y'][:-2]))
@@ -94,7 +98,7 @@ def models(design):
         x0,y0,x1,y1=PADS[names]
         for name in names.split(' / '):
             box = parts[name].BoundBox
-            validate(x0<box.Center.x<x1 and y0<box.Center.y<y1,
+            validate(x0<box.Center.x<x1 and y0<box.Center.y-PLATE_Y<y1,
                      f'{name} moved outside the thermal pad')
     return board,parts
 
@@ -110,28 +114,72 @@ def hardware():
     for name,(x0,y0,x1,y1) in PADS.items():
         pieces[name] = Part.makeBox(x1-x0,y1-y0,GAP,V(x0,y0,-GAP))
     pieces['Plate']=plate
+    for obj in pieces.values():
+        obj.translate(V(0,PLATE_Y,0))
     return pieces
+
+
+def usb_access(board, socket, pieces):
+    """Screen straight insertion against the plate, gap pads and spacers."""
+    j = socket.Placement.Base
+    mouth = socket.BoundBox.YMin
+    validate(math.dist([j.x,j.y,mouth], [31.5,8.2,3.16])<.001,
+             'Recheck J1 position and USB opening')
+    axis = j.z + 1.58
+    # Bound the plug by a solid prism to include the whole mating travel.
+    # The grip reaches the front lip. The shell goes 6.65 mm into J1.
+    shell = Part.makeBox(8.25,6.65,2.40,V(j.x-4.125,mouth,axis-1.20))
+    grip = Part.makeBox(14,25,9,V(j.x-7,mouth-25,axis-4.5))
+    # Check the same cuts as design/scripts/fit.py, including tool travel.
+    trim = Part.makeBox(19,3.8,board.BoundBox.ZLength+2,V(22,-1,-1))
+    bridge = board.common(trim)
+    validate(grip.common(bridge).Volume>1, 'Expected the as-built USB bridge')
+    plate = pieces['Plate']
+    gap_y = plate.BoundBox.YMin-bridge.BoundBox.YMax
+    gap_z = bridge.BoundBox.ZMin-plate.BoundBox.ZMax
+    validate(math.dist([gap_y,gap_z],[2.4,GAP])<.001, 'Recheck strip and plate geometry')
+    tools = [Part.makeBox(2,3.8,40,V(x-1,-1,-10)) for x in (22,41)]
+    tool_gap = min(tool.distToShape(piece)[0] for tool in tools for piece in pieces.values())
+    validate(tool_gap>1, 'Cutting tool fouls the plate or its hardware')
+    opened = board.cut(trim)
+    validate(opened.isValid() and len(opened.Solids)==1, 'Invalid opened PCB')
+    log = [f'Intact strip to plate, gap along Y {gap_y:.3f}, gap along Z {gap_z:.3f}.',
+           f'Both 2 mm tool paths clear the plate assembly by at least {tool_gap:.3f}.',
+           'The strip blocks the USB grip. Cut at X = 22 and 41 before plugging in USB-C.']
+    for lab, envelope in [('8.25 × 2.40 × 6.65 plug',shell),('14 × 9 × 25 grip',grip)]:
+        gap = envelope.distToShape(opened)[0]
+        validate(gap>.05, f'J1 {lab} fouls the trimmed board')
+        distance,name = min((envelope.distToShape(obj)[0],name)
+                            for name,obj in pieces.items() if name!='Plate')
+        plate_gap = envelope.distToShape(plate)[0]
+        validate(min(distance,plate_gap)>1, f'J1 {lab} fouls plate or {name}')
+        log.append(f'J1 {lab} clears the opened PCB by {gap:.3f}, the plate by '
+                   f'{plate_gap:.3f} and the nearest pad or spacer ({name}) by {distance:.3f}.')
+    return log
 
 
 def check(design):
     board,parts = models(design)
     lands = board_pads(design)
     pieces = hardware()
-    log = ['Camera controller Rev E4 | Optional insulated plate | Component-side coordinates, mm.',
+    log = ['Camera controller Rev E5 | Optional insulated plate | Component-side coordinates, mm.',
+           'Align plate with the barrel-jack edge. Plate origin (0,4) on the 98 × 100 PCB.',
+           'DXF, pad and hole positions use plate origin. STEP uses PCB origin.',
            'Pad C sits between the F1 leads. Pad E sits under U2.',
            f'{len(parts)} STEP components matched to the placement file. Four M3 hole positions verified.',
            'Plate 98 × 96 × 2, R2 corners, Ø3.4 bores. Insulating spacers Ø6 × 4 with Ø3.4 bores.']
+    log.extend(usb_access(board,parts['J1'],pieces))
     closest = min((GAP+obj.BoundBox.ZMin,r) for r,obj in parts.items())
     validate(closest[0]>=1.,f'Lead near plate: {closest}')
     log.append(f'Plate clearance to lowest modeled lead {closest[0]:.3f} at {closest[1]}.')
     # Split the solids at Z=0 so that top-side bodies do not constrain pad placement.
-    underside = Part.makeBox(W,H,10,V(0,0,-10.0001))
+    underside = Part.makeBox(W,BOARD_H,10,V(0,0,-10.0001))
     leads = []
     for ref,obj in parts.items():
         if obj.BoundBox.ZMin < -.001:
             for solid in obj.common(underside).Solids:
                 b=solid.BoundBox
-                leads.append((ref,(b.XMin,b.YMin,b.XMax,b.YMax)))
+                leads.append((ref,(b.XMin,b.YMin-PLATE_Y,b.XMax,b.YMax-PLATE_Y)))
     validate(leads,'No protruding STEP leads')
     log.append(f'{len(leads)} below-board solids and {len(lands)} hole/pad boxes screened in XY.')
     for letter,(name,rect) in zip('ABCDE',PADS.items(),strict=True):
@@ -179,13 +227,13 @@ def drawing():
 
 
 def layout_svg():
-    """Measured locations align with the lower-left origin of the assembly CPL."""
+    """Dimensions are measured from the lower-left of the plate."""
     ink, teal, slate = '#102e3b', '#006a60', '#486372'
     lines = ['<svg xmlns="http://www.w3.org/2000/svg" width="1380" height="954" '
              'viewBox="0 0 1380 954" font-family="DejaVu Sans,sans-serif">',
-             '<title>Rev E4 camera controller optional plate and insulating pad positions</title>',
+             '<title>Rev E5 camera controller optional plate and insulating pad positions</title>',
              '<desc>Component-side view in millimetres. The USB-C edge is at the bottom. '
-             'Pad C clears both fuse leads and pad E sits below U2.</desc>',
+             'The board extends 4 mm beyond the lower plate edge. Remove the strip at J1 before use.</desc>',
              '<rect width="1380" height="954" fill="#f7faf9"/>']
     def label(x,y,s,n=18,col=ink,w=400,anc='start'):
         lines.append(f'<text x="{x}" y="{y}" font-size="{n}" font-weight="{w}" '
@@ -195,11 +243,19 @@ def layout_svg():
     def rect(x,y,a,b,fill,r=0,stroke='none'):
         lines.append(f'<rect x="{x}" y="{y}" width="{a}" height="{b}" rx="{r}" '
                      f'fill="{fill}" stroke="{stroke}" stroke-width="1.8"/>')
-    label(54,58,'Rev E4 camera controller  /  Optional plate',34,ink,700)
+    label(54,58,'Rev E5 camera controller  /  Optional plate',34,ink,700)
     label(1326,54,'MECHANICAL ACCESSORY    /    mm',17,teal,700,'end')
     rule(54,85,1326,85)
     def xy(x,y):
         return (88+x*7,834-y*7)
+    # Component-side projection after cutting the 19 mm strip. The board
+    # edge is 4 mm below the plate edge, except at the J1 access slot.
+    lines.append('<path fill="#c1d8cb" stroke="#486372" stroke-width="1.8" '
+                 'd="M 88 817 V 848 a 14 14 0 0 0 14 14 H 242 V 850.8 H 236.4 '
+                 'a 8.4 8.4 0 0 1 0 -16.8 H 380.6 a 8.4 8.4 0 0 1 0 16.8 '
+                 'H 375 V 862 H 760 a 14 14 0 0 0 14 -14 V 817 z"/>')
+    lines.append('<circle cx="158" cy="848" r="4.032" fill="#fff" stroke="#486372"/>')
+    label(308.5,856,'J1 USB-C',16,teal,700,'middle')
     rect(88,162,W*7,H*7,'#d7e3e7',ROUND*7,ink)
     for x,y in MOUNTS:
         a,b = xy(x,y)
@@ -216,12 +272,12 @@ def layout_svg():
     label(431,139,'98',19,ink,700,'middle')
     rule(82,162,42,162);rule(82,834,42,834);rule(56,162,56,476);rule(56,520,56,834)
     label(56,505,'96',19,ink,700,'middle')
-    label(88,876,'(0, 0)    J1 USB-C edge',18,slate,700)
-    label(774,876,'J2 barrel jack faces up the page',18,slate,400,'end')
-    label(88,916,'Look through the PCB from the component side. Keep this orientation.',17)
+    label(88,892,'Plate origin at PCB (0, 4)',18,slate,700)
+    label(774,892,'Align the top edge with the J2 edge.',18,slate,400,'end')
+    label(88,925,'Component-side view. Measure all positions from the plate’s lower left.',17)
     label(837,148,'Aluminium plate',24,ink,700)
     label(837,186,'2 thick    /    R2 corners    /    4 × Ø3.4 through')
-    label(837,219,'Hole centres from lower left',18,slate)
+    label(837,219,'Hole centres from plate lower left',18,slate)
     label(837,251,'(15, 4)    (94, 4)    (15, 86)    (94, 86)',18,ink,700)
     rule(837,277,1326,277)
     label(837,321,'Pad positions after installation',24,ink,700)

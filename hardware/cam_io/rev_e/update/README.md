@@ -1,4 +1,4 @@
-# Camera arm Rev E4 USB installation and updates
+# Camera arm Rev E5 USB installation and updates
 
 Once the board and USB host are paired, run `./update-remote.sh pi@picker-pi` from `hardware/cam_io/rev_e/update/`. Substitute the SSH destination for the computer connected by USB. The installer stops the outputs, switches a running CH32X035G8R6 into its factory USB ISP loader, programs and verifies the image, and checks that the application returns idle. No button or external programmer is involved in this path.
 
@@ -30,6 +30,8 @@ sudo usermod -aG dialout,plugdev "$USER"
 Log in again, check `id -nG`, and reconnect USB. [The application rule](../../host/98-picker-cam-io.rules) gives the `dialout` group serial access to `Picker Cam IO` (`cafe:4001`). [The ISP rule](98-picker-cam-isp.rules) grants `plugdev` programming access to WCH loaders (`4348:55e0` or `1a86:55e0`). Limit group membership to trusted operators. For SSH verify the host fingerprint and key-based login first.
 
 ## First installation on an isolated board
+
+On a newly delivered board, [open the USB port](../../BRINGUP.md#open-the-usb-port) while the board is unpowered. The marked strip in front of J1 must be removed before a standard plug will seat.
 
 1. Disconnect 12 V, both servos, accessories and other WCH loaders. Physically identify the board. A blank chip cannot tell the host which PCB surrounds it.
 2. Hold **SW1** while plugging in the USB-C data cable, then release SW1. This pulls PC17 (D+) high at power-on. Leave the button released for programming.

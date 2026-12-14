@@ -1,4 +1,4 @@
-"""Stress-test the input of the Rev E4 12 V camera PCB with two bulk capacitors."""
+"""Stress-test the input of the Rev E5 12 V camera PCB with two bulk capacitors."""
 import concurrent.futures
 import itertools
 import json

@@ -7,7 +7,7 @@
 	(title_block
 		(title "Camera motion and lighting | CH32X035G8R6")
 		(date "2026-12-14")
-		(rev "E4")
+		(rev "E5")
 		(company "picker (github.com/Athanaze/picker), MIT licence")
 		(comment 1 "Top-side assembly | four copper layers")
 		(comment 2 "WCH USB ISP | 2 x 6.99 V PWM servo | 8 dry contacts | 2 switched 12 V")

@@ -1,4 +1,4 @@
-"""Rev E4 wiring and placement drawings from the KiCad board, assembly CSVs and top render."""
+"""Rev E5 wiring and placement drawings from the KiCad board, assembly CSVs and top render."""
 import argparse
 import base64
 import csv
@@ -17,7 +17,7 @@ MEDIA = ROOT / "media"
 INK, MUTED = "#132d48", "#415d72"
 BLUE, GREEN, AMBER = "#135997", "#00685b", "#a34518"
 PAGE = "#f7fafb"
-W, H = 98, 96
+W, H = 98, 100
 
 
 def require(test, detail):
@@ -38,7 +38,7 @@ def rotate(x, y, deg):
 
 def read_board():
     board = load(DESIGN / "cam_io.kicad_pcb")
-    require(find(find(board, "title_block"), "rev")[1] == "E4", "Review board revision")
+    require(find(find(board, "title_block"), "rev")[1] == "E5", "Review board revision")
     x0, y0 = find(find(board, "setup"), "aux_axis_origin")[1:]
     edges = [find(l, "start")[1:3] for l in findall(board, "gr_line")
              if find(l, "layer")[1] == "Edge.Cuts"]
@@ -112,7 +112,7 @@ class Drawing:
     def save(self, name, scale, check):
         raw = ("".join(self.svg)+"</svg>").encode()
         png = cairosvg.svg2png(bytestring=raw, scale=scale)
-        target = MEDIA / ("E4-"+name+".png")
+        target = MEDIA / ("E5-"+name+".png")
         if check:
             require(target.read_bytes() == png, f"Stale {name} or different Cairo font stack")
         else:
@@ -124,22 +124,17 @@ def guide(centres, check):
     g = Drawing(1900, 1630)
     text, path = g.text, g.line
     text(52, 73, "Camera arm   /   Connector guide", 45, INK, True)
-    text(1846, 67, "REV E4    •    ASSEMBLY BOM 5    /    TOP VIEW", 22, GREEN, True, "end")
+    text(1846, 67, "REV E5    •    ASSEMBLY BOM 5    /    TOP VIEW", 22, GREEN, True, "end")
     path([(52,108),(1848,108)], INK, 3)
     # The KiCad orthographic render has transparent padding. Derive the board
     # scale and centre from the opaque PCB, ignoring the soft shadow.
-    top = MEDIA / "E4-top.png"
+    top = MEDIA / "E5-top.png"
     with Image.open(top) as img:
         left, up, right, bottom = img.getchannel("A").point(lambda p: 255 if p >= 192 else 0).getbbox()
-        # J1 extends 0.84 mm past the USB edge. Sample the board away
-        # from J1 to distinguish its edge from the projected connector.
-        alpha = img.getchannel("A").point(lambda p: 255 if p >= 192 else 0)
-        edge = alpha.crop(((left+right)//2,0,right,bottom)).getbbox()[3]
-        require(abs((right-left)/(edge-up) - W/H) < .003, "Use component-side orthographic view")
-        require(abs((bottom-edge)*W/(right-left) - .84) < .1, "Review USB overhang")
-        unit = 10.8
+        require(abs((right-left)/(bottom-up) - W/H) < .003, "Use component-side orthographic view")
+        unit = 10.32
         x0, y0 = 950 - W*unit/2, 272
-        sx, sy = W*unit/(right-left), H*unit/(edge-up)
+        sx, sy = W*unit/(right-left), H*unit/(bottom-up)
         png = base64.b64encode(top.read_bytes()).decode()
         g.svg.append(f'<image x="{x0-left*sx}" y="{y0-up*sy}" width="{img.width*sx}" '
                      f'height="{img.height*sy}" preserveAspectRatio="none" xlink:href="data:image/png;base64,{png}"/>')
@@ -203,7 +198,7 @@ def guide(centres, check):
         else:
             path(stub+[(px,py+16)], BLUE, 2.5, True)
         text(cx, 1408, label, 22, BLUE, True, "middle")
-    text(1056, 1362, "USB programming   /   Side entry", 25, INK, True)
+    text(1056, 1362, "USB-C   /   Remove the marked strip first", 25, INK, True)
     text(1056, 1401, "For first install or recovery, hold BOOT while connecting USB.", 22, MUTED)
     text(1056, 1437, "Routine updates use the paired host and a working application.", 22, MUTED)
     path([(52,1490),(1848,1490)], INK, 2)
@@ -215,16 +210,20 @@ def guide(centres, check):
 
 def references(fps, centres, check):
     """Locate parts using KiCad lands and local pad angles, never the CPL feeder correction."""
-    g = Drawing(2160, 2260)
+    g = Drawing(2160, 2340)
     g.text(94, 79, "Assembly map   /   Component side", 46, INK, True)
-    g.text(2060, 70, "REV E4    •    ASSEMBLY BOM 5    /    98 × 96 mm", 22, GREEN, True, "end")
+    g.text(2060, 70, "REV E5    •    ASSEMBLY BOM 5    /    98 × 100 mm", 22, GREEN, True, "end")
     g.text(97, 126, "141 placements     /     120 surface mount     /     21 through-hole", 24, MUTED)
     orange = "#ec7e25"
     g.svg.append(f'<rect x="1495" y="104" width="28" height="21" rx="4" fill="{orange}"/>')
     g.text(1537, 124, "Pin 1 or A1 on oriented parts", 22, INK, True)
     unit = 20
-    g.svg.append('<rect x="100" y="175" width="1960" height="1920" rx="40" fill="#dfebe8" '
+    g.svg.append('<rect x="100" y="175" width="1960" height="2000" rx="40" fill="#dfebe8" '
                  'stroke="#48685f" stroke-width="4"/>')
+
+    g.svg.append('<rect x="500" y="2095" width="460" height="48" rx="24" fill="white" stroke="#48685f" stroke-width="2"/>')
+    g.svg.append('<path d="M540 2147V2171 M920 2147V2171" stroke="#a34518" stroke-width="5"/>')
+    g.text(730,2166,"REMOVE",18,INK,True,"middle")
 
     def rect(x, y, w, h, color, rad=0, opacity=1):
         g.svg.append(f'<rect x="{x-w/2}" y="{y-h/2}" width="{w}" height="{h}" rx="{rad}" fill="{color}" opacity="{opacity}"/>')
@@ -329,8 +328,8 @@ def references(fps, centres, check):
             rect(0,0,(len(ref)*.73+.12)*size,1.13*size,"#f7fcfa",3,.48)
         g.text(0,size*.35,ref,size,color,True,"middle")
         g.svg.append("</g>")
-    g.text(100, 2164, "J2 at the top    /    J1 at the bottom    /    H1–H4 mounting holes    /    H5–H7 tooling holes", 25, INK, True)
-    g.text(100, 2211, "Verify orientation and polarity in the assembly preview. The diagram shows nominal lands and component outlines.", 23, MUTED)
+    g.text(100, 2244, "J2 at the top    /    J1 at the bottom    /    H1–H4 mounting holes    /    H5–H7 tooling holes", 25, INK, True)
+    g.text(100, 2291, "Verify orientation and polarity in the assembly preview. The diagram shows nominal lands and component outlines.", 23, MUTED)
     g.save("references", 1.5, check)
 
 
@@ -339,28 +338,32 @@ def port_detail(fp, pose, check):
     """Show the actual J1 pads and alignment drills relative to the finished edge."""
     x, y, angle = pose
     require(math.dist((x, y, angle), (31.5, 91.8, 0)) < .001, "Check USB connector position")
-    unit, cx, cy = 55, 448, 342
+    unit, cx, cy = 24, 367, 272
     edge, lip = cy + unit*(H-y), cy + unit*5.04
-    require(abs((lip-edge)/unit-.84) < .001, "Check USB connector projection")
-    svg = [f"""<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="740" viewBox="0 0 1440 740">
-<title>Rev E4 USB-C solder and panel clearance at J1</title>
-<desc>Top view of J1. One row of twelve pads, four shell feet and two locating holes. Cable enters from below.</desc>
-<rect width="1440" height="740" fill="{PAGE}"/>
+    require(abs((edge-lip)/unit-3.16) < .001, "Check USB connector setback")
+    slot = edge-4*unit
+    strip = edge-1.6*unit
+    svg = [f"""<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="720" viewBox="0 0 1440 720">
+<title>Rev E5 USB-C opening at J1 before and after trimming</title>
+<desc>Top view. Disconnect all power. Cut only the narrow strip beneath the slot at the two printed marks, 22 and 41 mm from the left edge. Remove loose material before inserting a USB-C plug.</desc>
+<rect width="1440" height="720" fill="{PAGE}"/>
 <g font-family="DejaVu Sans, sans-serif" fill="{INK}">
-<text x="48" y="64" font-size="36" font-weight="bold">J1   /   USB-C assembly</text>
-<text x="1392" y="60" font-size="21" font-weight="bold" fill="{GREEN}" text-anchor="end">REV E4    •    BOM 5    /    TOP VIEW</text>
-<path d="M48 94 H1392" stroke="{INK}" stroke-width="3"/>
-<rect x="48" y="127" width="800" height="{edge-127:.2f}" fill="#dfefed"/>
-<path d="M48 {edge:.2f} H848" stroke="{GREEN}" stroke-width="3"/>
-<path d="M{cx-4.47*unit:.2f} {lip:.2f} v{-7.35*unit:.2f} h{8.94*unit:.2f} v{7.35*unit:.2f}" fill="none" stroke="{INK}" stroke-width="2.5" stroke-dasharray="9 7"/>
+<text x="48" y="61" font-size="36" font-weight="bold">J1   /   Open the USB-C port</text>
+<text x="1392" y="58" font-size="21" font-weight="bold" fill="{GREEN}" text-anchor="end">REV E5    •    BOM 5    /    TOP VIEW</text>
+<path d="M48 90 H1392" stroke="{INK}" stroke-width="3"/>
+<text x="48" y="146" font-weight="bold" font-size="27">1    Cut only at the two marks</text>
+<text x="754" y="146" font-weight="bold" font-size="27">2    Remove the strip and check the gap</text>
+<defs>
+<g id="pcb">
+<rect x="48" y="184" width="638" height="{edge-184:.2f}" fill="#d5eae6"/>
+<rect x="91" y="{slot:.2f}" width="552" height="57.6" rx="28.8" fill="{PAGE}" stroke="#6d8d8a" stroke-width="2"/>
+<path d="M48 {edge:.2f} H686" stroke="{GREEN}" stroke-width="3"/>
+<rect x="{cx-4.47*unit:.2f}" y="{lip-7.35*unit:.2f}" width="{8.94*unit:.2f}" height="{7.35*unit:.2f}" rx="5" fill="#f5fafb" stroke="{INK}" stroke-width="2.5"/>
 <path d="M{cx-4.47*unit:.2f} {lip:.2f} h{8.94*unit:.2f}" stroke="{INK}" stroke-width="8"/>
-<text x="68" y="{edge-15:.2f}" font-size="18" font-weight="bold" fill="{GREEN}">PCB edge</text>
-<text x="{cx}" y="404" text-anchor="middle" font-size="24" font-weight="bold">SHOU HAN   /   C5187472</text>
-<text x="{cx}" y="440" text-anchor="middle" font-size="22">TYPE-C 16P QTWT</text>
-<path d="M448 678 V638 M435 651 L448 638 L461 651" fill="none" stroke="{INK}" stroke-width="4"/>
-<text x="448" y="712" font-weight="bold" font-size="21" text-anchor="middle">Plug enters here</text>
-<path d="M702 {lip:.2f} H829 M764 {edge:.2f} V{lip:.2f} M756 {edge+9:.2f} l8 -9 l8 9 M756 {lip-9:.2f} l8 9 l8 -9" fill="none" stroke="{AMBER}" stroke-width="2.4"/>
-<text x="765" y="646" font-size="21" text-anchor="middle" font-weight="bold" fill="{AMBER}">0.84 mm</text>
+<text x="{cx}" y="309" text-anchor="middle" font-size="25" font-weight="bold">J1</text>
+<text x="{cx}" y="341" text-anchor="middle" font-size="22">USB-C</text>
+</g>
+<g id="contacts">
 """]
     counts = [0, 0, 0]
     for p in findall(fp, "pad"):
@@ -378,19 +381,37 @@ def port_detail(fp, pose, check):
             r = min(w,h)*unit*find(p,"roundrect_rratio")[1]
             svg.append(f'<rect x="{a-w*unit/2:.2f}" y="{b-h*unit/2:.2f}" width="{w*unit:.2f}" height="{h*unit:.2f}" rx="{r:.2f}" fill="{color}"/>')
     require(counts==[12,4,2], "J1 contacts, feet or holes")
-    for i, (color, title, lines) in enumerate([
-        (GREEN,"12 contact pads",["One row faces the MCU. The outer","pads share power and ground pins."]),
-        (AMBER,"4 shield feet",["All four feet take solder paste on","top and connect to ground."]),
-        (BLUE,"2 guide holes",["The plastic posts sit in Ø0.70 mm","unplated holes. Leave them open."]),
-        (INK,"Panel clearance",["Pre-route the lower edge from X 22","to 41 mm. Keep tabs and rails clear."])
-    ]):
-        top = 167 + i*141
-        svg.append(f'<rect x="896" y="{top-23}" width="22" height="22" rx="4" fill="{color}"/>')
-        svg.append(f'<text x="935" y="{top}" font-size="27" font-weight="bold" fill="{color}">{title}</text>')
-        for j, line in enumerate(lines):
-            svg.append(f'<text x="935" y="{top+40+32*j}" font-size="22">{line}</text>')
+    svg.append(f"""</g>
+</defs>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#pcb"/>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#contacts"/>
+<rect x="139" y="{strip:.2f}" width="456" height="38.4" fill="#fbdab6"/>
+<text x="367" y="{edge-11:.2f}" text-anchor="middle" font-size="22" font-weight="bold" fill="#8d380c">REMOVE</text>
+<path d="M139 {strip:.2f}V{edge:.2f}M595 {strip:.2f}V{edge:.2f}" stroke="#bb3b15" stroke-width="7"/>
+<g font-size="22" font-weight="bold" text-anchor="middle" fill="#9d360b">
+<text x="139" y="540">X 22</text><text x="595" y="540">X 41</text>
+</g>
+<path d="M139 478V512M595 478V512M130 488l9 -10l9 10M586 488l9 -10l9 10" stroke="{AMBER}" stroke-width="3" fill="none"/>
+<g transform="translate(706 0)">
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#pcb"/>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#contacts"/>
+<rect x="139" y="{strip-3:.2f}" width="456" height="46" fill="{PAGE}"/>
+<path d="M139 {strip:.2f}V{edge:.2f}M595 {strip:.2f}V{edge:.2f}" stroke="{GREEN}" stroke-width="3"/>
+<rect x="199" y="{lip+4:.2f}" width="336" height="108" rx="8" fill="#cde3f5" stroke="{BLUE}" stroke-width="2.5"/>
+<text x="367" y="457" text-anchor="middle" font-size="22" font-weight="bold" fill="{BLUE}">14 mm plug grip</text>
+<path d="M139 484V545M595 484V545M139 533H595" stroke="{INK}" stroke-width="2"/>
+<rect x="294" y="519" width="146" height="36" fill="{PAGE}"/>
+<text x="367" y="541" text-anchor="middle" font-size="23" font-weight="bold">19 mm</text>
+</g>
+<path d="M48 579H1392" stroke="#b6c8cc" stroke-width="2"/>
+<g font-size="22">
+<text x="48" y="631" font-weight="bold">Disconnect all power and support the PCB.</text>
+<text x="48" y="671">Use PCB shears at both lines. Avoid twisting.</text>
+<text x="754" y="631" font-weight="bold">Clear debris and inspect J1 before use.</text>
+<text x="754" y="671">Allow room for the cable bend and secure the lead.</text>
+</g>""")
     svg.append("</g></svg>\n")
-    dest = MEDIA / "E4-usb.svg"
+    dest = MEDIA / "E5-usb.svg"
     result = "\n".join(svg)
     if check:
         require(dest.read_text() == result, "Refresh the J1 graphic")

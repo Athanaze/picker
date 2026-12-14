@@ -1,9 +1,12 @@
-Cam IO E4  |  Independent artwork audit
+Cam IO E5  |  Independent artwork audit
 Order kit   Gerbers.zip, BOM.csv, CPL.csv. Factory references kept separately.
 Fabrication ZIP   10 Gerbers + 2 drill files. Assembly   BOM + CPL CSV.
-Board  98 x 96 mm   |   datum lower left   |   0.10 mm outline stroke
+Board  98 x 100 mm   |   datum lower left   |   0.10 mm outline stroke
+Closed unplated 23.00 × 2.40 mm J1 slot in fabrication profile. Minimum copper clearance 0.400 mm.
+All four layers clear of lower 4 mm. Removable 19.00 × 1.60 mm strip at X22–41 mm is 2.800 mm from copper.
+Cut marks verified on both faces. Remove the strip after delivery.
 400 plated positions including 3 slots and 342 vias. 9 non-plated holes.
-Minimum drill wall gaps (mm)   NPTH–NPTH 3.2092, NPTH–PTH 4.7128, NPTH–slot 33.1041, NPTH–via 1.8125, PTH–PTH 1.2400, PTH–slot 3.7720, PTH–via 0.8350, slot–slot 3.1031, slot–via 0.9533, via–via 0.5425.
+Minimum drill wall gaps (mm)   NPTH–NPTH 4.8951, NPTH–PTH 5.9938, NPTH–slot 33.1041, NPTH–via 1.8125, PTH–PTH 1.2400, PTH–slot 3.7720, PTH–via 0.8350, slot–slot 3.1031, slot–via 0.9533, via–via 0.5425.
 342 plugged Ø0.300 mm vias covered on both sides. Minimum drill to mask opening F 0.3697 mm, B 0.5100 mm.
 3 tooling holes verified at Ø1.152 mm NPTH with Ø1.448 mm front/back mask openings.
 319 SMT pad records on mask and paste.
@@ -17,12 +20,12 @@ J1 • all four SMT shell feet grounded. 16 matching copper, mask and paste posi
 D+ → PC17, D− → PC16, separate 5.1k CC returns, VBUS → U2, ESD, BOOT copper checked.
 Reconstructed from Gerbonara 1.6.3 copper contours, drilled voids and assumed conductive PTH barrels.
 KiCad pad and via centres label the resulting islands. This checks plot geometry, not plating or assembly quality.
-b9c2a5461dfcbf1c2b5cec1ccfeba5896f666e5e1c8b32ff39cf7166b6155da2 cam_io.kicad_pcb
+b95e8f384da63d76f0a09ac0fcd65d85bb20923739c303849c8a2b431844280e cam_io.kicad_pcb
 4f969b5c466044ea81f3c08d704d53b439a9476c41b1a45a32284ecc09391ba5 bom_jlcpcb.csv
-9d3f1ba11b9685ccacea8ade2db566a659aa52ef3a27af552071e1f4312fad5b cpl_jlcpcb.csv
-eb56d64810e8bd5e63f2b6526ba224c89bd83f1a08da9526fb4627b0f7eceda7 PCB-remarks.txt
-80d08b6c99cfd0b552ff274451d761a23d416d5f89795c1a1d7178945a3a23eb PCBA-remarks.txt
-2e7ab78d863bd94b014fcc334d35f05b31be2ee33bfba0e13f1ee324b9473d0f plugged-vias.png
-664639db6282c21a595efc6b15a21fc5602ba42a39f76c425793f4d478a3f022 START-HERE.txt
-27ad92d48d3460acd21b48cefe08d57a19ba6f6cc32b6adfc8d3af08d3836f66 cam_io_E4_gerbers.zip
-5cef020d33e4f49bd031c3660ace54bebda3d0afd690193bee6bbce8deb30db2 Rev-E4-BOM5-UNPACK-FIRST.zip
+641f8bdcb84ff72b3a8ac3612991450843c9fad4b9ec28e33522e498b150c65c cpl_jlcpcb.csv
+96f42763fc23034bd30cc356609fe9846b90ce6d90ee2f26ce1b4cc146959d6c PCB-remarks.txt
+d8f8f073f15f3140bae369fb1693888bdb6d0b094369f9cb16e5d78470d2a11f PCBA-remarks.txt
+bab008a6c78560ccbb9368def963dfd96f92a2db5b267196cfc1f2800b5c53c0 plugged-vias.png
+bba17f7b09140f219ad22da259bbc56c99a0c0dce0ef03c6d44bef9b7c86e041 START-HERE.txt
+ab0548a992d6259c09d9ccfb521f61e6d28b8b9f502a32249e1652d6e2007d20 cam_io_E5_gerbers.zip
+629ebbad0bc1292d8453c2dd4655c832507498e621dee9e71188136408e45d16 Rev-E5-BOM5-UNPACK-FIRST.zip

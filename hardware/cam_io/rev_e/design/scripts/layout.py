@@ -4,7 +4,8 @@ import design as D
 from sexp import S,find,findall
 from pcbkit import Board,Netlist
 B=Board(Netlist('layout.xml'),'lib/cam_io.pretty','cam_io')
-W,H=98,90
+W,H=98,90  # routed electronics area
+BOTTOM=H+4  # lower edge of the 98 × 100 mm blank
 RIM=6
 X,Y=85,55
 def at(a,b):return (X+a,Y+b)
@@ -24,14 +25,18 @@ def txt(s,x,y,a=0,size=1,back=False):
     B.text(s,*at(x,y),size,.15,'B.SilkS' if back else 'F.SilkS',a)
 def zone(net,pts,layer='F.Cu',priority=2):
     B.zone('/'+net,layer,[at(*z) for z in pts],priority=priority,clearance=.17,min_thickness=.17,connect='solid')
-B.outline_roundrect(X,Y-RIM,X+W,Y+H,2)
-for i,(x,y) in enumerate([(15,4),(W-4,4),(15,H-4),(W-4,H-4),(3,3-RIM),(W-3,3-RIM),(10,H-2)]):p('H'+str(i+1),x,y)
-for lay in ['F.Cu','B.Cu']:zone('GND',[(0,-RIM),(W,-RIM),(W,H),(0,H)],lay,0)
+B.outline_roundrect(X,Y-RIM,X+W,Y+BOTTOM,2)
+# The outer edge stays continuous during manufacture. In front of J1 a
+# closed 23 × 2.4 mm route leaves a copper-free 1.6 mm strip to remove.
+B.outline_slot(X+20,Y+H,X+43,Y+H+2.4)
+GND_END=H-.4
+for i,(x,y) in enumerate([(15,4),(W-4,4),(15,H-4),(W-4,H-4),(3,3-RIM),(W-3,3-RIM),(10,BOTTOM-2)]):p('H'+str(i+1),x,y)
+for lay in ['F.Cu','B.Cu']:zone('GND',[(0,-RIM),(W,-RIM),(W,GND_END),(0,GND_END)],lay,0)
 # Internal ground references. Relief on soldered through-hole leads, solid stitching vias.
 for lay in ("In1.Cu","In2.Cu"):
-    B.zone('/GND',lay,[at(0,-RIM),at(W,-RIM),at(W,H),at(0,H)],clearance=.245,
+    B.zone('/GND',lay,[at(0,-RIM),at(W,-RIM),at(W,GND_END),at(0,GND_END)],clearance=.245,
            min_thickness=.18,thermal_gap=.24,thermal_bridge=.35)
-# Side-entry J1 faces the bottom edge. Mouth projects 0.84 mm.
+# The side-entry mouth sits above the internal opening, 3.16 mm inside the perimeter.
 p('J1',31.5,85.8)
 p('U1',34.675,67.5,90)
 p('D1',31.5,78.6)
@@ -222,7 +227,7 @@ p('R21',42.7,70)
 def line(x,y,u,v,w=.15,back=False):
     B.line(at(x,y),at(u,v),'B.SilkS' if back else 'F.SilkS',w)
 txt('PICKER',37.9,44,size=2.35)
-txt('CAMERA   /   E4',38,48.3,size=1.45)
+txt('CAMERA   /   E5',38,48.3,size=1.45)
 line(27,41,45,41,.3);line(27,51.2,49,51.2,.3)
 txt('CH32X035',38,53.75)
 txt('USB-C',31,89,back=True)
@@ -230,6 +235,14 @@ txt('STATUS',21.5,74.75)
 txt('BOOT',43,77.9)
 txt('ISP',42.9,87.6)
 txt('J1   USB',22.15,86)
+for back in (False,True):
+    for x,sign in ((22,-1),(41,1)):
+        line(x,92.78,x,93.62,.25,back)
+        line(x+sign*1.2,93.2,x+sign*3.6,93.2,.18,back)
+        for j in (-1,1):
+            line(x+sign*1.2,93.2,x+sign*1.9,93.2+j*.36,.18,back)
+        txt('CUT',x+sign*5.9,93.1,back=back)
+    txt('REMOVE',31.5,93.2,back=back)
 txt('3V3',21.2,82.3)
 txt('12V DC',72.2,4,size=1.5)
 txt('5A MAX',72.2,7)
@@ -265,7 +278,7 @@ txt('X035',40.7,61.3)
 txt('USB ISP',69.8,81.2,size=1.4)
 txt('HOLD BOOT',69.8,84.2);txt('PLUG USB',69.8,86.7)
 line(60.8,79,60.8,88,.3)
-txt('PICKER   /   CAMERA ARM     E4',51,40.8,size=2.35,back=True)
+txt('PICKER   /   CAMERA ARM     E5',51,40.8,size=2.35,back=True)
 line(24,46.5,78,46.5,.25,True)
 for j,lab in enumerate(['S1 - S8     V = 3V3 VIA 220R','G = GND     S = SIGNAL','DRY SWITCH ACROSS G AND S','','PAN / TILT     7V SERVOS','OUT1 / OUT2     12V DC ONLY','0.5A EACH   /   NO MAINS','','CONNECT BEFORE POWER ON','12V   5A   /   CENTRE POSITIVE']):
     if lab:txt(lab,51,50+j*3.2,size=1.28,back=True)
@@ -282,7 +295,7 @@ gv((23.58,46.1),(23.58,48.45),(21.28,67.2))
 if '--route' in sys.argv:
     import router
     router.route(B,X,Y,W,H,fanouts)
-B.write('cam_io.kicad_pcb',S(':title_block',S(':title','Picker • Camera arm USB controller'),S(':company','Athanaze / picker'),S(':rev','E4'),S(':date','2026-12-14')),aux_origin=(X,Y+H))
+B.write('cam_io.kicad_pcb',S(':title_block',S(':title','Picker • Camera arm USB controller'),S(':company','Athanaze / picker'),S(':rev','E5'),S(':date','2026-12-14')),aux_origin=(X,Y+BOTTOM))
 with open('production/cpl_jlcpcb.csv','w',newline='') as f:
     out=csv.writer(f,lineterminator='\n')
     out.writerow(['Designator','Mid X','Mid Y','Layer','Rotation'])
@@ -290,4 +303,4 @@ with open('production/cpl_jlcpcb.csv','w',newline='') as f:
         if ref.startswith('H'):continue
         code=B.nl.comps[ref]['fields']['LCSC']
         offset={'C49118551':-90,'C7420376':-90,'C5446':180,'C20526':180,'C771743':180}.get(code,0)
-        out.writerow([ref,'%.4fmm'%(fp['x']-X),'%.4fmm'%(H+Y-fp['y']),'Top',(fp['rot']+offset)%360])
+        out.writerow([ref,'%.4fmm'%(fp['x']-X),'%.4fmm'%(BOTTOM+Y-fp['y']),'Top',(fp['rot']+offset)%360])

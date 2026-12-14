@@ -1,4 +1,4 @@
-"""Check the Rev E4 mesh inputs, balance, assumptions, convergence and report."""
+"""Check the Rev E5 mesh inputs, balance, assumptions, convergence and report."""
 import argparse
 import json
 from pathlib import Path
@@ -227,7 +227,7 @@ def main():
         raise ValueError("Update thermal.md with audit.py --write")
     hot=[k for k,c in heat['0.125'].items() if max(c['junction_proxy_C'].values())>150]
     overloaded=[k for k,c in heat['0.125'].items() if c[c["heat_input"]]["over_5A"]]
-    print('Checked Rev E4 copper, heat sources, hashes, convergence and report.')
+    print('Checked Rev E5 copper, heat sources, hashes, convergence and report.')
     print('Above 5 A demand:', ', '.join(overloaded) or 'none')
     print('Above 150 C converter estimate:', ', '.join(hot) or 'none')
     for pins,limit,part in [(('J2',),85,'jack'), (s.X5R,85,'X5R'),(('J5','J6'),80,'servo header')]:

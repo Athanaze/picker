@@ -1,4 +1,4 @@
-# Rev E4 servo converters and transient checks
+# Rev E5 servo converters and transient checks
 
 **Bench target • 6.99 V per axis.** Assembly BOM 5 fits six 22 µF output ceramics per axis. With a 3 A load release at 9.9 V input and 400 kHz, the [last-pulse model](phase.md) leaves only **35 mV** to 7.4 V. A longer pulse or a motor returning energy can consume that margin. Treat 7.4 V as a provisional test ceiling until the servo vendor confirms permissible voltage, duration and current. The actual servos, harness and supply still need qualification. No full-torque or stall rating follows from this analysis.
 

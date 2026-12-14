@@ -211,7 +211,7 @@ def report(grid_count, spice_count):
     peak = max(sweep(LOW))
     charge = LOW.cap*(LIMIT-peak)
     energy = .5*LOW.cap*(LIMIT**2-peak**2)
-    return f"""# Rev E4 servo voltage after a sudden load release
+    return f"""# Rev E5 servo voltage after a sudden load release
 
 **Keep loaded motion on hold until the physical board and servos have been tested.** With six output capacitors per axis and a 6.99 V target, the highest simulated 3 A peak in the 400–500 kHz sweep is {peak:.3f} V. This leaves only {energy*1e6:.1f} µJ to the provisional 7.4 V ceiling. Slower switching or a larger load can cross it even before a motor returns energy.
 
@@ -239,7 +239,7 @@ These are illustrative post-crest calculations. They do not predict S2000ML brak
 
 [phase.py](phase.py) solves the linear series LC equations within each switch state and load interval. It calculates periodic initial current and voltage, adjusts duty for the target mean voltage, then finds the first output crest during freewheel. The model uses 20.4 and 9.5 mΩ high and low switches, 14 mΩ winding resistance and 1 mΩ bank ESR. It omits the control loop, extra pulses, harness, contact inductance, servo capacitance, regeneration and switching spikes.
 
-Run `python3 sim/phase.py` from Rev E4 with ngspice on PATH. The script checks {spice_count} independent ngspice integrations of the same circuit and timings to 0.1 mV, checks the nominal and high-static turn-off benchmarks to 2 mV and verifies this report. Run `python3 sim/release.py` to compare all five [passive cases](filter.md#load-release-at-peak-inductor-current) against the timing model. Use `python3 sim/phase.py --write` to regenerate this report. Agreement tests the calculations only.
+Run `python3 sim/phase.py` from Rev E5 with ngspice on PATH. The script checks {spice_count} independent ngspice integrations of the same circuit and timings to 0.1 mV, checks the nominal and high-static turn-off benchmarks to 2 mV and verifies this report. Run `python3 sim/release.py` to compare all five [passive cases](filter.md#load-release-at-peak-inductor-current) against the timing model. Use `python3 sim/phase.py --write` to regenerate this report. Agreement tests the calculations only.
 
 1. Start with electronic loads, lights off and servos disconnected. Measure the actual switch on-time and converter input. Sweep asynchronous releases at several slew rates, starting with low current. Check the bank and distal plug at once at high and low line and on a warm board. Stop on overshoot, dropout, excessive heating or oscillation.
 2. Confirm the servo limits and [verify stability](filter.md#before-connecting-the-servos). Only then test unloaded reversals on a restrained fixture. Record synchronized plug voltage and bidirectional current. [capture.py](capture.py) integrates negative power and reports `largest_reverse_event` per port. Review the [event warnings](README.md#recording-real-motion) and check the raw traces for clipping, noise, probe bandwidth, polarity and channel alignment.

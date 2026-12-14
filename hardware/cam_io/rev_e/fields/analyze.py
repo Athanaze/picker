@@ -64,7 +64,7 @@ def distances(graph, start):
 def lengths(g):
     """Trace both orientations to U1 and measure the shorting links at J1."""
     if g['rear_usb'] or g['signal_vias']:
-        raise ValueError("Rev E4 USB data must stay on F.Cu from both contact pairs to U1")
+        raise ValueError("Rev E5 USB data must stay on F.Cu from both contact pairs to U1")
     result, links = {}, {}
     for name, pin, suffix in (("USB_DP", "3", "6"), ("USB_DM", "2", "7")):
         pads = {(ref, num): tuple(xy) for net, ref, num, xy in g["pads"] if net == name}
@@ -175,7 +175,7 @@ def figure(mesh, runs, path):
     X,Y,u,label,_ = mesh
     fig,(ax,trend) = plt.subplots(2,1,figsize=(8,5.25),height_ratios=(2,1),layout='constrained')
     fig.get_layout_engine().set(h_pad=.13)
-    ax.set_title('Rev E4 USB pair with 1 V differential excitation',loc='left',fontweight='bold')
+    ax.set_title('Rev E5 USB pair with 1 V differential excitation',loc='left',fontweight='bold')
     im=ax.pcolormesh(X,Y,u,cmap='RdBu_r',shading='gouraud',vmin=-.5,vmax=.5,rasterized=True)
     ax.contour(X,Y,u,levels=np.linspace(-.45,.45,19),colors='#263755',alpha=.65,linewidths=.55)
     for i,text in ((1,'D+'),(2,'D−')):
@@ -277,7 +277,7 @@ def run(board,output):
     with (output/'results.md').open('w') as out:
         def row(s=''):
             print(s,file=out)
-        row('# Rev E4 USB field results')
+        row('# Rev E5 USB field results')
         row()
         row(f'KiCad {g["kicad"]} extracted `{board.name}` with SHA-256 `{g["sha256"]}`. '
             f'{"In-memory refill." if g["refill"] else "Saved zone fills used."}')

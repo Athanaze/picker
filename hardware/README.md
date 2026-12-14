@@ -4,17 +4,17 @@ Complete electronics, multiphysics simulations, 3D-printable PETG / 3K carbon-fi
 
 ## Camera arm USB controller
 
-The [Rev E4 controller](cam_io/rev_e/README.md) drives the [50 cm camera arm](mechanical/cam_arm_hyperboloid/README.md). The 12 V adapter supplies two independent servo converters and two switched outputs. USB-C powers the logic and carries commands and firmware updates. **Engineering review only.** Check [current, braking and cooling](cam_io/rev_e/sim/README.md) and resolve factory questions before fabrication.
+The [Rev E5 controller](cam_io/rev_e/README.md) drives the [50 cm camera arm](mechanical/cam_arm_hyperboloid/README.md). The 12 V adapter supplies two independent servo converters and two switched outputs. USB-C powers the logic and carries commands and firmware updates. **Engineering review only.** Check [current, braking and cooling](cam_io/rev_e/sim/README.md) and resolve factory questions before fabrication.
 
 | Power and relay connectors | Mechanism |
 |:---:|:---:|
-| [![Power edge of Rev E4](cam_io/rev_e/media/E4-ports.png)](cam_io/rev_e/media/README.md) | [![Pan and tilt arm](mechanical/cam_arm_hyperboloid/media/hyper_arm_hero.png)](mechanical/cam_arm_hyperboloid/README.md) |
+| [![Power edge of Rev E5](cam_io/rev_e/media/E5-ports.png)](cam_io/rev_e/media/README.md) | [![Pan and tilt arm](mechanical/cam_arm_hyperboloid/media/hyper_arm_hero.png)](mechanical/cam_arm_hyperboloid/README.md) |
 
 | Task | Files |
 |---|---|
 | Prepare JLCPCB review | [Upload kit and settings](cam_io/rev_e/JLCPCB/README.md) · [Costs](cam_io/rev_e/sourcing/budget.md) |
 | Inspect the PCB | [Renders](cam_io/rev_e/media/README.md) · [Schematic](cam_io/rev_e/design/production/schematic.pdf) · [KiCad](cam_io/rev_e/design/cam_io.kicad_pro) · [STEP](cam_io/rev_e/design/production/cam_io.step) |
-| Wire and test | [Connector guide](cam_io/rev_e/media/E4-guide.png) · [Switch cable](cam_io/BRINGUP.md#measured-switch-cable) · [Bench checklist](cam_io/BRINGUP.md) |
+| Wire and test | [Connector guide](cam_io/rev_e/media/E5-guide.png) · [Switch cable](cam_io/BRINGUP.md#measured-switch-cable) · [Bench checklist](cam_io/BRINGUP.md) |
 | Program and control | [WCH firmware](cam_io/rev_e/firmware/README.md) · [USB installer](cam_io/rev_e/update/README.md) · [Host API](cam_io/firmware/README.md) |
 
 ## Camera ring light
@@ -71,7 +71,7 @@ flowchart LR
     CAM_M["Overhead Mast Cam<br/>48.4° / 0-60° head"]
     ESP["Dual ESP32-CAM (OV2640)<br/>FRONT/REAR AprilTag<br/>+ 150-200 ms Watchdog"]
   end
-  subgraph ARM["Camera arm · Rev E4 prototype"]
+  subgraph ARM["Camera arm · Rev E5 prototype"]
     CTRL["CH32X035G8R6"]
     LIMIT["Up to 8 end switches"] --> CTRL
     DC["12 V input"] --> REG["Two 6.99 V converters"]
@@ -176,13 +176,13 @@ hardware/
   README.md                 this hardware overview
   SHOPPING_LIST.md          remaining parts to buy (GH1.25 cables, no-melt supplies, optional upgrades) & FSR400B guide
   THIRD_PARTY.md            third-party KiCad, CAD & test-vector licence inventory
-  cam_io/                   Rev E4 camera controller, assembly BOM 5
+  cam_io/                   Rev E5 camera controller, assembly BOM 5
     BRINGUP.md              inspection, USB installation and bench tests
     host/                   Linux client, bench utilities and udev rule
     cooling/                optional plate, pad locations and mechanical fit
     rev_e/
       PREORDER.md           test results and open qualification items
-      media/                E4 renders, switch wiring, connector and placement maps
+      media/                E5 renders, switch wiring, connector and placement maps
       design/               KiCad project, local footprints and design scripts
         production/         schematic PDF, STEP model, plots and artwork audit
       JLCPCB/               three-file upload kit, factory remarks and settings

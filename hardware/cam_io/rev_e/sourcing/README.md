@@ -1,10 +1,10 @@
-# Factory review and cost · Rev E4
+# Factory review and cost · Rev E5
 
 **Estimated cost per assembled board is $33.56 for two prototypes or $20.10 for five.** Both figures include fabrication of five PCBs. Shipping and import charges are extra.
 
-**Hold fabrication.** The 38 [catalog codes](catalog.json) passed stock, process and Economic PCBA checks at the recorded time. Confirm the new price, lead forming, connector assembly and [qualification plan](../README.md#qualification-sequence). Servo current, braking, converter and connector temperatures still require measurements.
+**Hold payment and production until the [pre-order checks](../PREORDER.md) are complete.** All 38 [catalog codes](catalog.json) passed the stock, process and Economic PCBA checks on the recorded dates. Confirm the new price, lead forming, connector assembly and [qualification plan](../README.md#qualification-sequence). Servo current, braking, converter and connector temperatures still require measurements.
 
-[Costs ranked for two assemblies](budget.md#cost-by-component-for-two-assemblies) · [Excel calculator](Rev-E4-costs-BOM-5.xlsx) · [Upload kit and checklist](../JLCPCB/README.md) · [Art and drill checks](../design/production/artwork-audit.txt) · [Power testing](../README.md#qualification-sequence)
+[Costs ranked for two assemblies](budget.md#cost-by-component-for-two-assemblies) · [Excel calculator](Rev-E5-costs-BOM-5.xlsx) · [Upload kit and checklist](../JLCPCB/README.md) · [Art and drill checks](../design/production/artwork-audit.txt) · [Power testing](../README.md#qualification-sequence)
 
 ## Assembly BOM 5
 
@@ -16,7 +16,7 @@ The prototype order fabricates five boards and populates two. The [itemized budg
 | 5 | 0 | $92.50 | $8.00 | **$100.50** | **$20.10** |
 
 * **Population.** Each board has 120 surface-mount and 21 through-hole parts. The 319 surface joints include 12 USB contact lands and four shell feet. The 58 through-hole joints are separate.
-* **Servo banks.** Each axis uses four C12891 input capacitors and six C12891 output capacitors. Order all 20 per board. Check the [placement map](../media/E4-references.png) for the two groups around each inductor.
+* **Servo banks.** Each axis uses four C12891 input capacitors and six C12891 output capacitors. Order all 20 per board. Check the [placement map](../media/E5-references.png) for the two groups around each inductor.
 * **Allowances.** Two prototypes use 282 parts and the estimate bills 332, with $21.7650 for fitted components and $1.9660 for minimums and loss. Five assemblies use 705 parts and the estimate bills 743.
 
 ### Fuse and relay inspection
@@ -52,9 +52,11 @@ Each relay uses four 2.20 mm lands and 1.40 mm plated holes. Confirm lead fit, f
 
 ## USB-C connector
 
-**Get written approval from JLCPCB before paying.** The mouth of J1 projects 0.84 mm beyond the lower edge, which conflicts with the general assembly edge clearance rule. Ask JLCPCB to pre-route the edge and leave space for the connector throughout assembly and separation. No tab, rail or depaneling cutter may pass under J1. Confirm that Economic assembly accepts this layout and review the panel plan. Hold the order if the factory cannot accommodate it.
+The supplied board measures **98 × 100 mm**. The front of J1 sits 3.16 mm inside the lower board edge and its mouth extends over a closed, unplated **23 × 2.40 mm** opening. Check the opening in the outline preview and leave the strip in place through fabrication, assembly and shipping. The rounded ends have a 1.20 mm radius. The slot runs from X20 to X43 and Y1.60 to Y4.00 mm from the lower left. This opening is routed from the profile layer and counted separately from the nine unplated drill holes.
 
-Use the side-entry [SHOU HAN TYPE-C 16P QTWT, C5187472](https://jlcpcb.com/partdetail/SHOUHAN-TYPE_C_16PQTWT/C5187472). The [drawing](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2209291730_SHOU-HAN-TYPE-C-16P-QTWT_C5187472.pdf) shows a single solder row with shared power and ground lands. Verify a top-side position of 31.50 × 4.20 mm from the lower left, rotation 0°, opening toward the edge. In the assembly preview, check all 12 contact lands and four grounded surface-mount shell feet for registration and paste. Check both plug orientations for USB enumeration, programming and communication on receipt. Provide cable strain relief.
+**Before plugging in USB for the first time**, disconnect all power and support the board. Remove the 19 × 1.60 mm copper-free strip in front of J1 with two cuts at the marked lines, X22 and X41 mm. Cut only from the outer edge into the slot. Keep tools clear of the connector and avoid flexing the PCB. Clear any debris and check plug clearance before applying power. The [fit model](../design/production/fit.txt) leaves 2.50 mm on each side of a 14 mm wide plug grip after removal.
+
+Use the side-entry [SHOU HAN TYPE-C 16P QTWT, C5187472](https://jlcpcb.com/partdetail/SHOUHAN-TYPE_C_16PQTWT/C5187472). The [drawing](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2209291730_SHOU-HAN-TYPE-C-16P-QTWT_C5187472.pdf) shows a single solder row with shared power and ground lands. Verify a top-side position of 31.50 × 8.20 mm from the lower left, rotation 0°, opening toward the edge. In the assembly preview, check all 12 contact lands and four grounded surface-mount shell feet for registration and paste. Check both plug orientations for USB enumeration, programming and communication on receipt. Provide cable strain relief.
 
 The [placement check](placement.py) verifies 0.30 × 1.10 mm inner lands. The four outer lands are 0.60 × 1.05 mm, shortened by 0.05 mm on the locator side to maintain at least 0.22 mm of nominal copper clearance to the holes. The two Ø0.70 mm unplated locator holes are 5.78 mm apart. Confirm the actual peg fit and seating with JLCPCB. At a 0.60 mm maximum peg diameter and 0.62 mm minimum hole diameter, just 0.02 mm of diametral clearance remains before position tolerances. The [mechanical fit check](../design/production/fit.txt) uses nominal dimensions. Verify all four shell joints and retention on the delivered boards.
 
@@ -81,13 +83,13 @@ The estimate excludes any extra fee for edge routing, inspection or placement co
 
 ### Switzerland
 
-The [workbook](Rev-E4-costs-BOM-5.xlsx) keeps freight and discounts separate. Obtain shipping for the actual lot of two assembled and three bare boards.
+The [workbook](Rev-E5-costs-BOM-5.xlsx) keeps freight and discounts separate. Obtain shipping for the actual lot of two assembled and three bare boards.
 
 At the [sample exchange rate](../../sourcing/switzerland.md) of CHF 0.87315 per USD, $67.11 leaves **$1.60** for freight and other assessable costs under the CHF 60 planning target. If a $9 discount appears in full on the commercial invoice, $58.11 of goods leaves **$10.60**. Recheck freight, the [applicable exchange rate](https://www.bazg.admin.ch/en/exchange-rates-sell), [import VAT](https://www.bazg.admin.ch/en/receipt-of-letters-and-parcels) and any carrier fees before payment.
 
 ## Repeat
 
-Run these commands from this directory to check the saved inputs, including deliberate faults in temporary copies.
+Run these commands from this directory with Gerbonara 1.6.3 installed. The checks cover the component data, schematic, placements, drilled holes and board profile. The tests deliberately move the USB connector, shift its slot and sever the delivery strip in temporary copies.
 
 ```sh
 python3 check.py --schematic

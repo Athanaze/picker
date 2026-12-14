@@ -1,15 +1,15 @@
-PICKER   /   CAMERA ARM CONTROLLER   /   REV E4  /   BOM 5
-98 x 96 mm   /   4 copper layers   /   141 placements   /   38 part codes
+PICKER   /   CAMERA ARM CONTROLLER   /   REV E5  /   BOM 5
+98 x 100 mm   /   4 copper layers   /   141 placements   /   38 part codes
 
 ENGINEERING REVIEW ONLY
 Hold payment and production. Check the actual S2000ML motor current, braking
 voltage and cooling first. The thermal model flags sustained 3 A on each axis.
-Obtain factory approval for the USB-C overhang, headers and converter soldering.
+Check header fit, solder fill and converter assembly.
 Do not authorize part substitutions.
 
 1   PCB fabrication
     Upload Gerbers.zip intact in the PCB order.
-    Set single board, 98 x 96 mm, 4 layers, 1.6 mm FR-4 TG135, JLC04161H-7628.
+    Set single board, 98 x 100 mm, 4 layers, 1.6 mm FR-4 TG135, JLC04161H-7628.
     Outer copper 1 oz, inner 0.5 oz, both inner layers GND.
     Green solder mask, white legend and lead-free OSP. No impedance service.
     Use the three existing tooling holes. Choose Plugged and Confirm production
@@ -24,14 +24,18 @@ Do not authorize part substitutions.
     Upload CPL.csv to CPL (pick and place, mm).
     Give the assembler PCBA-remarks.txt during engineering review.
     Check 120 surface-mount and 21 through-hole components. Confirm pin 1,
-    polarity and every part in the placement preview. Confirm J1 faces out at the lower edge. Require written
-    approval of the 0.84 mm overhang, pre-routed edge and any extra charge.
+    polarity and every part in the placement preview. Confirm J1 faces the
+    closed 23 x 2.4 mm slot with the lower edge intact.
     Check the single contact row and all four USB-C shell feet.
 
 3   Review before authorizing production
     Check the board proof, assembly preview, exact components, final stock,
     inspection fees, delivered price and taxes. See the repository for the factory
     remarks and drill map. Keep those out of the three machine inputs.
+
+4   On delivery, before connecting USB
+    With the board unpowered, cut out the strip labelled REMOVE at both CUT
+    marks with a PCB cutter. Keep the socket clear. See the board guide.
 
 Project and release conditions
 https://github.com/Athanaze/picker/tree/main/hardware/cam_io/rev_e/JLCPCB

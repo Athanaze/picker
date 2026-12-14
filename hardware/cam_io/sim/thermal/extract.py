@@ -37,6 +37,8 @@ for i in range(len(tracks)):
 outline = pcb.SHAPE_POLY_SET()
 if not board.GetBoardPolygonOutlines(outline,False) or outline.OutlineCount() != 1:
     raise ValueError("Expected one contiguous board")
-if outline.HoleCount(0):
-    raise ValueError("Add internal board cutouts to the thermal mask")
+if outline.HoleCount(0) and '--cutouts' not in sys.argv:
+    raise ValueError("Request cutouts and include them in the thermal mask")
+if '--cutouts' in sys.argv:
+    data['cutouts'] = [fields.ring(outline.Hole(0,i)) for i in range(outline.HoleCount(0))]
 print(json.dumps(dict(data, holes=holes, pads=pads, edge=fields.ring(outline.Outline(0)))))

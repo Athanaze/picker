@@ -1,4 +1,4 @@
-"""Camera controller, Rev E4. Sheet coordinates in 100 mil units, local labels per terminal."""
+"""Camera controller, Rev E5. Sheet coordinates in 100 mil units, local labels per terminal."""
 from pathlib import Path
 import csv,json,collections
 G=2.54

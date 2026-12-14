@@ -233,6 +233,15 @@ class Board:
         self.items.append(z)
 
     def outline_roundrect(self, x0, y0, x1, y1, r):
+        self.edge_profile(x0,y0,x1,y1,r,False)
+
+    def outline_slot(self, x0, y0, x1, y1):
+        # Closed contour on the routed outline layer. The end mills leave
+        # half circles with radius equal to half the slot width.
+        assert x1-x0 > y1-y0 > 0
+        self.edge_profile(x0,y0,x1,y1,(y1-y0)/2,True)
+
+    def edge_profile(self, x0,y0,x1,y1,r,slot):
         L = "Edge.Cuts"
         def line(a, b):
             self.items.append(S(":gr_line", S(":start", r4(a[0]), r4(a[1])), S(":end", r4(b[0]), r4(b[1])),
@@ -242,6 +251,13 @@ class Board:
             self.items.append(S(":gr_arc", S(":start", r4(s[0]), r4(s[1])), S(":mid", r4(m[0]), r4(m[1])),
                                 S(":end", r4(e[0]), r4(e[1])), S(":stroke", S(":width", 0.1), S(":type", ":default")),
                                 S(":layer", L), S(":uuid", uid("arc", s, e))))
+        if slot:
+            left, right, centre = x0+r, x1-r, (y0+y1)/2
+            line((left,y0),(right,y0))
+            arc((right,y0),(x1,centre),(right,y1))
+            line((right,y1),(left,y1))
+            arc((left,y1),(x0,centre),(left,y0))
+            return
         k = r * (1 - math.sqrt(0.5))
         line((x0 + r, y0), (x1 - r, y0)); arc((x1 - r, y0), (x1 - k, y0 + k), (x1, y0 + r))
         line((x1, y0 + r), (x1, y1 - r)); arc((x1, y1 - r), (x1 - k, y1 - k), (x1 - r, y1))

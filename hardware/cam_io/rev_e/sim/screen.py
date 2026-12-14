@@ -2,7 +2,7 @@
 # requires-python = ">=3.12,<3.14"
 # dependencies = ["numpy==2.5.5","scipy==1.18.1","shapely==2.2.0","pyamg==5.4.1"]
 # ///
-"""Rev E4 fixed-load screens, using the project's shared four-layer sheet solvers."""
+"""Rev E5 fixed-load screens, using the project's shared four-layer sheet solvers."""
 import hashlib
 import json
 import os
@@ -234,7 +234,23 @@ def extract_thermal():
             shutil.copy(MODEL/source,dest/'sim'/source)
         (dest/'design').mkdir()
         shutil.copy(BOARD,dest/'design')
-        return read_kicad(dest/'sim/thermal/extract.py')
+        data=read_kicad(dest/'sim/thermal/extract.py','--cutouts')
+    # Simulate operation with the USB opening accessible. The milled
+    # slot runs from X20 to 43, 1.6 to 4.0 mm above the lower edge.
+    import shapely as sh
+    outline=sh.Polygon(data['edge'])
+    left,_,_,bottom=outline.bounds
+    slot,=map(sh.Polygon,data['cutouts'])
+    expected=sh.LineString([(left+21.2,bottom-2.8),(left+41.8,bottom-2.8)]).buffer(1.2)
+    if slot.hausdorff_distance(expected)>.03:
+        raise ValueError('Unexpected J1 window in the board profile')
+    trim=sh.box(left+22,bottom-2.8,left+41,bottom+1)
+    clipped=outline.difference(slot.union(trim))
+    if clipped.geom_type!='Polygon' or not clipped.is_valid or clipped.interiors:
+        raise ValueError('Check the two marked USB cuts')
+    data['edge']=list(clipped.exterior.coords)
+    data['cutouts']=[]
+    return data
 
 
 def deposit(case, allocations, groups):
@@ -260,7 +276,7 @@ def solve(data,dc,pitch,cases):
     import scipy.sparse as sp
     import pyamg
     import thermal
-    lap,mask,pads,plated=thermal.raster(data,pitch)
+    lap,mask,pads,plated=thermal.raster(data,pitch,board_mm=(98,100))
     count=lap.shape[0]
     n=count//4
     groups={}

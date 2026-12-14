@@ -1,6 +1,6 @@
-# Rev E4 USB routing and boot checks
+# Rev E5 USB routing and boot checks
 
-Both USB data lines on the [Rev E4 PCB](../design/cam_io.kicad_pcb) run entirely on the component side above a continuous ground plane. The two longest parallel sections are close to the **90 Ω differential** design target. Check the connector and MCU pads on the prototype. The [generated report](results.md) includes the board hash, sampled sections, sensitivity cases and separate routes for each plug orientation.
+Both USB data lines on the [Rev E5 PCB](../design/cam_io.kicad_pcb) run entirely on the component side above a continuous ground plane. The two longest parallel sections are close to the **90 Ω differential** design target. Check the connector and MCU pads on the prototype. The [generated report](results.md) includes the board hash, sampled sections, sensitivity cases and separate routes for each plug orientation.
 
 ![Differential electric potential and impedance at regular sections of the routed USB pair](section.png)
 
@@ -36,7 +36,7 @@ uv run analyze.py
 sha256sum ../design/cam_io.kicad_pcb
 ```
 
-Compare the SHA-256 with the first paragraph of [results.md](results.md). Set `KICAD_PYTHON` if the interpreter importing `pcbnew` differs from `/usr/bin/python3`. The script pins its numerical dependencies. The extractor reads saved zone fills or refills missing zones in memory. It never saves the PCB. Run `uv run analyze.py --output /tmp/rev-e4-usb` for a separate report. Review this page’s summary after a geometry change.
+Compare the SHA-256 with the first paragraph of [results.md](results.md). Set `KICAD_PYTHON` if the interpreter importing `pcbnew` differs from `/usr/bin/python3`. The script pins its numerical dependencies. The extractor reads saved zone fills or refills missing zones in memory. It never saves the PCB. Run `uv run analyze.py --output /tmp/rev-e5-usb` for a separate report. Review this page’s summary after a geometry change.
 
 ## Scope of the calculation
 
@@ -44,7 +44,7 @@ Compare the SHA-256 with the first paragraph of [results.md](results.md). Set `K
 
 | Model input | Assumption |
 | --- | --- |
-| Board | 98 × 96 mm, 1.6 mm finished, four copper layers. The extractor checks the recorded [JLC04161H-7628](https://jlcpcb.com/features/4-layer-pcb) thicknesses and dielectric values. Confirm the stack with the fabricator. |
+| Board | 98 × 100 mm, 1.6 mm finished, four copper layers. The extractor checks the recorded [JLC04161H-7628](https://jlcpcb.com/features/4-layer-pcb) thicknesses and dielectric values. Confirm the stack with the fabricator. |
 | Dielectric | 210.4 µm prepreg, Dk 4.4. Beneath In1.Cu the model extends core material with Dk 4.5 to the boundary. In2.Cu and B.Cu do not enter the field solve. |
 | Copper | Rectangular 35 µm F.Cu and 15.2 µm In1.Cu sections, including lateral breaks in the plane. Other nets are held at AC ground. |
 | Solder mask | Assumed Dk 3.8, 10 µm above traces and 30 µm in gaps. One sensitivity case uses 1.6 mil exterior copper and 0.6 / 1.2 mil mask from [JLCPCB’s calculator guide](https://jlcpcb.com/help/article/user-guide-to-the-jlcpcb-impedance-calculator). |
@@ -55,5 +55,7 @@ Compare the SHA-256 with the first paragraph of [results.md](results.md). Set `K
 The solver checks reciprocity, positive energy, a parallel-plate capacitor and a [closed-form vacuum coplanar strip benchmark](https://inspirehep.net/files/03e14ce6fd51aaadfde451b7d5ffbe56#page=162). It compares 20, 10 and 5 µm mesh steps at one representative station. The checks address numerical error. They cannot account for actual etch shape, material variation, ESD capacitance or the connector launch.
 
 ## Bench checks
+
+Before inserting a cable, disconnect all power and remove the narrow strip in front of J1 at both marked cuts. Check for debris and clearance around the socket. The [mechanical check](../../cooling/fit.txt) tests the trimmed opening and optional plate with a 14 × 9 × 25 mm grip. The field solver only models the board traces.
 
 Start with actuator power disconnected. Check USB enumeration, sustained data transfer, ISP programming, ROM verification and recovery in both cable orientations. Inspect D+/D− using a suitable differential probe, especially during attach and reset. Once the power stage has been qualified, repeat data transfers with relay switching and servo motion. This electrostatic screen does not establish USB compliance, an eye diagram, emissions, ESD or electromagnetic immunity.
