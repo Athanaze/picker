@@ -1,1 +1,1 @@
-Plug only the 279 red 0.300 mm vias in plugged-vias.png with solder mask ink. Cover both sides. Keep 55 round PTH, 7 plated slots and 9 NPTH open. Use the 3 existing tooling holes. Send production files for confirmation.
+Plug only the 336 red 0.300 mm vias in plugged-vias.png with solder mask ink. Cover both sides. Keep 55 round PTH, 7 plated slots and 9 NPTH open. Use the 3 existing tooling holes. Send production files for confirmation.

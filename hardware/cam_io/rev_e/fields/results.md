@@ -1,6 +1,6 @@
-# Rev E2 USB field results
+# Rev E3 USB field results
 
-KiCad 10.0.6 extracted `cam_io.kicad_pcb` with SHA-256 `7ed3d1407fa80a229d4e69ff9b28100bc6134f9e86f48fbcef5f67bffa08fb36`. Saved zone fills used.
+KiCad 10.0.6 extracted `cam_io.kicad_pcb` with SHA-256 `f09d4291324adbd3fa094bd0ee2570b5c486748c5b95fb36e7151584d78871d7`. Saved zone fills used.
 
 The longest parallel F.Cu overlap runs **4.000 mm** from (116.500, 136.050) to (116.500, 132.050) mm. D+ / D− widths are 0.235 / 0.235 mm with a 0.165 mm edge gap. In1.Cu ground underlies 95.52% of the plan area of the front USB tracks, including branches.
 
@@ -63,13 +63,12 @@ Coordinates are transverse distances from the pair midpoint, negative toward D+.
 
 | Layer | Net | Left (mm) | Right (mm) |
 | --- | --- | ---: | ---: |
-| F.Cu | +3V3 | -5.9647 | -5.3591 |
+| F.Cu | +3V3 | -5.7409 | -5.3591 |
 | F.Cu | GND | -5.1180 | -0.4880 |
 | F.Cu | USB_DP | -0.3175 | -0.0825 |
 | F.Cu | USB_DM | 0.0825 | 0.3175 |
 | F.Cu | GND | 0.4880 | 6.0000 |
-| In1.Cu | +3V3 | -5.9647 | -5.6353 |
-| In1.Cu | GND | -5.3144 | 6.0000 |
+| In1.Cu | GND | -5.4786 | 6.0000 |
 
 ## Numerical checks
 
@@ -78,7 +77,7 @@ Parallel-plate relative error 7.1e-15. The vacuum coplanar strip benchmark gives
 | Edge step (µm) | Nodes | Zdiff (Ω) | Effective Dk |
 | ---: | ---: | ---: | ---: |
 | 20 | 15,900 | 87.677 | 2.9375 |
-| 10 | 26,691 | 88.460 | 2.9374 |
+| 10 | 26,445 | 88.460 | 2.9374 |
 | 5 | 43,320 | 88.944 | 2.9399 |
 
 ## Sensitivities on the 10 µm mesh
@@ -98,4 +97,4 @@ Parallel-plate relative error 7.1e-15. The vacuum coplanar strip benchmark gives
 | Signal width +30 µm | 79.92 | -8.54 |
 | Other nets removed | 88.46 | +0.00 |
 | Outer boundary at 9 mm | 88.46 | -0.00 |
-| All top returns removed | 92.14 | +3.68 |
+| All top returns removed | 92.13 | +3.67 |

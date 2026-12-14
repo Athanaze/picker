@@ -53,7 +53,7 @@ def extract(path):
         raise ValueError("Changed copper or dielectric stack. Revisit the field model.")
     board = pcb.LoadBoard(str(path))
     if board.GetCopperLayerCount() != 4:
-        raise ValueError("Rev E2 requires four copper layers and two internal references")
+        raise ValueError("Rev E3 requires four copper layers and two internal references")
     layers = {pcb.F_Cu:'F', pcb.In1_Cu:'I1', pcb.In2_Cu:'I2', pcb.B_Cu:'B'}
     check_usb_pins(board)
     tracks = board.Tracks()

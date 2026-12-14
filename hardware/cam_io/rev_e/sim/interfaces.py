@@ -1,4 +1,4 @@
-"""Simulate Rev E2 interfaces in ngspice and verify KiCad, BOM and firmware inputs."""
+"""Simulate Rev E3 interfaces in ngspice and verify KiCad, BOM and firmware inputs."""
 import argparse
 import concurrent.futures
 import csv

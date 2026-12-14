@@ -1,6 +1,6 @@
-# Rev E2 · Assembly BOM 3 · JLCPCB manufacturing estimate
+# Rev E3 manufacturing estimate for JLCPCB assembly BOM 4
 
-Five PCBs are fabricated in both cases. The prototype order populates two and leaves three bare. Each per-board figure includes its share of the entire order. Freight, taxes, discounts and unquoted services are excluded.
+Both estimates allow $8.00 for five bare PCBs, pending a new quote. The prototype order populates two and leaves three bare. Each per-board figure includes its share of the entire order. Freight, taxes, discounts and unquoted services are excluded.
 
 ## Savings at the same assembly quantity
 
@@ -8,8 +8,8 @@ All prices are USD. The comparison uses the 13 December 2026 five-assembly check
 
 | Assembled | Reference lot | New lot | Reference each | New each | Saved each | Saved per lot |
 |---:|---:|---:|---:|---:|---:|---:|
-| 2 | 72.60 | 66.74 | 36.30 | **33.37** | **2.93** | 5.86 |
-| 5 | 106.57 | 100.04 | 21.31 | **20.01** | **1.31** | 6.53 |
+| 2 | 72.60 | 67.36 | 36.30 | **33.68** | **2.62** | 5.24 |
+| 5 | 106.57 | 101.58 | 21.31 | **20.32** | **1.00** | 4.99 |
 
 Savings per board use the lot difference before rounding.
 
@@ -17,26 +17,26 @@ Savings per board use the lot difference before rounding.
 
 Snapshot taken 2026-12-13T13:51:17+00:00. Checked 38 distinct codes for Economic PCBA. All met the stock threshold for both quantities. No X-ray or audit flags were set.
 
-20 Basic, 3 Preferred Extended, 15 Extended. Each board has 116 SMT parts and 21 through-hole parts. Per board there are 311 surface joints including 16 USB contacts, 58 through-hole component joints and 4 USB shell joints. The two unplated locator holes are excluded.
+20 Basic, 3 Preferred Extended, 15 Extended. Each board has 120 SMT parts and 21 through-hole parts. Per board there are 319 surface joints including 16 USB contacts, 58 through-hole component joints and 4 USB shell joints. The two unplated locator holes are excluded.
 
 **6 feeder charges per order** at USD 3.09 each apply to U1, J1, U3/U4, L1/L2, R30/R38, R31/R39. The 9 Extended through-hole types incur no feeder fee.
 
-SMT assembly scales with 311/313 joints and manual assembly with 62/60, including the USB shell. Both also scale with the number assembled. See [pricing assumptions](README.md#what-the-budget-covers).
+SMT assembly scales with 319/313 joints and manual assembly with 62/60, including the USB shell. Both also scale with the number assembled. See [pricing assumptions](README.md#what-the-budget-covers).
 
 | Item | 2 assembled · estimate | 5 assembled · estimate |
 |---|---:|---:|
-| Parts including allowances | 23.26 | 51.24 |
+| Parts including allowances | 23.85 | 52.71 |
 | Extended SMT feeders | 18.54 | 18.54 |
 | Setup | 8.24 | 8.24 |
 | Stencil | 1.55 | 1.55 |
 | Hand-soldering labor | 3.61 | 3.61 |
-| SMT assembly | 1.12 | 2.80 |
+| SMT assembly | 1.15 | 2.87 |
 | Manual assembly | 2.06 | 5.15 |
 | Nitrogen reflow | 0.36 | 0.91 |
-| **Assembly and parts** | 58.74 | 92.04 |
+| **Assembly and parts** | 59.36 | 93.58 |
 | Fabrication of five PCBs | 8.00 | 8.00 |
-| **Manufacturing total** | 66.74 | 100.04 |
-| **Per assembled board** | 33.37 | 20.01 |
+| **Manufacturing total** | 67.36 | 101.58 |
+| **Per assembled board** | 33.68 | 20.32 |
 
 ## Cost by component for two assemblies
 
@@ -50,7 +50,7 @@ USD per batch, sorted by cost for two assemblies. Each total includes the feeder
 | [RT0402BRD0721K3L](https://jlcpcb.com/partdetail/YAGEO-RT0402BRD0721K3L/C852635) | R30, R38 | 0.4980 | 3.09 | 3.5880 | 3.5880 |
 | [TYPE-C-31-D-06A](https://jlcpcb.com/partdetail/24156551-TYPE_C_31_D06A/C22464422) | J1 | 0.4602 | 3.09 | 3.5502 | 4.2405 |
 | [TNPW04022K00BEED](https://jlcpcb.com/partdetail/VishayIntertech-TNPW04022K00BEED/C844262) | R31, R39 | 0.2766 | 3.09 | 3.3666 | 3.6432 |
-| [CL31A226KAHNNNE](https://jlcpcb.com/partdetail/13537-CL31A226KAHNNNE/C12891) | C22, C23, C25, C26, C27, C37, C38, C39, C30, C31, C33, C34, C35, C41, C42, C43 | 2.3584 | 0.00 | 2.3584 | 5.8960 |
+| [CL31A226KAHNNNE](https://jlcpcb.com/partdetail/13537-CL31A226KAHNNNE/C12891) | C22, C23, C25, C26, C27, C37, C38, C39, C45, C46, C30, C31, C33, C34, C35, C41, C42, C43, C47, C48 | 2.9480 | 0.00 | 2.9480 | 7.3700 |
 | [G3F-12MV3](https://jlcpcb.com/partdetail/STEIPU-G3F12MV3/C771743) | K1, K2 | 1.7840 | 0.00 | 1.7840 | 3.5450 |
 | [IRF4905PBF](https://jlcpcb.com/partdetail/InfineonTechnologies-IRF4905PBF/C2564) | Q1 | 1.2024 | 0.00 | 1.2024 | 3.0060 |
 | [DC-005H-D020](https://jlcpcb.com/partdetail/GSwitch-DC_005HD020/C5155559) | J2 | 1.0652 | 0.00 | 1.0652 | 2.6630 |
@@ -82,7 +82,7 @@ USD per batch, sorted by cost for two assemblies. Each total includes the feeder
 | [0402WGF3301TCE](https://jlcpcb.com/partdetail/26633-0402WGF3301TCE/C25890) | R36, R44 | 0.0048 | 0.00 | 0.0048 | 0.0120 |
 | [0402WGF4700TCE](https://jlcpcb.com/partdetail/25860-0402WGF4700TCE/C25117) | R22, R24 | 0.0036 | 0.00 | 0.0036 | 0.0090 |
 | [0402WGF5101TCE](https://jlcpcb.com/partdetail/26648-0402WGF5101TCE/C25905) | R1, R2 | 0.0032 | 0.00 | 0.0032 | 0.0080 |
-| **Subtotal** | | | | **41.8046** | **69.7785** |
+| **Subtotal** | | | | **42.3942** | **71.2525** |
 
 ## Component details
 
@@ -96,7 +96,7 @@ Quantities in the last two columns include allowances for minimums and loss. Cli
 | [C852635](https://jlcpcb.com/partdetail/YAGEO-RT0402BRD0721K3L/C852635) | `RT0402BRD0721K3L` | Extended | SMT | 2 | 4,692 | 0.0249 | 20 | 20 |
 | [C22464422](https://jlcpcb.com/partdetail/24156551-TYPE_C_31_D06A/C22464422) | `TYPE-C-31-D-06A` | Extended | SMT | 1 | 113 | 0.2301 | 2 | 5 |
 | [C844262](https://jlcpcb.com/partdetail/VishayIntertech-TNPW04022K00BEED/C844262) | `TNPW04022K00BEED` | Extended | SMT | 2 | 11,379 | 0.0461 | 6 | 12 |
-| [C12891](https://jlcpcb.com/partdetail/13537-CL31A226KAHNNNE/C12891) | `CL31A226KAHNNNE` | Basic | SMT | 16 | 2,629,254 | 0.0737 | 32 | 80 |
+| [C12891](https://jlcpcb.com/partdetail/13537-CL31A226KAHNNNE/C12891) | `CL31A226KAHNNNE` | Basic | SMT | 20 | 2,629,254 | 0.0737 | 40 | 100 |
 | [C771743](https://jlcpcb.com/partdetail/STEIPU-G3F12MV3/C771743) | `G3F-12MV3` | Extended | Wave | 2 | 452 | 0.4460 | 4 | 10 |
 | [C2564](https://jlcpcb.com/partdetail/InfineonTechnologies-IRF4905PBF/C2564) | `IRF4905PBF` | Extended | Wave | 1 | 24,718 | 0.6012 | 2 | 5 |
 | [C5155559](https://jlcpcb.com/partdetail/GSwitch-DC_005HD020/C5155559) | `DC-005H-D020` | Extended | Wave | 1 | 2,070 | 0.5326 | 2 | 5 |

@@ -1,6 +1,7 @@
 """Produce the handoff, then re-read the archived copper and reconstruct its connectivity."""
 import csv,hashlib,math,os,sys,zipfile,warnings,tempfile,collections
 from dataclasses import replace
+from itertools import combinations
 from pathlib import Path
 import gerbonara as gn
 from gerbonara import graphic_objects as go
@@ -18,9 +19,9 @@ board=Path('cam_io.kicad_pcb')
 foils=['F_Cu','In1_Cu','In2_Cu','B_Cu']
 layers=foils+['F_Paste','F_Mask','B_Mask','F_Silkscreen','B_Silkscreen','Edge_Cuts']
 files=[prod/'gerbers'/('cam_io-'+l+'.gbr') for l in layers]+[prod/'gerbers'/('cam_io-'+l+'.drl') for l in ['PTH','NPTH']]
-fab=prod/'cam_io_E2_gerbers.zip'
+fab=prod/'cam_io_E3_gerbers.zip'
 review=Path('../JLCPCB')
-kit=review/'Rev-E2-BOM3-UNPACK-FIRST.zip'
+kit=review/'Rev-E3-BOM4-UNPACK-FIRST.zip'
 csvs=[prod/(p+'_jlcpcb.csv') for p in ('bom','cpl')]
 
 uploads = {"Gerbers.zip": fab, "BOM.csv": csvs[0], "CPL.csv": csvs[1]}
@@ -32,7 +33,7 @@ def package_kit(folder, write):
     if write:
         with zipfile.ZipFile(kit, 'w') as z:
             for name, content in data.items():
-                info = zipfile.ZipInfo(name, (2026,12,13,0,0,0))
+                info = zipfile.ZipInfo(name, (2026,12,14,0,0,0))
                 info.external_attr = 0o644 << 16
                 z.writestr(info, content, compress_type=zipfile.ZIP_DEFLATED)
     with zipfile.ZipFile(kit) as z:
@@ -46,7 +47,7 @@ def package_kit(folder, write):
 def pack(out,inputs):
     with zipfile.ZipFile(out,'w') as z:
         for f in inputs:
-            info=zipfile.ZipInfo(f.name,(2026,12,13,0,0,0))
+            info=zipfile.ZipInfo(f.name,(2026,12,14,0,0,0))
             info.external_attr=0o644<<16
             z.writestr(info,f.read_bytes(),compress_type=zipfile.ZIP_DEFLATED)
 def unpack(path,expected,folder):
@@ -153,13 +154,64 @@ def silk_audit(d,side):
     assert math.isfinite(min_width) and math.isfinite(min_gap)
     return f'{side} legend minimum stroke {min_width:.3f} mm, minimum mask clearance {min_gap:.3f} mm.'
 
-def drills(d,k):
+def drill_primitives(d,k):
     # KiCad emits an explicit absolute mode G90 after the Excellon header.
     with warnings.catch_warnings():
         warnings.filterwarnings('ignore',message='.*G90 header statement found after end of header.*',category=SyntaxWarning)
         g=gn.ExcellonFile.open(d/('cam_io-'+k+'.drl'))
-    return [shape(p) for o in g.objects for p in o.to_primitives(unit=gn.utils.MM)]
-def usb_artwork(d, pads, islands, paste, plated, bare):
+    return [p for o in g.objects for p in o.to_primitives(unit=gn.utils.MM)]
+
+def check_drill_spacing(plated,bare):
+    """Exact wall distances from the two Excellon files, before polygonisation."""
+    # https://jlcpcb.com/capabilities/pcb-capabilities lists 0.20 mm via
+    # spacing and 0.45 mm pad holes. Use the project's stricter 0.25 mm
+    # via minimum and extend 0.45 mm to mixed pairs and NPTH as a margin.
+    # The only 0.30 mm plated tool is the via drill, checked by plugged_vias.
+    bores=[]
+    for group,tools in [('PTH',plated),('NPTH',bare)]:
+        for p in tools:
+            if isinstance(p,gp.Circle):
+                kind='via' if group=='PTH' and abs(p.r-.15)<1e-8 else group
+                bores.append((kind,Point(p.x,p.y),p.r))
+            else:
+                assert isinstance(p,gp.Line),p
+                # G85 endpoints describe the tool axis. Keep the complete
+                # segment so a via near a slot's flank or rounded end is seen.
+                axis=LineString([(p.x1,p.y1),(p.x2,p.y2)])
+                bores.append(('slot' if group=='PTH' else group,axis,p.width/2))
+    minima={}
+    for (a,x,r),(b,y,s) in combinations(bores,2):
+        gap=x.distance(y)-r-s
+        limit=.25 if a==b=='via' else .45
+        if gap<limit-1e-9:
+            raise ValueError(f'Drill gap {gap:.6f} mm below {limit:.2f} mm: '
+                             f'{a} {x} Ø{2*r:.3f} and {b} {y} Ø{2*s:.3f}')
+        pair='–'.join(sorted((a,b)))
+        minima[pair]=min(gap,minima.get(pair,math.inf))
+    return ('Minimum drill wall gaps (mm)   '
+            + ', '.join(f'{k} {v:.4f}' for k,v in sorted(minima.items())) + '.')
+
+def check_shell_relief(slot, stack):
+    """Measure copper crossing the relief around one J1 slot on each Gerber."""
+    # The 0.25 mm annulus ends where the 0.24 mm relief starts. Clip just
+    # inside both limits to avoid polygon rounding at the pad and the pour.
+    band=slot.buffer(.48).difference(slot.buffer(.26))
+    sections=[slot.buffer(r).boundary for r in (.27,.37,.47)]
+    for name,foil in zip(foils,stack,strict=True):
+        detail=('J1 shell relief',name,slot.bounds)
+        assert foil.covers(slot.buffer(.249)),detail
+        pieces=foil.intersection(band)
+        # A nearby trace can enter the outer edge of the band. Count only
+        # copper reaching the pad side, then check each bridge spans the gap.
+        spokes=[p for p in getattr(pieces,'geoms',[pieces]) if p.intersects(sections[0])]
+        minimum=3 if name in ('In1_Cu','In2_Cu') else 2
+        assert minimum<=len(spokes)<=4,(*detail,len(spokes))
+        for spoke in spokes:
+            widths=[spoke.intersection(cut).length for cut in sections]
+            # A curved cut across a nominal 0.35 mm spoke measures up to 0.356 mm.
+            assert all(.34<w<.37 for w in widths),(*detail,widths)
+
+def usb_artwork(d, pads, islands, paste, plated, bare, stack):
     """Probe finished Gerber islands at the HRO TYPE-C-31-D-06A drawing's contact centres.
 
     Take the part and position from the packaged CSVs. Check dimensional
@@ -206,7 +258,9 @@ def usb_artwork(d, pads, islands, paste, plated, bare):
         dimension(probe(bare,center),center,hole,hole)
         for end in [-1,1]:
             stake=Point(x+side*2.4,y+end*2.15)
-            dimension(probe(plated,stake),stake,1.2,.6)
+            slot=probe(plated,stake)
+            dimension(slot,stake,1.2,.6)
+            check_shell_relief(slot,stack)
             assert not paste.intersects(stake.buffer(.65))
 
 def check_tooling(bare, mask, rear, paste, top, bottom):
@@ -285,7 +339,9 @@ def inspect(d):
         assert f'TF.FileFunction,Copper,{position}*' in source,name
     stack=[copper(d,name) for name in foils]
     mask=copper(d,'F_Mask',256);rear=copper(d,'B_Mask',256);paste=copper(d,'F_Paste')
-    plated=drills(d,'PTH');bare=drills(d,'NPTH')
+    pth=drill_primitives(d,'PTH');npth=drill_primitives(d,'NPTH')
+    spacing=check_drill_spacing(pth,npth)
+    plated=[shape(p) for p in pth];bare=[shape(p) for p in npth]
     assert len(bare)==9 and len(plated)==len(findall(b,'via'))+62
     plug_report = plugged_vias(findall(b,'via'),plated,{'F':mask,'B':rear},x0,y0)
     assert sum(abs(g.bounds[2]-g.bounds[0]-g.bounds[3]+g.bounds[1])>.01 for g in plated)==7
@@ -382,18 +438,20 @@ def inspect(d):
     for hole in plated:
         hit=next(i for i in tree.query(hole.buffer(.003),predicate='intersects') if i<n)
         joined[root(hit)].append(hole)
-    usb_artwork(d,contacts,[unary_union(g) for g in joined.values()],paste,plated,bare)
-    print('Cam IO E2  |  Independent artwork audit')
+    usb_artwork(d,contacts,[unary_union(g) for g in joined.values()],paste,plated,bare,stack)
+    print('Cam IO E3  |  Independent artwork audit')
     print('Order kit   Gerbers.zip, BOM.csv, CPL.csv. Factory references kept separately.')
     print('Fabrication ZIP   10 Gerbers + 2 drill files. Assembly   BOM + CPL CSV.')
     print('Board  98 x 96 mm   |   datum lower left   |   0.10 mm outline stroke')
     print(f'{len(plated)} plated positions including 7 slots and {len(plated)-62} vias. {len(bare)} non-plated holes.')
+    print(spacing)
     print(plug_report)
     print('3 tooling holes verified at Ø1.152 mm NPTH with Ø1.448 mm front/back mask openings.')
     print(f'{smt} SMT pad records on mask and paste.')
     for result in legends+planes: print(result)
     print(f'{len(ss)} pad records on {len(nets)} nets including no-connects. Zero opens and zero shorts.')
     print('HRO TYPE-C-31-D-06A • 16 paste lands, 4 stake slots without paste and 2 locators match. Both plug orientations checked.')
+    print('J1 shell • all four slots have 0.25 mm nominal annular copper and 0.35 mm thermal spokes on every layer.')
     print('D+ → PC17, D− → PC16, separate 5.1k CC returns, VBUS → U2, ESD, BOOT copper checked.')
     print('Reconstructed from Gerbonara 1.6.3 copper contours, drilled voids and assumed conductive PTH barrels.')
     print('KiCad pad and via centres label the resulting islands. This checks plot geometry, not plating or assembly quality.')

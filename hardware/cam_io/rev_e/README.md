@@ -1,10 +1,12 @@
-# Camera arm USB controller · Rev E2
+# Camera arm USB controller · Rev E3
 
-**Assembly BOM 3 · 98 × 96 mm · four layers · 137 parts**
+**Assembly BOM 4 · 98 × 96 mm · four layers · 141 parts**
 
 [**Pre-order checks and remaining risks**](PREORDER.md) · [**JLCPCB upload kit and instructions**](JLCPCB/README.md) · [Renders and drawings](media/README.md) · [Wiring](#wiring) · [Bring-up](../BRINGUP.md) · [USB updates](update/README.md)
 
-**Hold fabrication and full-load use.** The two red S2000ML servos each have an independent 6.99 V supply and buffered PWM. Both 8 A converters share a 12 V, 5 A input. Sustained 3 A loads on both servos can overheat the connectors. A [load release at the start of a switching pulse](sim/phase.md) can exceed the provisional servo voltage ceiling in simulation. Confirm current, release and braking behaviour and factory assembly before approving production.
+**Hold payment pending factory review and servo measurements.** Each S2000ML has a 6.99 V supply and buffered PWM. The two converters share a 12 V, 5 A input. Added capacitors limit the modeled 3 A release peak to 7.365 V over the main sweep. A larger pulse or motor braking can still raise it above 7.4 V. At a sustained 3 A per servo, 95% efficiency and 30 °C ambient, [one modeled case](PREORDER.md#power-changes-and-remaining-limits) reaches 83.6 °C at a header pad, above the 80 °C screening threshold.
+
+The board has six output capacitors per axis, a second copper path from the protected input, and copper on both faces between each converter and its servo plug. The USB-C shell uses thermal reliefs on all four layers to make the anchors easier to solder. The factory still needs to confirm the recessed joints.
 
 | USB-C and BOOT | Barrel jack and switched outputs |
 |:---:|:---:|
@@ -13,7 +15,7 @@
 | What to review | Current files |
 |---|---|
 | Electrical and mechanical design | [Schematic PDF](design/production/schematic.pdf) · [KiCad project](design/cam_io.kicad_pro) · [PCB](design/cam_io.kicad_pcb) · [STEP](design/production/cam_io.step) · [A4 template](media/mounting.svg) |
-| Assembly and cost | [Upload ZIP](JLCPCB/Rev-E2-BOM3-UNPACK-FIRST.zip) · [Part placements](media/references.png) · [Factory checks](sourcing/README.md) · [Ranked parts](sourcing/budget.md) · [Excel calculator](sourcing/Rev-E2-costs-BOM-3.xlsx) |
+| Assembly and cost | [Upload ZIP](JLCPCB/Rev-E3-BOM4-UNPACK-FIRST.zip) · [Part placements](media/references.png) · [Factory checks](sourcing/README.md) · [Ranked parts](sourcing/budget.md) · [Excel calculator](sourcing/Rev-E3-costs-BOM-4.xlsx) |
 | Analysis | [Supply budget](sim/README.md) · [Heat at 30 °C](sim/thermal.md) · [Input protection](entry/README.md) · [Servo regulation](sim/filter.md) · [PWM and switches](sim/interfaces.md) · [USB fields](fields/README.md) |
 | Control | [WCH firmware](firmware/README.md) · [USB installation and recovery](update/README.md) · [Python API and CAM1 commands](../firmware/README.md) |
 
@@ -36,7 +38,7 @@ J1  USB-C → 3.3 V → CH32X035 → two buffered PWM signals → J5 and J6
 ```
 
 * **Motor power.** Each [TI TPS56837H](https://www.ti.com/lit/ds/symlink/tps56837h.pdf) has its own inductor, capacitor banks, feedback and soft start. The 8 A chip rating exceeds the capability of the whole system. The 7 A barrel jack and 4 A male headers have separate ratings from their mating plugs. **Never wire a servo to 12 V.**
-* **Voltage margin.** At the fitted 6.99 V setting, the [end-of-pulse case](sim/filter.md#load-release-at-peak-inductor-current) reaches 7.302 V at high static voltage. The [release timing study](sim/phase.md) found 7.420 V if the same 3 A load disappears just after turn-on, and 7.476 V in a longer-pulse stress case. Both exceed the provisional 7.4 V ceiling even without motor regeneration. The circuit has no dedicated braking energy sink. Verify both the converter and the servo end of the cable.
+* **Voltage margin.** At high static voltage the [end-of-pulse example](sim/filter.md#load-release-at-peak-inductor-current) reaches 7.244 V. A release at the start of that pulse gives 7.324 V. The worst of [21,816 cases](sim/phase.md) leaves 35 mV and about 10.9 µJ to the provisional 7.4 V limit. Separate sensitivity runs at 300 kHz or 4 A exceed it. The circuit has no dedicated braking energy sink. Scope both the converter and the servo end of the cable.
 * **Logic.** The 3.3 V MCU drives two transistor buffers. At the 6.99 V target, ordinary [simulated PWM highs](sim/interfaces.md) span 4.27–4.80 V. A low-impedance servo input or internal clamp could change those values. Both converter power-good signals feed the monitor. It cannot measure current or guarantee safe voltage.
 * **Shared power.** At a hypothetical 3 A per servo and the fitted 6.99 V, [modeled 12 V demand](sim/README.md) is 3.98–4.22 A with lights off and 5.13–5.37 A with both 0.5 A loads on. At low line and high output tolerance, demand with lights can reach 6.07 A. Keep the lights disconnected for motor tests. Firmware cannot enforce this budget or detect a missed [relay pickup](sim/relay.md).
 
@@ -72,18 +74,18 @@ First installation uses BOOT while attaching USB. Routine updates are designed t
 
 ## Evidence and cost
 
-[ERC](design/erc.txt) and [DRC](design/drc.txt) report zero violations with no waivers. The [artwork reconstruction](design/production/artwork-audit.txt) found no opens or shorts across 90 nets. The [placement checks](sourcing/README.md) reconcile 137 parts and 368 unique schematic pins. [Nominal fit](design/production/fit.txt) found zero collisions. [USB cross sections](fields/README.md) and the [power simulations](sim/README.md) document the limits of these predictions. The [thermal study](sim/thermal.md) identifies combinations that exceed temperature limits even below the 5 A input ceiling.
+[ERC](design/erc.txt) and [DRC](design/drc.txt) report zero violations with no waivers. The [artwork reconstruction](design/production/artwork-audit.txt) found no opens or shorts across 90 nets. The [placement checks](sourcing/README.md) reconcile 141 parts and 376 unique schematic pins. [Nominal fit](design/production/fit.txt) found zero collisions. [USB cross sections](fields/README.md) and the [power simulations](sim/README.md) document the limits of these predictions. The [thermal study](sim/thermal.md) identifies combinations that exceed temperature limits even below the 5 A input ceiling.
 
-**Cost per populated board in USD** · [Components and fees](sourcing/budget.md) · [Calculator](sourcing/Rev-E2-costs-BOM-3.xlsx)
+**Cost per populated board in USD** · [Components and fees](sourcing/budget.md) · [Calculator](sourcing/Rev-E3-costs-BOM-4.xlsx)
 
-| Five PCBs fabricated | Prior unit cost | E2 unit estimate | Saving per unit | E2 total |
+| Five PCBs fabricated | Prior unit cost | E3 unit estimate | Saving per unit | E3 total |
 |---|---:|---:|---:|---:|
-| Five assembled | $21.31 | **$20.01** | $1.31 | $100.04 |
-| Two assembled, three bare | $36.30 | **$33.37** | $2.93 | $66.74 |
+| Five assembled | $21.31 | **$20.32** | $1.00 | $101.58 |
+| Two assembled, three bare | $36.30 | **$33.68** | $2.62 | $67.36 |
 
 The two-assembly order is the prototype plan. The five-assembly baseline comes from the $106.57 checkout. The two-assembly baseline and both new totals are projections. Savings use unrounded batch totals. [Freight, tax and discounts](sourcing/README.md#switzerland) are separate.
 
-The [new input layout](entry/README.md) replaces an SMT fuse with a wave-soldered axial part, removing one $3.09 feeder charge and the five-piece purchase minimum. Two [G3F relays](sim/relay.md) lower the parts bill. Both 8 A converters retain the 21.3 kΩ and 2.00 kΩ precision feedback resistors. The USB-C connector, MCU, four copper layers, output headers and capacitor banks are unchanged. Requote **all three files together**. Check the 7 A fuse, new relay orientation and soldering process before authorizing fabrication.
+The [new input layout](entry/README.md) replaces an SMT fuse with a wave-soldered axial part, removing one $3.09 feeder charge and the five-piece purchase minimum. Two [G3F relays](sim/relay.md) lower the parts bill. Both 8 A converters retain the 21.3 kΩ and 2.00 kΩ precision feedback resistors. The four extra output capacitors use an existing Basic part. The USB-C connector, MCU, four copper layers and output headers retain their existing specifications. Requote **all three files together**. Check the 7 A fuse, new relay orientation and soldering process before authorizing fabrication.
 
 ## Reproduce
 

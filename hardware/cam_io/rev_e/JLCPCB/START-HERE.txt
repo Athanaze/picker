@@ -1,5 +1,5 @@
-PICKER   /   CAMERA ARM CONTROLLER   /   REV E2  /   BOM 3
-98 x 96 mm   /   4 copper layers   /   137 placements   /   38 part codes
+PICKER   /   CAMERA ARM CONTROLLER   /   REV E3  /   BOM 4
+98 x 96 mm   /   4 copper layers   /   141 placements   /   38 part codes
 
 ENGINEERING REVIEW ONLY
 Hold payment and production. Check the actual S2000ML motor current, braking
@@ -14,7 +14,7 @@ Do not authorize part substitutions.
     Green solder mask, white legend and lead-free OSP. No impedance service.
     Use the three existing tooling holes. Choose Plugged and Confirm production
     files. Paste PCB-remarks.txt into the PCB remarks and attach
-    plugged-vias.png. Plug only the 279 red 0.300 mm vias.
+    plugged-vias.png. Plug only the 336 red 0.300 mm vias.
     Keep 55 round component holes, 7 plated slots and 9 unplated holes open.
 
 2   Assembly
@@ -23,7 +23,7 @@ Do not authorize part substitutions.
     Upload BOM.csv to BOM.
     Upload CPL.csv to CPL (pick and place, mm).
     Give the assembler PCBA-remarks.txt during engineering review.
-    Check 116 surface-mount and 21 through-hole components. Confirm pin 1,
+    Check 120 surface-mount and 21 through-hole components. Confirm pin 1,
     polarity and every part in the placement preview. Check all four USB-C
     shell joints separately. Require written confirmation of open questions.
 

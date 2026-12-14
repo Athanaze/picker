@@ -1,4 +1,4 @@
-"""Run ngspice DC simulations including the shared Rev E2 power path."""
+"""Run ngspice DC simulations including the shared Rev E3 power path."""
 import argparse
 from pathlib import Path
 import tempfile

@@ -1,4 +1,4 @@
-"""Camera controller, Rev E2. Sheet coordinates in 100 mil units, local labels per terminal."""
+"""Camera controller, Rev E3. Sheet coordinates in 100 mil units, local labels per terminal."""
 from pathlib import Path
 import csv,json,collections
 G=2.54
@@ -88,13 +88,14 @@ for i,axis in enumerate(('PAN','TILT')):
     for a in range(3):c(q+4+a,113,y+12+a*8,'22u/25',v)
     c(q+7,90,y+20,'150p',v,fb); r(t,90,y+28,'21k3/0.1%',v,fb);r(t+1,68,y+28,'2k/0.1%',fb)
     for off,net in enumerate(('VIN','VIN',v)):c(37+i*4+off,136,y+12+8*off,'22u/25',net)
+    for off in (0,1):c(45+i*2+off,159+off*24,y+30,'22u/25',v)
     c(40+i*4,159,y+12,'100n','SS'+j)
     r(55+i,159,y+20,'10k','MODE'+j)
     r(t+2,19,y+41,'2k2',axis,nb);r(t+3,19,y+51,'10k',nb);npn(6+2*i,45,y+46,nb,inv)
     r(t+4,68,y+44,'4k7',v,inv);npn(7+2*i,93,y+46,inv,sig)
     r(t+5,115,y+41,'1k5',v,sig);r(t+6,115,y+51,'3k3',sig);r(t+7,138,y+46,'220R',sig,pw)
     part('J'+str(5+i),173,y+46,'Servo',587036,'GND '+v+' '+pw,axis)
-    TEXTS.extend([((173,y+12),'Connector order',1.8),((173,y+17),'1    GND',1.4),((173,y+21),'2    +6.99 V',1.4),((173,y+25),'3    PWM',1.4),((152,y+30),'Confirm servo pinout before insertion.',1.3)])
+    TEXTS.extend([((173,y+12),'Connector order',1.8),((173,y+17),'1    GND',1.4),((173,y+21),'2    +6.99 V',1.4),((173,y+25),'3    PWM',1.4),((152,y+36),'Confirm servo pinout before insertion.',1.3)])
 frame('08     Mechanical',214,173,325,201,'Four 3.2 mm mounting holes   •   three 1.152 mm tooling holes   •   no components fitted here')
 for i in range(7):
     C.append(dict(ref='H'+str(i+1),at=(222+15*i,189,0),sym='MountingHole',fp='M3' if i<4 else 'ToolingHole_JLC_1.152mm_NPTH',pins={},value='M3' if i<4 else 'Tool',lcsc='',mpn='',bom=False))

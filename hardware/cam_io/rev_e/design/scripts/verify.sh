@@ -21,7 +21,7 @@ diff -u production/artwork-audit.txt "$scratch/artwork"
 PYTHONPATH="${FREECAD_LIB:-/usr/lib/freecad/lib}" "${FREECAD_PYTHON:-/usr/bin/python3}" scripts/fit.py > "$scratch/fit"
 diff -u production/fit.txt "$scratch/fit"
 grep -Fq "$(sha256sum cam_io.kicad_pcb | cut -d ' ' -f1)" ../fields/results.md || {
-    echo 'Stale Rev E2 USB field report' >&2
+    echo 'Stale Rev E3 USB field report' >&2
     exit 1
 }
 python3 ../sim/audit.py

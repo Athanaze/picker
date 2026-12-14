@@ -1,10 +1,10 @@
-# Camera arm Rev E2 · Board views
+# Camera arm Rev E3 · Board views
 
 [Board guide](../README.md) · [JLCPCB kit](../JLCPCB/README.md) · [Schematic](../design/production/schematic.pdf) · [STEP assembly](../design/production/cam_io.step) · [A4 mounting template](mounting.svg)
 
 Use the barrel jack at the top as the orientation reference for the component-side drawings. Open any image at full resolution to read labels. The CAD renders show nominal envelopes. Confirm package markings and connector fit against the actual parts.
 
-[![Assembled Rev E2 controller seen from the USB edge](assembled.png)](assembled.png)
+[![Assembled Rev E3 controller seen from the USB edge](assembled.png)](assembled.png)
 
 ## Wiring and inspection
 

@@ -42,7 +42,7 @@ def edge_margin(body, board):
 
 s = Part.read('production/cam_io.step')
 items = s.childShapes()
-assert len(items) == 138
+assert len(items) == 142
 board = max(items, key=lambda obj:obj.BoundBox.XLength)
 items.remove(board)
 assert abs(board.BoundBox.XLength-98) < .001 and abs(board.BoundBox.YLength-96) < .001

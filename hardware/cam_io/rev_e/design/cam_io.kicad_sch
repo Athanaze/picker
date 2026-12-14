@@ -6,8 +6,8 @@
 	(paper "A1")
 	(title_block
 		(title "Camera motion and lighting | CH32X035G8R6")
-		(date "2026-12-13")
-		(rev "E2")
+		(date "2026-12-14")
+		(rev "E3")
 		(company "picker (github.com/Athanaze/picker), MIT licence")
 		(comment 1 "Top-side assembly | four copper layers")
 		(comment 2 "WCH USB ISP | 2 x 6.99 V PWM servo | 8 dry contacts | 2 switched 12 V")
@@ -15491,6 +15491,252 @@
 	)
 	(symbol
 		(lib_id "cam_io:C")
+		(at 403.86 309.88 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "0102ea2b-ea0e-5290-a923-9e6eb9025061")
+		(property "Reference" "C45"
+			(at 401.16 306.68 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "22u/25"
+			(at 401.86 313.08 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "cam_io:C_1206"
+			(at 403.86 309.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 403.86 309.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 403.86 309.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C12891"
+			(at 403.86 309.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CL31A226KAHNNNE"
+			(at 403.86 309.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "52808cfc-6996-5c4a-bafd-41c953b2d252")
+		)
+		(pin "2"
+			(uuid "4430571f-05e3-5da7-9be3-ddaebb1b66a3")
+		)
+		(instances
+			(project "cam_io"
+				(path "/f02a1bd2-1999-54fa-acda-b692238241c7"
+					(reference "C45")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "PAN7"
+		(at 397.51 309.88 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "a3c11b82-3c67-5ad8-8601-3c21771dfcc6")
+	)
+	(label "GND"
+		(at 410.21 309.88 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "69eea03c-fa4e-548d-af3a-f564ea500970")
+	)
+	(symbol
+		(lib_id "cam_io:C")
+		(at 464.82 309.88 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "6353773d-7d55-5f7f-8938-cd4ef57a8e86")
+		(property "Reference" "C46"
+			(at 462.12 306.68 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "22u/25"
+			(at 462.82 313.08 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "cam_io:C_1206"
+			(at 464.82 309.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 464.82 309.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 464.82 309.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C12891"
+			(at 464.82 309.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CL31A226KAHNNNE"
+			(at 464.82 309.88 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4cf9a921-ae1f-5209-b7b6-eab12a568c2f")
+		)
+		(pin "2"
+			(uuid "faabefa1-db6d-5437-b06a-fa8e601542d0")
+		)
+		(instances
+			(project "cam_io"
+				(path "/f02a1bd2-1999-54fa-acda-b692238241c7"
+					(reference "C46")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "PAN7"
+		(at 458.47 309.88 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "1bbc9309-6dea-514c-ac63-b29ccbe8208b")
+	)
+	(label "GND"
+		(at 471.17 309.88 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8da4f6c5-f620-5fea-a9f6-ac293dd0299b")
+	)
+	(symbol
+		(lib_id "cam_io:C")
 		(at 403.86 264.16 90)
 		(unit 1)
 		(body_style 1)
@@ -19668,6 +19914,252 @@
 			(justify left bottom)
 		)
 		(uuid "7a42e76a-1f67-55cf-a0b4-6f8800fd1643")
+	)
+	(symbol
+		(lib_id "cam_io:C")
+		(at 403.86 469.9 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e0eea742-4e27-58dd-96d8-117107d36188")
+		(property "Reference" "C47"
+			(at 401.16 466.7 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "22u/25"
+			(at 401.86 473.1 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "cam_io:C_1206"
+			(at 403.86 469.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 403.86 469.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 403.86 469.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C12891"
+			(at 403.86 469.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CL31A226KAHNNNE"
+			(at 403.86 469.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "303b816d-10de-5587-91ef-dd76d5ec2bed")
+		)
+		(pin "2"
+			(uuid "a25058c8-994e-54b3-928d-929c0785e1e4")
+		)
+		(instances
+			(project "cam_io"
+				(path "/f02a1bd2-1999-54fa-acda-b692238241c7"
+					(reference "C47")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "TILT7"
+		(at 397.51 469.9 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "ca68848a-3c21-56a8-8671-454e85f60234")
+	)
+	(label "GND"
+		(at 410.21 469.9 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "771dd644-b535-55cb-ad19-df73a462e0d4")
+	)
+	(symbol
+		(lib_id "cam_io:C")
+		(at 464.82 469.9 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "90d56566-aafe-5eeb-859d-594a177cfbd1")
+		(property "Reference" "C48"
+			(at 462.12 466.7 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "22u/25"
+			(at 462.82 473.1 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "cam_io:C_1206"
+			(at 464.82 469.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 464.82 469.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 464.82 469.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C12891"
+			(at 464.82 469.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "CL31A226KAHNNNE"
+			(at 464.82 469.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "345f091e-b2f4-53e3-b85d-e217c04d083c")
+		)
+		(pin "2"
+			(uuid "e498ea0e-3062-5e53-82e3-8c6c5bab823d")
+		)
+		(instances
+			(project "cam_io"
+				(path "/f02a1bd2-1999-54fa-acda-b692238241c7"
+					(reference "C48")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(label "TILT7"
+		(at 458.47 469.9 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "d79e6543-4573-5442-bcf4-54f962a48d03")
+	)
+	(label "GND"
+		(at 471.17 469.9 0)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "44ec079e-a906-5adf-806d-a5b5ab33d529")
 	)
 	(symbol
 		(lib_id "cam_io:C")
@@ -25369,6 +25861,15 @@
 		(uuid "870d1cf4-c97f-536a-972f-ccd7a94e20ca")
 	)
 	(wire
+		(pts (xy 400.05 309.88) (xy 397.51 309.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f66f4ad1-d0a4-5aad-bb18-e2c0dd262d7f")
+	)
+	(wire
 		(pts (xy 400.05 424.18) (xy 397.51 424.18)
 		)
 		(stroke
@@ -25385,6 +25886,15 @@
 			(type default)
 		)
 		(uuid "990fbcc1-6632-51e6-b877-18cefafa7987")
+	)
+	(wire
+		(pts (xy 400.05 469.9) (xy 397.51 469.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a4aa5044-4d0a-5cde-a568-d529715b7078")
 	)
 	(wire
 		(pts (xy 407.67 264.16) (xy 410.21 264.16)
@@ -25405,6 +25915,15 @@
 		(uuid "bda78170-54bd-5014-aa1e-1fb7e91b64c1")
 	)
 	(wire
+		(pts (xy 407.67 309.88) (xy 410.21 309.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c71f89e7-3876-5d33-ad06-7e6d4734c550")
+	)
+	(wire
 		(pts (xy 407.67 424.18) (xy 410.21 424.18)
 		)
 		(stroke
@@ -25421,6 +25940,15 @@
 			(type default)
 		)
 		(uuid "def34410-8fd3-539b-9a60-a36222d775da")
+	)
+	(wire
+		(pts (xy 407.67 469.9) (xy 410.21 469.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "dc2ddbda-3a48-512e-b3b4-0b0b85236288")
 	)
 	(wire
 		(pts (xy 422.91 53.34) (xy 420.37 53.34)
@@ -25639,6 +26167,24 @@
 		(uuid "fb6eeeab-93e8-5a1c-b7f7-729a4a48a0fb")
 	)
 	(wire
+		(pts (xy 461.01 309.88) (xy 458.47 309.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a551c3cc-044f-557a-8953-ad5a879bf197")
+	)
+	(wire
+		(pts (xy 461.01 469.9) (xy 458.47 469.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4f55ea4e-32b3-5673-b0cb-4030b505cc92")
+	)
+	(wire
 		(pts (xy 464.82 71.12) (xy 464.82 68.58)
 		)
 		(stroke
@@ -25673,6 +26219,24 @@
 			(type default)
 		)
 		(uuid "4730a772-3b2f-504b-9315-26d3091b1542")
+	)
+	(wire
+		(pts (xy 468.63 309.88) (xy 471.17 309.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b17962fc-fcfa-53e6-bdc5-63df234203dc")
+	)
+	(wire
+		(pts (xy 468.63 469.9) (xy 471.17 469.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fdded372-52d3-52ef-b2db-f6f9623038b9")
 	)
 	(wire
 		(pts (xy 477.52 81.28) (xy 480.06 81.28)
@@ -26991,14 +27555,14 @@
 	)
 	(text "Confirm servo pinout before insertion."
 		(exclude_from_sim no)
-		(at 386.08 309.88 0)
+		(at 386.08 325.12 0)
 		(effects
 			(font
 				(size 1.3 1.3)
 			)
 			(justify left top)
 		)
-		(uuid "8541d41e-2d16-55fe-82b6-2fb0b56b766a")
+		(uuid "7cc47966-4986-5228-845d-22587e50ac5f")
 	)
 	(text "TPS56837H    •    0.6 V × (1 + 21.3k / 2k)    •    PG inhibits the rail monitor during startup or faults"
 		(exclude_from_sim no)
@@ -27057,14 +27621,14 @@
 	)
 	(text "Confirm servo pinout before insertion."
 		(exclude_from_sim no)
-		(at 386.08 469.9 0)
+		(at 386.08 485.14 0)
 		(effects
 			(font
 				(size 1.3 1.3)
 			)
 			(justify left top)
 		)
-		(uuid "ef972b4b-d810-5530-83ba-f30fd083f789")
+		(uuid "6c96f38a-934e-5abd-ab14-b7f4403a841f")
 	)
 	(text "Four 3.2 mm mounting holes   •   three 1.152 mm tooling holes   •   no components fitted here"
 		(exclude_from_sim no)

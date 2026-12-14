@@ -1,36 +1,43 @@
-# Servo voltage after a sudden load release
+# Rev E3 servo voltage after a sudden load release
 
-**The present circuit can cross the provisional 7.4 V test ceiling in the model even without motor regeneration.** The [earlier 7.302 V result](filter.md#load-release-at-peak-inductor-current) starts at high-side turn-off. A load that disappears just after turn-on leaves the rest of that pulse feeding the output. At the same high-static corner the calculated peak reaches 7.420 V. These are stress cases. The actual servo waveform and acceptable short-pulse voltage are unknown.
+**Keep loaded motion on hold until the physical board and servos have been tested.** With six output capacitors per axis and a 6.99 V target, the highest simulated 3 A peak in the 400–500 kHz sweep is 7.365 V. This leaves only 10.9 µJ to the provisional 7.4 V ceiling. Slower switching or a larger load can cross it even before a motor returns energy.
 
 ## Last pulse on either axis
 
-The [TI TPS56837H data sheet, §§6.3.1, 6.3.7 and 6.3.12](https://www.ti.com/lit/ds/symlink/tps56837h.pdf#page=12) describes a timed high-side pulse, a possible frequency reduction above 62% duty, and overvoltage protection near 125% of target. That protection is too high to enforce 7.4 V. Assume the active pulse completes and no subsequent pulse starts. Use 500 kHz nominal. The 400 kHz case explores a longer pulse at 10.5 V local input. Neither timing is a guaranteed limit.
+A load can disappear just as the high-side switch turns **on**, leaving the whole pulse feeding the bank. At 12.6 V and 500 kHz the high-static case then reaches 7.324 V. A release at [turn-off](filter.md#load-release-at-peak-inductor-current) gives only 7.244 V.
 
-A 3 A total load, except where noted, falls linearly to 3 mA. **End** reproduces an abrupt release when the high side turns off. The next three columns give the highest rail voltage in a sweep of 101 release times across the on-time for each fall duration. The largest peak in each sweep occurred at turn-on. The last two columns are signed voltage and capacitor energy remaining to 7.4 V for the abrupt sweep. Negative values indicate overshoot.
+The [TI TPS56837H data sheet, §§6.3.1, 6.3.7 and 6.3.12](https://www.ti.com/lit/ds/symlink/tps56837h.pdf#page=12) describes a timed high-side pulse, possible frequency reduction above 62% duty and overvoltage protection near 125% of target. That protection cannot enforce 7.4 V. Assume the active pulse finishes and no subsequent pulse starts. The 500 kHz frequency is typical. The 400 and 300 kHz cases explore longer pulses. Neither is a measured operating point or a guaranteed lower bound.
+
+The total load is 3 A unless specified. It drops to 3 mA. **End** assumes abrupt release at high-side turn-off. Each of the next three columns gives the maximum across 101 release times from turn-on through turn-off, for the indicated linear fall duration. Every sweep peaked at turn-on. The last columns give voltage and stored energy remaining to 7.4 V for the abrupt sweep. Negative values indicate overshoot.
 
 | Case | Local V | kHz | µF | On µs | End V | Abrupt V | 0.2 µs V | 1 µs V | mV left | µJ left |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Nominal | 12 | 500 | 40 | 1.180 | 7.099 | 7.185 | 7.178 | 7.149 | +215 | +63 |
-| High static | 12.6 | 500 | 28 | 1.145 | 7.302 | 7.420 | 7.410 | 7.369 | -20 | -4 |
-| High static, 2019 curve | 12.6 | 500 | 41 | 1.145 | 7.247 | 7.329 | 7.322 | 7.293 | +71 | +21 |
-| High static, 2016 curve | 12.6 | 500 | 52 | 1.145 | 7.222 | 7.287 | 7.281 | 7.259 | +113 | +43 |
-| High static, low bus | 10.5 | 500 | 28 | 1.375 | 7.289 | 7.431 | 7.421 | 7.380 | -31 | -6 |
-| High static, longer pulse | 10.5 | 400 | 28 | 1.719 | 7.299 | 7.476 | 7.466 | 7.425 | -76 | -16 |
-| Longer pulse, 2.5 A | 10.5 | 400 | 28 | 1.715 | 7.255 | 7.403 | 7.395 | 7.360 | -3 | -1 |
-| Longer pulse, 35 µF | 10.5 | 400 | 35 | 1.719 | 7.265 | 7.408 | 7.400 | 7.367 | -8 | -2 |
-| Longer pulse, 42 µF | 10.5 | 400 | 42 | 1.719 | 7.242 | 7.362 | 7.355 | 7.327 | +38 | +12 |
-| Longer pulse, lower divider | 10.5 | 400 | 28 | 1.661 | 7.062 | 7.232 | 7.222 | 7.182 | +168 | +34 |
+| Nominal | 12 | 500 | 60 | 1.180 | 7.063 | 7.121 | 7.116 | 7.096 | +279 | +121.6 |
+| High static | 12.6 | 500 | 42 | 1.145 | 7.244 | 7.324 | 7.317 | 7.289 | +76 | +23.5 |
+| High static, 2019 curve | 12.6 | 500 | 61 | 1.145 | 7.208 | 7.263 | 7.259 | 7.239 | +137 | +61.1 |
+| High static, 2016 curve | 12.6 | 500 | 79 | 1.145 | 7.190 | 7.233 | 7.229 | 7.214 | +167 | +96.7 |
+| Longer pulse | 10.5 | 400 | 42 | 1.719 | 7.242 | 7.362 | 7.355 | 7.327 | +38 | +11.8 |
+| Low bus, 2 A | 9.9 | 400 | 42 | 1.816 | 7.185 | 7.269 | 7.265 | 7.246 | +131 | +40.2 |
+| Low bus, 2.5 A | 9.9 | 400 | 42 | 1.820 | 7.209 | 7.315 | 7.309 | 7.286 | +85 | +26.3 |
+| Low bus, 3 A | 9.9 | 400 | 42 | 1.824 | 7.238 | 7.365 | 7.358 | 7.331 | +35 | +10.9 |
+| Low bus, upper capacitance | 9.9 | 400 | 102 | 1.824 | 7.173 | 7.226 | 7.223 | 7.212 | +174 | +129.6 |
+| Sensitivity, slower switching | 9.9 | 300 | 42 | 2.432 | 7.249 | 7.417 | 7.410 | 7.383 | -17 | -5.2 |
+| Sensitivity, 4 A | 9.9 | 400 | 42 | 1.832 | 7.310 | 7.477 | 7.468 | 7.432 | -77 | -24.1 |
 
-## What the component values mean
+The full 3 A sweep evaluates 21,816 combinations at 7.12736 V high static. It covers local inputs of 9.9, 10.5, 12 and 12.6 V, switching at 400 and 500 kHz, 3.76, 4.70 and 5.64 µH, and 42, 60 and 102 µF. The low bus comes from the [adverse 5 A input calculation](thermal.md#where-the-adapter-reaches-5-a). The table gives selected cases and extra sensitivities. Nominal uses 6.99 V and 4.7 µH. Other rows use 5.64 µH and the [high feedback estimate](filter.md#setpoint-startup-and-supervision). The [biased bank values](filter.md#capacitance-under-bias) are estimates. The sweep varies them independently to test sensitivity. No minimum capacitance or servo current limit has been established.
 
-* Nominal uses 6.99 V and 4.7 µH. Other cases use 5.64 µH and a 7.12736 V high static target unless the divider changes. This combines the [feedback and temperature assumptions](filter.md#setpoint-startup-and-supervision) with the high inductance tolerance. The 0.609 V feedback limit comes from TI's 5 V continuous-conduction test. Its use here is an extrapolation.
-* C25–C27 and C39 on pan, C33–C35 and C43 on tilt are four 22 µF Samsung CL31A226KAHNNNE per rail. Graph 3 of the [2016 sheet](https://www.components-store.kr/datasheets/54/CL31A226KAHNNNE.pdf) and [2019 sheet](https://datasheet.octopart.com/CL31A226KAHNNNE-Samsung-Electro-Mechanics-datasheet-182024232.pdf) suggests about 52 and 41 µF respectively at 7 V. The later graph suggests about 38 µF at 7.4 V. Applying 0.90 × 0.85 and rounding down gives the 28 µF stress point. The graphs use 120 Hz and 0.5 V RMS. Bias, temperature, ageing, frequency and lot variation need measurement. No minimum effective capacitance is established.
-* **Options for review.** Five or six equivalent ceramics scale that assumed low point to 35 or 42 µF. A hypothetical 20.5 kΩ / 2 kΩ divider gives 6.75 V nominal and 6.883 V high static. Neither change is assumed fitted. Check real effective capacitance, the upper limit in TI Table 7-2, layout, startup and loop response before changing the bank. Lower voltage also reduces available torque. Neither change provides a sustained braking sink.
+## How little braking energy fits
+
+At the 9.9 V, 400 kHz, 3 A crest, the 42 µF bank has about **1.47 µC** of charge headroom. Treat the crest as the voltage of a fixed, isolated capacitor. Then ΔQ = C × (7.4 − Vpeak) and ΔE = ½ C × (7.4² − Vpeak²). A net current into the bank of 100 mA would use that headroom in 14.7 µs. At 500 mA it takes 2.9 µs. A 100 mA return lasting 20 µs would reach approximately 7.413 V.
+
+These are illustrative post-crest calculations. They do not predict S2000ML braking waveforms or establish a safe energy allowance. Harness inductance, capacitor bias, simultaneous current return during the active pulse and other losses can change the plug voltage. The two rails are independent. There is no dedicated braking sink.
 
 ## Model checks and bench decision
 
-[phase.py](phase.py) solves the linear series LC equations exactly within each switch state and linear load interval. It finds the continuous periodic starting current and capacitor voltage, adjusts duty for the target mean voltage, then locates the first output crest during freewheel. It assumes 20.4 and 9.5 mΩ high and low switches, 14 mΩ winding resistance and 1 mΩ bank ESR. There is no controller model, extra pulse, harness, contact inductance, servo capacitance, regeneration or switching spike. Signed energy is ½ C (7.4² − Vpeak²). The result is local to one converter.
+[phase.py](phase.py) solves the linear series LC equations within each switch state and load interval. It calculates periodic initial current and voltage, adjusts duty for the target mean voltage, then finds the first output crest during freewheel. The model uses 20.4 and 9.5 mΩ high and low switches, 14 mΩ winding resistance and 1 mΩ bank ESR. It omits the control loop, extra pulses, harness, contact inductance, servo capacitance, regeneration and switching spikes.
 
-Run `python3 sim/phase.py` from Rev E2 with ngspice on PATH. Seven independent ngspice integrations of the same circuit and timings must agree within 0.1 mV. The two end-of-pulse checks must match [the passive calculation](filter.md#load-release-at-peak-inductor-current) within 2 mV. Use `--write` to regenerate this file. Agreement checks arithmetic only.
+Run `python3 sim/phase.py` from Rev E3 with ngspice on PATH. The script checks 11 independent ngspice integrations of the same circuit and timings to 0.1 mV, compares two end-of-pulse cases with the [passive deck](filter.md#load-release-at-peak-inductor-current) to 2 mV and verifies this report. Use `--write` to regenerate it. Agreement tests the calculations only.
 
-Before connecting either servo, test asynchronously timed electronic-load releases at increasing current and several slew rates. Scope SW and the voltage across the output bank and at the actual plug. Check low and high bus voltage and hot operation. Separately characterize returned charge and energy during braking on an instrumented fixture. Keep full-load use blocked until the voltage envelope is verified. If necessary, size a clamp or braking sink from the measured data and repeat stability, thermal and fault tests.
+1. Start with electronic loads, lights off and servos disconnected. Measure the actual switch on-time and converter input. Sweep asynchronous releases at several slew rates, starting with low current. Check the bank and distal plug at once at high and low line and on a warm board. Stop on overshoot, dropout, excessive heating or oscillation.
+2. Confirm the servo limits and [verify stability](filter.md#before-connecting-the-servos). Only then test unloaded reversals on a restrained fixture. Record synchronized plug voltage and bidirectional current. Integrate negative power over each braking event. [capture.py](capture.py) reports energy over the supplied window, so isolate each event and check sampling interval, bandwidth, polarity and channel alignment.
+3. Compare the plug peaks including measurement uncertainty to the verified servo limits. Do not proceed to loaded use until the voltage, current and thermal limits hold at both axes under representative motion. If braking pushes voltage too high, measure returned pulse energy, size a sink or clamp and repeat the stability, thermal and fault checks.

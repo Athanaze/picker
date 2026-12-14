@@ -62,7 +62,7 @@ def function_checks(nets):
         t = 22 + 8*i
         for idx in [q,q+1,q+2,33+4*i,34+4*i]:
             pins(f"C{idx}", "VIN GND")
-        for idx in [q+4,q+5,q+6,35+4*i]:
+        for idx in [q+4,q+5,q+6,35+4*i,43+2*i,44+2*i]:
             pins(f"C{idx}", f"{rail} GND")
         pins(f"C{q+7}", f"{rail} FB{i}")
         pins(f"C{36+4*i}", f"SS{i} GND")

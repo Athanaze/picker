@@ -1,4 +1,4 @@
-# Camera arm controller · Rev E2
+# Camera arm controller · Rev E3
 
 **[Board and wiring guide](rev_e/README.md)** · **[JLCPCB files and upload order](rev_e/JLCPCB/README.md)** · [Gallery](rev_e/media/README.md) · [Schematic](rev_e/design/production/schematic.pdf) · [Parts and cost](rev_e/sourcing/budget.md)
 
@@ -6,7 +6,7 @@ This 98 × 96 mm board uses a CH32X035G8R6, USB-C data and two independent 6.99 
 
 **[Order decision and test results](rev_e/PREORDER.md).** Keep fabrication on hold pending motor current and braking measurements, [thermal qualification](rev_e/sim/thermal.md) and factory confirmation of the USB-C shell joints, servo headers and regulator assembly.
 
-[![Rev E2 camera arm controller](rev_e/media/assembled.png)](rev_e/media/README.md)
+[![Rev E3 camera arm controller](rev_e/media/assembled.png)](rev_e/media/README.md)
 
 ## Using the project
 

@@ -14,7 +14,7 @@ def manifest():
     sources = [pcb, DESIGN / "scripts/render.sh", DESIGN / "production/bom_jlcpcb.csv",
                DESIGN / "production/cpl_jlcpcb.csv"]
     models = re.findall(r'\(model "\$\{KIPRJMOD\}/([^"]+)"', pcb.read_text())
-    if len(models) != 137:
+    if len(models) != 141:
         raise ValueError("Check every placement for a relative 3D model reference")
     sources += [DESIGN / f for f in sorted(set(models))]
     sources += [ROOT / "media" / (name + ".png") for name in ("top", "back", "assembled", "ports")]

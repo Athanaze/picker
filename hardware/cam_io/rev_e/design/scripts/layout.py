@@ -102,10 +102,19 @@ for side in ('F.Cu','B.Cu'):
 for x in (58.5,60.5):
     for y,net in ((10.2,'JACK'),(13.3,'JACK'),(16.2,'FUSED'),(18.1,'FUSED')):
         v(net,x,y)
+# Spread jack return heat into the two inner references near the sleeve.
+gv((48,7.5),(50,6.28),(52,7.5),(48,10.25),(50,11.5),(52,10.25),
+   (53,3.95),(55,3.95),(56.4,3.95),(56.4,7.1))
 # Local Vgs clamp returns to source. The gate resistor limits zener current.
 t('GATE',.35,pad('Q1',1),(50.605,22.61),pad('D8',2),pad('R54',1))
 t('VIN',.55,pad('D8',1),(50.605,27.69),pad('Q1',3))
 zone('VIN',[(52.05,26.62),(55.55,26.62),(57.8,28.87),(58.6,28.87),(58.6,31.85),(55.65,31.85),(55.65,37.9),(51.7,37.9),(51.7,35.75),(49.45,35.75),(49.45,33.45),(52.05,33.45)])
+# Parallel the long VIN trunk back to the source lead. No switched copper on the rear.
+zone('VIN',[(51.9,26.65),(56.5,26.65),(56.5,46.5),(53.5,49.5),
+            (51.8,49.5),(51.8,45.4),
+            (49.75,45.4),(49.75,33.48),(51.9,33.48)],'B.Cu')
+for row in (29.35,31.4,36.5,42.3,47.5):
+    for col in (52.9,54.55):v('VIN',col,row)
 t('VIN',1.95,pad('Q1',3),(53.35,29.65),(53.7,30))
 t('VIN',1.85,pad('C20',1),(53.7,34.6))
 t('VIN',1.85,pad('C60',1),(53.7,44.1))
@@ -149,12 +158,22 @@ for i,my in enumerate((24,58)):
     pp(R(1),.05,2.75);pp(C(7),0,4.38,180);pp(R(0),.05,6.05,180)
     pp(A(3),2.95,2.65,270);pp(md,-2.83,2.66,270)
     for j,cn in enumerate([C(4),C(5),C(6),A(2)]):pp(cn,6.7+j*2.46,5.9,270)
+    # Add one pair immediately beside the inductor output. Both returns
+    # face outwards with their own paths to the buried ground planes.
+    for j,x in enumerate((19.79,22.25)):
+        pp('C'+str(45+2*i+j),x,-3.72,90)
+        vz('GND',(x,-6.92),(x,-8.02))
+        vz(rail,(x,-.48),(x,.68))
     pp('J'+str(i+5),21.5,6.4,270)
     # Input plane, parallel via array, local ceramic loop.
     fill('VIN',(-13.4,-4.95),(.61,-4.95),(.61,-.71),(-3.52,-.71),(-3.52,-1.39),(-13.4,-1.39))
     path('VIN',.40,(-.65,-.95),(-.65,-2.19),(-1.15,-2.69),(-11.9,-2.69))
     path('VIN',.38,(-.65,-.95),(-1.95,-.95),(-1.95,-1.8),(-2.685,-2.535),(-3.05,-2.535))
-    zone('VIN',[loc(*m) for m in [(-13.35,-4.95),(.40,-4.95),(.40,-2.3),(-13.35,-2.3)]],'B.Cu')
+    # Rear VIN spreaders extend beyond the input bank. Stay clear of
+    # F1 on pan and keep the second ground plane intact underneath.
+    top = -4.95 if i == 0 else -7.75
+    zone('VIN',[loc(*m) for m in [(-13.38,top),(-4.9,top),(-4.9,-8.2),
+                     (1.30,-8.2),(1.30,-2.05),(-13.38,-2.05)]],'B.Cu')
     for x in (-12.8,-10.84,-8.30,-5.89,-3.5,-2.25,-1,.10):
         vz('VIN',(x,-4.38))
     vz('VIN',(-1.15,-2.69),(.03,-2.61))
@@ -179,13 +198,22 @@ for i,my in enumerate((24,58)):
     vz('PWR'+z,(1.57,2.62),(-5,9.0))
     path('PWR'+z,.18,(1.57,2.62),(-4.81,9.0),(-5,9.0),back=True)
     # Output capacitor bank and direct connection from inductor to servo.
-    fill(rail,(5.12,2.10),(10.02,2.10),(14.0,-.64),(14,-4.43),(18.65,-4.43),(18.65,3.64),(19.11,5.55),(22.44,5.55),(22.44,7.33),(19.33,7.33),(16.29,10.37),(14.36,10.37),(14.36,5.70),(5.12,5.70))
+    fill(rail,(5.12,2.10),(10.02,2.10),(14.0,-.64),(14,-4.43),(18.65,-4.43),(18.65,-3.23),(23.58,-3.23),(23.58,1.44),(18.65,1.44),(18.65,3.64),(19.11,5.55),(22.44,5.55),(22.44,7.33),(19.33,7.33),(16.29,10.37),(14.36,10.37),(14.36,5.70),(5.12,5.70))
     path(rail,2.35,(16.30,-2.2),(16.3,5.86),(16.84,6.4),(20,6.4))
     path(rail,1.48,(20,6.4),(21.5,6.4))
     path(rail,.45,(6.7,2.72),(6.7,4.31))
     path(rail,.4,(18.9,6.4),(18.9,8.98),(18.28,9.6),(15,9.6))
     for x in (5.2,6.7,9.16,11.62,14.08):
         vz('GND',(x,9.06),(x,10.15))
+    # Tie the local rail to the header on both faces. Do not bridge
+    # the rear sense trace back to the load or cut either inner plane.
+    zone(rail,[loc(*m) for m in [(12.4,-4.3),(18.2,-4.3),(19.4,-3.1),
+                (23.58,-3.1),(23.58,1.55),(19.42,1.55),(19.42,5.36),
+                (22.55,5.36),(22.55,7.39),(17.65,7.39),(15.2,5.30),
+                (12.4,5.30)]],'B.Cu')
+    for x in (15.92,17.68):
+        vz(rail,(x,.69),(x,2.24),(x,3.8),(x,5.69))
+    vz('GND',(19.99,3.86),(23.08,3.86),(21.5,2.28))
     # PWM driver and rail monitor
     p('Q'+str(6+2*i),75,my+16);p('Q'+str(7+2*i),83,my+16)
     for k,x,y,a in [(2,71.15,15,0),(3,71.15,17,0),(4,79.2,14,90),(5,86.8,14,90),(6,86.8,17,90),(7,90,15.5,0)]:
@@ -198,7 +226,7 @@ p('R21',42.7,70)
 def line(x,y,u,v,w=.15,back=False):
     B.line(at(x,y),at(u,v),'B.SilkS' if back else 'F.SilkS',w)
 txt('PICKER',37.9,44,size=2.35)
-txt('CAMERA   /   E2',38,48.3,size=1.45)
+txt('CAMERA   /   E3',38,48.3,size=1.45)
 line(27,41,45,41,.3);line(27,51.2,49,51.2,.3)
 txt('CH32X035',38,53.75)
 txt('USB-C',31,89,back=True)
@@ -224,7 +252,7 @@ for j,x in enumerate((26.25,44.25)):
     txt('0.5A',x,11,back=True)
     txt('F'+str(j+2),x-5.5,37.7)
 for i,y in enumerate((24,58)):
-    txt(('PAN','TILT')[i],94.20,y+.3,size=1.15)
+    txt(('PAN','TILT')[i],93.45,y+.95,size=1.15)
     txt('7V',93.5,y+11.4)
     txt('U'+str(3+i),72,y-6.6)
     txt('L'+str(i+1),83,y-9.50)
@@ -241,7 +269,7 @@ txt('X035',40.7,61.3)
 txt('USB ISP',69.8,81.2,size=1.4)
 txt('HOLD BOOT',69.8,84.2);txt('PLUG USB',69.8,86.7)
 line(60.8,79,60.8,88,.3)
-txt('PICKER   /   CAMERA ARM     E2',51,40.8,size=2.35,back=True)
+txt('PICKER   /   CAMERA ARM     E3',51,40.8,size=2.35,back=True)
 line(24,46.5,78,46.5,.25,True)
 for j,lab in enumerate(['S1 - S8     V = 3V3 VIA 220R','G = GND     S = SIGNAL','DRY SWITCH ACROSS G AND S','','PAN / TILT     7V SERVOS','OUT1 / OUT2     12V DC ONLY','0.5A EACH   /   NO MAINS','','CONNECT BEFORE POWER ON','12V   5A   /   CENTRE POSITIVE']):
     if lab:txt(lab,51,50+j*3.2,size=1.28,back=True)
@@ -258,7 +286,7 @@ gv((23.58,46.1),(23.58,48.45),(21.28,67.2))
 if '--route' in sys.argv:
     import router
     router.route(B,X,Y,W,H,fanouts)
-B.write('cam_io.kicad_pcb',S(':title_block',S(':title','Picker • Camera arm USB controller'),S(':company','Athanaze / picker'),S(':rev','E2'),S(':date','2026-12-13')),aux_origin=(X,Y+H))
+B.write('cam_io.kicad_pcb',S(':title_block',S(':title','Picker • Camera arm USB controller'),S(':company','Athanaze / picker'),S(':rev','E3'),S(':date','2026-12-14')),aux_origin=(X,Y+H))
 with open('production/cpl_jlcpcb.csv','w',newline='') as f:
     out=csv.writer(f,lineterminator='\n')
     out.writerow(['Designator','Mid X','Mid Y','Layer','Rotation'])

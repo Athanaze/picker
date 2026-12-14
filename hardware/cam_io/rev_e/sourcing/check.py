@@ -27,6 +27,8 @@ REVIEWED = {
     "J5": ("C587036", WAVE), "J6": ("C587036", WAVE),
     "U3": ("C22445513", SMT), "U4": ("C22445513", SMT),
     "L1": ("C5359261", SMT), "L2": ("C5359261", SMT),
+    # Six output ceramics on each independent servo rail.
+    **{f"C{n}": ("C12891", SMT) for n in (25, 26, 27, 39, 45, 46, 33, 34, 35, 43, 47, 48)},
     "R30": ("C852635", SMT), "R38": ("C852635", SMT),
     "R31": ("C844262", SMT), "R39": ("C844262", SMT),
     "R35": ("C25867", SMT), "R43": ("C25867", SMT),
@@ -138,8 +140,9 @@ def report(bom, snapshot, lands):
                if parts[code]["tier"] == "Extended" and parts[code]["process"] == SMT]
     prices = [estimate(bom, parts, c, n) for n in QUANTITIES]
     lines = [
-        "# Rev E2 · Assembly BOM 3 · JLCPCB manufacturing estimate", "",
-        "Five PCBs are fabricated in both cases. The prototype order populates two and leaves three bare. "
+        "# Rev E3 manufacturing estimate for JLCPCB assembly BOM 4", "",
+        f"Both estimates allow ${BARE_LOT:.2f} for five bare PCBs, pending a new quote. "
+        "The prototype order populates two and leaves three bare. "
         "Each per-board figure includes its share of the entire order. "
         "Freight, taxes, discounts and unquoted services are excluded.", "",
         "## Savings at the same assembly quantity", "",

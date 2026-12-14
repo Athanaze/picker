@@ -1,6 +1,6 @@
-# Rev E2 servo converters and transient checks
+# Rev E3 servo converters and transient checks
 
-**Bench target • 6.99 V per axis.** A 7.4 V setpoint can exceed 7.4 V with an ordinary positive feedback tolerance, even before a servo brakes. The selected divider leaves measurable headroom for that event. Treat 7.4 V as a provisional test ceiling until the servo vendor confirms permissible voltage, duration and current. The actual servos, harness and supply still need qualification. No full-torque or stall rating follows from this analysis.
+**Bench target • 6.99 V per axis.** Assembly BOM 4 fits six 22 µF output ceramics per axis. With a 3 A load release at 9.9 V input and 400 kHz, the [last-pulse model](phase.md) leaves only **35 mV** to 7.4 V. A longer pulse or a motor returning energy can consume that margin. Treat 7.4 V as a provisional test ceiling until the servo vendor confirms permissible voltage, duration and current. The actual servos, harness and supply still need qualification. No full-torque or stall rating follows from this analysis.
 
 ## Follow one power path
 
@@ -12,7 +12,7 @@ The two [TPS56837HRPAR converters](https://jlcpcb.com/partdetail/TexasInstrument
 | Input HF bypass | C21 | C29 | 100 nF, 50 V X7R |
 | Input ceramics | C22, C23, C37, C38 | C30, C31, C41, C42 | 4 × 22 µF, 25 V X5R |
 | BOOT to SW | C24 | C32 | 100 nF, 50 V X7R |
-| Output ceramics | C25–C27, C39 | C33–C35, C43 | 4 × 22 µF, 25 V X5R |
+| Output ceramics | C25–C27, C39, C45, C46 | C33–C35, C43, C47, C48 | 6 × 22 µF, 25 V X5R |
 | Output to FB, FB to AGND | R30, R31 | R38, R39 | 21.3 kΩ, 2 kΩ |
 | Feedforward across upper resistor | C28 | C36 | 150 pF |
 | SS to AGND | C40 | C44 | 100 nF |
@@ -48,17 +48,22 @@ PG supervises a broad window and inhibits the rail monitor during startup or fau
 
 [TI Table 7-2](https://www.ti.com/lit/ds/symlink/tps56837h.pdf#page=18) directs intermediate outputs to the next higher row. For 9 V it pairs 4.7 µH with four typical to ten maximum [TDK C3216X5R1V226M160AC](https://product.tdk.com/en/system/files/dam/doc/product/capacitor/ceramic/mlcc/charasheet/c3216x5r1v226m160ac.pdf) capacitors. The TDK bias graph suggests about 9–10 µF each at 7 V and 7–8 µF at 9 V. Retaining comparable effective capacitance is central to the internal compensation.
 
-The installed [Samsung CL31A226KAHNNNE, C12891](https://jlcpcb.com/partdetail/13537-CL31A226KAHNNNE/C12891) is 1206, 22 µF ±10%, X5R, 25 V. Two manufacturer characterizations differ. Read graph 3 at 120 Hz, 0.5 V RMS in the [2016 sheet](https://www.components-store.kr/datasheets/54/CL31A226KAHNNNE.pdf) and the [2019 sheet](https://datasheet.octopart.com/CL31A226KAHNNNE-Samsung-Electro-Mechanics-datasheet-182024232.pdf). Approximate bank capacitance equals `88 µF × (1 + ΔC% / 100)`.
+The installed [Samsung CL31A226KAHNNNE, C12891](https://jlcpcb.com/partdetail/13537-CL31A226KAHNNNE/C12891) is 1206, 22 µF ±10%, X5R, 25 V. Two manufacturer characterizations differ. Read graph 3 at 120 Hz, 0.5 V RMS in the [2016 sheet](https://www.components-store.kr/datasheets/54/CL31A226KAHNNNE.pdf) and the [2019 sheet](https://datasheet.octopart.com/CL31A226KAHNNNE-Samsung-Electro-Mechanics-datasheet-182024232.pdf). Estimate bank capacitance as `N × 22 µF × (1 + ΔC% / 100)`. The output bank has six parts per converter, the local input bank four. Rounded graph readings are approximate.
 
-| DC bias | Four capacitors, 2016 curve | Four capacitors, 2019 curve |
-|---|---:|---:|
-| 7.0 V | 52 µF | 41 µF |
-| 7.4 V | 51 µF | 38 µF |
-| 9 V | 42 µF | 31 µF |
-| 12 V | 32 µF | 23 µF |
-| 12.6 V | 30 µF | 21 µF |
+| DC bias | Bank | 2016 curve | 2019 curve |
+|---|---|---:|---:|
+| 6.85 V | Output | 80 µF | 63 µF |
+| 7.0 V | Output | 79 µF | 61 µF |
+| 7.4 V | Output | 75 µF | 58 µF |
+| 9 V | Output, for TI comparison | 63 µF | 46 µF |
+| 12 V | Input | 32 µF | 23 µF |
+| 12.6 V | Input | 31 µF | 22 µF |
 
-Four output devices are close to TI's reference near 7 V. Eight could exceed 100 µF on the 2016 curve before adding servo capacitance. Use 40 µF nominal and test 28–66 µF. This spans the chart readings at 7–7.4 V scaled by 0.90 × 0.85 and 1.10 × 1.15, rounded outwards. Similarly use 16 µF for a low input bank at 12.6 V, still above TI's 10 µF recommendation. The multipliers explore tolerance and temperature sensitivity. Real bias, AC amplitude, ageing, temperature and lot effects are coupled. Confirm the actual parts under DC bias. Keep X5R bodies at or below 85 °C.
+The six-part output bank falls between the typical and maximum reference banks on both 7 V and 9 V graphs. At 7 V the reference is roughly 36–40 µF typical and 90–100 µF maximum. An eight-part Samsung bank could already reach 105 µF on the 2016 curve before including servo capacitance.
+
+Use **60 µF nominal and 42–102 µF for sensitivity** per output. The lower estimate at 7.4 V is about 58 × 0.90 × 0.85 ≈ 44 µF. Use 42 µF to allow for graph reading and part variation. At 6.85 V, about 80 × 1.10 × 1.15 ≈ 101 µF rounds up to 102 µF. The high case may exceed the reference and the 42 µF low case has little reserve. The internal loop cannot be qualified from these graphs. Measure the installed bank and actual servo load, including its capacitance, and check loop response before full-load use. TI requires careful feedforward tuning above the reference maximum.
+
+For each local input bank use 16 µF as a low case at 12.6 V, still above TI's 10 µF recommendation. All multipliers explore tolerance and temperature sensitivity. Bias, AC amplitude, age, frequency, temperature and lot effects are coupled. Neither limit is guaranteed. Keep X5R bodies at or below 85 °C.
 
 ## Ripple and feedback
 
@@ -66,11 +71,11 @@ Use TI equations 7–13 with `D ≈ Vout/Vin`, `ΔI = Vout(1−D)/(L f)`, `Ipk =
 
 | Local VIN | f | L | Cout | ΔI p-p | Ipk | Irms | ΔVout p-p | fLC |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 12 V | 500 kHz | 4.70 µH | 40 µF | 1.24 A | 3.62 A | 3.02 A | 7.8 mV | 11.6 kHz |
-| 12.6 V | 500 kHz | 3.76 µH | 28 µF | 1.66 A | 3.83 A | 3.04 A | 14.8 mV | 15.5 kHz |
-| 10.5 V | 400 kHz | 5.64 µH | 66 µF | 1.04 A | 3.52 A | 3.01 A | 4.9 mV | 8.25 kHz |
+| 12 V | 500 kHz | 4.70 µH | 60 µF | 1.24 A | 3.62 A | 3.02 A | 5.2 mV | 9.48 kHz |
+| 12.6 V | 500 kHz | 3.76 µH | 42 µF | 1.66 A | 3.83 A | 3.04 A | 9.9 mV | 12.7 kHz |
+| 10.5 V | 400 kHz | 5.64 µH | 102 µF | 1.04 A | 3.52 A | 3.01 A | 3.2 mV | 6.64 kHz |
 
-500 kHz is typical. TI §6.3.12 allows frequency reduction beyond 62% duty and Eco mode skips pulses at light load. 400 kHz is a sensitivity case. At 12 V the input bank RMS estimate is `Iout √(D(1−D)) ≈ 1.48 A`, about 0.37 A per part for equal sharing. Output RMS is `ΔI/√12 ≈ 0.36 A` per bank. Both are below the lowest 500 kHz data points in Samsung graph 6 when shared equally. Measure hot spots because pad geometry affects sharing. At 16 µF input and 500 kHz, TI's input ripple estimate `Iout/(4 f Cin)` gives 94 mV p-p before parasitics and interaction between channels.
+500 kHz is typical. TI §6.3.12 allows frequency reduction beyond 62% duty and Eco mode skips pulses at light load. 400 kHz is a sensitivity case. At 12 V the input bank RMS estimate is `Iout √(D(1−D)) ≈ 1.48 A`, about 0.37 A per part for equal sharing. Output RMS is `ΔI/√12 ≈ 0.36 A` per bank, about 0.06 A per part. Both are below the lowest 500 kHz data points in Samsung graph 6 when shared equally. Measure hot spots because pad geometry affects sharing. At 16 µF input and 500 kHz, TI's input ripple estimate `Iout/(4 f Cin)` gives 94 mV p-p before parasitics and interaction between channels.
 
 The [150 pF X7R](https://jlcpcb.com/partdetail/1946-0603B151K500NT/C1594) across Rtop follows TI's optional starting value. For the fitted divider, `fz = 1/(2π Rtop Cff)` is 49.8 kHz and `fp = 1/(2π (Rtop || Rbottom) Cff)` is 580 kHz. TI's 30 kΩ / 2.15 kΩ divider gives 35.4 and 529 kHz. The 34 kΩ / 3 kΩ stress divider gives 31.2 and 385 kHz. Cff tolerance, bias and the different divider shift the phase boost. The internal D-CAP3 zero and complete loop gain are unavailable from these passive values. No phase margin has been established. Use [TI's feedforward tuning method](https://www.ti.com/lit/an/slva289c/slva289c.pdf) with measured crossover before changing Cff.
 
@@ -82,19 +87,19 @@ Assume that at the peak of a 3 A load cycle, the load disappears, the high-side 
 
 | Case | V0 | VIN | L | C | Lossless peak | ngspice peak | First zero |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Fitted nominal | 6.990 V | 12 V | 4.7 µH | 40 µF | 7.099 V | 7.098 V | 2.395 µs |
-| Fitted high static | 7.127 V | 12.6 V | 5.64 µH | 28 µF | 7.303 V | 7.302 V | 2.747 µs |
-| Rejected 22 kΩ high static | 7.352 V | 12.6 V | 5.64 µH | 28 µF | 7.522 V | 7.520 V | 2.662 µs |
-| 7.4 V nominal stress | 7.400 V | 12.6 V | 5.64 µH | 28 µF | 7.569 V | 7.568 V | 2.644 µs |
-| 7.4 V high static stress | 7.546 V | 12.6 V | 5.64 µH | 28 µF | 7.711 V | 7.710 V | 2.591 µs |
+| Fitted nominal | 6.990 V | 12 V | 4.7 µH | 60 µF | 7.063 V | 7.063 V | 2.403 µs |
+| Fitted high static | 7.127 V | 12.6 V | 5.64 µH | 42 µF | 7.245 V | 7.244 V | 2.761 µs |
+| Rejected 22 kΩ high static | 7.352 V | 12.6 V | 5.64 µH | 42 µF | 7.465 V | 7.465 V | 2.675 µs |
+| 7.4 V nominal stress | 7.400 V | 12.6 V | 5.64 µH | 42 µF | 7.513 V | 7.512 V | 2.657 µs |
+| 7.4 V high static stress | 7.546 V | 12.6 V | 5.64 µH | 42 µF | 7.656 V | 7.655 V | 2.603 µs |
 
-**The high-static fitted case leaves only about 20 µJ** in 28 µF before 7.4 V. Just 100 mA returned for 28 µs at 7.3 V would carry that much energy. The examples exclude servo regeneration, further switch pulses, harness ringing and unknown servo capacitance. They give no guaranteed peak limit.
+**The fitted high-static case leaves about 48 µJ** to 7.4 V under this timing assumption. Release at the beginning of that same pulse reduces it to [23.5 µJ](phase.md). Neither estimate includes servo braking, further switch pulses, harness ringing or servo capacitance.
 
 Save this as `release.cir` and run `ngspice -b release.cir`. Change the first parameter line to reproduce the rows above. For the other high-static starts use 7.3516526 and 7.5455965 V. Ignore the waveform after the first current zero, where the assumed conduction path ceases to apply.
 
 ```spice
 * First freewheel interval after 3 A release at peak inductor current
-.param v0=7.1273605 vin=12.6 lval=5.64u cval=28u freq=500k load=3
+.param v0=7.1273605 vin=12.6 lval=5.64u cval=42u freq=500k load=3
 .param peak='load + v0*(1-v0/vin)/(2*lval*freq)'
 Vfree sw 0 0
 Rls sw a 9.5m

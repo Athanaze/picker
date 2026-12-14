@@ -2,7 +2,7 @@
 # requires-python = ">=3.12,<3.14"
 # dependencies = ["numpy==2.5.5","scipy==1.18.1","shapely==2.2.0","pyamg==5.4.1"]
 # ///
-"""Rev E2 fixed-load screens, using the project's shared four-layer sheet solvers."""
+"""Rev E3 fixed-load screens, using the project's shared four-layer sheet solvers."""
 import hashlib
 import json
 import os
@@ -32,7 +32,7 @@ PARTS = {'K1':'C771743','K2':'C771743','D8': 'C22395569', 'J2': 'C5155559', 'F1'
          'U3': 'C22445513','U4': 'C22445513','L1':'C5359261','L2':'C5359261',
          'C20':'C48970442','C60':'C48970442','J5':'C587036','J6':'C587036',
          'R30':'C852635','R38':'C852635','R31':'C844262','R39':'C844262'}
-X5R = tuple(f'C{n}' for n in (22,23,25,26,27,37,38,39,30,31,33,34,35,41,42,43))
+X5R = tuple(f'C{n}' for n in (22,23,25,26,27,37,38,39,30,31,33,34,35,41,42,43,45,46,47,48))
 PARTS.update({ref:'C12891' for ref in X5R})
 SHARED = ['power/copper.py', 'power/copper_extract.py', 'fields/extract.py',
           'thermal/thermal.py', 'thermal/extract.py']

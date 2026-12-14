@@ -1,4 +1,8 @@
-# Camera controller Rev E2 · First-board checklist
+# Camera controller Rev E3 · First-board checklist
+
+**Before applying power**, check the E3 silkscreen, C45/C46 beside the pan inductor and C47/C48 beside the tilt inductor. Confirm six 22 µF output ceramics per axis. Inspect all four recessed J1 shell joints and both rows of contacts. Reject missing or bridged joints. Arrange strain relief so the USB lead cannot lever the socket.
+
+During [load-release testing](rev_e/sim/phase.md), trigger repeatedly at different switching phases and check both ends of each servo lead. Verify the actual switching frequency at low input voltage and the largest reverse-energy pulse. Disconnect power if the verified limits are exceeded. Keep both servos off the mechanism until the actual braking, cooling and load tests pass.
 
 [Upload kit](rev_e/JLCPCB/README.md) · [Connector key](rev_e/media/guide.png) · [Placement drawing](rev_e/media/references.png) · [USB installation](rev_e/update/README.md) · [Measurement procedure](rev_e/sim/README.md#recording-real-motion)
 

@@ -1,4 +1,4 @@
-# Rev E2 power entry
+# Rev E3 power entry
 
 Use a regulated, short-circuit protected 12 V supply with a 5 A maximum, a centre-positive 5.5 × 2.1 mm plug and a cable rated for that current. **Switch off the supply before inserting or removing the plug.** Confirm polarity, fit and continuity with the actual plug before connecting servos. Start on a current-limited bench supply with the accessory outputs open. Measure the voltage across J2, the voltage at each servo, and temperatures of the mating pair, fuse and Q1 as load increases.
 
@@ -28,7 +28,7 @@ The four forced-clamp simulations combine the new test-voltage limits with the t
 
 ## Reproduce the 67 ngspice cases
 
-Run `python3 transients.py` here with ngspice on PATH. The script reuses the [shared decks](../../sim/power/), adjusts F1, C20, C60 and the Rev E2 input network, and compares against [the recorded measurements](transients.json). Use `--write` only when intentionally regenerating. Four hot-plug warnings and a load warning are expected.
+Run `python3 transients.py` here with ngspice on PATH. The script reuses the [shared decks](../../sim/power/), adjusts F1, C20, C60 and the Rev E3 input network, and compares against [the recorded measurements](transients.json). Use `--write` only when intentionally regenerating. Four hot-plug warnings and a load warning are expected.
 
 | Test | Maximum modelled stress or result |
 | --- | --- |

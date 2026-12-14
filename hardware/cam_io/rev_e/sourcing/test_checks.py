@@ -32,12 +32,12 @@ class Checks(unittest.TestCase):
         fx = Decimal("0.87315")
         counts = quantities(self.bom, self.parts, self.lands)
         quote = estimate(self.bom, self.parts, counts, 2)["**Manufacturing total**"]
-        self.assertEqual(screen(quote, Decimal(0), fx)[2], Decimal("1.97"))
+        self.assertEqual(screen(quote, Decimal(0), fx)[2], Decimal("1.35"))
         goods = quote - Decimal("9.00")
         basis, tax, budget = screen(goods, Decimal("13.12"), fx)
-        self.assertEqual(round(basis, 2), Decimal("61.87"))
+        self.assertEqual(round(basis, 2), Decimal("62.41"))
         self.assertGreater(tax, 5)
-        self.assertEqual(budget, Decimal("10.97"))
+        self.assertEqual(budget, Decimal("10.35"))
         self.assertLessEqual(screen(goods, budget, fx)[0], 60)
         self.assertGreater(screen(goods, budget + Decimal(".01"), fx)[0], 60)
         self.assertGreater(screen(goods, Decimal("18"), fx)[1], 5)
@@ -48,8 +48,8 @@ class Checks(unittest.TestCase):
     def test_assembly_counts(self):
         audit(self.bom, self.parts, self.lands)
         n = quantities(self.bom, self.parts, self.lands)
-        self.assertEqual((n["smt"], n["manual"], n["shell"]), (311, 58, 4))
-        self.assertEqual((n["SMT Assembly"], n["Wave Soldering"]), (116, 21))
+        self.assertEqual((n["smt"], n["manual"], n["shell"]), (319, 58, 4))
+        self.assertEqual((n["SMT Assembly"], n["Wave Soldering"]), (120, 21))
         self.assertEqual((n["Basic"], n["Preferred"], n["Extended"]), (20, 3, 15))
         usb = self.lands["C22464422"]
         self.assertEqual(len(usb["drills"]), 4)
@@ -58,8 +58,8 @@ class Checks(unittest.TestCase):
         self.assertEqual(n["wave_ext"], 9)
         self.assertEqual(str(total["Extended SMT feeders"]), "18.54")
         for boards, smt, manual, nitrogen, lot, each, saving in [
-            (2, "1.12", "2.06", "0.36", "66.74", "33.37", "2.93"),
-            (5, "2.80", "5.15", "0.91", "100.04", "20.01", "1.31"),
+            (2, "1.15", "2.06", "0.36", "67.36", "33.68", "2.62"),
+            (5, "2.87", "5.15", "0.91", "101.58", "20.32", "1.00"),
         ]:
             with self.subTest(boards=boards):
                 lines = estimate(self.bom, self.parts, n, boards)
@@ -75,13 +75,13 @@ class Checks(unittest.TestCase):
 
     def test_catalogue_estimates(self):
         # Exact sums, before rounding. Revisit these checks on a price refresh.
-        for n, expected, count in [(5, "51.2385", 722), (2, "23.2646", 321)]:
+        for n, expected, count in [(5, "52.7125", 742), (2, "23.8542", 329)]:
             parts = sum(part_cost(row, self.parts[k], n) for k, row in self.bom.items())
             self.assertEqual(parts, Decimal(expected))
             self.assertEqual(sum(purchase(self.parts[k], len(r["refs"]) * n)
                                  for k, r in self.bom.items()), count)
         for code, fitted, billed in [
-            ("C12891", 80, 80), ("C852635", 10, 20), ("C844262", 10, 12),
+            ("C12891", 100, 100), ("C852635", 10, 20), ("C844262", 10, 12),
             ("C22395569", 2, 15), ("C178931", 2, 2), ("C7420376", 6, 10),
             ("C178931", 0, 0), ("C771743", 4, 4), ("C771743", 10, 10),
         ]:
@@ -208,6 +208,7 @@ class Checks(unittest.TestCase):
             ("J1", "B7", "USB_DP"), ("J1", "A1", "VBUS"), ("J1", "B9", "GND"),
             ("J1", "SH", "VBUS"), ("J1", "A8", "GND"), ("J1", "B8", "USB_DM"), ("R2", "1", "CC1"),
             ("J2", "3", "NC"), ("U3", "8", "GND"), ("U4", "4", "SS2"),
+            ("C45", "1", "VIN"), ("C46", "2", "PAN7"), ("C47", "1", "PAN7"), ("C48", "2", "TILT7"),
             ("R55", "1", "VIN"), ("C39", "1", "TILT7"), ("R43", "1", "PAN7"),
             ("J5", "2", "VIN"), ("J6", "3", "TILT7"), ("C60", "1", "GND"),
             ("Q1", "2", "VIN"), ("Q1", "3", "FUSED"), ("D8", "1", "GATE"),
@@ -281,7 +282,7 @@ class Checks(unittest.TestCase):
         kinds = [pad[2] for fp in self.fps.values() for pad in findall(fp, "pad")]
         self.assertEqual(kinds.count("thru_hole"), 62)
         self.assertEqual(kinds.count("np_thru_hole"), 9)
-        self.assertEqual(len(list(findall(self.board, "via"))), 279)
+        self.assertEqual(len(list(findall(self.board, "via"))), 336)
         for field, bad, message in [("size", [1.50, 1.10], "ring"),
                                     ("drill", ["oval", 1.1, .60], "slot length"),
                                     ("drill", ["oval", 1.2, .45], "slot width")]:

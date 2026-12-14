@@ -13,7 +13,7 @@ from gerbonara import ExcellonFile, GerberFile
 from gerbonara.utils import MM
 
 ROOT = Path(__file__).resolve().parents[2]
-ARCHIVE = ROOT / "design/production/cam_io_E2_gerbers.zip"
+ARCHIVE = ROOT / "design/production/cam_io_E3_gerbers.zip"
 OUTPUT = ROOT / "media/copper.png"
 PLANES = ROOT / "media/planes.png"
 LAND = "#63919a"
@@ -135,7 +135,7 @@ def draw(z, width, inner=False):
         f'width="1600" height="{height}" viewBox="0 0 1600 {height}">',
         f'<rect width="1600" height="{height}" fill="{PAPER}"/>',
         label(45, 55, title, 35, weight=700),
-        label(1554, 51, "REV E2     /     98 × 96 mm     /     4 LAYERS     /     1.6 mm FR-4", 21, MUTED, 600, "end"),
+        label(1554, 51, "REV E3     /     98 × 96 mm     /     4 LAYERS     /     1.6 mm FR-4", 21, MUTED, 600, "end"),
         '<path d="M45 76 H1555" stroke="#bac9c9" stroke-width="1.5"/>',
     ]
     weight = "0.5 oz" if inner else "1 oz"

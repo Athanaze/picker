@@ -1,4 +1,4 @@
-"""Rev E2 symbols and footprints, adapted from the hand controller and manufacturer drawings."""
+"""Rev E3 symbols and footprints, adapted from the hand controller and manufacturer drawings."""
 from pathlib import Path
 import math,sexp,design
 from sexp import S,Sym,find,findall
@@ -110,6 +110,10 @@ def new(code,body,lands,marks=()):
             dr=S(':drill',p[5]) if len(p)==6 else S(':drill',':oval',*p[5:])
             shape=':oval' if len(p)==7 else ':rect' if n==1 else ':oval' if w!=h else ':circle'
             fp.append(S(':pad',str(n),':thru_hole' if n!='' else ':np_thru_hole',shape,S(':at',x,y),S(':size',w,h),dr,S(':layers','*.Cu','*.Mask')))
+            # J1's shell stakes stop inside the board. Limit heat loss to
+            # the outer pours and retain the same spokes as the inner planes.
+            if code==22464422 and n=='SH':
+                fp[-1].extend([S(':zone_connect',1),S(':thermal_gap',.24),S(':thermal_bridge_width',.35)])
         else:
             fp.append(S(':pad',str(n),':smd',':roundrect',S(':at',x,y),S(':size',w,h),S(':layers','F.Cu','F.Paste','F.Mask'),S(':roundrect_rratio',.12)))
     box(x1-.25,y1-.25,x2+.25,y2+.25,'F.CrtYd',.05)
