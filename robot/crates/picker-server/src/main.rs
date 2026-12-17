@@ -371,6 +371,7 @@ fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::
             baud_rate: cli.pcb_baud,
             stream_rate_hz: 500,
             reconnect_delay: Duration::from_millis(250),
+            status_poll_interval: Duration::from_secs(1),
         },
         Arc::clone(&pcb_hub),
     )?;

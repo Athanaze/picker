@@ -375,13 +375,14 @@ uint16_t protocol_handle_line(protocol_ctx_t *ctx,
 
     if (streq_ci(cmd, "STATUS")) {
         post_report_t rep;
-        post_run_live(&rep);
+        post_run_status(&rep);
         return protocol_format_status_json(reply_buf, reply_cap, "STATUS", &rep);
     }
 
     if (streq_ci(cmd, "I2C_SCAN")) {
         i2c_scan_result_t res;
         i2c_qwiic_scan(&res);
+        post_cache_i2c(&res);
         return protocol_format_i2c_json(reply_buf, reply_cap, &res);
     }
 

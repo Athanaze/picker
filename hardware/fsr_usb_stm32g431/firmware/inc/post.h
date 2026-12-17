@@ -39,8 +39,15 @@ void post_evaluate(const fsr_frame_t *fsr,
                    uint32_t uptime_us,
                    post_report_t *out);
 
-/* Collect live snapshots from all 4 hardware tiers & evaluate POST. */
+/* Collect live snapshots from all 4 hardware tiers & evaluate POST (full J6 I2C scan, ~18 ms). */
 void post_run_live(post_report_t *out);
+
+/* Same as post_run_live but reuses the last J6 I2C scan (only re-reads bus idle state), so the
+ * host can poll STATUS while streaming without stalling the 500 Hz telemetry loop. */
+void post_run_status(post_report_t *out);
+
+/* Record a fresh J6 I2C scan (e.g. from the I2C_SCAN command) for later STATUS reports. */
+void post_cache_i2c(const i2c_scan_result_t *res);
 
 /* Blink D2 Green (3x PASS) or D3 Red (1..5 error code) on boot. */
 void post_blink_boot_pattern(const post_report_t *rep);

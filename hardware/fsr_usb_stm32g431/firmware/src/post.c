@@ -80,6 +80,14 @@ void post_evaluate(const fsr_frame_t *fsr,
     }
 }
 
+static i2c_scan_result_t g_i2c_cache;
+static bool              g_i2c_cache_valid = false;
+
+void post_cache_i2c(const i2c_scan_result_t *res) {
+    g_i2c_cache = *res;
+    g_i2c_cache_valid = true;
+}
+
 void post_run_live(post_report_t *out) {
     fsr_frame_t fsr;
     imu_state_t imu;
@@ -92,6 +100,29 @@ void post_run_live(post_report_t *out) {
     imu_get_state(&imu);
     mic_audio_get_stats(&mic);
     i2c_qwiic_scan(&i2c);
+    post_cache_i2c(&i2c);
+
+    post_evaluate(&fsr, &imu, &mic, &i2c, time_us(), out);
+}
+
+void post_run_status(post_report_t *out) {
+    if (!g_i2c_cache_valid) {
+        post_run_live(out);
+        return;
+    }
+    fsr_frame_t fsr;
+    imu_state_t imu;
+    mic_stats_t mic;
+    i2c_scan_result_t i2c = g_i2c_cache;
+
+    (void)imu_lsm6dsv_read_sample();
+    adc_fsr_peek_latest(&fsr);
+    imu_get_state(&imu);
+    mic_audio_get_stats(&mic);
+    i2c.bus_idle_ok = i2c_qwiic_bus_idle_ok();
+    if (!i2c.bus_idle_ok) {
+        i2c.count = 0U;
+    }
 
     post_evaluate(&fsr, &imu, &mic, &i2c, time_us(), out);
 }

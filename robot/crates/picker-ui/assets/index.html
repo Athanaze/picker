@@ -210,6 +210,12 @@
             <span>VBUS <strong id="pcb-vbus">-- V</strong></span>
             <span>DIE <strong id="pcb-temp">--°C</strong></span>
           </div>
+          <div class="pcb-rails mono" aria-label="Firmware self-test (STATUS, refreshed every second)">
+            <span id="pcb-diag-post" class="pill pill-neutral mono">STATUS --</span>
+            <span id="pcb-diag-imu" class="pill pill-neutral mono">IMU --</span>
+            <span id="pcb-diag-mic" class="pill pill-neutral mono">MIC --</span>
+            <span id="pcb-diag-i2c" class="pill pill-neutral mono">QWIIC --</span>
+          </div>
 
           <!-- 4x FSR400B Tactile Bars -->
           <div class="subpanel">
@@ -242,6 +248,21 @@
                 <div class="bar-track bar-bipolar"><div id="imu-az-bar" class="bar-fill bar-cyan"></div></div>
                 <span id="imu-az-val" class="axis-num">1.00 g</span>
               </div>
+              <div class="imu-axis">
+                <span class="axis-tag">GX</span>
+                <div class="bar-track bar-bipolar"><div id="imu-gx-bar" class="bar-fill bar-cyan"></div></div>
+                <span id="imu-gx-val" class="axis-num">0 °/s</span>
+              </div>
+              <div class="imu-axis">
+                <span class="axis-tag">GY</span>
+                <div class="bar-track bar-bipolar"><div id="imu-gy-bar" class="bar-fill bar-cyan"></div></div>
+                <span id="imu-gy-val" class="axis-num">0 °/s</span>
+              </div>
+              <div class="imu-axis">
+                <span class="axis-tag">GZ</span>
+                <div class="bar-track bar-bipolar"><div id="imu-gz-bar" class="bar-fill bar-cyan"></div></div>
+                <span id="imu-gz-val" class="axis-num">0 °/s</span>
+              </div>
             </div>
             <div class="imu-summary mono">
               <div class="kv-chip">
@@ -255,6 +276,10 @@
               <div class="kv-chip">
                 <span class="kv-k">PEAK JERK</span>
                 <span id="imu-jerk-peak" class="kv-v">0.00 g</span>
+              </div>
+              <div class="kv-chip">
+                <span class="kv-k">|ω| RATE</span>
+                <span id="imu-rate-val" class="kv-v">0 °/s</span>
               </div>
             </div>
           </div>

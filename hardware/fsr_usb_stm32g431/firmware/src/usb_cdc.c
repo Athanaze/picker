@@ -464,15 +464,20 @@ uint16_t usb_cdc_write(const uint8_t *data, uint16_t len) {
         return 0U;
     }
     cpu_irq_disable();
+    /* All-or-nothing: a partially enqueued frame would corrupt the host's framing
+     * (CRC failures + resync), so drop the whole write when the ring lacks space. */
+    uint16_t used = (uint16_t)((g_tx_head - g_tx_tail) & (USB_TX_RING_SIZE - 1U));
+    uint16_t free_bytes = (uint16_t)((USB_TX_RING_SIZE - 1U) - used);
+    if (len > free_bytes) {
+        g_tx_dropped += (uint32_t)len;
+        ep1_kick_tx();
+        cpu_irq_enable();
+        return 0U;
+    }
     uint16_t written = 0U;
     for (uint16_t i = 0U; i < len; ++i) {
-        uint16_t next = (uint16_t)((g_tx_head + 1U) & (USB_TX_RING_SIZE - 1U));
-        if (next == g_tx_tail) {
-            g_tx_dropped += (uint32_t)(len - i);
-            break;
-        }
         g_tx_ring[g_tx_head] = data[i];
-        g_tx_head = next;
+        g_tx_head = (uint16_t)((g_tx_head + 1U) & (USB_TX_RING_SIZE - 1U));
         written++;
     }
     ep1_kick_tx();

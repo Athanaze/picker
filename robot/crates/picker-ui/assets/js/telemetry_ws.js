@@ -251,6 +251,7 @@ export function normalizeTelemetry(raw) {
     pcbRxSamples: raw.pcb_rx_samples ?? 0,
     pcbBadCrc: raw.pcb_bad_crc ?? 0,
     pcb: raw.pcb || null,
+    pcbStatus: raw.pcb_status_json || null,
     agent: normalizeAgent(raw),
     raw,
   };

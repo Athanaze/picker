@@ -36,6 +36,7 @@ pub const LSM6DSV_ACCEL_UG_PER_LSB: i64 = 488;
 pub const LSM6DSV_GYRO_MDPS_PER_LSB: i32 = 140;
 
 const MAX_TEXT_LINE: usize = 512;
+const JSON_REASSEMBLY_CAP: usize = 1024;
 const PARSER_BUF_CAP: usize = 1024;
 
 /// Exact default Interlink FSR400B + 22 kOhm R_pd + 220 Ohm R_lim LUT from `adc_fsr.c`.
@@ -157,7 +158,8 @@ impl PcbStatusJson {
             accel_raw,
             gyro_raw: [0; 3],
             accel_mg: self.imu_accel_mg,
-            gyro_mdps: self.imu_gyro_bias_mdps,
+            // STATUS/POST JSON carries only the stationary zero-rate bias, not an angular rate.
+            gyro_mdps: [0; 3],
             imu_crash_latched: self.imu_crash_latched,
             mic_rms_lsb: self.mic_rms_lsb,
             mic_band_rms: self.mic_band_rms,
@@ -285,7 +287,12 @@ pub struct StreamParser {
     /// Cached slow-changing diagnostics from the last `POST`/`STATUS` JSON packet (`vdda_mv`, `temp_c_x10`).
     last_vdda_mv: u16,
     last_temp_c_x10: i16,
+    /// Firmware stationary gyro zero-rate bias from the last `POST`/`STATUS` JSON.
+    last_gyro_bias_mdps: [i32; 3],
     last_seq: u32,
+    /// Reassembly buffer for `POST`/`STATUS` JSON split across consecutive `0x02` text frames.
+    json_buf: [u8; JSON_REASSEMBLY_CAP],
+    json_len: usize,
     pub stats: ParserStats,
 }
 
@@ -302,7 +309,10 @@ impl StreamParser {
             len: 0,
             last_vdda_mv: 3300,
             last_temp_c_x10: 300,
+            last_gyro_bias_mdps: [0; 3],
             last_seq: 0,
+            json_buf: [0u8; JSON_REASSEMBLY_CAP],
+            json_len: 0,
             stats: ParserStats {
                 frames_ok: 0,
                 bad_crc: 0,
@@ -316,6 +326,52 @@ impl StreamParser {
 
     pub fn reset(&mut self) {
         self.len = 0;
+        self.json_len = 0;
+    }
+
+    /// Handles one binary `0x02` text frame. In `BIN`/`FULL` stream modes the firmware splits
+    /// replies longer than one frame (POST/STATUS JSON is ~560 B) into consecutive frames;
+    /// a frame starting with `{` opens a JSON reassembly that continues until it parses.
+    fn handle_binary_text<F>(&mut self, payload: &[u8], recv_us: u64, on_packet: &mut F)
+    where
+        F: FnMut(ParsedPacket<'_>),
+    {
+        if payload.first() == Some(&b'{') {
+            self.json_len = 0;
+        } else if self.json_len == 0 {
+            match std::str::from_utf8(payload) {
+                Ok(text) => on_packet(ParsedPacket::TextLine { text, binary: true }),
+                Err(_) => self.stats.bad_lines += 1,
+            }
+            return;
+        }
+        if self.json_len + payload.len() > JSON_REASSEMBLY_CAP {
+            self.stats.bad_lines += 1;
+            self.json_len = 0;
+            return;
+        }
+        self.json_buf[self.json_len..self.json_len + payload.len()].copy_from_slice(payload);
+        self.json_len += payload.len();
+        if self.json_buf[self.json_len - 1] != b'}' {
+            return; // more continuation frames expected
+        }
+        let json = &self.json_buf[..self.json_len];
+        if let Ok(status) = serde_json::from_slice::<PcbStatusJson>(json) {
+            self.last_vdda_mv = status.vdda_mv;
+            self.last_temp_c_x10 = status.temp_c_x10;
+            self.last_gyro_bias_mdps = status.imu_gyro_bias_mdps;
+            let telem = status.to_telemetry(self.last_seq, recv_us);
+            self.stats.json_status_ok += 1;
+            self.json_len = 0;
+            on_packet(ParsedPacket::StatusJson(Box::new(status), telem));
+        } else if serde_json::from_slice::<serde::de::IgnoredAny>(json).is_ok() {
+            // Complete non-status JSON (e.g. I2C_SCAN).
+            if let Ok(text) = std::str::from_utf8(json) {
+                on_packet(ParsedPacket::TextLine { text, binary: true });
+            }
+            self.json_len = 0;
+        }
+        // else: a chunk boundary happened to end in '}' mid-document; keep accumulating.
     }
 
     /// Feeds raw serial bytes and invokes `on_packet` for every complete decoded item.
@@ -382,6 +438,7 @@ impl StreamParser {
                             payload,
                             self.last_vdda_mv,
                             self.last_temp_c_x10,
+                            self.last_gyro_bias_mdps,
                             recv_us,
                         );
                         self.last_seq = t.seq;
@@ -401,11 +458,10 @@ impl StreamParser {
                     }
                     PROTO_FRAME_TEXT => {
                         self.stats.frames_ok += 1;
-                        if let Ok(text) = std::str::from_utf8(payload) {
-                            on_packet(ParsedPacket::TextLine { text, binary: true });
-                        } else {
-                            self.stats.bad_lines += 1;
-                        }
+                        // Copy out of `buf` (<= 255 B, stack only) so the reassembler may borrow `self`.
+                        let mut tmp = [0u8; 256];
+                        tmp[..plen].copy_from_slice(payload);
+                        self.handle_binary_text(&tmp[..plen], recv_us, on_packet);
                     }
                     _ => {
                         self.stats.unknown_frames += 1;
@@ -463,6 +519,7 @@ impl StreamParser {
                     if let Ok(status) = serde_json::from_slice::<PcbStatusJson>(trimmed) {
                         self.last_vdda_mv = status.vdda_mv;
                         self.last_temp_c_x10 = status.temp_c_x10;
+                        self.last_gyro_bias_mdps = status.imu_gyro_bias_mdps;
                         let telem = status.to_telemetry(self.last_seq, recv_us);
                         self.stats.frames_ok += 1;
                         self.stats.json_status_ok += 1;
@@ -560,6 +617,7 @@ fn decode_ext4_payload(
     p: &[u8],
     last_vdda_mv: u16,
     last_temp_c_x10: i16,
+    gyro_bias_mdps: [i32; 3],
     recv_us: u64,
 ) -> PcbTelemetry {
     let seq = u32::from_le_bytes([p[0], p[1], p[2], p[3]]);
@@ -605,7 +663,16 @@ fn decode_ext4_payload(
         accel_raw,
         gyro_raw,
         accel_mg: accel_raw_to_mg(accel_raw),
-        gyro_mdps: gyro_raw_to_mdps(gyro_raw),
+        gyro_mdps: {
+            // The 0x03 frame carries raw gyro counts; remove the firmware's stationary
+            // zero-rate bias (reported in POST/STATUS JSON) so a still hand reads ~0 dps.
+            let g = gyro_raw_to_mdps(gyro_raw);
+            [
+                g[0] - gyro_bias_mdps[0],
+                g[1] - gyro_bias_mdps[1],
+                g[2] - gyro_bias_mdps[2],
+            ]
+        },
         imu_crash_latched: (flags & PROTO_FLAG_CRASH_LATCHED) != 0,
         mic_rms_lsb,
         mic_band_rms,
@@ -872,5 +939,56 @@ mod tests {
         assert_eq!(lines.len(), 1);
         assert!(lines[0].0.starts_with("# FSR Hand Sensor fw 2.0.0"));
         assert!(!lines[0].1);
+    }
+
+    #[test]
+    fn reassembles_status_json_split_across_binary_text_frames_and_removes_gyro_bias() {
+        // FULL-mode firmware splits the ~560 B STATUS JSON into 250 B `0x02` continuation frames.
+        let status = concat!(
+            r#"{"cmd":"STATUS","pass":true,"vdda_mv":3291,"vbus_mv":5094,"temp_c_x10":392,"#,
+            r#""imu_ok":true,"imu_who_am_i":112,"imu_who_am_i_hex":"0x70","#,
+            r#""imu_accel_mg":[-110,-230,990],"imu_accel_norm_mg":1020,"#,
+            r#""imu_gyro_bias_mdps":[-652,-628,297],"imu_crash_latched":false,"#,
+            r#""mic_ok":true,"mic_gain_x":-15,"mic_rms_lsb":2,"mic_band_rms":1,"#,
+            r#""fsr_raw12":[0,1,0,0],"fsr_force_mn":[0,1,0,0],"#,
+            r#""fsr_short_mask":0,"fsr_open_mask":0,"i2c_ok":true,"i2c_addrs":[],"uptime_us":91996205}"#
+        );
+        assert!(status.len() > 250);
+
+        let mut ext_in = PcbTelemetry::nominal(7, 1000, 0);
+        ext_in.gyro_raw = [-5, -4, 2]; // -700, -560, +280 mdps raw
+        let ext_bin = encode_ext4_bin(&ext_in);
+
+        let mut wire = Vec::new();
+        let mut frame = [0u8; 300];
+        let chunks: Vec<&[u8]> = status.as_bytes().chunks(250).collect();
+        for (i, c) in chunks.iter().enumerate() {
+            let n = encode_text_bin(std::str::from_utf8(c).unwrap(), &mut frame).unwrap();
+            wire.extend_from_slice(&frame[..n]);
+            if i == 0 {
+                wire.extend_from_slice(&ext_bin); // telemetry interleaved mid-reply
+            }
+        }
+        wire.extend_from_slice(&ext_bin);
+
+        let mut parser = StreamParser::new();
+        let mut statuses = Vec::new();
+        let mut samples = Vec::new();
+        for chunk in wire.chunks(7) {
+            parser.feed_bytes(chunk, |pkt| match pkt {
+                ParsedPacket::StatusJson(st, _) => statuses.push(*st),
+                ParsedPacket::Telemetry(t) => samples.push(t),
+                ParsedPacket::TextLine { text, .. } => panic!("unexpected text {text}"),
+            });
+        }
+        assert_eq!(statuses.len(), 1);
+        assert_eq!(statuses[0].temp_c_x10, 392);
+        assert_eq!(statuses[0].imu_gyro_bias_mdps, [-652, -628, 297]);
+        assert_eq!(samples.len(), 2);
+        // Before STATUS arrives: raw rate. After: bias removed, cached rails applied.
+        assert_eq!(samples[0].gyro_mdps, [-700, -560, 280]);
+        assert_eq!(samples[1].gyro_mdps, [-48, 68, -17]);
+        assert_eq!(samples[1].vdda_mv, 3291);
+        assert_eq!(samples[1].temp_c_x10, 392);
     }
 }

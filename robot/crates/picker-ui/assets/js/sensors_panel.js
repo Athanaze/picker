@@ -7,6 +7,7 @@ import { apiPostJson, showToast } from "/ui/telemetry_ws.js";
 const FINGER_LABELS = ["F1 Thumb", "F2 Index", "F3 Middle", "F4 Ring"];
 const FSR_MAX_N = 20.0;
 const ACCEL_BAR_MAX_G = 8.0;
+const GYRO_BAR_MAX_DPS = 500.0;
 const MIC_BAR_MAX_LSB = 1024;
 
 function clamp(v, lo, hi) {
@@ -56,6 +57,18 @@ export class SensorsPanel {
     this.elAyVal = document.getElementById("imu-ay-val");
     this.elAzVal = document.getElementById("imu-az-val");
     this.elNormVal = document.getElementById("imu-norm-val");
+    this.elGxBar = document.getElementById("imu-gx-bar");
+    this.elGyBar = document.getElementById("imu-gy-bar");
+    this.elGzBar = document.getElementById("imu-gz-bar");
+    this.elGxVal = document.getElementById("imu-gx-val");
+    this.elGyVal = document.getElementById("imu-gy-val");
+    this.elGzVal = document.getElementById("imu-gz-val");
+    this.elRateVal = document.getElementById("imu-rate-val");
+
+    this.elDiagPost = document.getElementById("pcb-diag-post");
+    this.elDiagImu = document.getElementById("pcb-diag-imu");
+    this.elDiagMic = document.getElementById("pcb-diag-mic");
+    this.elDiagI2c = document.getElementById("pcb-diag-i2c");
     this.elJerkVal = document.getElementById("imu-jerk-val");
     this.elJerkPeak = document.getElementById("imu-jerk-peak");
 
@@ -139,17 +152,46 @@ export class SensorsPanel {
     });
   }
 
-  setBipolarBar(el, valueG) {
-    const frac = clamp(valueG / ACCEL_BAR_MAX_G, -1, 1);
+  setBipolarBar(el, valueG, maxAbs = ACCEL_BAR_MAX_G, warnAt = 2.0, dangerAt = 3.5) {
+    const frac = clamp(valueG / maxAbs, -1, 1);
     const pct = Math.abs(frac) * 50;
     el.style.width = `${pct}%`;
     el.style.left = frac >= 0 ? "50%" : `${50 - pct}%`;
     el.className =
-      Math.abs(valueG) >= 3.5
+      Math.abs(valueG) >= dangerAt
         ? "bar-fill bar-danger"
-        : Math.abs(valueG) >= 2.0
+        : Math.abs(valueG) >= warnAt
           ? "bar-fill bar-amber"
           : "bar-fill bar-cyan";
+  }
+
+  setPill(el, text, kind) {
+    if (el.textContent !== text) el.textContent = text;
+    const cls = `pill pill-${kind} mono`;
+    if (el.className !== cls) el.className = cls;
+  }
+
+  updateDiagnostics(st, online) {
+    if (!st || !online) {
+      this.setPill(this.elDiagPost, "STATUS --", "neutral");
+      this.setPill(this.elDiagImu, "IMU --", "neutral");
+      this.setPill(this.elDiagMic, "MIC --", "neutral");
+      this.setPill(this.elDiagI2c, "QWIIC --", "neutral");
+      return;
+    }
+    this.setPill(this.elDiagPost, st.pass ? "SELF-TEST PASS" : "SELF-TEST FAIL", st.pass ? "ok" : "danger");
+    const who = st.imu_who_am_i_hex || "?";
+    this.setPill(this.elDiagImu, `IMU ${who} ${st.imu_ok ? "OK" : "CHECK"}`, st.imu_ok ? "ok" : "warn");
+    this.setPill(
+      this.elDiagMic,
+      `MIC ${st.mic_ok ? "OK" : "FAIL"} ${st.mic_gain_x ?? ""}x`,
+      st.mic_ok ? "ok" : "danger"
+    );
+    const addrs = Array.isArray(st.i2c_addrs) ? st.i2c_addrs : [];
+    const devs = addrs.length
+      ? addrs.map((a) => `0x${a.toString(16).padStart(2, "0")}`).join(" ")
+      : "no devices";
+    this.setPill(this.elDiagI2c, `QWIIC ${st.i2c_ok ? devs : "BUS FAULT"}`, st.i2c_ok ? "ok" : "danger");
   }
 
   update(telemetry) {
@@ -181,6 +223,7 @@ export class SensorsPanel {
     this.elCrcPill.textContent = `CRC ${badCrc}`;
     this.elCrcPill.className = badCrc > 0 ? "pill pill-danger mono" : "pill pill-neutral mono";
     this.elRxCount.textContent = String(telemetry.pcbRxSamples ?? 0);
+    this.updateDiagnostics(telemetry.pcbStatus, online);
 
     const pcb = telemetry.pcb;
     if (!pcb) return;
@@ -263,6 +306,21 @@ export class SensorsPanel {
     this.elJerkVal.className =
       this.lastJerkG >= 2.5 ? "kv-v danger" : this.lastJerkG >= 1.2 ? "kv-v warn" : "kv-v";
     this.elJerkPeak.textContent = `${this.peakJerkG.toFixed(2)} g`;
+
+    // LSM6DSVETR 3-axis gyro (bias-corrected by picker-pcb using firmware STATUS bias)
+    const gyroMdps = Array.isArray(pcb.gyro_mdps) ? pcb.gyro_mdps : [0, 0, 0];
+    const gyroEls = [
+      [this.elGxBar, this.elGxVal],
+      [this.elGyBar, this.elGyVal],
+      [this.elGzBar, this.elGzVal],
+    ];
+    for (let i = 0; i < 3; i += 1) {
+      const dps = (gyroMdps[i] ?? 0) / 1000;
+      this.setBipolarBar(gyroEls[i][0], dps, GYRO_BAR_MAX_DPS, 200, 400);
+      gyroEls[i][1].textContent = `${dps >= 0 ? "+" : ""}${dps.toFixed(1)} °/s`;
+    }
+    const rateDps = Math.hypot(gyroMdps[0] ?? 0, gyroMdps[1] ?? 0, gyroMdps[2] ?? 0) / 1000;
+    this.elRateVal.textContent = `${rateDps.toFixed(1)} °/s`;
 
     if (pcb.imu_crash_latched) {
       this.elInt1Pill.textContent = "INT1 LATCHED";

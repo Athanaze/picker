@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use picker_core::{PcbTelemetry, TelemetryRing};
 use thiserror::Error;
@@ -234,6 +234,9 @@ pub struct PcbReaderConfig {
     pub stream_rate_hz: u32,
     /// Reconnect delay on disconnect/unplug.
     pub reconnect_delay: Duration,
+    /// Period for re-requesting firmware `STATUS` JSON while streaming (rails, die temp, IMU/mic/
+    /// I2C health, gyro bias). `Duration::ZERO` disables polling (one `STATUS` on connect only).
+    pub status_poll_interval: Duration,
 }
 
 impl Default for PcbReaderConfig {
@@ -244,6 +247,7 @@ impl Default for PcbReaderConfig {
             baud_rate: 921600,
             stream_rate_hz: 500,
             reconnect_delay: Duration::from_millis(250),
+            status_poll_interval: Duration::from_secs(1),
         }
     }
 }
@@ -345,8 +349,15 @@ fn reader_thread_loop(
             cfg.stream_rate_hz.clamp(1, 1000)
         );
         let _ = write_all_fd(fd, init_cmd.as_bytes());
+        let mut last_status_req = Instant::now();
 
         while !stop.load(Ordering::Acquire) {
+            if !cfg.status_poll_interval.is_zero()
+                && last_status_req.elapsed() >= cfg.status_poll_interval
+            {
+                last_status_req = Instant::now();
+                let _ = write_all_fd(fd, b"STATUS\n");
+            }
             let mut pfd = libc::pollfd {
                 fd,
                 events: libc::POLLIN,
@@ -380,7 +391,15 @@ fn reader_thread_loop(
                         }
                         ParsedPacket::StatusJson(status, telem) => {
                             hub.update_status_json(*status);
-                            hub.publish_fast(&telem, &cached_cbs);
+                            // While binary 0x03 frames stream, they are the authoritative
+                            // high-rate source; only fall back to the coarser STATUS snapshot
+                            // when no fresh streamed sample exists.
+                            let stream_fresh = hub.latest().is_some_and(|last| {
+                                telem.recv_us.saturating_sub(last.recv_us) < 200_000
+                            });
+                            if !stream_fresh {
+                                hub.publish_fast(&telem, &cached_cbs);
+                            }
                         }
                         ParsedPacket::TextLine { text, .. } => {
                             debug!(line = text, "PCB text line");

@@ -16,30 +16,53 @@
 #include "post.h"
 #include "protocol.h"
 
+/* Command replies are rare and must not be lost behind a busy 500 Hz telemetry stream:
+ * wait (bounded, 20 ms) for TX ring space, then enqueue the whole chunk atomically. */
+#define REPLY_TX_WAIT_US    20000UL
+#define REPLY_TEXT_CHUNK    250U
+
+static void write_reply_bytes(const uint8_t *data, uint16_t len) {
+    uint32_t t0 = time_us();
+    while (usb_cdc_is_configured() && usb_cdc_tx_free() < len
+           && (uint32_t)(time_us() - t0) < REPLY_TX_WAIT_US) {
+    }
+    (void)usb_cdc_write(data, len);
+}
+
 static void send_reply_text(const protocol_ctx_t *ctx, const char *text, uint16_t len) {
     if (len == 0U) return;
     if (ctx->mode == STREAM_MODE_BIN || ctx->mode == STREAM_MODE_FULL) {
-        /* Split multi-line '# ...' replies into binary text frames (fsr_hand protocol) */
+        /* Split replies into binary text frames, one per line. Lines longer than one frame
+         * (POST/STATUS JSON is ~560 B) are emitted as consecutive continuation frames, which
+         * the host reassembles, instead of being truncated. */
         uint16_t pos = 0U;
         while (pos < len) {
             uint16_t end = pos;
             while (end < len && text[end] != '\n') end++;
-            if (end > pos) {
-                char line[256];
-                uint16_t ln = (uint16_t)(end - pos);
-                if (ln > 250U) ln = 250U;
-                for (uint16_t i = 0U; i < ln; ++i) line[i] = text[pos + i];
+            uint16_t cpos = pos;
+            while (cpos < end) {
+                char line[REPLY_TEXT_CHUNK + 1U];
+                uint16_t ln = (uint16_t)(end - cpos);
+                if (ln > REPLY_TEXT_CHUNK) ln = REPLY_TEXT_CHUNK;
+                for (uint16_t i = 0U; i < ln; ++i) line[i] = text[cpos + i];
                 line[ln] = '\0';
-                uint8_t frame[264];
+                uint8_t frame[REPLY_TEXT_CHUNK + 8U];
                 uint16_t flen = protocol_encode_text_bin(frame, (uint16_t)sizeof(frame), line);
                 if (flen > 0U) {
-                    (void)usb_cdc_write(frame, flen);
+                    write_reply_bytes(frame, flen);
                 }
+                cpos = (uint16_t)(cpos + ln);
             }
             pos = (uint16_t)(end + 1U);
         }
     } else {
-        (void)usb_cdc_write((const uint8_t *)text, len);
+        uint16_t pos = 0U;
+        while (pos < len) {
+            uint16_t ln = (uint16_t)(len - pos);
+            if (ln > 256U) ln = 256U;
+            write_reply_bytes((const uint8_t *)text + pos, ln);
+            pos = (uint16_t)(pos + ln);
+        }
     }
 }
 
