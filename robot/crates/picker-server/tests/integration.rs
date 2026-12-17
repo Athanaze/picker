@@ -1199,3 +1199,175 @@ async fn cam_arm_rest_ws_telemetry_estop_423_relax_and_llm_action_work_end_to_en
     assert!(rel_body.ok);
     assert!(!rel_body.cam_arm.enabled);
 }
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn recordings_start_stop_list_series_csv_and_ws_pcb_stream_end_to_end() {
+    let (base, state) = spawn_test_server().await;
+    let rec_dir = std::env::temp_dir().join(format!(
+        "picker-it-rec-{}-{}",
+        std::process::id(),
+        monotonic_us()
+    ));
+    state.recorder.set_dir(rec_dir.clone());
+    let client = reqwest::Client::new();
+
+    // /ws/pcb: hello, then binary batches of 18 x i32 rows at full rate.
+    let ws_url = format!("{}/ws/pcb", base.replacen("http://", "ws://", 1));
+    let (mut ws, _) = tokio_tungstenite::connect_async(&ws_url)
+        .await
+        .expect("connect /ws/pcb");
+    let hello = tokio::time::timeout(Duration::from_secs(2), ws.next())
+        .await
+        .unwrap()
+        .unwrap()
+        .unwrap();
+    let WsMessage::Text(hello) = hello else {
+        panic!("expected hello text")
+    };
+    let hello: Value = serde_json::from_str(&hello).unwrap();
+    assert_eq!(hello["type"], "hello");
+    assert_eq!(hello["stride"], 18);
+    assert_eq!(hello["columns"][0], "t_ms");
+    let mut rows = 0usize;
+    let deadline = tokio::time::Instant::now() + Duration::from_millis(600);
+    while tokio::time::Instant::now() < deadline {
+        if let Ok(Some(Ok(WsMessage::Binary(b)))) =
+            tokio::time::timeout(Duration::from_millis(200), ws.next()).await
+        {
+            assert_eq!(b.len() % (18 * 4), 0);
+            rows += b.len() / (18 * 4);
+        }
+    }
+    assert!(rows > 150, "expected ~500 Hz mock samples, got {rows} rows");
+
+    // Nothing recorded yet; stop without start is a 409.
+    let list: Value = client
+        .get(format!("{base}/recordings"))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(list["active"].is_null());
+    assert_eq!(list["recordings"].as_array().unwrap().len(), 0);
+    assert_eq!(
+        client
+            .post(format!("{base}/recordings/stop"))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        409
+    );
+
+    let started: Value = client
+        .post(format!("{base}/recordings/start"))
+        .json(&json!({"label": "Grip test"}))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    let id = started["id"].as_str().unwrap().to_string();
+    assert!(id.ends_with("_grip-test"), "{id}");
+    assert_eq!(started["tz"], "Europe/Zurich");
+    assert_eq!(started["active"], true);
+    assert_eq!(
+        client
+            .post(format!("{base}/recordings/start"))
+            .json(&json!({}))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        409
+    );
+
+    tokio::time::sleep(Duration::from_millis(400)).await;
+    let snap: Value = client
+        .get(format!("{base}/state"))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(snap["recording"]["id"], id.as_str());
+    assert!(snap["recording"]["samples"].as_u64().unwrap() > 100);
+
+    let stopped: Value = client
+        .post(format!("{base}/recordings/stop"))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(stopped["active"], false);
+    assert!(stopped["end_zurich"].is_string());
+    let samples = stopped["samples"].as_u64().unwrap();
+    assert!(samples > 150, "{samples}");
+    assert_eq!(stopped["dropped_samples"], 0);
+
+    let list: Value = client
+        .get(format!("{base}/recordings"))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert!(list["active"].is_null());
+    assert_eq!(list["recordings"][0]["id"], id.as_str());
+
+    let csv_resp = client
+        .get(format!("{base}/recordings/{id}/csv"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(csv_resp.status(), 200);
+    assert!(csv_resp.headers()["content-disposition"]
+        .to_str()
+        .unwrap()
+        .contains(&id));
+    let csv = csv_resp.text().await.unwrap();
+    assert!(csv.starts_with("t_s,time_zurich,seq,"));
+    assert_eq!(csv.lines().count() as u64, samples + 1);
+
+    let series: Value = client
+        .get(format!("{base}/recordings/{id}/series?points=50"))
+        .send()
+        .await
+        .unwrap()
+        .json()
+        .await
+        .unwrap();
+    assert_eq!(series["points"], 50);
+    assert_eq!(series["t_s"].as_array().unwrap().len(), 50);
+    assert_eq!(
+        series["channels"]["az_mg"]["max"].as_array().unwrap().len(),
+        50
+    );
+
+    assert_eq!(
+        client
+            .get(format!("{base}/recordings/nope/csv"))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        400
+    );
+    assert_eq!(
+        client
+            .get(format!("{base}/recordings/2020-01-01_00-00-00/csv"))
+            .send()
+            .await
+            .unwrap()
+            .status(),
+        404
+    );
+    let _ = std::fs::remove_dir_all(rec_dir);
+}

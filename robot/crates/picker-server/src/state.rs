@@ -30,6 +30,7 @@ use tokio::sync::watch;
 use tracing::{info, warn};
 
 use crate::agent::{AgentController, AgentStatus};
+use crate::recorder::{Recorder, RecordingMeta};
 use crate::sysmon::{SystemMonitor, SystemSnapshot};
 
 /// Background OS threads and async stream tasks kept alive for the server lifetime.
@@ -98,6 +99,9 @@ pub struct StateResponse {
     pub sys: SystemSnapshot,
     pub agent: AgentStatus,
     pub action_count: u64,
+    /// Active sensor recording (live sample/duration counters), if any.
+    #[serde(default)]
+    pub recording: Option<RecordingMeta>,
 }
 
 /// Result of dispatching a single `RobotAction` through `SafetySupervisor` + `RobotActuator` / `CamArmController`.
@@ -137,6 +141,7 @@ pub struct AppState {
     pub estop_event_rx: watch::Receiver<u64>,
     pub camera_orientations_path: RwLock<Option<PathBuf>>,
     pub saved_orientations: Mutex<BTreeMap<String, u16>>,
+    pub recorder: Arc<Recorder>,
     pub handles: RuntimeHandles,
 }
 
@@ -367,6 +372,12 @@ impl AppState {
         Ok(Arc::new(Self {
             mode: "mock".to_string(),
             started_us: monotonic_us(),
+            recorder: Recorder::new(
+                std::env::var_os("PICKER_RECORDINGS_DIR")
+                    .map(PathBuf::from)
+                    .unwrap_or_else(|| std::env::temp_dir().join("picker-recordings-mock")),
+                Arc::clone(&pcb_hub),
+            ),
             pcb_hub,
             mock_pcb: Some(mock_pcb),
             safety,
@@ -442,6 +453,7 @@ impl AppState {
             sys: self.system_snapshot(),
             agent: self.agent.status(),
             action_count: self.action_count.load(Ordering::Relaxed),
+            recording: self.recorder.active(),
         }
     }
 

@@ -1732,11 +1732,15 @@ const PLATE_SHEETS = [
 // ============================================================================
 
 export class AssemblyGuideView {
-  constructor({ liveOpsEl, assemblyEl, tabOpsEl, tabAssemblyEl }) {
+  constructor({ liveOpsEl, assemblyEl, tabOpsEl, tabAssemblyEl, plotsEl = null, tabPlotsEl = null, onViewChanged = null }) {
     this.liveOpsEl = liveOpsEl;
     this.assemblyEl = assemblyEl;
     this.tabOpsEl = tabOpsEl;
     this.tabAssemblyEl = tabAssemblyEl;
+    // Optional third top-level view (PLOTS, hash "#plots"); its content is owned by the caller.
+    this.plotsEl = plotsEl;
+    this.tabPlotsEl = tabPlotsEl;
+    this.onViewChanged = onViewChanged;
 
     this.activeView = "ops";
     this.activeKit = "cage";
@@ -1770,6 +1774,7 @@ export class AssemblyGuideView {
   init() {
     this.tabOpsEl?.addEventListener("click", () => this.setView("ops", true));
     this.tabAssemblyEl?.addEventListener("click", () => this.setView("assembly", true));
+    this.tabPlotsEl?.addEventListener("click", () => this.setView("plots", true));
     window.addEventListener("hashchange", this._onHashChange);
     // Capture-phase keydown handler so Escape closes the lightbox BEFORE SafetyBar sees it!
     window.addEventListener("keydown", this._onCaptureKeyDown, { capture: true });
@@ -1815,6 +1820,8 @@ export class AssemblyGuideView {
         this.activeKit = sub;
       }
       this.setView("assembly", false);
+    } else if (this.plotsEl && (hash === "#plots" || hash.startsWith("#plots/"))) {
+      this.setView("plots", false);
     } else {
       this.setView("ops", false);
     }
@@ -1826,13 +1833,15 @@ export class AssemblyGuideView {
         ? this.activeKit === "cage"
           ? "#assembly"
           : `#assembly/${this.activeKit}`
-        : "";
+        : this.activeView === "plots"
+          ? "#plots"
+          : "";
     try {
       if (target) {
         if (window.location.hash !== target) {
           window.history.replaceState(null, "", target);
         }
-      } else if (window.location.hash.startsWith("#assembly")) {
+      } else if (window.location.hash.startsWith("#assembly") || window.location.hash.startsWith("#plots")) {
         window.history.replaceState(null, "", window.location.pathname + window.location.search);
       }
     } catch {
@@ -1841,16 +1850,22 @@ export class AssemblyGuideView {
   }
 
   setView(view, shouldUpdateHash) {
-    this.activeView = view === "assembly" ? "assembly" : "ops";
+    const previousView = this.activeView;
+    this.activeView = view === "assembly" ? "assembly" : view === "plots" && this.plotsEl ? "plots" : "ops";
     const isAssembly = this.activeView === "assembly";
+    const isPlots = this.activeView === "plots";
+    const isOps = this.activeView === "ops";
 
-    this.tabOpsEl?.classList.toggle("active", !isAssembly);
-    this.tabOpsEl?.setAttribute("aria-selected", String(!isAssembly));
+    this.tabOpsEl?.classList.toggle("active", isOps);
+    this.tabOpsEl?.setAttribute("aria-selected", String(isOps));
     this.tabAssemblyEl?.classList.toggle("active", isAssembly);
     this.tabAssemblyEl?.setAttribute("aria-selected", String(isAssembly));
+    this.tabPlotsEl?.classList.toggle("active", isPlots);
+    this.tabPlotsEl?.setAttribute("aria-selected", String(isPlots));
 
-    this.liveOpsEl?.classList.toggle("hidden", isAssembly);
+    this.liveOpsEl?.classList.toggle("hidden", !isOps);
     this.assemblyEl?.classList.toggle("hidden", !isAssembly);
+    this.plotsEl?.classList.toggle("hidden", !isPlots);
 
     if (isAssembly) {
       if (!this.mounted) {
@@ -1866,6 +1881,9 @@ export class AssemblyGuideView {
 
     if (shouldUpdateHash) {
       this.updateHash();
+    }
+    if (this.onViewChanged && previousView !== this.activeView) {
+      this.onViewChanged(this.activeView);
     }
   }
 

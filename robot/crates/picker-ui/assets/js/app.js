@@ -6,6 +6,8 @@ import { AssemblyGuideView } from "/ui/assembly_guide.js";
 import { CamArmPanel } from "/ui/cam_arm_panel.js";
 import { CameraGridManager } from "/ui/cam_stream.js";
 import { LlmPanel } from "/ui/llm_panel.js";
+import { PlotsView } from "/ui/plots_view.js";
+import { HeaderRecIndicator } from "/ui/recordings_panel.js";
 import { SafetyBar } from "/ui/safety_bar.js";
 import { SensorsPanel } from "/ui/sensors_panel.js";
 import { TelemetryClient } from "/ui/telemetry_ws.js";
@@ -18,11 +20,21 @@ function bootMissionControl() {
     },
   });
   const llmPanel = new LlmPanel();
+  const plotsView = new PlotsView({ rootEl: document.getElementById("view-plots") });
+  const recIndicator = new HeaderRecIndicator({
+    el: document.getElementById("hdr-rec-indicator"),
+    onOpen: () => {
+      window.location.hash = "#plots";
+    },
+  });
   const assemblyGuide = new AssemblyGuideView({
     liveOpsEl: document.getElementById("view-live-ops"),
     assemblyEl: document.getElementById("view-assembly-guide"),
     tabOpsEl: document.getElementById("tab-view-ops"),
     tabAssemblyEl: document.getElementById("tab-view-assembly"),
+    plotsEl: document.getElementById("view-plots"),
+    tabPlotsEl: document.getElementById("tab-view-plots"),
+    onViewChanged: (view) => plotsView.setVisible(view === "plots"),
   });
   assemblyGuide.init();
 
@@ -89,6 +101,8 @@ function bootMissionControl() {
       camArmPanel.update(telemetry);
       sensorsPanel.update(telemetry);
       llmPanel.update(telemetry);
+      plotsView.updateTelemetry(telemetry);
+      recIndicator.update(telemetry);
     },
   });
 
@@ -103,6 +117,8 @@ function bootMissionControl() {
     llmPanel.dispose();
     safetyBar.dispose();
     assemblyGuide.dispose();
+    plotsView.dispose();
+    recIndicator.dispose();
   });
 }
 

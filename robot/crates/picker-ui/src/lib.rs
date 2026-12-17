@@ -25,6 +25,7 @@ pub const CAM_FRAME_HEADER_LEN: usize = 24;
 const INDEX_HTML: &str = include_str!("../assets/index.html");
 const MISSION_CONTROL_CSS: &str = include_str!("../assets/css/mission_control.css");
 const ASSEMBLY_GUIDE_CSS: &str = include_str!("../assets/css/assembly_guide.css");
+const PLOTS_CSS: &str = include_str!("../assets/css/plots.css");
 const APP_JS: &str = include_str!("../assets/js/app.js");
 const ASSEMBLY_GUIDE_JS: &str = include_str!("../assets/js/assembly_guide.js");
 const CAM_STREAM_JS: &str = include_str!("../assets/js/cam_stream.js");
@@ -34,6 +35,11 @@ const CAM_ARM_PANEL_JS: &str = include_str!("../assets/js/cam_arm_panel.js");
 const SENSORS_PANEL_JS: &str = include_str!("../assets/js/sensors_panel.js");
 const LLM_PANEL_JS: &str = include_str!("../assets/js/llm_panel.js");
 const SAFETY_BAR_JS: &str = include_str!("../assets/js/safety_bar.js");
+const ZURICH_FORMAT_JS: &str = include_str!("../assets/js/zurich_format.js");
+const PCB_STREAM_JS: &str = include_str!("../assets/js/pcb_stream.js");
+const STRIP_CHART_JS: &str = include_str!("../assets/js/strip_chart.js");
+const RECORDINGS_PANEL_JS: &str = include_str!("../assets/js/recordings_panel.js");
+const PLOTS_VIEW_JS: &str = include_str!("../assets/js/plots_view.js");
 
 /// Decoded 24-byte header of a `/ws/cam/{name}` binary WebSocket frame.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -111,6 +117,7 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/favicon.ico", get(serve_favicon))
         .route("/ui/mission_control.css", get(serve_css))
         .route("/ui/assembly_guide.css", get(serve_assembly_css))
+        .route("/ui/plots.css", get(serve_plots_css))
         .route("/ui/app.js", get(serve_app_js))
         .route("/ui/assembly_guide.js", get(serve_assembly_js))
         .route("/ui/assembly/{file}", get(assembly_assets::serve_assembly_image))
@@ -121,6 +128,11 @@ pub fn router<S: Clone + Send + Sync + 'static>() -> Router<S> {
         .route("/ui/sensors_panel.js", get(serve_sensors_panel_js))
         .route("/ui/llm_panel.js", get(serve_llm_panel_js))
         .route("/ui/safety_bar.js", get(serve_safety_bar_js))
+        .route("/ui/zurich_format.js", get(serve_zurich_format_js))
+        .route("/ui/pcb_stream.js", get(serve_pcb_stream_js))
+        .route("/ui/strip_chart.js", get(serve_strip_chart_js))
+        .route("/ui/recordings_panel.js", get(serve_recordings_panel_js))
+        .route("/ui/plots_view.js", get(serve_plots_view_js))
 }
 
 fn static_asset(content_type: &'static str, body: &'static str) -> Response {
@@ -148,6 +160,10 @@ async fn serve_css() -> Response {
 
 async fn serve_assembly_css() -> Response {
     static_asset("text/css; charset=utf-8", ASSEMBLY_GUIDE_CSS)
+}
+
+async fn serve_plots_css() -> Response {
+    static_asset("text/css; charset=utf-8", PLOTS_CSS)
 }
 
 async fn serve_app_js() -> Response {
@@ -186,6 +202,26 @@ async fn serve_safety_bar_js() -> Response {
     static_asset("application/javascript; charset=utf-8", SAFETY_BAR_JS)
 }
 
+async fn serve_zurich_format_js() -> Response {
+    static_asset("application/javascript; charset=utf-8", ZURICH_FORMAT_JS)
+}
+
+async fn serve_pcb_stream_js() -> Response {
+    static_asset("application/javascript; charset=utf-8", PCB_STREAM_JS)
+}
+
+async fn serve_strip_chart_js() -> Response {
+    static_asset("application/javascript; charset=utf-8", STRIP_CHART_JS)
+}
+
+async fn serve_recordings_panel_js() -> Response {
+    static_asset("application/javascript; charset=utf-8", RECORDINGS_PANEL_JS)
+}
+
+async fn serve_plots_view_js() -> Response {
+    static_asset("application/javascript; charset=utf-8", PLOTS_VIEW_JS)
+}
+
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
@@ -201,6 +237,7 @@ mod tests {
         ("/", "text/html; charset=utf-8"),
         ("/ui/mission_control.css", "text/css; charset=utf-8"),
         ("/ui/assembly_guide.css", "text/css; charset=utf-8"),
+        ("/ui/plots.css", "text/css; charset=utf-8"),
         ("/ui/app.js", "application/javascript; charset=utf-8"),
         ("/ui/assembly_guide.js", "application/javascript; charset=utf-8"),
         ("/ui/cam_stream.js", "application/javascript; charset=utf-8"),
@@ -210,6 +247,29 @@ mod tests {
         ("/ui/sensors_panel.js", "application/javascript; charset=utf-8"),
         ("/ui/llm_panel.js", "application/javascript; charset=utf-8"),
         ("/ui/safety_bar.js", "application/javascript; charset=utf-8"),
+        ("/ui/zurich_format.js", "application/javascript; charset=utf-8"),
+        ("/ui/pcb_stream.js", "application/javascript; charset=utf-8"),
+        ("/ui/strip_chart.js", "application/javascript; charset=utf-8"),
+        ("/ui/recordings_panel.js", "application/javascript; charset=utf-8"),
+        ("/ui/plots_view.js", "application/javascript; charset=utf-8"),
+    ];
+
+    /// Every embedded ES module, for the offline / import-resolution checks below.
+    const ALL_JS: &[(&str, &str)] = &[
+        ("app.js", APP_JS),
+        ("assembly_guide.js", ASSEMBLY_GUIDE_JS),
+        ("cam_stream.js", CAM_STREAM_JS),
+        ("telemetry_ws.js", TELEMETRY_WS_JS),
+        ("arm_panel.js", ARM_PANEL_JS),
+        ("cam_arm_panel.js", CAM_ARM_PANEL_JS),
+        ("sensors_panel.js", SENSORS_PANEL_JS),
+        ("llm_panel.js", LLM_PANEL_JS),
+        ("safety_bar.js", SAFETY_BAR_JS),
+        ("zurich_format.js", ZURICH_FORMAT_JS),
+        ("pcb_stream.js", PCB_STREAM_JS),
+        ("strip_chart.js", STRIP_CHART_JS),
+        ("recordings_panel.js", RECORDINGS_PANEL_JS),
+        ("plots_view.js", PLOTS_VIEW_JS),
     ];
 
     #[tokio::test]
@@ -267,6 +327,7 @@ mod tests {
         let html_lower = INDEX_HTML.to_ascii_lowercase();
         let css_lower = MISSION_CONTROL_CSS.to_ascii_lowercase();
         let ag_css_lower = ASSEMBLY_GUIDE_CSS.to_ascii_lowercase();
+        let plots_css_lower = PLOTS_CSS.to_ascii_lowercase();
 
         for forbidden in ["http://", "https://", "//cdn.", "fonts.googleapis", "unpkg.com", "jsdelivr"] {
             assert!(
@@ -281,28 +342,22 @@ mod tests {
                 !ag_css_lower.contains(forbidden),
                 "assembly_guide.css must be 100% offline (found forbidden reference '{forbidden}')"
             );
+            assert!(
+                !plots_css_lower.contains(forbidden),
+                "plots.css must be 100% offline (found forbidden reference '{forbidden}')"
+            );
         }
 
         // Verify index.html references our embedded CSS and main ES module entrypoint.
         assert!(INDEX_HTML.contains(r#"href="/ui/mission_control.css""#));
         assert!(INDEX_HTML.contains(r#"href="/ui/assembly_guide.css""#));
+        assert!(INDEX_HTML.contains(r#"href="/ui/plots.css""#));
         assert!(INDEX_HTML.contains(r#"src="/ui/app.js""#));
     }
 
     #[test]
     fn js_assets_contain_no_external_script_imports() {
-        let all_js = [
-            ("app.js", APP_JS),
-            ("assembly_guide.js", ASSEMBLY_GUIDE_JS),
-            ("cam_stream.js", CAM_STREAM_JS),
-            ("telemetry_ws.js", TELEMETRY_WS_JS),
-            ("arm_panel.js", ARM_PANEL_JS),
-            ("cam_arm_panel.js", CAM_ARM_PANEL_JS),
-            ("sensors_panel.js", SENSORS_PANEL_JS),
-            ("llm_panel.js", LLM_PANEL_JS),
-            ("safety_bar.js", SAFETY_BAR_JS),
-        ];
-        for (name, src) in all_js {
+        for &(name, src) in ALL_JS {
             assert!(
                 !src.contains("https://cdn") && !src.contains("unpkg.com") && !src.contains("esm.sh"),
                 "{name} must not reference external CDN scripts"
@@ -380,18 +435,7 @@ mod tests {
     #[test]
     fn all_es_module_imports_resolve_to_registered_ui_routes() {
         let registered: Vec<&str> = ALL_ROUTES.iter().map(|(p, _)| *p).collect();
-        let all_js = [
-            ("app.js", APP_JS),
-            ("assembly_guide.js", ASSEMBLY_GUIDE_JS),
-            ("cam_stream.js", CAM_STREAM_JS),
-            ("telemetry_ws.js", TELEMETRY_WS_JS),
-            ("arm_panel.js", ARM_PANEL_JS),
-            ("cam_arm_panel.js", CAM_ARM_PANEL_JS),
-            ("sensors_panel.js", SENSORS_PANEL_JS),
-            ("llm_panel.js", LLM_PANEL_JS),
-            ("safety_bar.js", SAFETY_BAR_JS),
-        ];
-        for (name, src) in all_js {
+        for &(name, src) in ALL_JS {
             for line in src.lines() {
                 if let Some(idx) = line.find("\"/ui/") {
                     let rest = &line[idx + 1..];

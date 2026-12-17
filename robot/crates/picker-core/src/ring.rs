@@ -59,6 +59,12 @@ impl<T: Copy, const N: usize> TelemetryRing<T, N> {
         self.write_idx.store(idx.wrapping_add(1), Ordering::Release);
     }
 
+    /// Number of slots; readers must treat indices older than `count() - capacity()` as lost.
+    #[inline]
+    pub const fn capacity(&self) -> usize {
+        N
+    }
+
     /// Total number of samples published since creation.
     #[inline]
     pub fn count(&self) -> u64 {

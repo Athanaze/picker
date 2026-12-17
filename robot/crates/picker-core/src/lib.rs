@@ -10,6 +10,7 @@ pub mod ring;
 pub mod safety;
 pub mod state;
 pub mod telemetry;
+pub mod zurich;
 
 pub use action::{
     ActionBounds, ActionValidationError, ArmPreset, RobotAction, STS3215_MAX_TICKS,
@@ -26,3 +27,4 @@ pub use state::{
     SO101_DEFAULT_UPRIGHT_TICKS, SO101_JOINT_COUNT, SO101_MAX_SAFE_TICKS, SO101_MIN_SAFE_TICKS,
 };
 pub use telemetry::{CapturedFrame, PcbTelemetry};
+pub use zurich::{unix_ms_now, zurich_utc_offset_min, ZurichDateTime, ZURICH_TZ};

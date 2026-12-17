@@ -20,6 +20,7 @@ use picker_core::{monotonic_us, EmergencyStopSink};
 use picker_pcb::{PcbReaderConfig, PcbReaderHandle, PcbTelemetryHub, DEFAULT_PCB_DEVICE};
 use picker_safety::{SafetyConfig, SafetySupervisor, DEFAULT_CLEAR_TOKEN};
 use picker_server::agent::DEFAULT_LLM_MODEL;
+use picker_server::recorder::{default_recordings_dir, Recorder};
 use picker_server::{
     build_router, logging, run_agent_loop, AgentConfigUpdate, AgentController, AgentLoopConfig,
     AppState, RuntimeHandles, SystemMonitor,
@@ -136,6 +137,11 @@ struct Cli {
     /// Optional step limit for the OpenAI closed-loop runner.
     #[arg(long)]
     max_steps: Option<u64>,
+
+    /// Directory for sensor recordings (one sub-folder per Europe/Zurich day).
+    /// Defaults to `~/picker-recordings` (hardware) or a temp dir (`--mock`).
+    #[arg(long, env = "PICKER_RECORDINGS_DIR")]
+    recordings_dir: Option<PathBuf>,
 
     /// Enable debug logging.
     #[arg(long, default_value_t = false)]
@@ -489,6 +495,12 @@ fn build_hardware_state(cli: &Cli) -> Result<Arc<AppState>, Box<dyn std::error::
     let state = Arc::new(AppState {
         mode: "hardware".to_string(),
         started_us: monotonic_us(),
+        recorder: Recorder::new(
+            cli.recordings_dir
+                .clone()
+                .unwrap_or_else(default_recordings_dir),
+            Arc::clone(&pcb_hub),
+        ),
         pcb_hub,
         mock_pcb: None,
         safety,
@@ -553,6 +565,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             .actuator
             .set_upright_pose_path(&cli.upright_pose_path);
         mock_state.set_camera_orientations_path(cli.camera_orientations_path.clone());
+        if let Some(dir) = &cli.recordings_dir {
+            mock_state.recorder.set_dir(dir.clone());
+        }
         mock_state
     } else {
         build_hardware_state(&cli)?
@@ -583,6 +598,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         addr = %cli.listen,
         mode = %state.mode,
         cameras = state.cameras.len(),
+        recordings = %state.recorder.dir().display(),
         "picker-server + Mission Control UI listening"
     );
     tokio::select! {
@@ -595,6 +611,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     state.cam_arm.relax();
     state.shutdown_cameras();
+    state.recorder.shutdown();
     drop(state);
     Ok(())
 }

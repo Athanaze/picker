@@ -6,6 +6,7 @@
   <title>Picker Mission Control</title>
   <link rel="stylesheet" href="/ui/mission_control.css">
   <link rel="stylesheet" href="/ui/assembly_guide.css">
+  <link rel="stylesheet" href="/ui/plots.css">
 </head>
 <body>
   <div class="mc-shell">
@@ -36,9 +37,21 @@
             aria-selected="false"
             aria-controls="view-assembly-guide"
           >ASSEMBLY GUIDE</button>
+          <button
+            id="tab-view-plots"
+            type="button"
+            role="tab"
+            class="mc-view-tab"
+            data-view="plots"
+            aria-selected="false"
+            aria-controls="view-plots"
+          >PLOTS</button>
         </nav>
         <span id="hdr-mode-pill" class="pill pill-neutral mono">INIT</span>
         <span id="hdr-uptime" class="meta-readout mono" title="Server uptime">UP --:--:--</span>
+        <button id="hdr-rec-indicator" type="button" class="hdr-rec mono hidden" title="Recording in progress · click to open PLOTS">
+          <span class="rec-dot" aria-hidden="true"></span>REC <span data-rec-elapsed>00:00:00</span>
+        </button>
       </div>
 
       <div class="sys-strip" aria-label="Raspberry Pi system telemetry">
@@ -472,6 +485,9 @@
 
     <!-- Interactive 3D-Printed Parts & Assembly Guide Workspace (lazy-mounted on open) -->
     <main id="view-assembly-guide" class="mc-main ag-workspace hidden" aria-label="3D-printed parts and assembly guide"></main>
+
+    <!-- Live Hand PCB Plots & Recordings Workspace (lazy-mounted on open) -->
+    <main id="view-plots" class="mc-main plots-workspace hidden" aria-label="Hand PCB plots and recordings"></main>
   </div>
 
   <!-- Clear E-STOP Confirmation Modal -->

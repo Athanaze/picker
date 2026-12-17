@@ -23,6 +23,7 @@ use tokio_stream::wrappers::WatchStream;
 use tokio_stream::StreamExt;
 
 use crate::agent::{AgentConfigUpdate, AgentLoopError, AgentStatus};
+use crate::recorder::{Recorder, RecorderError, RecordingMeta};
 use crate::state::{AppState, LocalActionError};
 use crate::ws;
 
@@ -153,7 +154,146 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/agent/step", post(post_agent_step))
         .route("/ws/cam/{name}", get(ws::ws_camera))
         .route("/ws/telemetry", get(ws::ws_telemetry))
+        .route("/ws/pcb", get(ws::ws_pcb))
+        .route("/recordings", get(get_recordings))
+        .route("/recordings/start", post(post_recording_start))
+        .route("/recordings/stop", post(post_recording_stop))
+        .route("/recordings/{id}/csv", get(get_recording_csv))
+        .route("/recordings/{id}/series", get(get_recording_series))
         .with_state(state)
+}
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct RecordingsResponse {
+    pub dir: String,
+    pub active: Option<RecordingMeta>,
+    pub recordings: Vec<RecordingMeta>,
+}
+
+#[derive(Debug, Default, Serialize, Deserialize)]
+pub struct StartRecordingRequest {
+    #[serde(default)]
+    pub label: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct SeriesQuery {
+    #[serde(default)]
+    pub points: Option<usize>,
+}
+
+fn recorder_error_response(err: RecorderError) -> Response {
+    let (status, code) = match &err {
+        RecorderError::AlreadyRecording(_) => (StatusCode::CONFLICT, "already_recording"),
+        RecorderError::NotRecording => (StatusCode::CONFLICT, "not_recording"),
+        RecorderError::NotFound(_) => (StatusCode::NOT_FOUND, "recording_not_found"),
+        RecorderError::InvalidId => (StatusCode::BAD_REQUEST, "invalid_recording_id"),
+        RecorderError::Io(_) => (StatusCode::INTERNAL_SERVER_ERROR, "recording_io_error"),
+    };
+    (
+        status,
+        Json(ErrorBody {
+            error: code.to_string(),
+            detail: err.to_string(),
+            crash: None,
+        }),
+    )
+        .into_response()
+}
+
+/// Runs blocking recorder file I/O off the async runtime.
+async fn recorder_blocking<T, F>(state: Arc<AppState>, f: F) -> Result<T, RecorderError>
+where
+    T: Send + 'static,
+    F: FnOnce(&Recorder) -> Result<T, RecorderError> + Send + 'static,
+{
+    tokio::task::spawn_blocking(move || f(&state.recorder))
+        .await
+        .unwrap_or_else(|e| Err(RecorderError::Io(std::io::Error::other(e))))
+}
+
+async fn get_recordings(State(state): State<Arc<AppState>>) -> Response {
+    match recorder_blocking(state, |r| {
+        Ok(RecordingsResponse {
+            dir: r.dir().display().to_string(),
+            active: r.active(),
+            recordings: r.list()?,
+        })
+    })
+    .await
+    {
+        Ok(body) => Json(body).into_response(),
+        Err(err) => recorder_error_response(err),
+    }
+}
+
+async fn post_recording_start(
+    State(state): State<Arc<AppState>>,
+    body: Option<Json<StartRecordingRequest>>,
+) -> Response {
+    let label = body.and_then(|Json(b)| b.label);
+    match recorder_blocking(state, move |r| r.start(label)).await {
+        Ok(meta) => Json(meta).into_response(),
+        Err(err) => recorder_error_response(err),
+    }
+}
+
+async fn post_recording_stop(State(state): State<Arc<AppState>>) -> Response {
+    match recorder_blocking(state, |r| r.stop()).await {
+        Ok(meta) => Json(meta).into_response(),
+        Err(err) => recorder_error_response(err),
+    }
+}
+
+async fn get_recording_series(
+    State(state): State<Arc<AppState>>,
+    Path(id): Path<String>,
+    Query(q): Query<SeriesQuery>,
+) -> Response {
+    let points = q.points.unwrap_or(1200);
+    match recorder_blocking(state, move |r| r.series(&id, points)).await {
+        Ok(series) => Json(series).into_response(),
+        Err(err) => recorder_error_response(err),
+    }
+}
+
+/// Streams the CSV in 64 KiB chunks (recordings can be hundreds of MB).
+async fn get_recording_csv(State(state): State<Arc<AppState>>, Path(id): Path<String>) -> Response {
+    let lookup_id = id.clone();
+    let path = match recorder_blocking(state, move |r| r.csv_path(&lookup_id)).await {
+        Ok(p) => p,
+        Err(err) => return recorder_error_response(err),
+    };
+    let file = match tokio::fs::File::open(&path).await {
+        Ok(f) => f,
+        Err(err) => return recorder_error_response(RecorderError::Io(err)),
+    };
+    let len = file.metadata().await.map(|m| m.len()).ok();
+    let stream = futures_util::stream::unfold(file, |mut file| async move {
+        use tokio::io::AsyncReadExt;
+        let mut buf = vec![0u8; 64 * 1024];
+        match file.read(&mut buf).await {
+            Ok(0) => None,
+            Ok(n) => {
+                buf.truncate(n);
+                Some((Ok::<Bytes, std::io::Error>(Bytes::from(buf)), file))
+            }
+            Err(e) => Some((Err(e), file)),
+        }
+    });
+    let mut resp = Response::new(Body::from_stream(stream));
+    let headers = resp.headers_mut();
+    headers.insert(
+        header::CONTENT_TYPE,
+        HeaderValue::from_static("text/csv; charset=utf-8"),
+    );
+    if let Ok(v) = HeaderValue::from_str(&format!("attachment; filename=\"{id}.csv\"")) {
+        headers.insert(header::CONTENT_DISPOSITION, v);
+    }
+    if let Some(len) = len {
+        headers.insert(header::CONTENT_LENGTH, HeaderValue::from(len));
+    }
+    resp
 }
 
 async fn get_health(State(state): State<Arc<AppState>>) -> Json<HealthResponse> {
